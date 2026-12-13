@@ -31,6 +31,31 @@ pub fn execute(store: &mut Store, args: &[String]) -> Result<()> {
             "{}",
             serde_json::to_string(&store.restore_world(Path::new(folder))?)?
         ),
+        ("climate", [mode, speed]) => {
+            let value = store.change_weather(Some((mode.parse()?, speed.parse()?)), None)?;
+            println!("{}", serde_json::to_string(&value)?);
+        }
+        ("offset", [minutes]) => {
+            let value = store.change_weather(None, Some(minutes.parse()?))?;
+            println!("{}", serde_json::to_string(&value)?);
+        }
+        ("chart", [x, z, when @ ..]) => {
+            let db = store.active_world()?.context("Keine aktive Welt")?;
+            let sky = r4craft::climate::Sky::new(&db.info, store.climate.subscribe())?;
+            let (x, z) = (x.parse::<i32>()?, z.parse::<i32>()?);
+            let now = match when {
+                [] => r4craft::storage::now_ms(),
+                [t] => t.parse()?,
+                _ => bail!("Optionalen Zeitpunkt in Millisekunden angeben"),
+            };
+            anyhow::ensure!(
+                (0..=253402300799000).contains(&now)
+                    && x.unsigned_abs() <= 10000000
+                    && z.unsigned_abs() <= 10000000,
+                "Ungültige Wetterkoordinaten oder Zeit"
+            );
+            println!("{}", sky.chart(f64::from(x), f64::from(z), now));
+        }
         ("preview", [scale, sea, seeds @ ..]) if !seeds.is_empty() => {
             for seed in seeds {
                 let generator = Generator::new(seed.parse()?, scale.parse()?, sea.parse()?)?;

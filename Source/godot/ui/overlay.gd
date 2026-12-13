@@ -1,5 +1,6 @@
 extends CanvasLayer
 
+var clock = preload("res://ui/star_clock.gd").new()
 var hint: Label
 var air: Label
 
@@ -17,6 +18,7 @@ func _label(text: String, size: int) -> Label:
 
 
 func _ready() -> void:
+	add_child(clock)
 	var version := _label("R4Craft   /   " + Contract.version, 18)
 	version.position = Vector2(26, 20)
 	air = _label("", 19)

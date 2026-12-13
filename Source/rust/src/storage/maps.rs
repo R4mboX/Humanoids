@@ -23,6 +23,8 @@ pub struct Map {
     pub sea: u8,
     pub created_ms: i64,
     pub calendar_ms: Option<i64>,
+    #[serde(default)]
+    pub season_shift: Option<usize>,
     pub spawn: Position,
 }
 
@@ -38,6 +40,7 @@ impl Map {
             sea,
             created_ms: now_ms(),
             calendar_ms: None,
+            season_shift: None,
             spawn,
         };
         map.validate()?;
@@ -45,6 +48,12 @@ impl Map {
     }
 
     pub fn validate(&self) -> Result<()> {
+        ensure!(
+            self.calendar_ms
+                .is_none_or(|t| (0..=253402300799000).contains(&t))
+                && self.season_shift.is_none_or(|s| s < 4),
+            "Ungültiger Kalender"
+        );
         ensure!(self.schema == SCHEMA, "Unbekanntes Weltformat");
         ensure!(
             self.generator == GENERATOR,

@@ -144,6 +144,7 @@ pub fn encode_blocks(blocks: &[u16]) -> Vec<u16> {
 }
 
 pub mod auth;
+pub mod climate;
 pub mod generator;
 #[cfg(feature = "reference")]
 pub mod reference;

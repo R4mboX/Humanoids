@@ -1,6 +1,7 @@
 extends Node3D
 ## A session owns all rendering state and prediction counters for its current world.
 
+const Weather = preload("res://world/weather.gd")
 const Prediction = preload("res://world/prediction.gd")
 const Link = preload("res://net/link.gd")
 const Terrain = preload("res://world/terrain.gd")
@@ -33,6 +34,7 @@ var prediction: Prediction
 var body := {}
 var focused := true
 var air := 100.0
+var weather := Weather.new()
 var acknowledged := 0
 var status: Label
 
@@ -81,6 +83,8 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	acknowledged = 0
 	tick = -1
 	prediction = null
+	weather = Weather.new()
+	$Hud.clock.hide()
 	body.clear()
 	ready_sent = false
 	playing = false
@@ -120,6 +124,10 @@ func _process(delta: float) -> void:
 		_controls(now)
 		body = prediction.draw(now)
 		eyes.position = _eye(prediction.camera(body, delta))
+		if not weather.region.is_empty():
+			weather.update(body.p, Time.get_ticks_msec(), delta)
+			$Hud.clock.show_sky(weather)
+			$Hud.clock.show()
 
 
 func _controls(now: float) -> void:
@@ -175,9 +183,14 @@ func _message(m: Dictionary) -> void:
 	match m.t:
 		"chunk", "objects", "block", "forget":
 			_landscape(m)
+		"weather":
+			if m.world == world:
+				weather.accept(m, Time.get_ticks_msec())
 		"teleport":
 			if playing and m.world == world:
 				prediction.reset(m.body)
+				weather.region.clear()
+				$Hud.clock.hide()
 				prediction.confirmed = int(m.seq)
 				players[player_id].body = m.body
 				body = m.body.duplicate(true)

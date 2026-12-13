@@ -24,7 +24,7 @@
     "tile": "{at:grid,mask:base64,terrain:base64}",
     "job": "{id:id,owner:id,recipe:u16,end_ms:u53}",
     "object": "{id:id,kind:u8,p:xyz,state:object}",
-    "weather": "{at_ms:u53,wind:[f64,f64],rain:f64,temperature:f64,cloud:f64}"
+    "region": "{now:u53,clock:object,left:i32,top:i32,mode:u8,frames:f64[][][],horizon:f64[]}"
   },
   "client": {
     "join": "version:semver protocols:u16[] platform:platform catalog:u16",
@@ -51,7 +51,7 @@
     "inventory": "rev:u53 slots:stack[] gear:stack[] jobs:job[]",
     "station": "id:id rev:u53 jobs:job[] output:stack[]",
     "map": "tiles:tile[]",
-    "weather": "now_ms:u53 day:u32 season:u8 samples:weather[]",
+    "weather": "world:id reset:bool region:region",
     "chat": "from:string text:string",
     "pong": "seq:u53"
   },

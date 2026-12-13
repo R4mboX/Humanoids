@@ -28,6 +28,7 @@ pub fn now_ms() -> i64 {
 pub struct Store {
     pub root: PathBuf,
     pub server: Connection,
+    pub climate: tokio::sync::watch::Sender<crate::climate::Control>,
     _lock: File,
 }
 
@@ -146,6 +147,7 @@ impl Store {
         private_dir(&maps)?;
         Ok(Self {
             root,
+            climate: tokio::sync::watch::Sender::new(crate::climate::Control::read(&server)?),
             server,
             _lock: lock,
         })

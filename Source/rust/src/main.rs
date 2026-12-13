@@ -44,9 +44,20 @@ async fn main() -> anyhow::Result<()> {
     let listener = tokio::net::TcpListener::bind(bind).await?;
     let local = listener.local_addr()?;
     let origin = env::var("GAME_ORIGIN").unwrap_or_else(|_| format!("http://{local}"));
+    let mut sky = None;
     let (world, accounts) = match env::var_os("R4_REFERENCE") {
         None => {
-            let world = store.active_world()?.map(|db| db.start()).transpose()?;
+            let world = store
+                .active_world()?
+                .map(|mut db| {
+                    db.start_calendar()?;
+                    sky = Some(r4craft::climate::Sky::new(
+                        &db.info,
+                        store.climate.subscribe(),
+                    )?);
+                    db.start()
+                })
+                .transpose()?;
             if world.is_none() {
                 eprintln!("Keine aktive Spielwelt verfügbar.");
             }
@@ -62,7 +73,8 @@ async fn main() -> anyhow::Result<()> {
         }
     };
     let world_name = world.as_ref().map(|world| world.name.clone());
-    let game = Game::new(world);
+    let mut game = Game::new(world);
+    game.sky(sky);
     let stats = Arc::new(Stats {
         world_name,
         world: game.world_id(),

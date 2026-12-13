@@ -1,6 +1,7 @@
 //! Fixed time steps on a dedicated thread. No sockets, file handles or platform signals.
 mod save;
 mod terrain;
+mod weather;
 use crate::storage::PlayerState;
 use crate::{
     CATALOG, VERSION,
@@ -83,6 +84,7 @@ struct Player {
     name: String,
     body: Body,
     clock: Clock,
+    station: weather::Station,
     state: PlayerState,
     checkpoint: PlayerState,
     landing: f64,
@@ -165,6 +167,7 @@ impl Player {
 pub struct Game {
     tick: u64,
     world: Option<World>,
+    atmosphere: Option<crate::climate::Sky>,
     players: BTreeMap<String, Player>,
     recent: BTreeMap<String, (u64, PlayerState)>,
 }
@@ -223,6 +226,7 @@ impl Game {
                     ..Body::from_position(p)
                 },
                 clock: Clock::default(),
+                station: Default::default(),
                 state,
                 checkpoint,
                 landing: 0.,
@@ -286,6 +290,7 @@ impl Game {
             stats.fail(err);
             return;
         }
+        self.weather();
         self.landscape(stats);
         if !(self.tick * CATALOG.timing.step_ms).is_multiple_of(CATALOG.timing.snapshot_ms) {
             return;
