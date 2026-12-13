@@ -1,3 +1,4 @@
+import { crops } from './berries.js'
 // IDs are part of the save format. Never recycle them.
 export const B = {
   Air: 0,
@@ -107,3 +108,15 @@ equipment(88, 'Helm (Holz)')
 equipment(89, 'Rüstung (Holz)')
 equipment(90, 'Beinschienen (Holz)')
 equipment(91, 'Stiefel (Holz)')
+for (const c of crops) {
+  block(c.fruit, c.name, c.kind === 4 ? '744585' : 'db3a3f', 0, {
+    worldBlock: false,
+    place: false,
+    info: 'Rechtsklick · +' + c.food + ' Nahrung',
+  })
+  block(c.seed, c.name + 'nsamen', 'd8a565', 0, {
+    worldBlock: false,
+    place: false,
+    info: 'Auf Gras pflanzen',
+  })
+}

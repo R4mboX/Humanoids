@@ -1,8 +1,11 @@
+import { crop } from './berries.js'
 import { key, type Pos, type Read } from './world.js'
 import { eye, look, type Body, type Hit } from './move.js'
 
 // A tree and its cut parts always belong to the chunk containing its root.
 export type Plant = Pos & {
+  ripeAt?: number
+  planted?: number
   kind: number
   form: number
   size: number
@@ -31,6 +34,10 @@ export function logPoint(t: Plant, i: number) {
 type Visit = (x: number, y: number, z: number, r: number, h: number, part: number) => void
 function parts(t: Plant, f: Visit) {
   const s = t.size
+  if (crop(t.kind)) {
+    f(t.x, t.y, t.z, t.kind === 4 ? 0.5 : 0.38, t.kind === 4 ? 1.06 : 0.45, -4)
+    return
+  }
   if (t.kind) {
     f(t.x, t.y, t.z, 0.87, t.kind === 2 ? 0.66 : 0.43, -2)
     return
@@ -98,7 +105,15 @@ export class Forest extends Map<string, Plant[]> {
           const d = Math.max(0, (b - q) / a, Math.min(lo, hi))
           if (d >= best || d > Math.min((b + q) / a, Math.max(lo, hi))) return
           best = d
-          block = { x: t.x, y: t.y, z: t.z, n: t.kind ? woodId : logId, d, prev: { x, y, z }, part }
+          block = {
+            x: t.x,
+            y: t.y,
+            z: t.z,
+            n: crop(t.kind)?.fruit ?? (t.kind ? woodId : logId),
+            d,
+            prev: { x, y, z },
+            part,
+          }
         })
       },
       2,

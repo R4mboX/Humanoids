@@ -44,6 +44,28 @@ const clay =
 function material(n: number) {
   const color = items[n].color
   switch (n) {
+    case 92:
+    case 93:
+    case 94:
+    case 95: {
+      const berry = n % 2 === 0
+      const leaf = paint('#8eca58', 'M20 13L9 10 5 4 17 6 20 9 23 3 35 4 28 11Z')
+      const fruit = berry
+        ? Array.from(
+            { length: 11 },
+            (_, i) =>
+              `<circle cx="${i === 10 ? 20 : 11 + (i % 3) * 9 + (i >= 9 ? 5 : 0)}" cy="${13 + Math.floor(i / 3) * 6}" r="5.6" fill="${['#66428d', '#432957', '#8a61b2'][i % 3]}" stroke="#291739"/>`,
+          ).join('')
+        : paint('#ec3847', 'M5 15Q7 6 20 9Q36 5 35 18L24 35Q20 39 15 34Z') +
+          paint('#ffe188', 'M11 16h3v3h-3zM22 15h3v3h-3zM16 22h3v3h-3zM25 21h3v3h-3zM20 28h3v3h-3z')
+      return n <= 93
+        ? fruit + leaf
+        : `<g transform="translate(16 0) scale(.57)">${fruit + leaf}</g>` +
+            paint(
+              '#e9bb78',
+              'M4 23Q12 11 15 15Q17 25 6 28ZM13 33Q17 22 24 24Q24 35 15 36ZM26 30Q30 19 36 22Q36 32 28 35Z',
+            )
+    }
     case 80:
       return '<g transform="rotate(-32 20 20)"><rect x="4" y="12" width="32" height="8" rx="3" fill="#ecb977"/><rect x="4" y="20" width="32" height="8" rx="3" fill="#ae6a36"/><path stroke="#854526" d="M7 17h17m-12 7h20"/></g>'
     case 81:
@@ -76,7 +98,7 @@ function material(n: number) {
   }
 }
 export function glyph(n: number) {
-  if(n>=83 && n<=91) return `<img class="item" src="/item-${n}.webp" alt="" draggable="false">`
+  if (n >= 83 && n <= 91) return `<img class="item" src="/item-${n}.webp" alt="" draggable="false">`
   let svg = cache.get(n)
   if (!svg) {
     svg =

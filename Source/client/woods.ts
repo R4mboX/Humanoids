@@ -1,3 +1,5 @@
+import { plant } from './berries.js'
+import { crop, regrowMs } from '../shared/berries.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { tree, juvenile, deadwood, uniforms as u } from './botany.js'
@@ -71,7 +73,13 @@ export class Woods extends Forest {
             if (allocated && !t.fallen) continue
             allocated = true
             proto = (
-              t.kind ? deadwood(t.kind - 1) : a === 2 ? tree(2, 136 + t.form * 17, detail) : juvenile(a === 0)
+              crop(t.kind)
+                ? plant(t.kind - 4)
+                : t.kind
+                  ? deadwood(t.kind - 1)
+                  : a === 2
+                    ? tree(2, 136 + t.form * 17, detail)
+                    : juvenile(a === 0)
             ).group
             if (a === 2 && !t.fallen) proto = standing(proto)
             templates.set(id, proto)
@@ -83,6 +91,12 @@ export class Woods extends Forest {
           group.rotation.y = -t.angle
           group.scale.setScalar(t.size)
           this.scene.add(group)
+        }
+        if (crop(t.kind)) {
+          v.group.children[1].visible = now >= (t.ripeAt ?? 0)
+          v.group.scale.setScalar(
+            t.planted !== undefined ? 0.23 + 0.77 * clamp((now - t.planted) / regrowMs) : 1,
+          )
         }
         keep.add(t)
         if (!t.fallen) continue

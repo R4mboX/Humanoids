@@ -1,3 +1,5 @@
+import { crop, regrowMs, seedChance } from '../shared/berries.js'
+import { give, type Bag } from '../shared/items.js'
 import type { DatabaseSync } from 'node:sqlite'
 import { column, hash, key, type World, type Read, type Pos } from '../shared/world.js'
 import { Forest, stage, logId, seedId, woodId, logPoint, type Plant } from '../shared/forest.js'
@@ -62,6 +64,46 @@ export class Grove extends Forest {
         angle: r(938) * 6.283,
       })
     }
+    // A saved area owns its complete plant list. Leave previously edited columns untouched.
+    if (!this.db.prepare('SELECT 1 FROM packed WHERE chunk=?').get(k)) {
+      const edited = new Set(
+        this.db
+          .prepare('SELECT idx FROM edits WHERE chunk=?')
+          .all(k)
+          .map((e) => Number(e.idx) & 255),
+      )
+      for (let i = 0; i < 5; i++) {
+        const x = 16 * cx + 1 + Math.floor(hash(cx, cz, w.seed + 1670 + i) * 14)
+        const z = 16 * cz + 1 + Math.floor(hash(cx, cz, w.seed + 1680 + i) * 14)
+        const { y, water, biome } = column(w, x, z)
+        if (
+          biome !== 10 ||
+          water > y ||
+          edited.has((x & 15) + 16 * (z & 15)) ||
+          this.read(x, y, z) !== 3 ||
+          this.read(x, y + 1, z) ||
+          this.read(x, y + 2, z)
+        )
+          continue
+        if (trees.some((t) => Math.hypot(x + 0.5 - t.x, z + 0.5 - t.z) < 2)) continue
+        const edge = [
+          [5, 0],
+          [-5, 0],
+          [0, 5],
+          [0, -5],
+        ].some(([dx, dz]) => column(w, x + dx, z + dz).biome !== 10)
+        if (hash(x, z, w.seed + 1689) > (edge ? 0.47 : 0.22)) continue
+        trees.push({
+          x: x + 0.5,
+          y: y + 1,
+          z: z + 0.5,
+          kind: edge ? 4 : 5,
+          form: 0,
+          size: 1,
+          angle: hash(x, z, w.seed + 1690) * 6.283,
+        })
+      }
+    }
     return trees
   }
   snapshot() {
@@ -106,17 +148,40 @@ export class Grove extends Forest {
     this.publish(k, list)
     return true
   }
-  plant(h: Hit) {
+  harvest(h: Hit, inv: Bag, now: number) {
+    const t = this.findPlant(h)
+    if (!t || h.part !== -4 || (t.ripeAt ?? 0) > now) return false
+    const c = crop(t.kind)
+    if (!c || !give(inv, c.fruit, c.yield)) return false
+    t.ripeAt = now + regrowMs
+    delete t.planted
+    return this.changed(t)
+  }
+  plant(h: Hit, kind = 0) {
     if (h.n !== 3 || h.prev.y !== h.y + 1) return false
     const p = { x: h.x + 0.5, y: h.y + 1, z: h.z + 0.5 }
     const list = this.get(key(p.x, p.z))
-    if (!list || Math.hypot(p.x - this.world.spawn.x, p.z - this.world.spawn.z) < 3) return false
-    for (let i = 0; i < 15; i++) if (this.read(h.x, p.y + i, h.z)) return false
+    if (!list || (!kind && Math.hypot(p.x - this.world.spawn.x, p.z - this.world.spawn.z) < 3)) return false
+    for (let i = 0; i < (kind ? 1 : 15); i++) if (this.read(h.x, p.y + i, h.z)) return false
     let ok = true
     this.around(p, (t) => {
-      if (Math.hypot(p.x - t.x, p.z - t.z) < 3) ok = false
+      if (Math.hypot(p.x - t.x, p.z - t.z) < (kind ? 1 : 3)) ok = false
     })
     if (!ok || this.top(p, p.y, p.y + 2, 1) > -Infinity) return false
+    if (kind) {
+      const planted = Date.now()
+      const t = {
+        ...p,
+        kind,
+        form: 0,
+        angle: Math.random() * 6.283,
+        size: 1,
+        planted,
+        ripeAt: planted + regrowMs,
+      }
+      list.push(t)
+      return this.changed(t)
+    }
     const t = {
       ...p,
       kind: 0,
@@ -131,6 +196,11 @@ export class Grove extends Forest {
   cut(h: Hit, p: Pos, drop: (at: Pos, s: Stack) => void, award: () => void) {
     const t = this.findPlant(h)
     if (!t) return false
+    const c = crop(t.kind)
+    if (c) {
+      if (Math.random() < seedChance.shrub) drop({ x: t.x, y: t.y + 0.4, z: t.z }, { id: c.seed, n: 1 })
+      return this.changed(t, true)
+    }
     if (t.kind) {
       const n = [0, 1, 3, 2][t.kind] + Math.floor(Math.random() * (t.kind === 2 ? 3 : 2))
       drop({ x: t.x, y: t.y + 0.4, z: t.z }, { id: woodId, n })
@@ -163,7 +233,7 @@ export class Grove extends Forest {
       if (best >= 100 || Math.abs(t.slope!) > 0.8) return false
       t.fallen = Date.now()
       t.stump = true
-      if (Math.random() < 0.25) drop({ x: t.x, y: t.y + 1, z: t.z }, { id: seedId, n: 1 })
+      if (Math.random() < seedChance.tree) drop({ x: t.x, y: t.y + 1, z: t.z }, { id: seedId, n: 1 })
     } else {
       if (Date.now() - t.fallen < 1550) return false
       if (h.part === -3 && t.stump) t.stump = false

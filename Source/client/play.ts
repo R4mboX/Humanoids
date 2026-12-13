@@ -1,3 +1,4 @@
+import { crops } from '../shared/berries.js'
 import { benchId } from '../shared/items.js'
 import { recipes, planBench, queue, type Queue } from '../shared/crafting.js'
 import { menuCursor } from './cursor.js'
@@ -736,6 +737,9 @@ export function play() {
     } else if (elapsed === 1) swing = undefined
     return g
   }
+  function ripe() {
+    return hit?.part === -4 && (world.forest.findPlant(hit)?.ripeAt ?? 0) <= now()
+  }
   function draw(t: number) {
     if (mode === 'lost') return
     requestAnimationFrame(draw)
@@ -821,7 +825,7 @@ export function play() {
         hit.z !== target.z)
     )
       stopAction()
-    const action = drop && !press?.duration ? 'aufheben' : ''
+    const action = ripe() ? 'Ernten' : drop && !press?.duration ? 'aufheben' : ''
     const label = action ? keyName('use') + ' ' + action : ''
     if (info.textContent !== label) info.textContent = label
     world.draw(
@@ -869,6 +873,8 @@ export function play() {
     }
     sync()
     if (e.button === 0) startAction('mouse')
+    else if (!press && crops.some((c) => c.fruit === item()) && hit?.n !== benchId)
+      send('eat', { item: item() })
     else if (hit && !press) {
       const b = world.stations.at(hit.x, hit.y, hit.z)
       if (b && hit.n === benchId) openBag(true, b.uid)
@@ -982,7 +988,10 @@ export function play() {
     if (k === 'KeyR' && item() === benchId) rotation = (rotation + 1) % 4
     if (k === 'Digit0') select(9)
     if (/^Digit[1-9]$/.test(k)) select(Number(k[5]) - 1)
-    if (k === keys.use && drop) {
+    if (k === keys.use && ripe()) {
+      sync()
+      send('harvest', aim())
+    } else if (k === keys.use && drop) {
       sync()
       send('pickup', { drop })
     }

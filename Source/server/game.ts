@@ -1,3 +1,5 @@
+import { crops } from '../shared/berries.js'
+import { sword } from '../shared/items.js'
 import { armor, equip, equipAll } from '../shared/equipment.js'
 import { queue, enqueue, complete, cancelJob, planBench, type Bench, type Queue } from '../shared/crafting.js'
 import { benchId } from '../shared/items.js'
@@ -537,6 +539,7 @@ export class Game {
   }
   private allowed(a: Peer, h: Hit, pain = false) {
     const tool = a.slot === 9 ? 0 : (a.state.inv[a.slot]?.id ?? 0)
+    if (h.part === -4) return tool === sword
     const required = h.n === 1 ? pick : h.n === logId ? axe : 0
     if (required && tool !== required) {
       if (!tool && pain && (a.painUntil ?? 0) <= Date.now()) {
@@ -592,7 +595,8 @@ export class Game {
       a.state.inv[a.slot] = null
       return true
     }
-    if (s?.id === seedId && this.grove.plant(h)) {
+    const seed = crops.find((c) => c.seed === s?.id)
+    if (s && (s.id === seedId || seed) && this.grove.plant(h, seed?.kind)) {
       if (!--s.n) a.state.inv[a.slot] = null
       return true
     }
@@ -602,6 +606,8 @@ export class Game {
       ...[...this.peers.values()].filter((o) => o !== a && !o.state.death).map((o) => o.state.p),
     ]
     if (cells.some((q) => this.chunks.stations.at(q.x, q.y - 1, q.z))) return false
+    if (cells.some((q) => this.grove.findPlant({ ...q, x: q.x + 0.5, z: q.z + 0.5, d: 0, prev: q })))
+      return false
     const why = buildError(a.state.p, this.chunks.get, cells, others)
     if (why) {
       msg(a, why)
@@ -803,7 +809,7 @@ export class Game {
       return
     }
     const now = Date.now()
-    if ((a.painUntil ?? 0) > now && ['mine', 'place', 'pickup', 'drop'].includes(m.t)) {
+    if ((a.painUntil ?? 0) > now && ['mine', 'place', 'pickup', 'drop', 'eat', 'harvest'].includes(m.t)) {
       send(a, { t: 'progress' })
       return
     }
@@ -827,6 +833,18 @@ export class Game {
         } else changed = enqueue(q, st.inv, m.code, a.u.id, m.uid, now, st.logging?.level)
         if (changed && m.station) this.saveStation(b!)
         return changed
+      })
+      return
+    }
+    if (m.t === 'eat') {
+      this.change(a, m.uid, () => {
+        const s = a.slot === 9 ? null : st.inv[a.slot]
+        const c = crops.find((c) => c.fruit === s?.id)
+        if (!s || !c || m.item !== s.id || (st.food ?? 100) >= 100) return false
+        st.food = Math.min(100, (st.food ?? 100) + c.food)
+        st.p.starving = false
+        if (!--s.n) st.inv[a.slot] = null
+        return true
       })
       return
     }
@@ -870,6 +888,10 @@ export class Game {
     }
     if (!h || !a.loaded.has(key(h.x, h.z)) || m.loc !== loc(h) || m.n !== h.n) {
       send(a, { t: 'progress' })
+      return
+    }
+    if (m.t === 'harvest') {
+      this.change(a, m.uid, () => this.grove.harvest(h, st.inv, now))
       return
     }
     if (m.t === 'mine') {
