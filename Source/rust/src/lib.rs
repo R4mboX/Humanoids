@@ -86,6 +86,7 @@ pub struct PlayerShape {
 
 #[derive(Deserialize)]
 pub struct Shapes {
+    pub objects: std::collections::HashMap<String, Vec<f64>>,
     pub player: PlayerShape,
     pub tree: [[f64; 2]; 3],
     pub stump: [f64; 2],
@@ -112,6 +113,7 @@ pub struct Inventory {
 
 #[derive(Deserialize)]
 pub struct Catalog {
+    pub seed_chance: std::collections::HashMap<String, f64>,
     pub inventory: Inventory,
     pub motion: Motion,
     pub shapes: Shapes,

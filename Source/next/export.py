@@ -78,7 +78,7 @@ def export(targets, reference=False, threads=False, party=False):
             config.write_text(config.read_text().replace("res://main.tscn", "res://compare.tscn"))
             presets.write_text(presets.read_text().replace("res://main.tscn", "res://compare.tscn")
                                .replace('export_filter="scenes"', 'export_filter="resources"')
-                               .replace('"res://compare.tscn")', '"res://compare.tscn", "res://world/terrain.gd", "res://world/chunk_job.gd")')
+                               .replace('"res://compare.tscn")', '"res://compare.tscn", "res://world/terrain.gd", "res://world/chunk_job.gd", "res://world/movement.gd", "res://world/grove.gd")')
                                .replace("contracts/*.json", "contracts/*.json,route.json"))
         if party:
             shutil.copyfile(SOURCE / "next/party.gd", project / "party.gd")

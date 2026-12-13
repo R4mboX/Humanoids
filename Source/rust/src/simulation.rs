@@ -1,5 +1,6 @@
 //! Fixed time steps on a dedicated thread. No sockets, file handles or platform signals.
 mod blocks;
+mod grove;
 mod items;
 use blocks::{Mine, Turn};
 mod save;
@@ -135,7 +136,7 @@ impl Player {
                     if self
                         .mining
                         .as_ref()
-                        .is_some_and(|m| i.reset || self.aimed(t.world) != Some(m.hit))
+                        .is_some_and(|m| i.reset || self.aimed(t.world).as_ref() != Some(&m.hit))
                     {
                         self.cancel("");
                     }
@@ -290,6 +291,13 @@ impl Game {
             }
             player.finish_mine(&mut t);
         }
+        t.world.grow(
+            self.players
+                .values()
+                .filter(|p| p.ready && p.state.death.is_empty())
+                .map(|p| p.body.p),
+            &mut t.changes,
+        );
         if self.tick.is_multiple_of(4) {
             t.world.water(&mut t.changes)
         }

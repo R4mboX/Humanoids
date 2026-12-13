@@ -11,11 +11,17 @@ func _init(terrain) -> void:
 	world = terrain
 
 
-static func obstacles(objects: Array) -> Array:
+static func obstacles(objects: Array, parts: Array = []) -> Array:
 	var result := []
 	var shapes: Dictionary = Contract.catalog.shapes
 	for tree in objects:
 		if tree.kind != 0:
+			var kind := int(tree.kind)
+			if shapes.objects.has(str(kind)):
+				var dim: Array = shapes.objects[str(kind)]
+				var h: float = dim[1+int(tree.form)%3] if kind==6 else dim[1]
+				var part := -5 if kind==6 else -4 if kind>=4 else -2
+				parts.append([tree.x,tree.y,tree.z,dim[0],h,tree,part])
 			continue
 		var size := float(tree.get("size", 1.0))
 		if not tree.get("fallen", 0):
@@ -23,10 +29,10 @@ static func obstacles(objects: Array) -> Array:
 			var age: float = tree.get("age", INF)
 			var stage := int(age >= thresholds[0]) + int(age >= thresholds[1])
 			var dim: Array = shapes.tree[stage]
-			result.append([tree.x, tree.y, tree.z, dim[0] * size, dim[1] * size])
+			result.append([tree.x, tree.y, tree.z, dim[0] * size, dim[1] * size,tree,-1])
 			continue
 		if tree.get("stump", false):
-			result.append([tree.x, tree.y, tree.z, shapes.stump[0] * size, shapes.stump[1] * size])
+			result.append([tree.x, tree.y, tree.z, shapes.stump[0] * size, shapes.stump[1] * size,tree,-3])
 		var log_shape: Dictionary = shapes.log
 		for i in int(log_shape.segments):
 			if int(tree.get("cuts", 0)) & (1 << i):
@@ -35,7 +41,8 @@ static func obstacles(objects: Array) -> Array:
 			for mark in log_shape.centers:
 				var reach: float = d + mark * size
 				result.append([tree.x + cos(tree.angle) * reach, tree.y + 0.09 * size + tree.get("slope", 0) * d,
-						tree.z + sin(tree.angle) * reach, log_shape.part[0] * size, log_shape.part[1] * size])
+						tree.z + sin(tree.angle) * reach, log_shape.part[0] * size, log_shape.part[1] * size,tree,i])
+	parts.append_array(result)
 	return result
 
 

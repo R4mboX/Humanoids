@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 
 #[derive(Default)]
 pub struct Changes {
+    pub objects: BTreeMap<(Key, String), Option<serde_json::Value>>,
     pub depth: BTreeMap<Cell, u8>,
     pub flow: Option<std::collections::VecDeque<Cell>>,
     pub drops: BTreeMap<String, Option<Loose>>,
@@ -21,7 +22,8 @@ pub struct Changes {
 
 impl Changes {
     pub fn is_empty(&self) -> bool {
-        self.depth.is_empty()
+        self.objects.is_empty()
+            && self.depth.is_empty()
             && self.flow.is_none()
             && self.drops.is_empty()
             && self.players.is_empty()
@@ -33,6 +35,13 @@ impl Changes {
             return Ok(());
         }
         let tx = world.db.transaction()?;
+        for (([x, z], id), object) in &self.objects {
+            let state = object.as_ref().map(serde_json::to_string).transpose()?;
+            tx.execute(
+                "INSERT OR REPLACE INTO objects VALUES(?,?,?,?)",
+                params![x, z, id, state],
+            )?;
+        }
         if let Some(queue) = &self.flow {
             tx.execute(
                 "INSERT OR REPLACE INTO flowqueue VALUES(1,?)",

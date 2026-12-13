@@ -398,3 +398,9 @@ Die Vorschau markiert einen freien Bauplatz türkis und einen belegten Platz rot
 Die Wasserwarteschlange fasst 2048 verschiedene Positionen. Alle vier Simulationsschritte werden bis zu 24 Positionen verarbeitet. Quellen speisen die vier seitlichen Nachbarn und die Zelle darunter bis zur Fließtiefe vier. Fehlen an einer Grenze Daten, wartet die Position auf den Nachbarchunk. Offene Arbeit, Fließtiefen und Blockänderungen werden gemeinsam gesichert.
 
 Im gemeinsamen Lauf mit 0.4.17 erreichten Browser, Linux und Windows über Wine in der Referenzwelt Revision 7. Zu den drei Lehmblöcken kamen drei Änderungen von Gras zu Erde. Nach der erneuten Anmeldung bestätigten alle drei die Mauer und die gleiche Z-Position 46,035 wie vor der Trennung. Bei der normalen Welt speichert die Weltdatenbank den Standort. Die kurzlebige Referenzwelt hält ihn beim Gerätewechsel im Speicher.
+
+## Wald und erste Rohstoffe ab 0.4.18
+
+Bruchsteine lassen sich mit F aufheben. Mit freien Händen und gehaltener linker Maustaste zerlegt man Reisighaufen, Moosstämme und Astgabeln. Erst das Fällen einer Rotbuche erfordert die Axt. Der Stamm fällt bevorzugt vom Spieler weg, sofern Hang und Hindernisse es zulassen. Stumpf und fünf Stammabschnitte lassen sich unabhängig bearbeiten. Die Chance auf eine Buchecker beim Fällen beträgt 25 Prozent.
+
+Rechtsklick mit einer Buchecker auf freies Gras setzt eine junge Pflanze. Der Server zählt im 3×3-Bereich um jede aktive Figur 50 ms pro Simulationsschritt. Jede Wurzel zählt höchstens einmal. Größere Sichtweite und Zeit bei gestopptem Server verändern das Wachstum nicht. Nach 30 aktiven Minuten wird der Setzling zum Jungbaum, nach 60 zur ausgewachsenen Buche.

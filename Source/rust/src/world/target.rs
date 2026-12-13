@@ -2,11 +2,12 @@
 use super::*;
 use crate::movement::Body;
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Hit {
     pub cell: Cell,
     pub before: Cell,
     pub block: u16,
+    pub object: Option<grove::ObjectHit>,
 }
 
 pub fn trace(world: &World, body: &Body) -> Option<(Hit, f64)> {
@@ -28,6 +29,7 @@ pub fn trace(world: &World, body: &Body) -> Option<(Hit, f64)> {
                     cell: c,
                     before,
                     block: id,
+                    object: None,
                 },
                 t,
             ));

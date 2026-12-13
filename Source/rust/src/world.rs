@@ -1,5 +1,6 @@
 //! Coordinate conventions shared by the live simulation and the development world.
 pub mod flow;
+pub mod grove;
 pub mod stream;
 pub mod target;
 use crate::CATALOG;
@@ -11,6 +12,8 @@ pub type Cell = [i32; 3];
 pub type Position = [f64; 3];
 
 pub struct Chunk {
+    pub parts: Vec<grove::Part>,
+    pub growing: bool,
     pub obstacles: Vec<[f64; 5]>,
     pub blocks: Arc<[u16]>,
     pub objects: Vec<Value>,
@@ -65,60 +68,10 @@ impl Chunk {
             objects,
             rev,
             obstacles: Vec::new(),
+            parts: Vec::new(),
+            growing: false,
         };
         chunk.rebuild_obstacles();
         chunk
-    }
-
-    /// Cache trunk cylinders on object changes instead of decoding JSON for every footstep.
-    pub fn rebuild_obstacles(&mut self) {
-        let c = &CATALOG.shapes;
-        self.obstacles.clear();
-        for object in &self.objects {
-            if object["kind"] != 0 {
-                continue;
-            }
-            let Some([x, y, z]) = serde_json::from_value::<Position>(object["p"].clone()).ok()
-            else {
-                continue;
-            };
-            let t = &object["state"];
-            let size = t["size"].as_f64().unwrap_or(1.);
-            if t["fallen"].as_f64().unwrap_or(0.) == 0. {
-                let age = t["age"].as_u64().unwrap_or(u64::MAX);
-                let stage = CATALOG
-                    .timing
-                    .tree_ms
-                    .iter()
-                    .filter(|&&ms| age >= ms)
-                    .count();
-                let [r, h] = c.tree[stage];
-                self.obstacles.push([x, y, z, r * size, h * size]);
-                continue;
-            }
-            if t["stump"] == true {
-                self.obstacles
-                    .push([x, y, z, c.stump[0] * size, c.stump[1] * size]);
-            }
-            let (sin, cos) = t["angle"].as_f64().unwrap_or(0.).sin_cos();
-            let slope = t["slope"].as_f64().unwrap_or(0.);
-            let cuts = t["cuts"].as_u64().unwrap_or(0);
-            for i in 0..c.log.segments {
-                if cuts & (1 << i) != 0 {
-                    continue;
-                }
-                let d = (c.log.offset + (f64::from(i) + 0.5) * c.log.length) * size;
-                for mark in &c.log.centers {
-                    let reach = d + mark * size;
-                    self.obstacles.push([
-                        x + cos * reach,
-                        y + 0.09 * size + slope * d,
-                        z + sin * reach,
-                        c.log.part[0] * size,
-                        c.log.part[1] * size,
-                    ]);
-                }
-            }
-        }
     }
 }

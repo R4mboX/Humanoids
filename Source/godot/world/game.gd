@@ -153,6 +153,9 @@ func _process(delta: float) -> void:
 			var stack: Dictionary = drops.records[aimed_drop].stack
 			notice("F    %s × %d aufheben" % [Contract.items[int(stack.id)].name, stack.n])
 			hint_until = Time.get_ticks_msec() + 120
+		elif aim.hit.get("part") == -5:
+			notice("F    Bruchstein einsammeln")
+			hint_until = Time.get_ticks_msec()+120
 		var pain := aim.hurt_until-Time.get_ticks_msec()
 		if pain > 0:
 			notice("Hand verletzt   ·   Noch %d s" % ceili(pain/1000.0))
@@ -216,7 +219,7 @@ func _message(m: Dictionary) -> void:
 	if world.is_empty():
 		return
 	match m.t:
-		"chunk", "objects", "block", "forget":
+		"chunk", "objects", "object", "block", "forget":
 			_landscape(m)
 		"inventory":
 			bag.receive(m)
@@ -253,6 +256,12 @@ func _request_chunk(at: Vector2i) -> void:
 		connection.send({"t":"sync", "world":world, "at":[at.x,at.y]})
 
 
+func _object(obj: Dictionary) -> Dictionary:
+	var tree := {"id":obj.id, "x":obj.p[0], "y":obj.p[1], "z":obj.p[2], "kind":obj.kind}
+	tree.merge(obj.state)
+	return tree
+
+
 func _landscape(m: Dictionary) -> void:
 	if m.get("world") != world:
 		return
@@ -267,14 +276,17 @@ func _landscape(m: Dictionary) -> void:
 	var rev := int(m.rev)
 	if rev < current:
 		return
-	if m.t == "block":
+	if m.t in ["block","object"]:
 		if rev == current:
 			return
 		if current < 0 or current + 1 != rev or fragments.has(at):
 			_request_chunk(at)
 			return
-		for c in m.changes:
-			terrain.edit(at, int(c.index), int(c.block))
+		if m.t == "object":
+			terrain.change_object(at,m.id,_object(m.value) if m.value != null else {})
+		else:
+			for c in m.changes:
+				terrain.edit(at, int(c.index), int(c.block))
 		revisions[at] = rev
 		return
 
@@ -307,9 +319,7 @@ func _landscape(m: Dictionary) -> void:
 			batch.part = 0
 		return
 	for obj in m.objects:
-		var tree := {"id":obj.id, "x":obj.p[0], "y":obj.p[1], "z":obj.p[2], "kind":obj.kind}
-		tree.merge(obj.state)
-		batch.objects.append(tree)
+		batch.objects.append(_object(obj))
 	if batch.part != count:
 		return
 	fragments.erase(at)
@@ -396,6 +406,11 @@ func _action(kind: String, args: Dictionary, inventory := false) -> String:
 func interact(build: bool) -> void:
 	if not playing or bag.opened:
 		return
+	_sync_look()
+	aim.interact(build)
+
+
+func _sync_look() -> void:
 	# Keep orientation and the action in the same ordered input stream.
 	var sample := prediction.keys.duplicate()
 	if sample.is_empty():
@@ -406,7 +421,6 @@ func interact(build: bool) -> void:
 	sample.yaw = eyes.rotation.y
 	sample.pitch = eyes.rotation.x
 	_motion(sample,Time.get_ticks_usec()/1000.0)
-	aim.interact(build)
 
 
 func _notification(what: int) -> void:
@@ -432,7 +446,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if playing and event is InputEventKey and not event.echo:
 		if event.pressed and event.physical_keycode == KEY_F and not aimed_drop.is_empty():
+			_sync_look()
 			bag.request("pickup", {"target":aimed_drop})
+			return
+		if event.pressed and event.physical_keycode == KEY_F and aim.hit.get("part") == -5:
+			_sync_look()
+			bag.request("collect",{"target":aim.hit.target})
 			return
 		_controls(Time.get_ticks_usec() / 1000.0)
 	if event.is_action_pressed("ui_cancel"):

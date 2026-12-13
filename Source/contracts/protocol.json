@@ -46,6 +46,7 @@
     "vitals": "hp:u8 air:f64 food:u8 death:string",
     "chunk": "world:id at:grid rev:u53 part:u16 parts:u16 data:rle",
     "objects": "world:id at:grid rev:u53 part:u16 parts:u16 objects:object[]",
+    "object": "world:id at:grid rev:u53 id:id value:object|null",
     "block": "world:id at:grid rev:u53 changes:delta[]",
     "forget": "world:id at:grid",
     "progress": "uid:id duration:u32",
@@ -60,7 +61,8 @@
   },
   "actions": {
     "build": "rev:u53 cell:cell block:u16 turn:u8",
-    "mine": "rev:u53 cell:cell block:u16",
+    "mine": "rev:u53 cell:cell block:u16 [target:id part:i8]",
+    "collect": "rev:u53 target:id",
     "cancel": "target:id",
     "use": "target:id",
     "select": "rev:u53 slot:u8",

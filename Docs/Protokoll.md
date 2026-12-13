@@ -85,3 +85,9 @@ Godot sendet bei Tastenwechsel und sonst ungefähr alle 50 ms. Auf Bestätigunge
 ### Bauen und Abbauen
 
 `build` und `mine` geben die getroffene Zelle, die erwartete Blockart und die Inventarrevision an. Der Server folgt dem Blickstrahl ab dem Auge bis maximal 5,8 Blöcke und bestimmt den Bauplatz aus der zuletzt durchquerten Zelle. Die Vierteldrehung `turn` folgt dem Blickwinkel. Erst nach gültigem Treffer starten `progress` und die Risse. `cancel` benennt den ursprünglichen Vorgang. Wegsehen, fehlende Eingaben oder Änderungen an der ausgewählten Hand stoppen den Abbau. Erst `result` bestätigt den Ausgang. Bei einer Handverletzung meldet `hurt` die verbleibende Sperrzeit in Millisekunden. Die Spielwelt sendet Änderungen in Revisionsreihenfolge und ersetzt fehlende Zwischenstände durch vollständige Chunks.
+
+### Objekte im Gelände
+
+Der Chunk am Wurzelpunkt besitzt das ganze Objekt einschließlich aller überstehenden Teile. Nach dem Grundstand meldet `object` eine einzelne neue Revision mit Kennung und Ersatzwert oder `null` für die Entfernung. Die Revisionsfolge ist mit Blockänderungen geteilt. Gespeicherte Löschungen unterdrücken auch beim nächsten Generieren das ursprüngliche Objekt.
+
+Bei einem Objekttreffer enthält `mine` die Ursprungskachel in `cell`, Block 0, die Kennung `target` und die Nummer `part`. −1 bezeichnet den stehenden Baum, −2 Totholz, −3 den Stumpf, −4 eine Beerenpflanze und −5 einen Bruchstein. Liegende Stämme tragen die Abschnittsnummern 0 bis 4. Für Bruchsteine prüft der Server die Aktion `collect` gegen den nächsten sichtbaren Treffer.

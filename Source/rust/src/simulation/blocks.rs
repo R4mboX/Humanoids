@@ -4,7 +4,7 @@ use crate::{
     storage::Stack,
     world::{
         Position, address,
-        target::{Hit, touches, trace},
+        target::{Hit, touches},
     },
 };
 
@@ -61,6 +61,8 @@ impl Player {
                 "build" | "mine" | "pickup" | "drop" | "eat" | "collect" | "harvest"
             ) {
             Err("Deine Hand schmerzt noch.")
+        } else if kind == "collect" {
+            self.collect_stone(t, a)
         } else if matches!(kind, "build" | "mine") {
             self.block_action(t, &uid, kind, a)
         } else {
@@ -75,7 +77,7 @@ impl Player {
         if !self.clock.keys.active {
             return None;
         }
-        let (hit, _) = trace(world, &self.body)?;
+        let hit = world.target(&self.body)?;
         self.known
             .contains_key(&address(hit.cell)?.0)
             .then_some(hit)
@@ -96,10 +98,14 @@ impl Player {
         }
         let cell: Cell =
             serde_json::from_value(a["cell"].clone()).map_err(|_| "Kein gültiges Ziel.")?;
-        let Some(hit) = self
-            .aimed(t.world)
-            .filter(|h| h.cell == cell && h.block == a["block"])
-        else {
+        let Some(hit) = self.aimed(t.world).filter(|h| {
+            h.cell == cell
+                && h.block == a["block"]
+                && match &h.object {
+                    Some(obj) => a["target"] == obj.id && a["part"] == obj.part,
+                    None => a.get("target").is_none(),
+                }
+        }) else {
             if let Some((at, _)) = address(cell)
                 && let Some(rev) = self.known.get_mut(&at)
             {
@@ -115,19 +121,30 @@ impl Player {
             if turn != self.body.turn() {
                 return Err("Ausrichtung hat sich geändert.");
             }
+            if hit.object.is_some() {
+                return Err("Der Platz ist belegt.");
+            }
+            if self.state.hand() == CATALOG.ids["beech_seed"] {
+                return self.plant(t, hit, 0);
+            }
             return self.place(t, hit);
         }
-        let duration = item(hit.block).ok_or("Unbekannter Block.")?.break_ms;
-        if duration == 0 || hit.cell[1] < 1 {
-            return Err("Grundgestein ist unzerstörbar.");
-        }
         let tool = self.state.hand();
-        if hit.block == CATALOG.ids["rock"] && tool != CATALOG.ids["pick"] {
-            if tool == 0 {
-                self.injure(t.now)
+        let duration = if let Some(obj) = &hit.object {
+            self.cutting_time(t, obj, tool)?
+        } else {
+            let duration = item(hit.block).ok_or("Unbekannter Block.")?.break_ms;
+            if duration == 0 || hit.cell[1] < 1 {
+                return Err("Grundgestein ist unzerstörbar.");
             }
-            return Err("Für Fels brauchst du eine Spitzhacke.");
-        }
+            if hit.block == CATALOG.ids["rock"] && tool != CATALOG.ids["pick"] {
+                if tool == 0 {
+                    self.injure(t.now)
+                }
+                return Err("Für Fels brauchst du eine Spitzhacke.");
+            }
+            duration
+        };
         self.mining = Some(Mine {
             uid: uid.into(),
             hit,
@@ -140,7 +157,7 @@ impl Player {
         Ok(())
     }
 
-    fn injure(&mut self, now: i64) {
+    pub(super) fn injure(&mut self, now: i64) {
         self.state.pain_until = now + CATALOG.timing.hand_lock_ms;
         self.peer
             .send(json!({"t":"hurt","remaining":CATALOG.timing.hand_lock_ms}));
@@ -184,7 +201,7 @@ impl Player {
         if m.slot != self.state.selected
             || m.tool != self.state.hand()
             || t.now - self.last_input > 750
-            || self.aimed(t.world) != Some(m.hit)
+            || self.aimed(t.world).as_ref() != Some(&m.hit)
         {
             self.cancel("");
             return;
@@ -193,6 +210,11 @@ impl Player {
             return;
         }
         let m = self.mining.take().unwrap();
+        if let Some(obj) = m.hit.object {
+            let outcome = self.cut(t, &obj);
+            self.result(m.uid, outcome);
+            return;
+        }
         let [x, y, z] = m.hit.cell;
         if t.world.occupied([x, y + 1, z]) || !t.world.change(m.hit.cell, 0, &mut t.changes) {
             self.result(m.uid, Err("Der Block ist belegt."));

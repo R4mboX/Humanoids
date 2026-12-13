@@ -1,11 +1,13 @@
 extends Node3D
 ## Versioned rebuilds. Only this node and the main thread touch rendering resources.
 
+const Grove = preload("res://world/grove.gd")
 const Job = preload("res://world/chunk_job.gd")
 const Movement = preload("res://world/movement.gd")
 const NEIGHBORS := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 var blocks := {}
 var cylinders := {}
+var parts := {}
 var _objects := {}
 var _visible := {}
 var _revisions := {}
@@ -45,7 +47,8 @@ func _mark(at: Vector2i) -> void:
 func put(at: Vector2i, data: PackedByteArray, objects: Array = []) -> void:
 	blocks[at] = data
 	_objects[at] = objects
-	cylinders[at] = Movement.obstacles(objects)
+	parts[at] = []
+	cylinders[at] = Movement.obstacles(objects, parts[at])
 	_mark(at)
 	for n in NEIGHBORS:
 		_mark(at + n)
@@ -54,7 +57,8 @@ func put(at: Vector2i, data: PackedByteArray, objects: Array = []) -> void:
 func objects(at: Vector2i, items: Array) -> void:
 	if blocks.has(at):
 		_objects[at] = items
-		cylinders[at] = Movement.obstacles(items)
+		parts[at] = []
+		cylinders[at] = Movement.obstacles(items, parts[at])
 		_mark(at)
 
 
@@ -75,6 +79,7 @@ func forget(at: Vector2i) -> void:
 	blocks.erase(at)
 	_objects.erase(at)
 	cylinders.erase(at)
+	parts.erase(at)
 	_revisions.erase(at)
 	_dirty.erase(at)
 	if _visible.has(at):
@@ -156,31 +161,10 @@ func _upload(job: Job) -> void:
 	node.position = Vector3(key.x * 16, 0, key.y * 16)
 	_visible[key] = node
 	add_child(node)
-	_vegetation(node, _objects[key])
+	Grove.new().batch(node,_objects[key],_cube)
 
-
-func _vegetation(parent: Node3D, trees: Array) -> void:
-	if trees.is_empty():
-		return
-	var instances := MultiMesh.new()
-	instances.transform_format = MultiMesh.TRANSFORM_3D
-	instances.use_colors = true
-	instances.mesh = _cube
-	instances.instance_count = 2 * trees.size()
-	var index := 0
-	for t in trees:
-		var pos := Vector3(t.x, t.y, t.z) - parent.position
-		var size := float(t.get("size", 1.0))
-		var tall: bool = t.kind == 0
-		var stem := Vector3(0.84, 5, 0.84) if tall else Vector3(0.66, 0.35, 0.62)
-		instances.set_instance_transform(index, Transform3D(Basis.from_scale(stem * size), pos + Vector3.UP * stem.y * size / 2))
-		instances.set_instance_color(index, Color("805333") if t.kind < 4 else Color("67883e"))
-		index += 1
-		if tall:
-			instances.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3(5, 5, 5) * size), pos + Vector3.UP * 6 * size))
-			instances.set_instance_color(index, Color("52973e"))
-			index += 1
-	instances.visible_instance_count = index
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = instances
-	parent.add_child(node)
+func change_object(at: Vector2i, id: String, replacement: Dictionary) -> void:
+	var list: Array = _objects[at].filter(func(t: Dictionary) -> bool: return t.id != id)
+	if not replacement.is_empty():
+		list.append(replacement)
+	objects(at,list)

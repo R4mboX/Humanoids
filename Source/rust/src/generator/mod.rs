@@ -204,10 +204,10 @@ impl Generator {
             self.fill_column(x, z, col, &mut blocks[local..]);
             if let Some(kind) = col.object {
                 let pos = [x as f64 + 0.5, f64::from(col.top) + 1., z as f64 + 0.5];
-                let forms = if kind == 6 { 3. } else { 5. };
+                let forms = if kind == 6 { 3. } else { 6. };
                 objects.push(json!({"id":format!("g{x}_{z}"),"kind":kind,"p":pos,
                     "state":{"form":(self.random(x,z,27)*forms) as u8,
-                    "angle":self.random(x,z,28)*std::f64::consts::TAU,"size":0.84+0.32*self.random(x,z,29)}}));
+                    "angle":self.random(x,z,28)*std::f64::consts::TAU,"size":if kind==0 {0.84+0.32*self.random(x,z,29)}else{1.}}}));
             }
         }
         Chunk::new(Arc::from(blocks), objects, 1)

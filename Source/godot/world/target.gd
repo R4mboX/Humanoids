@@ -70,6 +70,69 @@ func trace(origin: Vector3, direction: Vector3) -> Dictionary:
 	return {}
 
 
+func _nearest(o: Vector3, v: Vector3) -> Dictionary:
+	var result := trace(o,v)
+	var best: float = result.get("distance",Contract.catalog.shapes.player.reach)
+	var a := v.x*v.x+v.z*v.z+1e-12
+	var dy := v.y if v.y!=0 else 1e-12
+	var middle := Vector2i(floori(o.x/16),floori(o.z/16))
+	for i in range(-2,3):
+		for j in range(-2,3):
+			for bounds in game.terrain.parts.get(middle+Vector2i(i,j),[]):
+				var x: float = bounds[0]-o.x
+				var z: float = bounds[2]-o.z
+				if absf(x)>7 or absf(z)>7:
+					continue
+				var b := x*v.x+z*v.z
+				var disc: float = b*b-a*(x*x+z*z-bounds[3]*bounds[3])
+				if disc<0:
+					continue
+				var q := sqrt(disc)
+				var lo: float = (bounds[1]-o.y)/dy
+				var hi: float = (bounds[1]+bounds[4]-o.y)/dy
+				var d := maxf(0,maxf((b-q)/a,minf(lo,hi)))
+				if d>=best or d>minf((b+q)/a,maxf(lo,hi)):
+					continue
+				best = d
+				var tree: Dictionary = bounds[5]
+				var cell := Vector3i(Vector3(tree.x,tree.y,tree.z).floor())
+				result = {"cell":cell,"before":cell,"block":0,"target":tree.id,"part":bounds[6],
+						"bounds":bounds,"tree":tree,"distance":d}
+	return result
+
+
+func _mark_object(stage: int) -> void:
+	ghost.hide()
+	var bounds: Array = hit.bounds
+	var state := [hit.target,hit.part,bounds[0],bounds[1],bounds[2],bounds[4],stage]
+	if drawn == state:
+		return
+	drawn = state
+	var center := Vector3(bounds[0],bounds[1]+bounds[4]/2,bounds[2])
+	var extent := Vector3(bounds[3]*2,bounds[4],bounds[3]*2)
+	var rotation := Basis.IDENTITY
+	if hit.part>=0:
+		var tree: Dictionary = hit.tree
+		var slope: float = tree.get("slope",0)
+		var spec: Dictionary = Contract.catalog.shapes.log
+		var distance: float = (spec.offset+(hit.part+0.5)*spec.length)*tree.size
+		center = Vector3(tree.x+cos(tree.angle)*distance,tree.y+0.52*tree.size+slope*distance,tree.z+sin(tree.angle)*distance)
+		extent = Vector3(spec.length*sqrt(1+slope*slope),0.9,0.9)*tree.size
+		rotation = Basis(Vector3.UP,-tree.angle)*Basis(Vector3.BACK,atan(slope))
+	lines.clear_surfaces()
+	lines.surface_begin(Mesh.PRIMITIVE_LINES,paint)
+	lines.surface_set_color(Color("37243b") if not stage else Color("ffc569"))
+	for axis in 3:
+		for i in 4:
+			var a := -extent*0.5
+			a[(axis+1)%3] *= -1 if i&1 else 1
+			a[(axis+2)%3] *= -1 if i&2 else 1
+			lines.surface_add_vertex(center+rotation*a)
+			a[axis] += extent[axis]
+			lines.surface_add_vertex(center+rotation*a)
+	lines.surface_end()
+
+
 func _clear(c: Vector3i) -> bool:
 	if c.y <= 0 or c.y >= Contract.catalog.world.height-1 or game.block(c) not in [0,Contract.catalog.ids.water]:
 		return false
@@ -95,12 +158,18 @@ func _clear(c: Vector3i) -> bool:
 
 func update(show_aim: bool) -> void:
 	var o: Vector3 = game._eye(game.body.p)
-	var next := trace(o,-game.eyes.global_basis.z) if show_aim else {}
-	if not mining.is_empty() and (next.is_empty() or next.cell!=hit.cell or next.block!=hit.block):
+	var next := _nearest(o,-game.eyes.global_basis.z) if show_aim else {}
+	if not mining.is_empty() and (next.is_empty() or next.cell!=hit.cell or next.block!=hit.block or next.get("part")!=hit.get("part")):
 		cancel()
 	hit = next
 	visible = not hit.is_empty()
 	if not visible:
+		return
+	var stage := 0
+	if duration > 0:
+		stage = clampi(1 + floori((Time.get_ticks_msec()-start)*9.0/duration),1,9)
+	if hit.has("target"):
+		_mark_object(stage)
 		return
 	var before: Vector3i = hit.before
 	var id: int = game.bag.hand()
@@ -110,9 +179,6 @@ func update(show_aim: bool) -> void:
 		valid = _clear(before)
 		tint.albedo_color = Color("7affe94f") if valid else Color("ff513a70")
 		ghost.position = Vector3(before) + Vector3.ONE * 0.5
-	var stage := 0
-	if duration > 0:
-		stage = clampi(1 + floori((Time.get_ticks_msec()-start)*9.0/duration),1,9)
 	var state := [before,hit.cell,valid,ghost.visible,stage]
 	if drawn == state:
 		return
@@ -164,6 +230,11 @@ func interact(build: bool) -> void:
 	var c: Vector3i = hit.cell
 	var turn := posmod(floori(game.eyes.rotation.y/(PI/2)+0.5),4)
 	var args := {"cell":[c.x,c.y,c.z],"block":hit.block,"rev":game.bag.rev,"turn":turn}
+	if hit.has("target"):
+		if build:
+			return
+		args.target = hit.target
+		args.part = hit.part
 	if build:
 		game.bag.request("build",args)
 	else:
