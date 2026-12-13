@@ -117,15 +117,19 @@ const dial =
     ),
   ) +
   steps(4, (i) => rotate(90 * i, star(0, -54, 7.4, '#ffdb8d'))) +
-  hands(
-    '<path d="M0 4L-3.2 -20L0 -28L3.2 -20Z" fill="#ffe59a" stroke="#694c57" stroke-width=".7"/>',
-    line(0, 5, 0, -36, 2.1, '#fffbea') + star(0, -33, 4, '#fff9cd'),
-    circle(4, '#ffdc8c', '#43345e', 1) + circle(1.7, '#73496b'),
-  ) +
   '<rect x="-40" y="48" width="80" height="28" rx="14" fill="#1c203d" stroke="#ffdd99" stroke-width="1.4"/>' +
   label(0, 67.6, 16, '#fff1cd') +
   star(-40, 62, 4.7, '#ffdd9c') +
   star(40, 62, 4.7, '#ffdd9c') +
+  // Keep opaque, outlined hands above every weather transition and dial detail.
+  hands(
+    '<path d="M0 4L-3.2 -20L0 -28L3.2 -20Z" fill="#ffe59a" stroke="#241c40" stroke-width="1.6"/>',
+    line(0, 5, 0, -36, 4.6, '#241c40') +
+      star(0, -33, 5.6, '#241c40') +
+      line(0, 5, 0, -36, 2.2, '#fffbea') +
+      star(0, -33, 4, '#fff9cd'),
+    circle(4, '#ffdc8c', '#241c40', 1.5) + circle(1.7, '#73496b'),
+  ) +
   '</svg>'
 
 export function starClock(root: HTMLElement) {
