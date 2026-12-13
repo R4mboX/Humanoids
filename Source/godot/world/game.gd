@@ -1,6 +1,7 @@
 extends Node3D
 ## A session owns all rendering state and prediction counters for its current world.
 
+const Target = preload("res://world/target.gd")
 const Inventory = preload("res://ui/inventory.gd")
 const Drops = preload("res://world/drops.gd")
 const Weather = preload("res://world/weather.gd")
@@ -27,6 +28,7 @@ var fragments := {}
 var requested := {}
 var pending := {}
 var seq := 0
+var aim: Target
 var bag: Inventory
 var drops: Drops
 var action_id := 0
@@ -90,8 +92,11 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	action_id = 0
 	action_prefix = Crypto.new().generate_random_bytes(12).hex_encode()
 	if bag:
+		aim.queue_free()
 		bag.queue_free()
 		drops.queue_free()
+	aim = Target.new()
+	add_child(aim)
 	bag = Inventory.new()
 	bag.action.connect(func(kind: String,args: Dictionary): _action(kind,args,true))
 	$Hud.add_child(bag)
@@ -142,11 +147,16 @@ func _process(delta: float) -> void:
 		_controls(now)
 		body = prediction.draw(now)
 		eyes.position = _eye(prediction.camera(body, delta))
+		aim.update(focused and not bag.opened)
 		aimed_drop = drops.target(eyes.position,-eyes.global_basis.z,block)
 		if not aimed_drop.is_empty():
 			var stack: Dictionary = drops.records[aimed_drop].stack
 			notice("F    %s × %d aufheben" % [Contract.items[int(stack.id)].name, stack.n])
 			hint_until = Time.get_ticks_msec() + 120
+		var pain := aim.hurt_until-Time.get_ticks_msec()
+		if pain > 0:
+			notice("Hand verletzt   ·   Noch %d s" % ceili(pain/1000.0))
+			hint_until = aim.hurt_until
 		status.visible = not bag.opened and Time.get_ticks_msec() < hint_until
 		if not weather.region.is_empty():
 			weather.update(body.p, Time.get_ticks_msec(), delta)
@@ -225,11 +235,14 @@ func _message(m: Dictionary) -> void:
 				eyes.rotation = Vector3(body.pitch, body.yaw, 0)
 		"frame":
 			_frame(m)
+		"progress", "hurt":
+			aim.receive(m)
 		"result":
+			aim.receive(m)
 			if pending.get(m.uid,false):
 				bag.complete(m.reason)
 			pending.erase(m.uid)
-			if not m.ok:
+			if not m.ok and not m.reason.is_empty():
 				notice(m.reason)
 
 
@@ -372,28 +385,28 @@ func block(cell: Vector3i) -> int:
 	return terrain.blocks[at][(cell.x & 15) + 16 * (cell.z & 15) + 256 * cell.y]
 
 
-func _action(kind: String, args: Dictionary, inventory := false) -> void:
+func _action(kind: String, args: Dictionary, inventory := false) -> String:
 	action_id += 1
 	var uid := action_prefix + "-" + str(action_id)
 	pending[uid] = inventory
 	connection.send({"t":"action", "uid":uid, "kind":kind, "args":args})
+	return uid
 
 
 func interact(build: bool) -> void:
-	if not playing:
+	if not playing or bag.opened:
 		return
-	var origin := _eye(body.p)
-	var previous := Vector3i(origin.floor())
-	for step in range(1, 101):
-		var pos := origin - eyes.global_basis.z * (step * 0.05)
-		var cell := Vector3i(pos.floor())
-		if block(cell) < 0:
-			return
-		if block(cell) != 0:
-			var target := previous if build else cell
-			_action("build" if build else "mine",{"cell":[target.x,target.y,target.z], "turn":0})
-			return
-		previous = cell
+	# Keep orientation and the action in the same ordered input stream.
+	var sample := prediction.keys.duplicate()
+	if sample.is_empty():
+		_controls(Time.get_ticks_usec()/1000.0)
+		sample = prediction.keys.duplicate()
+	if sample.is_empty():
+		return
+	sample.yaw = eyes.rotation.y
+	sample.pitch = eyes.rotation.x
+	_motion(sample,Time.get_ticks_usec()/1000.0)
+	aim.interact(build)
 
 
 func _notification(what: int) -> void:
@@ -410,7 +423,11 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if playing and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		aim.cancel()
 	if playing and bag.handle(event):
+		if bag.opened:
+			aim.cancel()
 		get_viewport().set_input_as_handled()
 		return
 	if playing and event is InputEventKey and not event.echo:
@@ -419,6 +436,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		_controls(Time.get_ticks_usec() / 1000.0)
 	if event.is_action_pressed("ui_cancel"):
+		if playing:
+			aim.cancel()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and playing:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:

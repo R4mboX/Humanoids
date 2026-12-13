@@ -1,5 +1,7 @@
 //! Fixed time steps on a dedicated thread. No sockets, file handles or platform signals.
+mod blocks;
 mod items;
+use blocks::{Mine, Turn};
 mod save;
 mod terrain;
 mod weather;
@@ -100,88 +102,50 @@ struct Player {
     sent_rev: Option<u64>,
     replies: Vec<Value>,
     pickup_after: i64,
+    mining: Option<Mine>,
+    last_input: i64,
 }
 
 impl Player {
-    fn input(
-        &mut self,
-        world: &mut World,
-        drops: &mut Drops,
-        now: i64,
-        changes: &mut Vec<(Key, Value)>,
-    ) {
+    fn input(&mut self, t: &mut Turn) {
         for _ in 0..=WIRE.limits.input_window {
             let Ok(command) = self.peer.input.try_recv() else {
                 break;
             };
             match command {
-                Client::Ready { world: id } if id == world.id && terrain::entry_loaded(self) => {
+                Client::Ready { world: id } if id == t.world.id && terrain::entry_loaded(self) => {
+                    if !self.ready && self.state.pain_until > t.now {
+                        self.peer
+                            .send(json!({"t":"hurt","remaining":self.state.pain_until-t.now}));
+                    }
                     self.ready = true
                 }
                 Client::Ping { seq } => self.peer.send(json!({"t":"pong","seq":seq})),
                 Client::View { radius } => self.radius = radius,
-                Client::Sync { world: id, at } if id == world.id => {
+                Client::Sync { world: id, at } if id == t.world.id => {
                     if let Some(rev) = self.known.get_mut(&at) {
                         *rev = 0;
                     }
                 }
                 Client::Input(i) if self.ready => {
                     self.clock.record(i);
+                    self.last_input = t.now;
                     self.body.yaw = self.clock.keys.yaw;
                     self.body.pitch = self.clock.keys.pitch;
+                    if self
+                        .mining
+                        .as_ref()
+                        .is_some_and(|m| i.reset || self.aimed(t.world) != Some(m.hit))
+                    {
+                        self.cancel("");
+                    }
                 }
                 Client::Action { uid, kind, args } if self.ready => {
-                    if let Some((_, reply)) = self.state.results.iter().find(|(k, _)| *k == uid) {
-                        self.replies.push(reply.clone());
-                        continue;
-                    }
-                    let action = match kind.as_str() {
-                        "build" | "mine" => {
-                            if let Some(delta) = self.change(world, &kind, args) {
-                                changes.push(delta);
-                                Ok(())
-                            } else {
-                                Err("Block nicht erreichbar.")
-                            }
-                        }
-                        _ => self.inventory_action(world, drops, &kind, &args, now),
-                    };
-                    let reply = json!({"t":"result","uid":uid,"ok":action.is_ok(),"reason":action.err().unwrap_or("")});
-                    self.replies.push(reply.clone());
-                    self.state.results.push_back((uid, reply));
-                    if self.state.results.len() > 64 {
-                        self.state.results.pop_front();
-                    }
+                    self.action(t, uid, &kind, &args)
                 }
                 _ => {}
             }
         }
-    }
-
-    fn change(&self, world: &mut World, kind: &str, args: Value) -> Option<(Key, Value)> {
-        let cell: Cell = serde_json::from_value(args.get("cell")?.clone()).ok()?;
-        let [x, y, z] = cell.map(|v| f64::from(v) + 0.5);
-        let [px, py, pz] = self.body.p;
-        if (x - px).hypot(z - pz).hypot(y - py - 1.6) > 5.0 {
-            return None;
-        }
-        let old = world.get(cell)?;
-        let block = match kind {
-            "build"
-                if old == 0
-                    && world.get([cell[0], cell[1] - 1, cell[2]])? != 0
-                    && ((x - px).abs() > 0.8 || (z - pz).abs() > 0.8) =>
-            {
-                CATALOG.ids["clay"]
-            }
-            "mine" if old == CATALOG.ids["clay"] => 0,
-            _ => return None,
-        };
-        let (at, index, rev) = world.edit(cell, block)?;
-        Some((
-            at,
-            json!({"t":"block","world":world.id,"at":at,"rev":rev,"changes":[{"index":index,"block":block}]}),
-        ))
     }
 }
 
@@ -220,7 +184,14 @@ impl Game {
         let mut state = identity.state.unwrap_or_else(|| {
             let mut spawn = world.spawn;
             spawn[0] += f64::from(identity.offset);
-            PlayerState::fresh(spawn)
+            let mut initial = PlayerState::fresh(spawn);
+            if world.stream.is_none() {
+                initial.slots[0] = Some(crate::storage::Stack {
+                    id: CATALOG.ids["clay"],
+                    n: 1,
+                });
+            }
+            initial
         });
         if let Some((_, recent)) = self.recent.remove(&id) {
             state = recent;
@@ -261,6 +232,8 @@ impl Game {
                 sent_rev: None,
                 replies: Vec::new(),
                 pickup_after: 0,
+                mining: None,
+                last_input: 0,
             },
         );
     }
@@ -287,28 +260,47 @@ impl Game {
             return;
         };
         let now = now_ms();
-        world.step_drops(&mut self.drops, now);
-        let mut changes = Vec::new();
+        let mut t = Turn {
+            world,
+            now,
+            drops: &mut self.drops,
+            changes: Vec::new(),
+            positions: self
+                .players
+                .values()
+                .filter(|p| p.state.death.is_empty())
+                .map(|p| p.body.p)
+                .collect(),
+        };
         for player in self.players.values_mut() {
-            player.input(world, &mut self.drops, now, &mut changes);
-            if player.ready {
-                if self.tick.is_multiple_of(5) {
-                    player.nearby(world, &mut self.drops, now)
-                }
-                player.landing =
-                    player
-                        .clock
-                        .step(&mut player.body, world, CATALOG.timing.step_ms as f64);
-                if self.tick.is_multiple_of(CATALOG.motion.air_steps) {
-                    let delta = if player.body.underwater(world) {
-                        -CATALOG.motion.air_cost
-                    } else {
-                        CATALOG.motion.air_recovery
-                    };
-                    player.state.air = (player.state.air + delta).clamp(0., 100.);
-                }
+            player.input(&mut t)
+        }
+        for player in self.players.values_mut().filter(|p| p.ready) {
+            player.landing =
+                player
+                    .clock
+                    .step(&mut player.body, t.world, CATALOG.timing.step_ms as f64);
+            if self.tick.is_multiple_of(CATALOG.motion.air_steps) {
+                let delta = if player.body.underwater(t.world) {
+                    -CATALOG.motion.air_cost
+                } else {
+                    CATALOG.motion.air_recovery
+                };
+                player.state.air = (player.state.air + delta).clamp(0., 100.);
+            }
+            player.finish_mine(&mut t);
+        }
+        if self.tick.is_multiple_of(4) {
+            t.world.water(&mut t.changes)
+        }
+        t.world.save_flow();
+        t.world.step_drops(t.drops, now);
+        if self.tick.is_multiple_of(5) {
+            for p in self.players.values_mut().filter(|p| p.ready) {
+                p.nearby(t.world, t.drops, now)
             }
         }
+        let changes = t.changes;
         for (at, change) in changes {
             for player in self.players.values_mut() {
                 player.delta(at, &change, stats);

@@ -1,5 +1,7 @@
 //! Coordinate conventions shared by the live simulation and the development world.
+pub mod flow;
 pub mod stream;
+pub mod target;
 use crate::CATALOG;
 use serde_json::Value;
 use std::{collections::BTreeMap, sync::Arc};
@@ -20,6 +22,7 @@ pub struct World {
     pub id: String,
     pub chunks: BTreeMap<Key, Chunk>,
     pub spawn: Position,
+    pub flow: flow::Flow,
     pub stream: Option<stream::Stream>,
 }
 

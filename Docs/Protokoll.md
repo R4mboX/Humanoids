@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Der in Betrieb befindliche 0.3-Client und sein Node-Server verwenden Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein. 0.4.13 verwendet Protokoll 9 für die Bewegungsbestätigung. Geändert haben sich Beitritt, Nachrichtengruppen und die Zuordnung der Welt zu genau einer Verbindung. Der Server bleibt für Regeln, Zeit, Kollision, Gegenstände und Speicherstand verantwortlich.
+Der in Betrieb befindliche 0.3-Client und sein Node-Server verwenden Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein. 0.4.13 führte Protokoll 9 für die Bewegungsbestätigung ein. Seit 0.4.17 gilt Protokoll 10 mit serverseitigen Treffern. Geändert haben sich Beitritt, Nachrichtengruppen und die Zuordnung der Welt zu genau einer Verbindung. Der Server bleibt für Regeln, Zeit, Kollision, Gegenstände und Speicherstand verantwortlich.
 
 Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [protocol.json](../Source/contracts/protocol.json). Godot liest im Editor die Originale und bekommt für jeden Export Kopien. Rust bindet dieselben Dateien beim Kompilieren ein. Der [Verwaltungskatalog](../Source/panel/catalog.py) liest die installierte Fassung. Die TypeScript-Definitionen sind der Vergleichsstand für den bisherigen Dienst.
 
@@ -11,7 +11,7 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.4.13","protocols":[9],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.4.17","protocols":[10],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
@@ -28,7 +28,7 @@ Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorze
 | Client → Server | input | Aufsteigende Sequenznummer und vergangene Dauer des vorherigen Tastenzustands. Achsen −1, 0 oder 1, horizontaler Blickwinkel und Neigung in Radiant. |
 | Server → Client | frame | Tick, letzte verarbeitete Eingabe und vollständige aktuelle Bewegungsstände einschließlich eigener Figur |
 | Client → Server | action, chat | Einmalige Vorgangskennung je Verbindung. Für action bestimmen kind und args den gewünschten Vorgang. |
-| Server → Client | result, inventory, station, vitals, chat | Ergebnis je Vorgang, Revisionsstand der Plätze und Aufträge, Überlebenswerte, Nachrichten |
+| Server → Client | result, progress, hurt, inventory, station, vitals, chat | Ergebnis je Vorgang, Revisionsstand der Plätze und Aufträge, Überlebenswerte, Nachrichten |
 | Server → Client | chunk, block, objects, forget | Grundstand, Blockänderungen, Objektgruppen und Freigabe. Bei Lücke im Revisionsverlauf mit sync neu anfordern. |
 | Beide | map, ping, pong | Kartenausschnitt anfordern und Kacheln empfangen, Laufzeit messen |
 | Server → Client | weather | Serverzeit und räumliche Wetterwerte zum Interpolieren |
@@ -81,3 +81,7 @@ Godot sendet bei Tastenwechsel und sonst ungefähr alle 50 ms. Auf Bestätigunge
 `inventory` enthält den vollständigen Stand des eigenen Rucksacks. `selected` von 0 bis 8 bezeichnet einen der ersten neun Plätze. Der Wert 9 steht für freie Hände und ist als Auswahl unabhängig vom zehnten Lagerplatz. Die Aktionen `select`, `move`, `shift`, `drop` und `pickup` führen die zuletzt empfangene Revision mit. Änderungen an mehreren Plätzen und an Weltstapeln werden in einer Transaktion gespeichert. Erst danach erhält der Absender das neue Inventar und die Bestätigung. Der Server merkt sich die letzten 64 Antworten je Figur. Auch nach Ablauf dieses Fensters verhindert die Revisionsprüfung das erneute Ausführen einer älteren Inventaränderung.
 
 `frame.drops` zeigt bis zu 128 nahe Gegenstände in bekannten Chunks. Landung, 350 ms Wartezeit, Sicht und Reichweite prüft die Simulation. Stapel bleiben maximal zehn Minuten ab Entstehung erhalten. Das Ablaufdatum gilt auch bei gestopptem Server.
+
+### Bauen und Abbauen
+
+`build` und `mine` geben die getroffene Zelle, die erwartete Blockart und die Inventarrevision an. Der Server folgt dem Blickstrahl ab dem Auge bis maximal 5,8 Blöcke und bestimmt den Bauplatz aus der zuletzt durchquerten Zelle. Die Vierteldrehung `turn` folgt dem Blickwinkel. Erst nach gültigem Treffer starten `progress` und die Risse. `cancel` benennt den ursprünglichen Vorgang. Wegsehen, fehlende Eingaben oder Änderungen an der ausgewählten Hand stoppen den Abbau. Erst `result` bestätigt den Ausgang. Bei einer Handverletzung meldet `hurt` die verbleibende Sperrzeit in Millisekunden. Die Spielwelt sendet Änderungen in Revisionsreihenfolge und ersetzt fehlende Zwischenstände durch vollständige Chunks.

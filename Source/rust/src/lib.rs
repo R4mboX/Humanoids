@@ -46,6 +46,7 @@ pub struct Timing {
     pub snapshot_ms: u64,
     pub max_backlog_ms: u64,
     pub save_ticks: u64,
+    pub hand_lock_ms: i64,
     pub drop_ms: i64,
     pub forecast_ms: u64,
     pub tree_ms: [u64; 2],

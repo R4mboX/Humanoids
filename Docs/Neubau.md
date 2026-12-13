@@ -244,7 +244,7 @@ Die Linux-Signale verarbeitet ausschließlich `service.rs`. SIGUSR1 aktiviert di
 
 ## Gemeinsame Referenzpartie ab 0.4.7
 
-Die Beispielwelt enthält 21 Chunks der vorhandenen Messroute um die Einstiegskamera. Eine Figur kann über freie, gleich hohe Blöcke gehen, mit der rechten Maustaste Lehm auf den Boden setzen und ihn mit der linken wieder entfernen. Der erste Klick fängt die Maus ein. Der Prototyp hat noch keine vertikale Bewegung, reguläre Gegenstandskosten oder dauerhafte Spielstände. Die Testkonten existieren ausschließlich in der lokalen Ablage. Das reguläre Serverprogramm ohne das Feature `reference` lehnt den Testmodus ab.
+Die Beispielwelt enthält 21 Chunks der vorhandenen Messroute um die Einstiegskamera. Eine Figur kann über freie, gleich hohe Blöcke gehen, mit der rechten Maustaste Lehm auf den Boden setzen und ihn mit der linken wieder entfernen. Der erste Klick fängt die Maus ein. In 0.4.7 hatte der Prototyp noch keine vertikale Bewegung, reguläre Gegenstandskosten oder dauerhafte Spielstände. Seit 0.4.17 erhält jede Testfigur einen Lehmblock und verbraucht ihn beim Bau. In der regulären neuen Welt startet die Figur mit leeren Taschen. Die Testkonten existieren ausschließlich in der lokalen Ablage. Das reguläre Serverprogramm ohne das Feature `reference` lehnt den Testmodus ab.
 
 Mit fertiger Referenzlandschaft, Godot-Vorlagen und Rust im Projektstamm ausführen. Die folgenden Befehle verwenden dieselben Verzeichnisse wie oben. Bei laufendem Testserver die Testkonten nicht neu erzeugen.
 
@@ -273,7 +273,7 @@ node Source/next/party.mjs
 
 Ohne `--exercise` lassen sich die Desktop-Figuren manuell steuern. Die Übung erwartet einen frischen Server. Sie bewegt jede Figur über denselben Eingabeweg, zielt von ihrer bestätigten Position auf den Boden und fordert je einen Block an. Linux trennt die Verbindung und tritt nach 3,5 Sekunden wieder bei. Die Bilder unter `Temp/v04/party/` entstehen, sobald wieder drei Figuren anwesend sind und alle drei bestätigten Lehmblöcke gerendert wurden. Die Desktop-Pakete anschließend schließen.
 
-### Ergebnis der gemeinsamen Partie
+### Ergebnis der gemeinsamen Partie in 0.4.7
 
 Am 13. Dezember 2026 liefen alle drei Release-Exporte gleichzeitig auf dem Linux-Host mit Softwaregrafik. Die Zeiten beginnen beim Öffnen der WSS-Verbindung im Spiel und enden mit dem ersten Bewegungsstand. Die Bytezahl summiert empfangene JSON-Pakete bis dahin. Der Start der Anwendung, die Wine-Initialisierung und der Download der Web-Engine sind darin nicht enthalten.
 
@@ -390,3 +390,11 @@ Bei gestopptem Testserver ändert `offset MINUTEN` die Tageszeit und `climate MO
 ## Rucksack ab 0.4.16
 
 E öffnet und schließt die 45 Plätze. 1 bis 9 wählen die Schnellleiste, 0 die freien Hände. Die Auswahl ist auch per Mausrad möglich. Ein Klick oder Ziehen nimmt einen Stapel auf, ein Rechtsklick die aufgerundete Hälfte. Am Ziel legt die rechte Maustaste ein Stück ab. Umschalt-Klick überträgt zwischen Tasche und Schnellleiste. Q legt ein Stück ab, Umschalt-Q den ganzen Stapel. F hebt einen anvisierten Gegenstand auf. Im Umkreis von 1,9 Blöcken erfolgt die Aufnahme automatisch, sofern die gesamte Menge Platz hat.
+
+## Blockflächen und Wasser ab 0.4.17
+
+Die Vorschau markiert einen freien Bauplatz türkis und einen belegten Platz rot. Mit der rechten Maustaste wird der ausgewählte Block gesetzt, mit gehaltener linker Maustaste abgebaut. Gras unter einem gesetzten Block wird Erde. Fels braucht eine Spitzhacke. Wie im bisherigen Spiel führt der Treffer mit bloßer Hand zu fünf Sekunden Schmerz und einer Handlungssperre. Die Frist übersteht auch eine Neuanmeldung.
+
+Die Wasserwarteschlange fasst 2048 verschiedene Positionen. Alle vier Simulationsschritte werden bis zu 24 Positionen verarbeitet. Quellen speisen die vier seitlichen Nachbarn und die Zelle darunter bis zur Fließtiefe vier. Fehlen an einer Grenze Daten, wartet die Position auf den Nachbarchunk. Offene Arbeit, Fließtiefen und Blockänderungen werden gemeinsam gesichert.
+
+Im gemeinsamen Lauf mit 0.4.17 erreichten Browser, Linux und Windows über Wine in der Referenzwelt Revision 7. Zu den drei Lehmblöcken kamen drei Änderungen von Gras zu Erde. Nach der erneuten Anmeldung bestätigten alle drei die Mauer und die gleiche Z-Position 46,035 wie vor der Trennung. Bei der normalen Welt speichert die Weltdatenbank den Standort. Die kurzlebige Referenzwelt hält ihn beim Gerätewechsel im Speicher.

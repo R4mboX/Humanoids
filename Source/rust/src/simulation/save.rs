@@ -68,6 +68,7 @@ impl Game {
             }
             // A new HTTP handshake may have read the preceding committed state
             // just before this disconnect. Bridge that overlap for a short time.
+            player.snapshot();
             self.recent.insert(id, (self.tick, player.state));
         }
         self.recent.retain(|_, (tick, _)| self.tick - *tick < 400);

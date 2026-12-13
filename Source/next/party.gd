@@ -88,7 +88,7 @@ func _wall() -> bool:
 	if terrain.busy() or not pending.is_empty():
 		return false
 	for x in range(34, 37):
-		if block(Vector3i(x, 46, 43)) != Contract.catalog.ids.clay:
+		if block(Vector3i(x, 46, 43)) != Contract.catalog.ids.clay or block(Vector3i(x, 45, 43)) != Contract.catalog.ids.soil:
 			return false
 	return true
 

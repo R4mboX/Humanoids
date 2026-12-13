@@ -19,7 +19,7 @@ try {
   page.on('console', (m) => {
     const line = m.text().slice(0, 250)
     console.log(Math.round(performance.now() - start), line)
-    if (line.includes('R4_REJOIN web 3 4')) done.resolve()
+    if (line.includes('R4_REJOIN web 3 7')) done.resolve()
     if (/SCRIPT ERROR|R4_DISCONNECT/.test(line)) done.reject(Error(line))
   })
   await page.goto(origin + '/?exercise')

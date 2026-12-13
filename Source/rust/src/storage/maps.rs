@@ -95,6 +95,8 @@ pub struct PlayerState {
     pub food: u8,
     pub death: String,
     #[serde(default)]
+    pub pain_until: i64,
+    #[serde(default)]
     pub selected: u8,
     #[serde(default)]
     pub inv_rev: u64,
@@ -116,6 +118,7 @@ impl PlayerState {
             air: 100.,
             food: 100,
             death: String::new(),
+            pain_until: 0,
             selected: 0,
             inv_rev: 1,
             results: Default::default(),
@@ -292,6 +295,7 @@ impl WorldDb {
             id: self.info.id.clone(),
             spawn: self.info.spawn,
             chunks: Default::default(),
+            flow: self.load_flow()?,
             stream: Some(crate::world::stream::Stream::new(self)?),
         })
     }

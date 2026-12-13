@@ -1,13 +1,18 @@
 //! Changes to one world travel to a single SQLite writer in submission order.
 //! Serialization and the transaction run exclusively on that worker.
 use super::{PlayerState, WorldDb};
-use crate::{items::Loose, world::Key};
+use crate::{
+    items::Loose,
+    world::{Cell, Key},
+};
 use anyhow::{Result, ensure};
 use rusqlite::params;
 use std::collections::BTreeMap;
 
 #[derive(Default)]
 pub struct Changes {
+    pub depth: BTreeMap<Cell, u8>,
+    pub flow: Option<std::collections::VecDeque<Cell>>,
     pub drops: BTreeMap<String, Option<Loose>>,
     pub players: BTreeMap<String, PlayerState>,
     pub blocks: BTreeMap<(Key, usize), u16>,
@@ -16,7 +21,9 @@ pub struct Changes {
 
 impl Changes {
     pub fn is_empty(&self) -> bool {
-        self.drops.is_empty()
+        self.depth.is_empty()
+            && self.flow.is_none()
+            && self.drops.is_empty()
             && self.players.is_empty()
             && self.blocks.is_empty()
             && self.revisions.is_empty()
@@ -26,6 +33,25 @@ impl Changes {
             return Ok(());
         }
         let tx = world.db.transaction()?;
+        if let Some(queue) = &self.flow {
+            tx.execute(
+                "INSERT OR REPLACE INTO flowqueue VALUES(1,?)",
+                [serde_json::to_string(queue)?],
+            )?;
+        }
+        for (&[x, y, z], &depth) in &self.depth {
+            if depth == 0 {
+                tx.execute(
+                    "DELETE FROM flood WHERE x=? AND y=? AND z=?",
+                    params![x, y, z],
+                )?;
+            } else {
+                tx.execute(
+                    "INSERT OR REPLACE INTO flood VALUES(?,?,?,?)",
+                    params![x, y, z, depth],
+                )?;
+            }
+        }
         for (id, item) in &self.drops {
             if let Some(item) = item {
                 tx.execute(
@@ -75,5 +101,28 @@ impl WorldDb {
             drops.insert(row.get(0)?, item);
         }
         Ok(drops)
+    }
+}
+
+impl WorldDb {
+    pub fn load_flow(&self) -> Result<crate::world::flow::Flow> {
+        self.db.execute_batch("CREATE TABLE IF NOT EXISTS flood(
+            x INTEGER NOT NULL,y INTEGER NOT NULL,z INTEGER NOT NULL,depth INTEGER NOT NULL CHECK(depth BETWEEN 1 AND 4),
+            PRIMARY KEY(x,y,z)) STRICT, WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS flowqueue(row INTEGER PRIMARY KEY CHECK(row=1),data TEXT NOT NULL CHECK(json_valid(data))) STRICT;")?;
+        let mut f = crate::world::flow::Flow::default();
+        let mut query = self.db.prepare("SELECT x,y,z,depth FROM flood")?;
+        let mut rows = query.query([])?;
+        while let Some(row) = rows.next()? {
+            f.depth
+                .insert([row.get(0)?, row.get(1)?, row.get(2)?], row.get(3)?);
+        }
+        let mut q = self.db.prepare("SELECT data FROM flowqueue")?;
+        if let Some(row) = q.query([])?.next()? {
+            for c in serde_json::from_str::<Vec<Cell>>(&row.get::<_, String>(0)?)? {
+                f.enqueue(c)
+            }
+        }
+        Ok(f)
     }
 }

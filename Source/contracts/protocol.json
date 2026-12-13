@@ -1,6 +1,6 @@
 {
-  "protocol": 9,
-  "minimum_client": "0.4.13",
+  "protocol": 10,
+  "minimum_client": "0.4.17",
   "catalog": 1,
   "limits": {
     "client_bytes": 8192,
@@ -48,6 +48,8 @@
     "objects": "world:id at:grid rev:u53 part:u16 parts:u16 objects:object[]",
     "block": "world:id at:grid rev:u53 changes:delta[]",
     "forget": "world:id at:grid",
+    "progress": "uid:id duration:u32",
+    "hurt": "remaining:u32",
     "result": "uid:id ok:bool reason:string",
     "inventory": "rev:u53 selected:u8 slots:stack[] gear:stack[] jobs:job[]",
     "station": "id:id rev:u53 jobs:job[] output:stack[]",
@@ -57,8 +59,8 @@
     "pong": "seq:u53"
   },
   "actions": {
-    "build": "cell:cell turn:u8",
-    "mine": "cell:cell",
+    "build": "rev:u53 cell:cell block:u16 turn:u8",
+    "mine": "rev:u53 cell:cell block:u16",
     "cancel": "target:id",
     "use": "target:id",
     "select": "rev:u53 slot:u8",
