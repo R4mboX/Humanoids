@@ -11,6 +11,10 @@ run/main_scene="res://main.tscn"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.055, 0.102, 0.129, 1)
 
+[autoload]
+
+Contract="*res://net/contract.gd"
+
 [display]
 
 window/size/viewport_width=1280

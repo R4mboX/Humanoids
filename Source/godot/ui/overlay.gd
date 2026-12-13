@@ -16,7 +16,7 @@ func _label(text: String, size: int) -> Label:
 
 
 func _ready() -> void:
-	var version := _label("R4Craft   /   " + ProjectSettings.get_setting("application/config/version"), 18)
+	var version := _label("R4Craft   /   " + Contract.version, 18)
 	version.position = Vector2(26, 20)
 	var cursor := _label("+", 24)
 	cursor.set_anchors_and_offsets_preset(Control.PRESET_CENTER)

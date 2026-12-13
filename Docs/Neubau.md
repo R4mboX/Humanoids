@@ -92,7 +92,7 @@ python3 Source/next/godot_tools.py
 HOME="$PWD/Temp/v04/home" GODOT="$PWD/Temp/v04/tools/godot" python3 Source/next/export.py
 ~~~
 
-`export.py` akzeptiert auch einzelne Ziele wie `Web`, `Linux` und `Windows`. Es kopiert das Projekt in ein temporäres Verzeichnis, setzt dort die Spielversion aus `Source/VERSION`, importiert die Ressourcen und baut mit `--headless --export-release`. Bei der Arbeit im Editor steht anstelle einer freigegebenen Versionsnummer „Entwicklung“. Die drei Profile schließen nur die Startszene und ihre benötigten Ressourcen ein. Ausgabepfade unter `Temp/v04/build/` enthalten pro Ziel das vollständige Paket.
+`export.py` akzeptiert auch einzelne Ziele wie `Web`, `Linux` und `Windows`. Es kopiert das Projekt in ein temporäres Verzeichnis, setzt dort die Spielversion aus `Source/VERSION`, importiert die Ressourcen und baut mit `--headless --export-release`. Im Editor liest das Projekt die Versionsdatei direkt. Die drei Profile schließen nur die Startszene und ihre benötigten Ressourcen ein. Ausgabepfade unter `Temp/v04/build/` enthalten pro Ziel das vollständige Paket.
 
 | Ziel | Einstieg | Darstellung |
 | --- | --- | --- |
@@ -123,3 +123,15 @@ xvfb-run -a -s '-screen 0 1280x720x24' wine build/windows/R4Craft.exe --audio-dr
 ~~~
 
 Unter Wine 10 kann Godot beim Erstellen der Windows-Dispatcherwarteschlange den Fehler `0x80004001` melden. Beim ersten Durchlauf erschienen trotzdem Szene, deutsche Beschriftung und Version. Die Bilder und das Startprotokoll gehören zur Beurteilung.
+
+## Gemeinsame Definitionen ab 0.4.3
+
+Die [Beschreibung von Protokoll 7](Protokoll.md) führt Beitritt, Datentypen und Zuständigkeiten auf. Der Rust-Kern in `Source/rust/` verwendet Rust 1.100.1, Edition 2024 und eine feste Cargo.lock. Mit einem Linux-C-Linker und Rustup im Projektstamm bauen.
+
+~~~bash
+export CARGO_TARGET_DIR="$PWD/Temp/v04/target"
+cd Source/rust
+cargo build --locked
+~~~
+
+`Source/contracts/` enthält die neuen, sprachunabhängigen Daten. Beim Umstieg stimmen alle 27 Gegenstände und zehn Rezepte einschließlich Zeitumrechnung mit 0.3.29 überein. Außerhalb der zehn Blöcke bleiben die Nummern 8–16 und 19–79 reserviert. Die Nummern 80–96 gehören den vorhandenen Ressourcen, Werkzeugen, Stationen und Ausrüstungsteilen.

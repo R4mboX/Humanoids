@@ -14,3 +14,5 @@
 /Source/godot/.editorconfig.local
 /Source/godot/export_credentials.cfg
 /Source/godot/*.tmp
+/Source/rust/target/
+__pycache__/

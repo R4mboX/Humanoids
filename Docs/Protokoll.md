@@ -1,0 +1,45 @@
+# R4Craft im Netzwerk
+
+## Gültigkeit
+
+Der in Betrieb befindliche 0.3-Client und sein Node-Server verwenden Protokoll 6. Für Godot und Rust beginnt mit 0.4.3 Protokoll 7. Geändert haben sich Beitritt, Nachrichtengruppen und die Zuordnung der Welt zu genau einer Verbindung. Der Server bleibt für Regeln, Zeit, Kollision, Gegenstände und Speicherstand verantwortlich.
+
+Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [protocol.json](../Source/contracts/protocol.json). Godot liest im Editor die Originale und bekommt für jeden Export Kopien. Rust bindet dieselben Dateien beim Kompilieren ein. Der [Verwaltungskatalog](../Source/panel/catalog.py) liest die installierte Fassung. Die TypeScript-Definitionen sind der Vergleichsstand für den bisherigen Dienst.
+
+## Beitritt
+
+Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
+
+~~~json
+{"t":"join","version":"0.4.3","protocols":[7],"catalog":1,"platform":"web"}
+~~~
+
+Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
+
+`reject` enthält den Grund sowie den benötigten Stand und beendet den Beitritt. Im Browser wird zum Neuladen und auf dem Desktop zum Launcher geführt. Nach `welcome` kennt der Client Welt, Figur, Tick und Einstieg. `ready` bestätigt die geladene Umgebung. Bei Verbindungswechsel verwirft der Client die bisherige Weltansicht, offene Eingaben und ausstehende Nachrichten. Ein alter Job darf nicht in eine neue Verbindung schreiben.
+
+## Nachrichtengruppen
+
+`t` ist der Nachrichtentyp. In protocol.json bezeichnet jedes Paar `feld:typ` ein erforderliches Feld. Typnamen stehen in `types`, Mengen folgen als Arrays. `object` bezeichnet bei Weltobjekten die Beschreibung aus `types`. Das Feld `state` und die Argumente einer Aktion sind JSON-Objekte, die der fachliche Empfänger auswertet. Nicht bekannte Typen werden nicht als Spielaktionen behandelt. Mit einer neuen Funktion wird der passende Empfänger angeschlossen.
+
+| Richtung | Nachrichten | Bedeutung |
+| --- | --- | --- |
+| Client → Server | join, ready, view, sync | Kompatibilität, geladene Welt, Sichtweite und neue Grunddaten anfordern |
+| Client → Server | input | Aufsteigende Sequenznummer und vergangene Dauer des vorherigen Tastenzustands. Achsen −1, 0 oder 1, horizontaler Blickwinkel und Neigung in Radiant. |
+| Server → Client | frame | Tick, letzte verarbeitete Eingabe und vollständige aktuelle Bewegungsstände einschließlich eigener Figur |
+| Client → Server | action, chat | Einmalige Vorgangskennung je Verbindung. Für action bestimmen kind und args den gewünschten Vorgang. |
+| Server → Client | result, inventory, station, vitals, chat | Ergebnis je Vorgang, Revisionsstand der Plätze und Aufträge, Überlebenswerte, Nachrichten |
+| Server → Client | chunk, block, objects, forget | Grundstand, Blockänderungen, Objektgruppen und Freigabe. Bei Lücke im Revisionsverlauf mit sync neu anfordern. |
+| Beide | map, ping, pong | Kartenausschnitt anfordern und Kacheln empfangen, Laufzeit messen |
+| Server → Client | weather | Serverzeit und räumliche Wetterwerte zum Interpolieren |
+
+Nur der noch ungesendete vollständige `frame` darf durch einen neueren ersetzt werden. Die größte bestätigte Eingabesequenz bleibt erhalten. Alle übrigen Nachrichten werden geordnet übertragen. Bei erneuter Vorgangskennung wird dasselbe Ergebnis zurückgegeben, ohne die Wirkung zu wiederholen. Bislang gibt es nur WebSocket. Eine mögliche spätere UDP-Übertragung kann veraltete Bewegungsstände anhand von Tick und Sequenz erkennen. Inventar und Aktionen behalten den geordneten Kanal.
+
+## Zahlen, Einheiten und Gelände
+
+- JSON-Ganzzahlen werden ohne Nachkommastellen gesendet. u8, u16 und u32 sind vorzeichenlos mit 8, 16 und 32 Bit. i8 und i32 sind vorzeichenbehaftet. u53 liegt zwischen 0 und 9 007 199 254 740 991. Größere und dauerhafte Kennungen sind Strings bis 64 Byte. f64 muss endlich sein. Vor einer Ganzzahlkonvertierung Bereich und Ganzzahligkeit prüfen.
+- Zeitstempel sind Unix-Millisekunden, Dauern in Millisekunden. Spielphysik rechnet in Sekunden und Blöcken. Ein Schritt entspricht 50 ms, ein regulärer Bewegungsstand 100 ms. Die Spieluhr verwendet Europe/Berlin. Ein Eingabepaket enthält höchstens 200 ms, das Fenster umfasst 64 Eingaben.
+- JSON-Nachrichten umfassen höchstens 8 KiB vom Client und 256 KiB vom Server, jeweils vor Kompression. Größere Kartenausschnitte auf mehrere Antworten aufteilen. Chattexte haben höchstens 240 Zeichen. Positionen liegen horizontal im Bereich ±10 Millionen Blöcke.
+- Y zeigt nach oben, bei Winkel null blickt die Kamera nach −Z. Ein Block beginnt am ganzzahligen Minimum. Koordinaten und Chunkzuordnung immer abrunden, auch bei negativen Werten. Die Spielerposition ist der Fußpunkt. Die Werkbankrichtungen folgen den vier X/Z-Vektoren im Katalog. Baum- und Objektformen geben Radius und Höhe in Blöcken an, bei Bruchsteinen folgen auf den Radius die drei Formhöhen.
+- Ein Chunk enthält 16 × 16 × 96 Werte, Index `x + 16*z + 256*y` mit lokalen X/Z-Koordinaten. Lauflängen bestehen abwechselnd aus Block-ID und positiver Anzahl. Genau 24 576 Blöcke ergeben einen vollständigen Abschnitt. ID 0 bezeichnet Luft. Der Speicherplatzhalter 65535, reservierte IDs und Inventargegenstände sind keine gültigen Blockwerte.
+- Rezepte mit Dauer null sind am betreffenden Ort nicht verfügbar. Inventarplatz 0 ist die erste Schnellwahl. Die Auswahl 9 entspricht auf der Tastatur der 0 für freie Hände. Sie ist kein zusätzlicher Lagerplatz.

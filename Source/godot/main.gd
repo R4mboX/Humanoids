@@ -7,10 +7,10 @@ var started := false
 
 
 func _ready() -> void:
-	eyes.position = Vector3(0.0, meadow.level(0, 7) + 1.6, 7.0)
+	eyes.position = Vector3(0.0, meadow.level(0, 7) + float(Contract.catalog.shapes.player.eye), 7.0)
 	eyes.rotation.x = -0.12
 	$Chime.stream = _make_chime()
-	print("R4Craft ", ProjectSettings.get_setting("application/config/version"), " · ",
+	print("R4Craft ", Contract.version, " · ",
 			RenderingServer.get_current_rendering_method(), " · ", OS.get_name())
 
 
@@ -46,10 +46,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	var direction := Input.get_vector("left", "right", "forward", "back")
 	var move := Vector3(direction.x, 0, direction.y).rotated(Vector3.UP, eyes.rotation.y)
-	var p := eyes.position + move * delta * 4.65
+	var p := eyes.position + move * delta * float(Contract.catalog.motion.walk)
 	p.x = clampf(p.x, -35, 35)
 	p.z = clampf(p.z, -35, 35)
-	var ground: float = meadow.level(p.x, p.z) + 1.6
+	var ground: float = meadow.level(p.x, p.z) + float(Contract.catalog.shapes.player.eye)
 	if p.y <= ground and Input.is_action_just_pressed("jump"):
 		velocity_y = 6.7
 	velocity_y -= 18.0 * delta

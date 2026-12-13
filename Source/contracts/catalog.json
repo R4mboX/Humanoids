@@ -1,0 +1,657 @@
+{
+  "schema": 1,
+  "ids": {
+    "air": 0,
+    "rock": 1,
+    "soil": 2,
+    "grass": 3,
+    "sand": 4,
+    "water": 5,
+    "gravel": 6,
+    "clay": 7,
+    "snow": 17,
+    "base": 18,
+    "wood": 80,
+    "log": 81,
+    "beech_seed": 82,
+    "axe": 83,
+    "pick": 84,
+    "workbench": 85,
+    "shovel": 86,
+    "sword": 87,
+    "helmet": 88,
+    "chest": 89,
+    "leggings": 90,
+    "boots": 91,
+    "blackberry": 92,
+    "strawberry": 93,
+    "blackberry_seed": 94,
+    "strawberry_seed": 95,
+    "rubble": 96
+  },
+  "reserved": [
+    [
+      8,
+      16
+    ],
+    [
+      19,
+      79
+    ]
+  ],
+  "sentinel": 65535,
+  "items": [
+    {
+      "id": 0,
+      "name": "Luft",
+      "color": "#afffff",
+      "stack": 48,
+      "place": false,
+      "info": "In der Landschaft",
+      "block": true,
+      "break_ms": 0
+    },
+    {
+      "id": 1,
+      "name": "Fels",
+      "color": "#949598",
+      "stack": 48,
+      "place": true,
+      "info": "Festes Gestein",
+      "block": true,
+      "break_ms": 2400
+    },
+    {
+      "id": 2,
+      "name": "Erde",
+      "color": "#986342",
+      "stack": 48,
+      "place": true,
+      "info": "In der Landschaft",
+      "block": true,
+      "break_ms": 650
+    },
+    {
+      "id": 3,
+      "name": "Grass-Block",
+      "color": "#93bc54",
+      "stack": 48,
+      "place": true,
+      "info": "In der Landschaft",
+      "drop": 2,
+      "block": true,
+      "break_ms": 650
+    },
+    {
+      "id": 4,
+      "name": "Sand",
+      "color": "#f4d594",
+      "stack": 48,
+      "place": true,
+      "info": "Am Meeresstrand",
+      "block": true,
+      "break_ms": 600
+    },
+    {
+      "id": 5,
+      "name": "Wasser",
+      "color": "#2eacbe",
+      "stack": 48,
+      "place": false,
+      "info": "In der Landschaft",
+      "block": true,
+      "break_ms": 0
+    },
+    {
+      "id": 6,
+      "name": "Kies",
+      "color": "#b5a896",
+      "stack": 48,
+      "place": true,
+      "info": "In der Landschaft",
+      "block": true,
+      "break_ms": 730
+    },
+    {
+      "id": 7,
+      "name": "Lehm",
+      "color": "#cc805a",
+      "stack": 48,
+      "place": true,
+      "info": "In feuchten Flussauen",
+      "block": true,
+      "break_ms": 820
+    },
+    {
+      "id": 17,
+      "name": "Firn",
+      "color": "#ebf7ff",
+      "stack": 48,
+      "place": true,
+      "info": "In der Landschaft",
+      "block": true,
+      "break_ms": 680
+    },
+    {
+      "id": 18,
+      "name": "Grundgestein",
+      "color": "#454656",
+      "stack": 48,
+      "place": false,
+      "info": "In der Landschaft",
+      "block": true,
+      "break_ms": 0
+    },
+    {
+      "id": 80,
+      "name": "Holz",
+      "color": "#bc8450",
+      "stack": 48,
+      "place": false,
+      "info": "Aus Totholz oder Baumstämmen",
+      "block": false,
+      "break_ms": 950
+    },
+    {
+      "id": 81,
+      "name": "Baumstamm",
+      "color": "#866046",
+      "stack": 48,
+      "place": false,
+      "info": "Werkbank · ergibt 4 Holz",
+      "block": false,
+      "break_ms": 2450
+    },
+    {
+      "id": 82,
+      "name": "Buchecker",
+      "color": "#cf7134",
+      "stack": 48,
+      "place": false,
+      "info": "Auf Grass-Blöcken einpflanzen",
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 83,
+      "name": "Axt (Holz)",
+      "color": "#bc8450",
+      "stack": 1,
+      "place": false,
+      "info": "Holzwerkzeug",
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 84,
+      "name": "Spitzhacke (Holz)",
+      "color": "#bc8450",
+      "stack": 1,
+      "place": false,
+      "info": "Holzwerkzeug",
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 85,
+      "name": "Werkbank",
+      "color": "#bc8450",
+      "stack": 1,
+      "place": false,
+      "info": "R dreht die Vorschau · Rechtsklick platziert oder öffnet",
+      "block": false,
+      "break_ms": 1500
+    },
+    {
+      "id": 86,
+      "name": "Schaufel (Holz)",
+      "color": "#bc8450",
+      "stack": 1,
+      "place": false,
+      "info": "Holzwerkzeug",
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 87,
+      "name": "Schwert (Holz)",
+      "color": "#bc8450",
+      "stack": 1,
+      "place": false,
+      "info": "Holzwerkzeug",
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 88,
+      "name": "Helm (Holz)",
+      "color": "#bc8450",
+      "stack": 1,
+      "place": false,
+      "info": "Holzrüstung",
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 89,
+      "name": "Rüstung (Holz)",
+      "color": "#bc8450",
+      "stack": 1,
+      "place": false,
+      "info": "Holzrüstung",
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 90,
+      "name": "Beinschienen (Holz)",
+      "color": "#bc8450",
+      "stack": 1,
+      "place": false,
+      "info": "Holzrüstung",
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 91,
+      "name": "Stiefel (Holz)",
+      "color": "#bc8450",
+      "stack": 1,
+      "place": false,
+      "info": "Holzrüstung",
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 92,
+      "name": "Brombeere",
+      "color": "#744585",
+      "stack": 48,
+      "place": false,
+      "info": "Links halten oder rechts einzeln essen · +2 Nahrung",
+      "food": 2,
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 93,
+      "name": "Walderdbeere",
+      "color": "#db3a3f",
+      "stack": 48,
+      "place": false,
+      "info": "Links halten oder rechts einzeln essen · +4 Nahrung",
+      "food": 4,
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 94,
+      "name": "Brombeerensamen",
+      "color": "#d8a565",
+      "stack": 48,
+      "place": false,
+      "info": "Auf Gras pflanzen",
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 95,
+      "name": "Walderdbeerensamen",
+      "color": "#d8a565",
+      "stack": 48,
+      "place": false,
+      "info": "Auf Gras pflanzen",
+      "block": false,
+      "break_ms": 0
+    },
+    {
+      "id": 96,
+      "name": "Bruchstein",
+      "color": "#93939e",
+      "stack": 48,
+      "place": false,
+      "info": "Einzelner aufgelesener Stein",
+      "block": false,
+      "break_ms": 0
+    }
+  ],
+  "recipes": [
+    {
+      "code": 80,
+      "out": 80,
+      "n": 4,
+      "cost": [
+        [
+          81,
+          1
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000
+    },
+    {
+      "level": 0,
+      "code": 85,
+      "out": 85,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          4
+        ]
+      ],
+      "hand_ms": 20000,
+      "bench_ms": 0
+    },
+    {
+      "level": 0,
+      "code": 83,
+      "out": 83,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          2
+        ]
+      ],
+      "hand_ms": 10000,
+      "bench_ms": 5000
+    },
+    {
+      "level": 0,
+      "code": 86,
+      "out": 86,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          2
+        ]
+      ],
+      "hand_ms": 10000,
+      "bench_ms": 5000
+    },
+    {
+      "level": 0,
+      "code": 84,
+      "out": 84,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          3
+        ]
+      ],
+      "hand_ms": 10000,
+      "bench_ms": 5000
+    },
+    {
+      "level": 0,
+      "code": 87,
+      "out": 87,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          2
+        ]
+      ],
+      "hand_ms": 10000,
+      "bench_ms": 5000
+    },
+    {
+      "level": 1,
+      "code": 88,
+      "out": 88,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          2
+        ]
+      ],
+      "hand_ms": 0,
+      "bench_ms": 5000
+    },
+    {
+      "level": 1,
+      "code": 89,
+      "out": 89,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          4
+        ]
+      ],
+      "hand_ms": 0,
+      "bench_ms": 5000
+    },
+    {
+      "level": 1,
+      "code": 90,
+      "out": 90,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          3
+        ]
+      ],
+      "hand_ms": 0,
+      "bench_ms": 5000
+    },
+    {
+      "level": 1,
+      "code": 91,
+      "out": 91,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          2
+        ]
+      ],
+      "hand_ms": 0,
+      "bench_ms": 5000
+    }
+  ],
+  "research": [],
+  "armor": [
+    {
+      "id": 88,
+      "points": 1
+    },
+    {
+      "id": 89,
+      "points": 2
+    },
+    {
+      "id": 90,
+      "points": 2
+    },
+    {
+      "id": 91,
+      "points": 1
+    }
+  ],
+  "crops": [
+    {
+      "kind": 4,
+      "fruit": 92,
+      "seed": 94,
+      "name": "Brombeere",
+      "yield": 5,
+      "food": 2
+    },
+    {
+      "kind": 5,
+      "fruit": 93,
+      "seed": 95,
+      "name": "Walderdbeere",
+      "yield": 2,
+      "food": 4
+    }
+  ],
+  "inventory": {
+    "slots": 45,
+    "hotbar": 9,
+    "empty_hand": 9,
+    "jobs": 5,
+    "output": 9
+  },
+  "timing": {
+    "step_ms": 50,
+    "snapshot_ms": 100,
+    "save_ticks": 100,
+    "max_backlog_ms": 600,
+    "forecast_ms": 700,
+    "hand_lock_ms": 5000,
+    "eat_ms": 1000,
+    "food_ms": 15000,
+    "heal_ms": 10000,
+    "regrow_ms": 3600000,
+    "tree_ms": [
+      1800000,
+      3600000
+    ],
+    "drop_ms": 600000
+  },
+  "world": {
+    "width": 16,
+    "height": 96,
+    "tile": 32,
+    "explore": 24,
+    "zone": "Europe/Berlin",
+    "seasons": [
+      "Frühling",
+      "Sommer",
+      "Herbst",
+      "Winter"
+    ],
+    "biomes": [
+      "Grasland",
+      "Hügelland",
+      "Bergwiesen",
+      "Auen",
+      "Hochland",
+      "Schneefeld",
+      "Küste",
+      "See",
+      "Fluss",
+      "Ozean",
+      "Laubwald"
+    ]
+  },
+  "motion": {
+    "walk": 4.65,
+    "run": 6.6,
+    "slow": 1.8,
+    "swim": 3.5,
+    "hunger": 0.5,
+    "jump": 8.2,
+    "swim_jump": 4.7,
+    "gravity": 23,
+    "water_gravity": 6,
+    "fall": 29,
+    "sink": 2.4,
+    "step": 0.6,
+    "precision": 0.00001
+  },
+  "shapes": {
+    "player": {
+      "radius": 0.295,
+      "height": 1.8,
+      "eye": 1.6,
+      "reach": 5.8
+    },
+    "block": [
+      1,
+      1,
+      1
+    ],
+    "workbench": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "tree": [
+      [
+        0.12,
+        0.76
+      ],
+      [
+        0.2,
+        3.8
+      ],
+      [
+        0.51,
+        10.6
+      ]
+    ],
+    "stump": [
+      0.57,
+      0.56
+    ],
+    "log": {
+      "segments": 5,
+      "length": 2,
+      "offset": 0.85,
+      "centers": [
+        -0.56,
+        0,
+        0.56
+      ],
+      "part": [
+        0.54,
+        0.86
+      ]
+    },
+    "objects": {
+      "1": [
+        0.87,
+        0.43
+      ],
+      "2": [
+        0.87,
+        0.66
+      ],
+      "3": [
+        0.87,
+        0.43
+      ],
+      "4": [
+        0.5,
+        1.06
+      ],
+      "5": [
+        0.38,
+        0.45
+      ],
+      "6": [
+        0.17,
+        0.184,
+        0.123,
+        0.213
+      ]
+    }
+  },
+  "seed_chance": {
+    "tree": 0.25,
+    "shrub": 0.25
+  }
+}

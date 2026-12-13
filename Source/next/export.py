@@ -30,6 +30,10 @@ def export(targets):
             SOURCE / "godot", project,
             ignore=shutil.ignore_patterns(".*", "export_credentials.cfg", "*.tmp", "*.log"),
         )
+        definitions = project / "contracts"
+        definitions.mkdir()
+        for name in ("catalog.json", "protocol.json"):
+            shutil.copyfile(SOURCE / "contracts" / name, definitions / name)
         config = project / "project.godot"
         config.write_text(config.read_text().replace('config/version="Entwicklung"', f'config/version="{version}"'))
         command = [ENGINE, "--headless", "--path", str(project)]

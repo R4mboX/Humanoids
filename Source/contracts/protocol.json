@@ -1,0 +1,71 @@
+{
+  "protocol": 7,
+  "minimum_client": "0.4.3",
+  "catalog": 1,
+  "limits": {
+    "client_bytes": 8192,
+    "server_bytes": 262144,
+    "text_chars": 240,
+    "id_bytes": 64,
+    "view_chunks": 6,
+    "input_window": 64,
+    "input_ms": 200,
+    "max_world_axis": 10000000
+  },
+  "types": {
+    "xyz": "[x:f64,y:f64,z:f64]",
+    "cell": "[x:i32,y:u8,z:i32]",
+    "grid": "[x:i32,z:i32]",
+    "body": "{p:xyz,yaw:f64,pitch:f64,vy:f64,ground:bool}",
+    "stack": "{id:u16,n:u16} | null",
+    "player": "{id:id,name:string,body:body,hand:u16,gear:stack[]}",
+    "delta": "{index:u16,block:u16}",
+    "rle": "[id:u16,count:u16,...]",
+    "tile": "{at:grid,mask:base64,terrain:base64}",
+    "job": "{id:id,owner:id,recipe:u16,end_ms:u53}",
+    "object": "{id:id,kind:u8,p:xyz,state:object}",
+    "weather": "{at_ms:u53,wind:[f64,f64],rain:f64,temperature:f64,cloud:f64}"
+  },
+  "client": {
+    "join": "version:semver protocols:u16[] platform:platform catalog:u16",
+    "ready": "world:id",
+    "input": "seq:u53 span_ms:u16 x:i8 z:i8 yaw:f64 pitch:f64 jump:bool run:bool slow:bool active:bool slot:u8",
+    "view": "radius:u8",
+    "sync": "at:grid",
+    "action": "uid:id kind:action args:object",
+    "map": "at:grid size:grid",
+    "chat": "uid:id text:string",
+    "ping": "seq:u53"
+  },
+  "server": {
+    "welcome": "version:semver protocol:u16 catalog:u16 world:id self:id tick:u53 p:xyz",
+    "reject": "code:string reason:string minimum:semver protocol:u16",
+    "frame": "tick:u53 seq:u53 players:player[]",
+    "vitals": "hp:u8 air:u8 food:u8 death:string",
+    "chunk": "at:grid rev:u53 data:rle",
+    "objects": "at:grid rev:u53 objects:object[]",
+    "block": "at:grid rev:u53 changes:delta[]",
+    "forget": "at:grid",
+    "result": "uid:id ok:bool reason:string",
+    "inventory": "rev:u53 slots:stack[] gear:stack[] jobs:job[]",
+    "station": "id:id rev:u53 jobs:job[] output:stack[]",
+    "map": "tiles:tile[]",
+    "weather": "now_ms:u53 day:u32 season:u8 samples:weather[]",
+    "chat": "from:string text:string",
+    "pong": "seq:u53"
+  },
+  "actions": {
+    "build": "cell:cell turn:u8",
+    "mine": "cell:cell",
+    "cancel": "target:id",
+    "use": "target:id",
+    "drop": "slot:u8",
+    "eat": "slot:u8",
+    "move": "from:u8 to:u8 count:u16",
+    "craft": "station:id recipe:u16",
+    "equip": "slot:u8 place:u8 remove:bool",
+    "respawn": "",
+    "reset": "confirmed:bool"
+  },
+  "replaceable": ["frame"]
+}
