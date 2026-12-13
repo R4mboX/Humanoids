@@ -1,0 +1,89 @@
+# Die ersten Minuten in Lichttal
+
+Öffne [R4Craft](https://r4craft.r4server.eu) im Desktop-Browser mit WebGL 2. Die Schaltflächen oben rechts wechseln das Titelbild und schalten den Ton ein. Die Spieluhr läuft auf dem Server.
+
+## Mitspielen
+
+1. Gib das gemeinsame Zugangspasswort ein. Drei Fehlversuche sperren den Zugang über deine IP-Adresse für eine Stunde.
+2. Wähle **Neu registrieren** oder melde dich an. Ein Name mit 3–24 Buchstaben von A bis Z, Ziffern, Bindestrich oder Unterstrich und ein persönliches Passwort mit mindestens acht Zeichen genügen. Dein Konto ist sofort aktiv.
+3. Klicke **Welt betreten**. Sobald die Landschaft geladen ist, kannst du loslaufen. Falls die Maus frei bleibt, klicke einmal ins Spiel. Dieser Klick fängt nur die Maus ein. Alternativ kannst du dich mit gedrückter mittlerer Maustaste umsehen.
+4. **Tab** öffnet das Hauptmenü. Dort kannst du Tasten, Lautstärke, Sichtweite, Helligkeit und bewegte Details einstellen. Blitze sind standardmäßig eingeschaltet, seit 0.2.37 einmalig auch in bestehenden Profilen. Du kannst sie jederzeit wieder ausschalten. Der Server speichert die Wahl für alle deine Browser. **Musik** regelt den Soundtrack unabhängig von Wind, Regen und Spielgeräuschen. Die Gesamtlautstärke gilt für alle Töne.
+
+Die **Gras-Sichtweite** lässt sich zwischen 5 und 40 Blöcken einstellen. Ganz links wählt die Automatik je nach Grafikprofil 15 oder 25 Blöcke. Der Regler wirkt nur auf geladenes Gelände. Wenn das Spiel ruckelt, öffne mit **F3** die Diagnose. Steigt beim Ruckeln der Wert **längstes Bild**, probiere eine niedrigere 3D-Auflösung oder Sichtweite. Die Schrift bleibt dabei scharf. Steigt bei flüssiger Bildausgabe der Wert **Bestätigung** deutlich über die üblichen 100 ms, wartet der Browser länger auf die nächste bestätigte Position. Ein Screenshot der Anzeige hilft bei der Fehlersuche.
+
+## Aufheben und Inventar
+
+Halte die **linke Maustaste** auf einen Block gerichtet, bis er zerbricht. Die rechte Hand holt aus und schlägt von oben zu. Bei jedem Treffer wachsen die Risse. Loslassen oder Wegschauen bricht den Abbau ab. Fels erfordert eine Spitzhacke. Die Beute fällt zu Boden. Kurz nach der Landung kannst du sie mit **F** aufheben oder einfach darüberlaufen. Ein leises Plopp bestätigt die Aufnahme. Ist dein Inventar voll, bleibt der Stapel liegen. Lose Gegenstände verschwinden nach zehn Minuten.
+
+**E** öffnet den Rucksack im Reiter **Inventar**. Du hast fünf Reihen mit je neun Plätzen. Die erste Reihe belegt die Plätze **1–9** der Schnellleiste. **0** ganz rechts wählt die leeren Hände. Das ist kein zusätzlicher Lagerplatz.
+
+- Nimm einen Stapel mit Linksklick auf und lege ihn mit einem weiteren Linksklick ab. Du kannst ihn auch ziehen.
+- Mit Rechtsklick nimmst du die Hälfte eines Stapels auf. Hältst du bereits einen Stapel, legst du mit Rechtsklick ein Stück ab.
+- Mit Umschalt-Klick verschiebst du einen Stapel zwischen Schnellleiste und den übrigen Reihen.
+
+**C** öffnet den Reiter **Crafting** oder wechselt im offenen Rucksack den Reiter. Crafting ist derzeit leer.
+
+## Gelände und Bauen
+
+Der **Grass-Block** gibt beim Abbauen Erde. Auf freien Oberseiten bewegen sich Grashalme im Wind. Du kannst direkt durch die Halme hindurch zielen, laufen und bauen. Sie selbst liefern keine Gegenstände. Erde, Sand, Kies, Lehm und Firn kannst du einsammeln und mit Rechtsklick platzieren. Bereits vorhandener Fels lässt sich ebenfalls platzieren. Die Vorschau wird rot, wenn der Platz blockiert oder außer Reichweite ist. Grundgestein, Luft und Wasser kannst du nicht abbauen.
+
+## Rotbuchen und Totholz
+
+Im Laubwald stehen besonders viele Rotbuchen. Im Herbst verfärben sich ihre Kronen und verlieren Laub. Im Winter siehst du die kahlen Äste. Im Grasland sind Bäume und Totholz sehr selten.
+
+Wähle **0** und halte die linke Maustaste auf eine Astgabel, einen Moosstamm oder einen Reisighaufen. Nach wenigen Schlägen fällt Holz zu Boden. Holz und Baumstämme lassen sich stapeln, aber nicht platzieren.
+
+**Axt und Spitzhacke kommen später.** Ein Schlag mit der bloßen Hand gegen einen Baum oder Fels tut weh und sperrt die Hand fünf Sekunden lang. Bei einem stehenden Stamm siehst du auch bei einem kurzen Klick einen einzelnen Schlag. Gedrückthalten verlängert die Sperre nicht. Du kannst weiterlaufen. Die Verarbeitung von Baumstämmen kommt mit einem späteren Update.
+
+Sobald Äxte verfügbar sind, kannst du Bäume fällen, den liegenden Stamm abschnittsweise zerlegen und den Stumpf separat entfernen. Beim Fällen fällt mit 25 % Wahrscheinlichkeit eine Buchecker zu Boden. Pflanze sie mit Rechtsklick auf einem freien Grass-Block. Der Setzling wird nach 30 Minuten zum Jungbaum und nach insgesamt 60 Minuten zur ausgewachsenen Rotbuche. Zeit zählt nur, solange mindestens ein Spieler das Gebiet geladen hat.
+
+## Weltkarte
+
+Öffne und schließe die Karte mit **M**. Die Taste kannst du unter **Tab → Einstellungen → Tastenbelegung** ändern. Norden ist oben. Der goldene Pfeil zeigt deine Position und Blickrichtung. Ziehe die Karte mit der Maus und zoome mit dem Mausrad oder den Tasten **+** und **−**. **Zentrieren** bringt dich zurück zur eigenen Position. Die Koordinaten unten links beziehen sich auf die Kartenmitte.
+
+Gehe auf Erkundung, um das Gelände im Umkreis von 24 Blöcken aufzudecken. Dunkle Flächen sind unbekannt. Die Karte zeigt die natürliche Landschaft mit Gewässern, Ufern und Höhenstufen. Namen unter der Karte führen direkt zu den Mitspielern, auch weit außerhalb deiner Sichtweite. Ihr seht gegenseitig eure Standorte. Jeder erkundet das Gelände selbst.
+
+Die Karte gehört zu deiner Figur in dieser Welt. Tod und Browserwechsel erhalten deine Entdeckungen. Der Server übernimmt deine bisherigen lokalen Einstellungen, wenn du zum ersten Mal mit diesem Konto die Welt betrittst. Öffne das Spiel dafür zuerst im gewohnten Browser. Danach gelten deine Einstellungen in allen Browsern und Welten dieses Kontos.
+
+## Charakter zurücksetzen
+
+Öffne mit **Tab** das Hauptmenü und wähle **Reset**. Erst **Charakter zurücksetzen** löscht unwiderruflich dein Inventar, deine erkundete Karte und den übrigen persönlichen Fortschritt in dieser Welt. Du startest mit vollen Lebens- und Atemwerten am Einstieg. Die Welt, andere Spieler, dein Konto und deine Einstellungen bleiben erhalten. Mit **Abbrechen** kehrst du ohne Änderung ins Menü zurück.
+
+## Steuerung
+
+| Eingabe | Aktion |
+| --- | --- |
+| W A S D, Maus | Gehen, umsehen |
+| Leertaste | Springen. Zum Auftauchen und Aussteigen gedrückt halten und auf ein flaches Ufer zuschwimmen. |
+| Linke Umschalttaste, linke Strg-Taste | Sprinten, an Kanten schleichen |
+| 1–9, 0, Mausrad | Gegenstand oder leere Hände wählen |
+| Linksklick halten | Block abbauen |
+| Rechtsklick | Platzieren |
+| F | Gegenstand aufheben |
+| E, C | Rucksack öffnen oder schließen, Crafting öffnen oder Reiter wechseln |
+| M | Weltkarte öffnen oder schließen |
+| Q | Ein Stück ablegen |
+| Enter, auch am Ziffernblock | Weltchat öffnen, Nachricht senden |
+| Tab | Offenen Chat ohne Senden schließen, sonst Hauptmenü öffnen |
+| Esc | Maus freigeben oder offenen Chat ohne Senden schließen |
+| F3 | Messwerte und Koordinaten, darunter Ping, Tickabstand, Bestätigungslücken und Positionskorrekturen |
+
+Nach **Esc** bleibt die Spielwelt sichtbar. Der erste Klick ins Spiel fängt die Maus wieder ein. **Alt+Tab** wechselt das Fenster. Bei geöffnetem Spielmenü bedienst du die Oberfläche mit dem goldenen Spielzeiger. **Tab** kehrt ins Spiel zurück. Bei normalen Menüwechseln bleibt die Maus gefangen. Nach einer tatsächlichen Freigabe kannst du die Menüs mit dem Systemzeiger bedienen.
+
+## Weltchat
+
+Drücke **Enter**, tippe deine Nachricht und bestätige mit **Enter**. Alle Spieler in der Welt sehen deinen Namen und den Text unten links. Der Weltchat meldet auch, wer beitritt oder die Welt verlässt. Servermeldungen sind farblich hervorgehoben. Im offenen Chat kannst du die letzten 60 Nachrichten deiner Sitzung nachlesen. Pro Nachricht sind bis zu 240 Zeichen möglich, pro fünf Sekunden bis zu vier Nachrichten.
+
+Beim Öffnen des Chats bleibst du stehen und unterbrichst den Abbau. **Tab** verwirft den Entwurf und bringt dich direkt ins Spiel zurück. Erst wenn du **Tab** loslässt und ein zweites Mal drückst, öffnest du das Menü.
+
+## Tag, Nacht und Rückkehr
+
+Die Uhr folgt der Berliner Ortszeit mit dem in der Verwaltung eingestellten Versatz. Ab dem ersten Weltstart dauern Frühling, Sommer, Herbst und Winter jeweils 24 echte Stunden. Wetterfronten wandern über die Landschaft. Über einem Berg kann es schneien, während es im Tal regnet. Wind bewegt Wolken, Gras und Blätter. Du kannst Schauer am Horizont sehen. Nach einem Schauer trocknet der Boden allmählich. Sonnenlicht kann einen Regenbogen sichtbar machen. Der Donner folgt dem Blitz mit einer von der Entfernung abhängigen Verzögerung.
+
+Die Musik passt sich unter anderem der Tageszeit, der Jahreszeit, dem örtlichen Wetter und Höhlen an. Zwischen den Stücken bleiben fünf bis fünfzehn Minuten für Umgebungsgeräusche.
+
+Unter Wasser zeigt der zweite Balken deinen Atemvorrat. Tauche rechtzeitig auf. Nach Ende der Schutzzeit regenerierst du mit ausreichend Luft alle zehn Sekunden einen Lebenspunkt. Bei voller Gesundheit sammelst du keine Heilung an. Nach einem erfolgreichen Charakter-Reset schließt sich das Menü automatisch.
+
+Nach dem Tod bleiben deine Gegenstände erhalten. Bestätige den Wiedereinstieg, um geschützt zum Start zurückzukehren. Der Todesbildschirm nennt deine letzten X- und Z-Koordinaten. Beim normalen Verlassen speichert der Server Position, Inventar und den ausgewählten Platz in der Schnellleiste. Ist dein Platz beim Wiederkommen belegt oder gefährlich, sucht der Server eine freie Stelle am Einstieg. Ein zweiter Login mit deinem Konto beendet die vorige Sitzung.
+
+Dein persönliches Passwort änderst du am Titelbildschirm. Falls du es vergessen hast, bitte den Betreiber um einen Einmalcode und wähle nach der Zugangseingabe **Passwort vergessen?**.

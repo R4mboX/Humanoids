@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>R4Craft · Lichttal</title>
+    <meta name="theme-color" content="#18182a" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main id="start">
+      <div class="landscape"></div>
+      <div class="landscape night"></div>
+      <div class="dust" aria-hidden="true"></div>
+      <div class="mast">
+        <div class="online"><i></i><span id="status">Verbinde …</span></div>
+        <div class="controls">
+          <button id="theme" class="square" title="Nachtansicht" aria-label="Nachtansicht"></button
+          ><button id="sound" class="square" title="Ton einschalten" aria-label="Ton einschalten"></button>
+        </div>
+      </div>
+      <div class="intro">
+        <img class="logo" src="/title.svg" alt="R4Craft" />
+        <section id="formArea" aria-live="polite"></section>
+        <div id="error" role="alert"></div>
+      </div>
+      <footer>
+        <span>R4Craft <span class="sep">/</span> {{GAME_VERSION}} · Alpha</span
+        ><button class="link" id="help">Steuerung</button>
+      </footer>
+    </main>
+    <div id="game" hidden></div>
+    <dialog id="guide"></dialog>
+  </body>
+</html>

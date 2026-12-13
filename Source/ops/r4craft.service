@@ -1,0 +1,32 @@
+[Unit]
+Description=R4Craft Game
+After=network.target
+[Service]
+Type=simple
+User=r4craft
+WorkingDirectory=/opt/r4craft/current
+Environment=DATA_DIR=/var/lib/r4craft
+EnvironmentFile=/etc/r4craft/game.env
+ExecCondition=/opt/r4craft-node/bin/node dist/server/boot.js
+ExecStart=/opt/r4craft-node/bin/node dist/server/main.js
+Restart=on-failure
+RestartSec=8
+TimeoutStopSec=30
+UMask=0077
+ProtectSystem=strict
+ProtectHome=tmpfs
+ReadWritePaths=/var/lib/r4craft
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+PrivateDevices=true
+InaccessiblePaths=-/run/dbus
+RestrictAddressFamilies=AF_UNIX AF_INET
+LimitNOFILE=8192
+MemoryMax=3G
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+
+[Install]
+WantedBy=multi-user.target

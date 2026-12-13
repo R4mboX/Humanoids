@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>R4Craft</title>
+    <link rel="stylesheet" href="/admin.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <strong>R4<span>Craft</span></strong>
+        <div id="state">Verbinde …</div>
+        <nav class="pages" aria-label="Hauptnavigation">
+          <button data-page="status" class="on" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5" /></svg>Status
+          </button>
+          <button data-page="weather" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M5 18a4 4 0 0 1 0-8 7 7 0 0 1 13.5 1A3.5 3.5 0 0 1 19 18Z" /></svg
+            >Wetter
+          </button>
+          <button data-page="blocks" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10" /></svg
+            >Blöcke
+          </button>
+          <button data-page="recipes" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14" /></svg
+            >Rezepte
+          </button>
+          <button data-page="research" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3h8m-6 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10" /></svg
+            >Forschungen
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="status" data-panel>
+        <div class="between">
+          <div>
+            <p class="label">AKTIVE WELT</p>
+            <h1 id="name">…</h1>
+          </div>
+          <div class="row">
+            <button data-cmd="start" class="sun">Starten</button><button data-cmd="restart">Neustart</button
+            ><button data-cmd="stop">Stoppen</button>
+          </div>
+        </div>
+        <div id="metrics"></div>
+        <article class="row clock">
+          <strong id="clock"></strong
+          ><label>Zeitversatz <input id="delta" placeholder="+01:30" maxlength="6" size="7" /></label
+          ><button id="apply-time">Übernehmen</button><button id="zero-time">Zurücksetzen</button>
+        </article>
+        <nav class="row">
+          <button data-tab="players" class="on">Spielbetrieb</button
+          ><button data-tab="world">Welt & Sicherungen</button><button data-tab="logs">Protokoll</button>
+        </nav>
+        <section id="players" class="layout">
+          <article>
+            <h2>Aktive Spieler</h2>
+            <div id="online"></div>
+            <h2>Gesperrte Konten</h2>
+            <div id="bans"></div>
+          </article>
+          <article>
+            <h2>Servernachricht</h2>
+            <label
+              >Empfänger<select id="recipient">
+                <option value="">Alle Spieler</option>
+              </select></label
+            >
+            <textarea maxlength="320" id="announcement" placeholder="Nachricht an aktive Spieler"></textarea>
+            <p id="preview"></p>
+            <button class="sun" data-cmd="announce">Senden</button>
+            <h2>Begrüßung · MOTD</h2>
+            <textarea maxlength="320" id="motd"></textarea> <button data-cmd="motd">Speichern</button>
+          </article>
+        </section>
+        <section class="layout" id="world" hidden>
+          <article>
+            <h2>Weltdaten</h2>
+            <div id="details"></div>
+            <div class="row">
+              <button data-cmd="random">Mit zufälligem Seed neu generieren</button
+              ><button data-cmd="again">Neu generieren</button
+              ><button data-cmd="delete" class="red">Welt löschen</button>
+            </div>
+            <h2>Sicherungen</h2>
+            <button data-cmd="backup" class="sun">Jetzt sichern</button>
+            <div id="saves"></div>
+          </article>
+          <article>
+            <h2>Neue Welt</h2>
+            <label>Name<input id="worldName" value="Lichttal" maxlength="48" /></label>
+            <div class="row">
+              <label>Seed<input id="seed" type="number" value="413" /></label
+              ><label>Meereshöhe<input id="sea" type="number" min="21" max="36" value="29" /></label
+              ><label>Maßstab<input id="scale" type="number" min=".7" max="2" step=".1" value="1" /></label>
+            </div>
+            <div class="row">
+              <button id="generate">Vorschau</button><button id="random">Zufälliger Seed</button>
+            </div>
+            <canvas id="map" width="160" height="160" hidden></canvas>
+            <p id="point"></p>
+            <p id="coords"></p>
+            <button data-cmd="create" class="sun" hidden>Welt erstellen</button>
+          </article>
+        </section>
+        <section id="logs" hidden>
+          <article>
+            <h2>Letzte Aktionen</h2>
+            <div id="history"></div>
+          </article>
+        </section>
+        <p id="health"></p>
+      </div>
+      <div id="weather" data-panel hidden>
+        <div class="layout">
+          <article>
+            <div class="row">
+              <h2>Wetterkarte</h2>
+              <select id="layer">
+                <option>Fronten</option>
+                <option>Temperatur</option>
+              </select>
+            </div>
+            <canvas id="chart" width="656" height="656"></canvas>
+            <p id="legend"></p>
+            <p>2.624 × 2.624 Blöcke · Zum Zentrieren einen Ort anklicken. Pfeile zeigen die Windrichtung.</p>
+            <div class="row">
+              <label>X <input type="number" id="wx" /></label><label>Z <input type="number" id="wz" /></label
+              ><button id="go">Anzeigen</button><button id="home">Einstieg</button>
+            </div>
+          </article>
+          <article>
+            <h2>Wettersteuerung</h2>
+            <p id="climate-state"></p>
+            <div class="row">
+              <select id="mode"></select
+              ><select id="speed">
+                <option value="1">Echtzeit</option>
+                <option value="0">Pausiert</option>
+                <option value="5">5×</option>
+                <option value="20">20×</option>
+                <option value="60">60×</option>
+              </select>
+            </div>
+            <div class="row">
+              <button id="change-weather" class="sun">Anwenden</button
+              ><button id="auto">Automatik · 1×</button>
+            </div>
+            <h2>Ortsvorhersage</h2>
+            <p id="location"></p>
+            <div id="forecast"></div>
+          </article>
+        </div>
+      </div>
+      <div id="blocks" data-panel hidden>
+        <div class="between catalog-title">
+          <h1>Blöcke <small id="count"></small></h1>
+          <input
+            type="search"
+            id="filter"
+            placeholder="Name oder ID suchen"
+            aria-label="Blöcke nach Name oder ID filtern"
+          />
+        </div>
+        <div class="catalog" id="block-list"></div>
+      </div>
+      <div id="recipes" data-panel hidden>
+        <h1>Rezepte</h1>
+        <article id="recipe-list"></article>
+      </div>
+      <div id="research" data-panel hidden>
+        <h1>Forschungen</h1>
+        <article id="research-list"></article>
+      </div>
+    </main>
+    <aside id="notice" role="status"></aside>
+    <dialog id="question">
+      <form method="dialog">
+        <h2 id="title"></h2>
+        <p id="warning"></p>
+        <label id="prompt"><span></span><input id="confirm" autocomplete="off" /></label>
+        <label id="duration"
+          >Sperrdauer<select>
+            <option value="1">Eine Stunde</option>
+            <option value="24">Ein Tag</option>
+            <option value="168">Eine Woche</option>
+          </select></label
+        >
+        <div class="row">
+          <button value="cancel">Abbrechen</button><button class="sun" value="ok">Bestätigen</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

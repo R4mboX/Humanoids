@@ -1,0 +1,30 @@
+{
+  "name": "r4craft",
+  "version": "0.2.55",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24.14"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "node build.mjs",
+    "start": "node dist/server/main.js",
+    "admin": "node dist/server/admin.js",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "@node-rs/argon2": "2.2.2",
+    "three": "0.187.0",
+    "ws": "8.23.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/three": "0.187.0",
+    "@types/ws": "8.18.2",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

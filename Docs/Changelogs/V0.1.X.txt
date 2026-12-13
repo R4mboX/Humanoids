@@ -1,0 +1,734 @@
+# 0.1.X Boot
+
+**Status:** Abgeschlossen
+
+## Leitbild
+R4Craft ist ein gemeinsames 3D-Bau- und Überlebensspiel für den Browser unter https://r4craft.r4server.eu. Eine Installation ist nicht nötig. Alle spielen in derselben dauerhaft gespeicherten Blockwelt. Der Browser zeichnet die Welt, der Server entscheidet über den gemeinsamen Spielstand.
+
+Am ersten Ufer findet man Beeren und Holz, stellt einfache Werkzeuge her und baut mit anderen eine Hütte mit Vorratskiste. Wer am nächsten Tag zurückkehrt, findet seine Hütte wieder und erlebt denselben Ort in einer anderen Jahreszeit. Aus einem grünen Flusstal mit blühenden Obstbäumen wird über vier echte Tage eine verschneite Landschaft. Die Uhr im Spiel folgt der Serverzeit.
+
+Dreamcore prägt Bild und Klang der Blockwelt. Tagsüber wirkt das Tal idyllisch und traumhaft. Über einer weiten Obstwiese türmen sich riesige weiße Wolken, und ein einzelner Baum zeichnet sich vor dem tiefblauen Himmel ab. Im orangevioletten Abendlicht werden die Schatten länger. Nachts wirkt derselbe Ort mysteriös und unheimlich. Ein übergroßer Mond spiegelt sich im Fluss, Nebel verschluckt das andere Ufer und ein ferner Ton klingt ungewöhnlich lange nach. Durch die Bäume leuchtet das warme Fenster der eigenen Hütte.
+
+Im Mittelpunkt stehen abwechslungsreiche, zusammenhängende Landschaften, gut lesbare Materialien und ausdrucksvolles Licht. R4Craft erhält eigene Formen, Texturen, Geräusche und Figuren. Ein kleiner Satz kombinierbarer Bauteile soll viele verschiedene Häuser ermöglichen. Wölfe, Wildschweine und Goblins sorgen für erste Begegnungen. Über ein internes Panel lässt sich die Welt auch dann verwalten, wenn der Spielserver steht.
+
+## Notizen
+**Etappen von 0.1.X**
+
+- 0.1.1–0.1.7 · Vom ersten Aufruf bis zum gemeinsamen Bauen. Zwei Personen setzen im Browser den Grundriss einer Hütte und finden ihn nach einem Neustart wieder.
+- 0.1.8–0.1.9 · Der Betreiber kann den Spielbetrieb im LAN oder VPN steuern, Spieler verwalten und Nachrichten verschicken.
+- 0.1.10–0.1.14 · Die große Welt erhält zusammenhängende Küsten, Flusssysteme, Höhlen und Biome. Sicherung, Wiederherstellung und Weltwechsel stehen bereit.
+- 0.1.15–0.1.17 · Vom ersten Ast zum eingerichteten Haus mit Werkzeugen und einer gemeinsam nutzbaren Kiste.
+- 0.1.18–0.1.20 · Die Welt folgt der echten Uhr, wechselt täglich die Jahreszeit und bekommt regionales Wetter.
+- 0.1.21–0.1.23 · Nahrung, Leben, Hunger, Wiedereinstieg und die drei ersten Gegner machen das Überleben spielbar.
+- 0.1.24–0.1.26 · Grafik, Klang, Bedienung und Leistung verfeinern und den ersten Spielbetrieb über HTTPS aufnehmen.
+
+**Planungsentscheidungen für den Start**
+
+Eine aktive Welt auf einem Server, anfangs für kleine Gruppen im Desktop-Browser. Konten gelten serverweit. Figuren, Inventare, Bauwerke und Kisten gehören zur jeweiligen Welt. Eine neue Welt beginnt mit leeren Inventaren und unangetasteten Konten. Nur die aktive Welt ist betretbar.
+
+Das gemeinsame Zugangspasswort ist vom persönlichen Passwort getrennt. Das vorgegebene Startpasswort bleibt außerhalb der Roadmap, des Browsercodes und des öffentlichen Repositorys. Vor der Anmeldung dient die vom Server festgestellte Quell-IP als Schlüssel für die einstündige Sperre. Personen hinter demselben Internetanschluss können sich diese Sperre teilen.
+
+Die Tageszeit folgt Europe/Berlin. Eine Jahreszeit dauert genau 24 Stunden ab dem ersten Start der Welt. Alle vier Jahreszeiten ergeben einen Zyklus von 96 Stunden. Die Zeit läuft auch bei ausgeschaltetem Spielserver weiter. Abgemeldete Figuren verlieren dabei weder Nahrung noch Leben.
+
+Für später bleiben zusätzliche Welten oder Dimensionen, weitere Tierarten und Monster, ein größerer Blockkatalog und komplexe Produktionsketten. Zombies sind ausgeschlossen. Die erste Version konzentriert sich auf gemeinsames Spielen gegen die Umgebung. Die genannten Mengen und Leistungsziele sind Startwerte für die Abstimmung.
+
+## 0.1.1 Browser, Spielserver und gemeinsame Spielregeln
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ein Browser öffnet R4Craft und erkennt, ob der Spielserver bereit ist. Jede weitere Unterversion erweitert dasselbe laufende Spiel.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Unter Source/ den Browserclient, den Spielserver, gemeinsam genutzte Definitionen und das interne Panel trennen. Lokale Startbefehle und Build in Docs/ festhalten.
+- [Erledigt] #2 Eine schlanke deutsche Startansicht mit Ladezustand, verständlicher Meldung bei fehlender 3D-Unterstützung und einem Hinweis bei Wartung erstellen. Solange die Zugangskontrolle fehlt, nur intern betreiben. Für den Hintergrund ein eigenes Dreamcore-Motiv der Flussbiegung verwenden. Zugangseingabe und Meldungen bleiben klar lesbar. Vor der Anmeldung keine Daten der aktiven Welt laden.
+- [Erledigt] #3 Einen festen Simulationstakt auf dem Server von der Bildrate im Browser entkoppeln. Spieler schicken Absichten, der Server bestätigt Positionen, Besitz und Änderungen der Welt.
+- [Erledigt] #4 Für HTTP und WebSocket ein versioniertes Nachrichtenformat mit Größenbegrenzung, Fehlermeldungen, Verbindungskennung und sauberem Verbindungsabbruch festlegen.
+- [Erledigt] #5 Stabile Kennungen für Blöcke, Gegenstände und Rezepte vergeben. Sichtbarer Name, Material, Kollision, Stapelgröße und Interaktion sollen unabhängig von der Reihenfolge im Katalog sein.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Technischer Vorschlag für den Start ist TypeScript mit Three.js und WebGL 2 im Browser sowie Node.js auf dem Server. Spielregeln und Nachrichtenformate bleiben unabhängig von der Darstellung.
+
+## 0.1.2 Konten und Weltstände getrennt speichern
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Nach dem Neustart weiß der Server, welche Welt aktiv ist und was jeder Figur gehört. Ein Weltwechsel lässt die Benutzerkonten bestehen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Data/server.sqlite Konten mit stabiler Spieler-ID, eindeutigem Anmeldenamen und Passworthash anlegen. Sitzungen, Zugangssperren, Moderationssperren, MOTD und Verweis auf die aktive Welt getrennt halten.
+- [Erledigt] #2 Für jede Welt Data/worlds/<Welt-ID>/world.sqlite mit Startwert (Seed), Generatorversion, Erstellungszeit, Zeitanker, Einstiegspunkt und Formatversion vorsehen. Pro Spieler-ID Position, Blickrichtung, Leben, Hunger, Inventar und Schnellleiste zuordnen.
+- [Erledigt] #3 Natürliche Landschaft aus Seed und Generatorversion erzeugen. Pro Gebiet nur dauerhafte Änderungen, entfernte Blöcke, Kisten, abgelegte Gegenstände und Erntezeiten speichern. Dichte Änderungen bei Bedarf zusammenfassen.
+- [Erledigt] #4 Bewegungsstände regelmäßig, beim Abmelden und beim Herunterfahren sichern. Änderungen von Besitz und Welt gemeinsam in einer Transaktion speichern und erst danach bestätigen. Wiederholte Anfragen anhand ihrer Kennung erkennen.
+- [Erledigt] #5 Datenbankversionen und Migrationen mit Sicherung vor Formatwechseln einführen. Bei einer unbekannten Version oder einem Schreibfehler den betroffenen Stand schützen und das Problem im Panel melden.
+- [Erledigt] #6 Data/ und Safe/ auf die nötigen Dienstkonten beschränken. Passwörter, Sitzungswerte, Spielstände und Sicherungen aus Protokollen, Webverzeichnis und Git heraushalten. Temporäre Arbeitsdateien unter Temp/ ablegen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+SQLite auf lokalem Speicher mit einem koordinierten Schreibzugriff pro Datenbank. Die Welt-ID bleibt eindeutig, auch wenn derselbe Startwert für die Landschaft erneut verwendet wird.
+
+## 0.1.3 Erst das gemeinsame Zugangspasswort
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Beim Aufruf erscheint ausschließlich die Zugangseingabe. Erst nach dem richtigen Passwort werden Anmeldung und Registrierung erreichbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Eingabe verdecken, per Eingabetaste absenden und auf dem Server unter Beachtung der Groß- und Kleinschreibung prüfen. Bei Erfolg eine kurzlebige, zweckgebundene Zugangsfreigabe ausstellen.
+- [Erledigt] #2 Vor der Freigabe auch direkte Aufrufe von Registrierung, Anmeldung, Welt-API und WebSocket ablehnen. Beim Anmelden die Freigabe gegen eine neue persönliche Sitzung tauschen.
+- [Erledigt] #3 Die Quelladresse aus der Verbindung bestimmen. Weitergereichte Adressen ausschließlich vom eingerichteten lokalen Proxy übernehmen und IPv4 und IPv6 einheitlich verarbeiten.
+- [Erledigt] #4 Fehlversuche je Adresse in der Serverdatenbank atomar zählen. Der dritte aufeinanderfolgende Fehler sperrt den Zugang ab diesem Zeitpunkt für genau 60 Minuten, auch nach Neuladen oder Serverneustart.
+- [Erledigt] #5 Während der Sperre auch das richtige Passwort zurückweisen und die Restzeit anzeigen. Weitere Versuche verlängern die Sperre nicht. Nach Ablauf oder einer vorherigen erfolgreichen Eingabe den Zähler zurücksetzen.
+- [Erledigt] #6 Den Austausch des Zugangspassworts ohne neuen Client-Build ermöglichen, offene Freigaben dabei verwerfen und den Wechsel in der internen Betriebsanleitung beschreiben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- [Erledigt] Zwei Fehler und eine richtige Eingabe erlauben den Zugang. Nach drei Fehlern bleiben Anmeldung und Registrierung bei Minute 59 auch in einem neuen Browser derselben Adresse gesperrt. Ab Minute 60 gelingt der Zugang wieder. Eine andere Adresse bleibt unabhängig.
+
+### Notizen
+Der Startwert stammt aus der Nutzervorgabe für R4Craft. Der Server liest den vorbereiteten Argon2id-Prüfwert aus Safe/r4craft-access.argon2. Fehlt er, bleibt der Zugang geschlossen.
+
+## 0.1.4 Sofort registrieren und wieder einloggen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Nach der Zugangskontrolle reichen Benutzername und persönliches Passwort. Neue Konten können unmittelbar spielen, ohne E-Mail oder manuelle Freischaltung.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Eine gemeinsame Ansicht für Anmelden und Registrieren mit genau zwei Eingaben, klaren Namensregeln und Unterstützung für Passwortmanager gestalten.
+- [Erledigt] #2 Anmeldenamen normalisieren und doppelte Namen auch bei gleichzeitiger Registrierung oder unterschiedlicher Großschreibung verhindern. Das Konto sofort aktivieren und die erste Sitzung starten.
+- [Erledigt] #3 Persönliche Passwörter einzeln mit Argon2id und zufälligem Salt hashen. Anmeldeversuche getrennt vom gemeinsamen Zugang begrenzen und bei falschen Anmeldedaten eine einheitliche Meldung geben.
+- [Erledigt] #4 Zufällige serverseitige Sitzungen mit Ablauf und Widerruf einrichten. Nur eine undurchsichtige Kennung als Secure-, HttpOnly- und SameSite-Cookie übertragen. Zustandsändernde Aufrufe gegen fremde Webseiten absichern.
+- [Erledigt] #5 Beim Eintritt die Figur der aktiven Welt laden oder neu anlegen. Pro Konto nur eine steuernde Verbindung zulassen. Einen zweiten Beitritt nachvollziehbar behandeln und nach Logout alle zugehörigen Verbindungen beenden.
+- [Erledigt] #6 Angemeldeten Spielern eine Passwortänderung mit dem bisherigen Passwort anbieten. Für vergessene Passwörter einen lokal ausgelösten, einmaligen Rücksetzweg ohne E-Mail vorsehen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Der Anzeigename bleibt in der gewählten Schreibweise erhalten. Die Spieler-ID verbindet das Konto mit dem passenden Weltstand, auch wenn sich der Name später ändert.
+
+## 0.1.5 Die ersten Schritte in einer begehbaren 3D-Welt
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Schon die erste begehbare Blocklandschaft zeigt die Tagesseite von Dreamcore. Vom Hügel aus sehen Spieler eine weite grüne Wiese, einen einzelnen Baum und die Umrisse ferner Hügel unter riesigen Wolken.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Welt in adressierbare Gebietsabschnitte (Chunks) gliedern. Block-, Abschnitts- und Weltkoordinaten einschließlich negativer Positionen eindeutig umrechnen.
+- [Erledigt] #2 Für den Einstieg eine einfache Landschaft aus Erde, Gras, Stein und Holz aus einem festen Seed erzeugen. Erst bei geladenem Boden an einer freien, sicheren Stelle starten.
+- [Erledigt] #3 Verdeckte Blockflächen auslassen, sichtbare Flächen nach Material bündeln und nur geänderte Abschnitte neu aufbauen. An Abschnittsgrenzen die Nachbarflächen beachten.
+- [Erledigt] #4 Die erste Dreamcore-Palette aus sattem Wiesengrün, warmem Holz, geschichteter Erde und hellen Felskanten entwickeln. Holzmaserung und Gräser als feine Details einsetzen. Weiches Sonnenlicht, Umgebungslicht und pastellfarbener Distanznebel lassen die Blockkanten im Vordergrund klar hervortreten.
+- [Erledigt] #5 Ego-Perspektive, Mausblick, WASD, Springen, Sprinten und Schleichen einrichten. Escape gibt die Maus frei. Beim Wechsel in ein Menü oder einen anderen Tab gedrückte Tasten zurücksetzen.
+- [Erledigt] #6 Schwerkraft, Kollisionen, Kopffreiheit, kleine Stufen und Ränder ungeladener Abschnitte auf Client und Server konsistent behandeln. Eine feststeckende Figur auf sicheren Boden versetzen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die ersten Wiesen und Baumgruppen nutzen bereits die spätere Gebietseinteilung. Die Entwicklungswelt darf später ausdrücklich über das Panel ersetzt werden.
+
+## 0.1.6 Gemeinsam unterwegs und nach Verbindungsabbruch zurück
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Zwei Personen sehen einander, treffen sich am selben Ort und können sich in verschiedene Richtungen bewegen, ohne die ganze Welt herunterladen zu müssen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den WebSocket nur für freigegebene, angemeldete Sitzungen der zulässigen Herkunft öffnen. Ablauf der Sitzung, Kontosperren und Abmeldung auch während des Spiels beachten.
+- [Erledigt] #2 Für jeden Spieler den sichtbaren Bereich abonnieren. Startgebiet und Laufrichtung priorisieren, Abschnitte komprimiert senden und weit entfernte Daten aus dem Speicher entfernen.
+- [Erledigt] #3 Weltkennung, Versionszähler und Änderungsmeldungen pro Abschnitt verbinden. Bei einer Lücke gezielt den fehlenden Stand nachladen und veraltete Nachrichten verwerfen.
+- [Erledigt] #4 Bewegungen lokal flüssig vorhersagen und mit der Serverposition abgleichen. Andere Figuren zwischen empfangenen Positionen bewegen und durch eigene Silhouetten und lesbare Namen unterscheidbar machen.
+- [Erledigt] #5 Bei Verbindungsverlust Eingaben anhalten, den letzten bestätigten Stand sichern und eine Wiederverbindung anbieten. Nach dem Wiederbeitritt nur eine Figur und einen gültigen Inventarstand führen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Aktive Spieler bestimmen, welche Gebiete der Server bereithält. Entfernung und Zeit seit dem letzten Besuch steuern das Entladen.
+
+## 0.1.7 Gemeinsam abbauen, sammeln und bauen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ein erster gemeinsamer Bauplatz entsteht. Beide Spieler können dort Material sammeln, eine Fläche ebnen und den Grundriss ihrer Hütte setzen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Mit einem Blickstrahl den erreichbaren Block und die getroffene Seite bestimmen. Zielumriss, Platzierungsvorschau und sichtbaren Abbaufortschritt anzeigen.
+- [Erledigt] #2 Abbauzeit, Materialertrag und erforderliches Werkzeug auf dem Server festlegen. Erde, Holz und Zweige von Hand zugänglich machen und unterbrochenen Abbau verwerfen.
+- [Erledigt] #3 Ein Inventar mit Schnellleiste, Auswählen per Zahlentaste oder Mausrad, Stapeln, Teilen, Verschieben und Ablegen umsetzen. Freie Plätze und volle Stapel verständlich darstellen.
+- [Erledigt] #4 Gegenstände in Reichweite aufnehmen und bei vollem Inventar sichtbar in der Welt belassen. Gleichzeitige Aufnahme durch zwei Spieler eindeutig entscheiden.
+- [Erledigt] #5 Vor dem Setzen Reichweite, freie Sicht, Besitz, Zielzelle und Kollision mit Figuren prüfen. Verbrauch und Änderung gemeinsam bestätigen und an alle Beobachter verteilen.
+- [Erledigt] #6 Bei zwei gleichzeitigen Aktionen auf denselben Block nur den ersten gültigen Vorgang übernehmen. Die andere Ansicht korrigieren und keine Gegenstände doppelt auszahlen oder abziehen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- [Erledigt] Zwei Konten bauen gemeinsam eine Ecke über einer Abschnittsgrenze. Nach Abmeldung und Neustart stimmen Bauwerk, entnommene Blöcke, Inventare und Positionen bei beiden überein.
+
+### Notizen
+Diese Etappe liefert den ersten gemeinsam spielbaren Stand. Fortgeschrittene Werkzeuge und Bauteile ergänzen später dieselben Interaktionen.
+
+## 0.1.8 Internes Admin-Panel und Serversteuerung auf Port 4070
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Über LAN oder das verbundene VPN lässt sich der Spielserver starten, sauber stoppen und neu starten. Das Panel bleibt bei gestopptem Spielserver erreichbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Panel und Verwaltungs-API nur an die vorgesehenen LAN- und VPN-Adressen binden. Eingehende Verbindungen zusätzlich nach Schnittstelle und Quellnetz für IPv4 und IPv6 filtern. Bei fehlender privater Bindung geschlossen bleiben.
+- [Erledigt] #2 Keine Weiterleitung über die öffentliche Spieldomain einrichten. Erlaubte Hostnamen und Herkunft prüfen, schreibende Aktionen gegen fremde Webseiten schützen und Namen sowie Meldungen als Text darstellen.
+- [Erledigt] #3 Für den Spielserver einen eigenen Systemdienst mit eingeschränkten Rechten anlegen. Dem Panel nur fest definierte Aktionen für diesen Dienst erlauben und für den laufenden Betrieb einen lokalen Steuerkanal verwenden.
+- [Erledigt] #4 In der Übersicht Zustand, Laufzeit, aktive Spieler, Weltname, Auslastung, freien Speicher und letzte erfolgreiche Speicherung zeigen. Zwischen Start, Betrieb, Stopp, Wartung und Fehler unterscheiden.
+- [Erledigt] #5 Beim Stoppen Spieler vorwarnen, neue Beitritte anhalten, ausstehende Aktionen abschließen und den Stand speichern. Mehrfachklicks abfangen und fehlgeschlagene Speicherungen deutlich melden.
+- [Erledigt] #6 Start und Neustart erst nach erfolgreichem Laden der Welt als bereit melden. Ohne aktive Welt zur Welterstellung führen und einen unbeabsichtigten Neustart nach manuellem Stopp verhindern.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- [Erledigt] Das Panel ist aus LAN und VPN auch bei gestopptem Spielserver benutzbar. Über öffentliche IPv4, IPv6 und die Spieldomain sind weder das Panel noch seine API erreichbar.
+  - Notizen: 13.12.2026 – Das Panel lief bei gestopptem Spielserver weiter. IPv4-Socket ausschließlich an das WireGuard-Gerät und die Tunneladresse gebunden, Quelle auf den konfigurierten Peer beschränkt. Keine IPv6-Bindung. Auf beiden öffentlichen Adressen war Port 4070 vom Server aus geschlossen, /manage über HTTPS lieferte 404. Offen bleibt der Zugriff aus dem tatsächlichen LAN und VPN bei gestopptem Spiel. Der Server hat keine eigene LAN-Schnittstelle.
+Ergänzung vom 13.12.2026 – Im isolierten Netz mit separatem WireGuard-Peer und einem über den Peer gerouteten LAN mit Quelladressübersetzung blieben Panel und Übersicht nach dem Spielstopp erreichbar. Ein nicht freigegebener Absender und ein falscher Host wurden mit 403 abgewiesen. Die reale LAN-Route ist weiterhin unbestätigt.
+13.12.2026 – Der Nutzer hat selbst getestet und den Abschluss der Roadmap beauftragt. Die Abnahme wurde auf Grundlage dieser Rückmeldung abgeschlossen.
+
+### Notizen
+Separater Verwaltungsdienst auf TCP 4070 ohne Benutzerkonto und ohne Passwort. Nur Geräte in den ausdrücklich freigegebenen Netzbereichen dürfen ihn erreichen. Die konkreten Adressen bei der Einrichtung mit der vorhandenen Netzwerkstruktur abgleichen.
+
+## 0.1.9 Aktive Spieler, Servernachrichten und MOTD
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Der Betreiber sieht, wer gerade spielt, kann auf Probleme reagieren und vor Wartungsarbeiten alle rechtzeitig informieren.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Eine aktualisierte Spielerliste mit Name, Spielzeit der Sitzung, Verbindungsqualität, Position und Zustand anlegen. Die Details nur im internen Panel bereitstellen.
+- [Erledigt] #2 Spieler mit optionalem Grund trennen, zeitlich sperren oder wieder zulassen. Persönliche Sperren persistent nach Spieler-ID anwenden und klar von der einstündigen Zugangssperre trennen.
+- [Erledigt] #3 Feststeckende Spieler an eine sichere Stelle am Einstieg zurückholen. Den Zielpunkt auf festen Boden und Kopffreiheit prüfen und die betroffene Person informieren.
+- [Erledigt] #4 Eine Servernachricht mit Vorschau und Längenbegrenzung an alle oder an eine gewählte Person zustellen. Im Spiel sichtbar einblenden und während eines geöffneten Menüs lesbar halten.
+- [Erledigt] #5 Die MOTD bearbeiten, leeren, speichern und nach dem Login vor dem Spieleinstieg anzeigen. Die Meldung über Neustart und Weltwechsel erhalten.
+- [Erledigt] #6 Verwaltungsaktionen mit Uhrzeit, Quelle, Ziel und Ergebnis in einem begrenzten internen Protokoll festhalten. Keine Zugangsdaten protokollieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die MOTD ist die dauerhafte Begrüßung beim Beitritt. Eine Sofortnachricht erscheint nur bei den aktuell verbundenen Empfängern.
+
+## 0.1.10 Landschaft vom Kontinent bis zur Felskante
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Derselbe Seed erzeugt dieselben Gebirge, Küsten und Täler. Schon aus der Ferne erkennt man Landmarken, zu denen sich eine Wanderung lohnt.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Weltparameter für Seed, Meereshöhe, Höhengrenzen, Landschaftsmaßstab und Generatorversion definieren. Eigene Zufallsfolgen für Relief, Wasser, Höhlen und Bewuchs verwenden.
+- [Erledigt] #2 Auf einer groben Regionskarte Festland, vorgelagerte Inseln, tiefe Meeresbecken, Gebirgszüge und breite Täler festlegen. Randbereiche benachbarter Regionen gemeinsam berechnen.
+- [Erledigt] #3 Das Relief durch Erosion, Sättel, begehbare Passwege, Hochflächen und wechselnde Hangneigungen formen. Platz für zusammenhängende Bauflächen an Flüssen und auf Lichtungen lassen. In den Tälern sanfte, weit gestaffelte Hügel und lange freie Sichtachsen zum Himmel vorsehen. So wirken die Wiesen fast endlos.
+- [Erledigt] #4 Höhe, Hang und lokale Feuchte in Blockschichten überführen. An Steilwänden Felsbänder sichtbar lassen und auf flachem Boden fruchtbare Erde auftragen.
+- [Erledigt] #5 Generierung und Vorschau in begrenzten Hintergrundaufträgen ausführen. Unbenutzte Gebiete verwerfen und bearbeitete Stellen anhand ihrer gespeicherten Änderungen wieder aufbauen.
+- [Erledigt] #6 Im Panel eine verkleinerte Höhenkarte für einen eingegebenen Seed mit Maßstab und Koordinaten zeigen. Die Vorschau darf die aktive Welt weder ändern noch vorab vollständig erzeugen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die grobe Karte plant das Relief über viele Abschnitte hinweg. Der Server verfeinert nur besuchte Gebiete. Jahreszeit und Ladereihenfolge dürfen die Grundform nicht verändern.
+
+## 0.1.11 Wasser von der Quelle bis zum Ozean
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Bäche treffen sich in Flusstälern, durchqueren Seen und erreichen die Küste. Spieler können dem Verlauf folgen, flache Stellen durchwaten und tiefe Gewässer durchschwimmen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Auf der Regionskarte Abflusswege aus Höhe und Einzugsgebiet berechnen. Senken zu Seen mit passender Wasserlinie oder zu natürlichen Endbecken machen. Übergabepunkte an Regionsrändern festlegen.
+- [Erledigt] #2 Quellen und Zuflüsse verbinden, mit wachsendem Einzugsgebiet Flüsse verbreitern und Betten bis zur Mündung ohne bergauf laufende Wasserläufe einschneiden. An Steilstufen Kaskaden ausbilden.
+- [Erledigt] #3 Ozeane mit Küsten, Buchten, Stränden, flachem Ufer und tieferem Grund formen. An Seen Schilfzonen und Kiesbänke, an Flussbiegungen Steilufer und Furten platzieren.
+- [Erledigt] #4 Klare Regeln für Wasserzellen, Verdrängung beim Bauen und Nachfluss nach dem Abbau festlegen. Änderungen pro Simulationstakt begrenzen und über Abschnittsgrenzen hinweg fortsetzen.
+- [Erledigt] #5 Waten, Auftrieb, Schwimmen, Tauchen, Auftauchen und den Ausstieg am Ufer umsetzen. Den Wasserstand am Kopf für die spätere Atemanzeige bereitstellen.
+- [Erledigt] #6 Fließrichtung, Tiefenfarbe, Lichtreflexe, Ufersaum und gedämpfte Sicht unter der Oberfläche darstellen. Wasserflächen aus der Ferne vereinfachen. Tagsüber helle, türkise Flachwasserzonen mit Wolkenreflexen gestalten. Nachts eine schmale silberne Mondspur auf dem dunklen Wasser zeigen. Ufer und Tiefenwechsel bleiben erkennbar.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Für den Start werden Gewässer aus dem Gelände abgeleitet. Sichtbare Strömung und eine begrenzte lokale Ausbreitung bei Blockänderungen halten den Aufwand überschaubar.
+
+## 0.1.12 Höhlen, Gestein und zugängliche Rohstoffe
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Eine Felswand kann einen Eingang verbergen. Oberflächennah findet man genug Stein für die ersten Werkzeuge, tiefer im Berg verzweigen sich Höhlensysteme.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Breite Kammern, schmale Verbindungen und einzelne Schächte dreidimensional erzeugen. Einen Teil der Höhlen an Hängen und in Schluchten von außen zugänglich machen.
+- [Erledigt] #2 Eine feste untere Weltgrenze und tragfähige Bodenschichten vorsehen. Eingänge, Hohlräume und Übergänge an Abschnittsgrenzen aus denselben Koordinaten ableiten.
+- [Erledigt] #3 Flussbetten und Seen gegen unbeabsichtigtes Leerlaufen absichern. Nur gezielt feuchte Grotten oder unterirdische Becken erzeugen.
+- [Erledigt] #4 Kies an Ufern, Sand an Stränden, Lehm in Auen und Kohleadern in Fels verteilen. Kleine erreichbare Steinaufschlüsse am Rand der Startwiesen vorsehen.
+- [Erledigt] #5 Die Tiefe durch Materialwechsel, nachlassendes Tageslicht und erkennbare Ausgänge vermitteln. Beim Öffnen oder Verschließen einer Höhle Beleuchtung und Sichtflächen lokal neu berechnen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Als erste abbaubare Ressourcen genügen Stein, Kies, Sand, Lehm und Kohle neben Holz und Erde. Neue Rohstoffe erhalten erst mit einem konkreten Verwendungszweck einen Platz im Katalog.
+
+## 0.1.13 Biome, Pflanzen und ein guter Startplatz
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Auf einer Wanderung wechseln sich Obstwiesen, Laubwald, Nadelwald, Feuchtgebiete, Hochland und alpine Schneefelder ab. Jede neue Figur erreicht Holz, Stein und etwas Essbares zu Fuß.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Karten für Grundtemperatur, Feuchte, Höhenlage und Küstennähe kombinieren. Die Pflanzendichte und Bodenfarben an den Übergängen allmählich verändern.
+- [Erledigt] #2 Laubbäume mit breiten Kronen, schmale Nadelbäume, Obstbäume, Beerensträucher, Kräuter und Schilf mit variierenden Formen platzieren. Mehrteilige Pflanzen unabhängig von der Ladereihenfolge erzeugen.
+- [Erledigt] #3 Lichtungen, Waldränder und kleine Felsgruppen so verteilen, dass Wege lesbar bleiben. Für jede Vegetationsart Untergrund, Abstand, Feuchte und erlaubte Steigung festlegen. Auf ausgewählten Anhöhen einzelne markante Bäume mit viel freiem Himmel dahinter platzieren. Ihre Silhouetten dienen nachts als Wegmarken.
+- [Erledigt] #4 Einen trockenen, hellen Einstieg mit Kopffreiheit, flacher Baufläche und erreichbarem Holz, Stein und winterfester Nahrung auswählen. Eine begrenzte Suche mit sicherem Ersatzplatz vorsehen.
+- [Erledigt] #5 Beim Wiedereinstieg Bebauung, Wasserstand und Gegner in der Nähe berücksichtigen. Spieler auf benachbarte freie Punkte verteilen und bestehende Häuser unangetastet lassen.
+- [Erledigt] #6 Die Vorschau im Panel um Biome, Flüsse, Ressourcen am Einstieg und einen verschiebbaren Startpunkt ergänzen. Die Freigabe ungeeigneter Startpunkte mit einer konkreten Begründung verhindern.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die Grundlandschaft bleibt über alle vier Jahreszeiten erkennbar. Höhe und Klima legen fest, wo dauerhafter Schnee liegt und wie stark sich das örtliche Wetter verändert.
+
+## 0.1.14 Welten sichern, löschen, neu erzeugen und wiederherstellen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Der Betreiber kann einen Seed vorab ansehen, einen neuen Spielstand beginnen oder zu einer Sicherung zurückkehren. Es bleibt immer höchstens eine Welt betretbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Panel Weltname, ID, Seed, Generatorversion, Alter, Größe und letzte Sicherung anzeigen. Neustart, Neuaufbau mit gleichem Seed, neuer Seed, Löschen und Wiederherstellen klar unterscheiden.
+- [Erledigt] #2 Manuelle und zeitgesteuerte SQLite-Sicherungen unter Data/backups/ mit Zeitpunkt, Format, Prüfsumme, Platzkontrolle und Aufbewahrungsregel anlegen. Serverdaten und Weltstände getrennt wiederherstellbar halten.
+- [Erledigt] #3 Vor destruktiven Aktionen Wartung einleiten, den Spielserver sauber stoppen und die aktive Welt exklusiv sperren. Betroffene Daten zeigen, die Eingabe des Weltnamens verlangen und bei fehlgeschlagener Sicherung abbrechen.
+- [Erledigt] #4 Beim Löschen nur die ausgewählte aktive Welt entfernen. Das Panel bleibt im Zustand „Keine Welt“ mit den Optionen für Erzeugung und Wiederherstellung. Konten, Sperren, MOTD und getrennte Sicherungen erhalten.
+- [Erledigt] #5 Neue oder wiederhergestellte Welt zunächst separat aufbauen. Schema, Seed, Startpunkt und Ladefähigkeit prüfen, dann den Verweis umschalten. Bei Fehlern den bisherigen Stand verfügbar lassen.
+- [Erledigt] #6 Alte Verbindungen und zwischengespeicherte Abschnitte anhand der Welt-ID und einer neuen Sitzungskennung verwerfen. Nach erfolgreicher Umschaltung den Server kontrolliert starten und Spieler neu beitreten lassen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- [Erledigt] Auf einer Testwelt ein Bauwerk und ein Inventar sichern, mit gleichem Seed neu beginnen und anschließend wiederherstellen. Das Konto bleibt gültig. Rohlandschaft und Startressourcen sind reproduzierbar, der alte Bau und Besitz kehren nur mit der Sicherung zurück.
+
+### Notizen
+Ein Neustart lädt den vorhandenen Stand. Eine Neugenerierung erzeugt eine neue Welt-ID, auch bei gleichem Seed. Eine Wiederherstellung bringt den gesicherten Stand einschließlich der Inventare zurück.
+
+## 0.1.15 Vom ersten Ast zum Steinwerkzeug
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Mit leeren Händen beginnt ein kurzer Weg vom gefällten Baum über die erste Holzspitzhacke bis zum Werkzeug aus Stein.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Ein eigenes Rezeptbuch mit Kategorien, Zutatenmengen, vorhandenen Vorräten und Vorschau des Ergebnisses gestalten. Fehlende Zutaten und Fundorte schon vor dem ersten Herstellen erklären.
+- [Erledigt] #2 Als Handrezepte einen Stamm in vier Bretter, ein Brett in zwei Stäbe und vier Bretter in eine Werkbank umwandeln. Gesammelte Zweige als Alternative für Stäbe zulassen.
+- [Erledigt] #3 An der Werkbank aus Stäben und Brettern eine Holzaxt, Holzspitzhacke oder Holzschaufel fertigen. Mit der Holzspitzhacke Stein gewinnen und die drei Werkzeuge in haltbareren Steinvarianten herstellen.
+- [Erledigt] #4 Holz, Fels und losen Böden passende Werkzeuge zuordnen. Zeitgewinn, zugänglichen Ertrag und Abnutzung in der Vorschau zeigen. Beim Zerbrechen den letzten gültigen Abbau genau einmal abschließen.
+- [Erledigt] #5 Fackeln aus Kohle und Stäben für Höhlen und die lange Echtzeitnacht vorsehen. Eine einfache Lichtquelle aus beim Holzabbau gewonnenem Harz und Zweigen soll auch ohne Höhlengang erreichbar sein.
+- [Erledigt] #6 Rezept, Station, Menge, freie Plätze und Zutaten vor der Herstellung auf dem Server gemeinsam prüfen. Bei vollem Inventar einen klaren Hinweis geben und alle Zutaten erhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Startwerte für Rezepte und Haltbarkeit bleiben als Daten anpassbar. Die ersten Dinge entstehen direkt im Inventar, größere Bauteile an der Werkbank.
+
+## 0.1.16 Eine Hütte aus wenigen vielseitigen Bauteilen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Mit einem kleinen Materialvorrat lassen sich eine windgeschützte Veranda, Wände mit Fenstern und ein bis zum First geschlossenes Dach bauen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 An der Werkbank aus Brettern und Stäben Rahmen, Wandfelder und Dielen herstellen. Lehm für helle Wandfüllungen, Stein für Fundamente und Kies für Wege nutzen.
+- [Erledigt] #2 Aus Holz geneigte Dachstücke, passende Eckstücke, Giebel und First herstellen. Eine durchgehende Dachfläche ohne sichtbare Spalten und mit passender Kollision ermöglichen.
+- [Erledigt] #3 Türen und Fensterrahmen einführen. Türen lassen sich von beiden Seiten bedienen. Sand lässt sich an der späteren Feuerstelle zu Glas für die Rahmen verarbeiten.
+- [Erledigt] #4 Bauteile vor dem Setzen drehen, an Kanten ausrichten und als Vorschau zeigen. Kollision und Baureichweite auch bei geneigten oder mehrteiligen Formen beachten.
+- [Erledigt] #5 Platzierte Leuchten und Wandhalter mit warmer Lichtfarbe ergänzen. Beim Umbau zusammengehörige Teile konsistent entfernen und den Materialertrag nur einmal vergeben. Bei Nacht soll das warme Licht durch Fenster und auf die Schwelle fallen, sodass man die eigene Hütte im kühlen Nebel wiedererkennt.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Ein wiedererkennbares Bauteil ist ein heller Holzrahmen mit austauschbarer Füllung aus Lehm oder Brettern. Das ermöglicht verschiedene Hütten mit wenigen Blocktypen.
+
+## 0.1.17 Kisten und gemeinsame Vorräte
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Zwei Spieler können eine Kiste gleichzeitig nutzen. Beim Wiederkommen liegen die Vorräte noch an ihrem Platz.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Eine Holzkiste aus sechs Brettern und zwei Stäben an der Werkbank herstellen, ausrichten, platzieren und mit sichtbarer Deckelbewegung öffnen.
+- [Erledigt] #2 Für jede Kiste eine eigene Kennung, Weltposition und zunächst 18 Plätze speichern. Kisteninhalt und persönliches Inventar in einer gemeinsamen Ansicht klar trennen.
+- [Erledigt] #3 Ganze und geteilte Stapel verschieben, per Kurzbefehl einsortieren und freie Kapazität anzeigen. Versionen der beteiligten Plätze vor dem Verschieben auf dem Server prüfen.
+- [Erledigt] #4 Gleichzeitige Entnahmen einzeln verarbeiten. Bei widersprüchlichen Aktionen den bestätigten Inhalt an alle offenen Ansichten senden. Den Zugriff bei zu großer Entfernung oder Verbindungsverlust beenden.
+- [Erledigt] #5 Den Abbau gefüllter Kisten mit Hinweis verhindern. Leere Kisten genau einmal zurückgeben, offene Ansichten schließen und die gespeicherte Zuordnung entfernen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- [Erledigt] Zwei Spieler nehmen gleichzeitig den letzten Stapel aus einer Kiste. Nach Verbindungsabbruch und Neustart liegt in Kiste und beiden Inventaren zusammen genau die ursprüngliche Menge.
+
+### Notizen
+Für den Start sind Kisten gemeinsam zugänglich. Ein kurzer Hinweis beim Platzieren macht das deutlich. Die Kisten gehören zur Welt, persönliche Inventare zur jeweiligen Figur.
+
+## 0.1.18 Sonnenstand und echte Serverzeit
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Alle Spieler erleben am selben Ort, wie die idyllische Tageslandschaft in eine unheimliche Nacht übergeht. Die Silhouette eines vertrauten Baumes und das warme Fensterlicht der Hütte helfen bei der Orientierung. Der gemeinsame Himmel folgt der Serverzeit.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den aktuellen Serverzeitpunkt und die festgelegte Zeitzone bei Beitritt und regelmäßig während der Sitzung übertragen. Die Browseruhr hat keinen Einfluss auf Licht und Spielregeln.
+- [Erledigt] #2 Den Sonnenbogen an der lokalen Uhr ausrichten. Von rosigem Morgennebel über tiefblauen Mittagshimmel mit übergroßen weißen Wolken ins orangeviolette Abendrot wechseln. Nachts einen ungewöhnlich großen Mond und funkelnde Sterne zeigen. Bei Sommerzeitwechseln und nach Rückkehr aus einem inaktiven Tab die Zeit neu abgleichen.
+- [Erledigt] #3 Lichtfarbe, Schattenlänge, Himmelshelligkeit, Wasserreflexe, Nebel und Klang gemeinsam weich überblenden. Bei Nacht entfernte Hügel in blauviolettem Dunst verschwinden lassen. Den Weg vom beleuchteten Einstieg zu Holz und Nahrung auch beim ersten nächtlichen Beitritt erkennbar halten.
+- [Erledigt] #4 Uhrzeit im Spiel und im Admin-Panel anzeigen. Nach Neustart oder längerer Pause die echte Zeit sofort übernehmen und keine verpassten Simulationstakte nachholen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die lokale Serverzeit ist Europe/Berlin. Die Tagesuhr wird aus der realen Uhrzeit abgeleitet. Es gibt keinen beschleunigten Tageslauf und kein Überspringen der Nacht für einzelne Spieler.
+
+## 0.1.19 Vier Jahreszeiten in vier echten Tagen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Derselbe Aussichtspunkt zeigt im Frühling Blüten, im Sommer sattes Grün, im Herbst kupferfarbenes Laub und im Winter Schnee. Die eigene Hütte bleibt stehen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den ersten Startzeitpunkt dauerhaft in UTC speichern. Aus den seitdem vergangenen vollen 24-Stunden-Abschnitten die Jahreszeit im Viererschritt berechnen. Die Umstellung der lokalen Uhr ändert die Dauer einer Saison nicht.
+- [Erledigt] #2 Jahreszeit und verbleibende Zeit bis zum Wechsel an alle Spieler und das Panel senden. Beim Wechsel die Grundfarben, Blüten, Blätter und Bodendetails allmählich überblenden.
+- [Erledigt] #3 Im Frühling junge Triebe und pastellrosa Blüten, im Sommer volle Sträucher und lange goldene Abende, im Herbst Obst und kupferfarbenen Laubfall, im Winter kahle Äste und silbrigen Raureif gestalten. Die Sonnenzeiten anpassen, ohne die Uhr zu beschleunigen. Die kühlen Nächte jeder Jahreszeit behalten warme Lichtpunkte an den Hütten.
+- [Erledigt] #4 Den Zustand der Vegetation aus Weltzeit, Klima und letzter Ernte ableiten. Unbesuchte Regionen beim Laden direkt in der aktuellen Jahreszeit darstellen und abgeerntete oder gefällte Pflanzen berücksichtigen.
+- [Erledigt] #5 Jahreszeitliche Effekte als entfernbare Schicht darstellen. Spielerblöcke, Kisten, Türen und gelagerte Lebensmittel bleiben über den Wechsel unverändert.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- [Erledigt] Mit einer kontrollierten Uhr außerhalb des Livebetriebs die Grenzen bei 24, 48, 72 und 96 Stunden einschließlich eines Neustarts prüfen. Zwei Clients sehen dieselbe Jahreszeit, einen unveränderten Bau und die richtige Ortszeit.
+
+### Notizen
+Der erste Start einer neuen Welt beginnt im Frühling. Danach folgen Sommer, Herbst, Winter und wieder Frühling. Ein Neustart oder eine Wiederherstellung behält den ursprünglichen Zeitanker bei.
+
+## 0.1.20 Wetterfronten, Regen, Gewitter und Schnee
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Aus der Ferne ziehen Wolken über die Berge. Im Tal regnet es, während auf der kalten Passhöhe Schnee fällt. Unter dem eigenen Dach bleibt es trocken.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Wettergebiete aus Welt-Seed, Region und Serverzeit ableiten. Klare Phasen, Bewölkung, Niederschlag und Gewitter mit weichen Übergängen und ausreichenden trockenen Phasen gewichten.
+- [Erledigt] #2 Jahreszeit, Biomhöhe und Temperatur für Regen oder Schneefall nutzen. Schneefall im Hochland auch außerhalb des Winters zulassen und in milden Regionen Tauwetter ermöglichen.
+- [Erledigt] #3 Regenrichtung, Tropfen auf Wasser, nasse Oberflächen und Sichtweite abstimmen. Geschlossene Dächer, auch geneigte Bauteile, und Höhlen bei der Niederschlagsdarstellung berücksichtigen.
+- [Erledigt] #4 Blitze gemeinsam auslösen und Donner entsprechend der Entfernung verzögern. Helligkeitsspitzen und Blitzfolgen in den Einstellungen reduzierbar machen.
+- [Erledigt] #5 Eine dünne Schneedecke nur auf geeigneten freien Oberflächen aufbauen und bei Wärme abschmelzen lassen. Neue Dächer und entfernte Blöcke in die Berechnung einbeziehen.
+- [Erledigt] #6 Wetterlage und Tendenz im Panel sowie durch Himmel, Wind und Geräusche im Spiel vermitteln. Beim Gebietswechsel benachbarte Wetterlagen weich ineinander überführen. Zwischen den großen Wolken weiche Lichtfelder über die Wiesen wandern lassen. Nachts zieht flacher Nebel über Wasser und Senken. Im Nahbereich bleiben Wege und Gefahren sichtbar.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Wetter folgt zusammenhängenden Regionen und Zeitabschnitten. Die erste Version zeigt Gewitter ohne zerstörende Einschläge. Schnee und Nässe verändern die Erscheinung und hinterlassen keine dauerhaften Schäden an Gebäuden.
+
+## 0.1.21 Essen finden, zubereiten und bevorraten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Direkt nach dem Einstieg ist ein kleiner Snack erreichbar. Wer eine Hütte hat, kann am Feuer eine Mahlzeit zubereiten und Vorräte für den Winter anlegen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Essbare Beeren, Äpfel und Wurzelknollen (Wildkartoffeln) mit eigenen Formen, Fundorten und gut erkennbaren Reifegraden einführen. Verfügbare Nahrung in der Nähe des Einstiegs nach Jahreszeit verteilen.
+- [Erledigt] #2 Pflücken und Ausgraben vom vollständigen Entfernen einer Pflanze unterscheiden. Die letzte Ernte speichern und das Nachwachsen aus echter Zeit und Jahreszeit berechnen.
+- [Erledigt] #3 Vor der ersten Ernte bei winterlichem oder abgeerntetem Einstieg jeder neuen Figur eine kleine, einmalige Wegzehrung geben. Auch nach dem Wiedereinstieg erreichbare, nachwachsende Fundstellen sichern.
+- [Erledigt] #4 Aus Steinen und Holz eine Feuerstelle herstellen. Brennstoff, freie Ausgabefläche und Garzeit berücksichtigen. Aus Knollen Ofenkartoffeln und aus Obst und Beeren Kompott zubereiten. Sand separat zu Fensterglas verarbeiten.
+- [Erledigt] #5 Für jedes Lebensmittel Hungergewinn und Sättigungsdauer anzeigen. Erst nach beendeter Essensaktion genau eine Portion verbrauchen. Vorräte bleiben in der ersten Version in Kisten haltbar.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Der erste Speiseplan funktioniert vollständig mit Pflanzen. Wurzelknollen bleiben das ganze Jahr auffindbar, auch bei Schnee und wenn andere Spieler gerade geerntet haben.
+
+## 0.1.22 Leben, Hunger, Atem und Wiedereinstieg
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Essen, Pausen und die Wahl des Weges werden wichtig. Nach einer missglückten Tour kann man wieder einsteigen und zu seinem Bau zurückkehren.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Leben, Hunger und beim Tauchen den Atem übersichtlich anzeigen. Farben durch Symbole ergänzen und niedrige Werte rechtzeitig mit einem ruhigen Hinweis ankündigen.
+- [Erledigt] #2 Hunger langsam während aktiver Spielzeit abbauen. Sprinten, Schwimmen und anstrengende Arbeit kosten mehr. Offline, bei gestopptem Server und während des Ladens bleiben die Werte erhalten.
+- [Erledigt] #3 Bei ausreichender Sättigung Leben langsam regenerieren. Bei starkem Hunger Sprinten einschränken und bei leerer Anzeige mit Vorwarnung langsam Leben abziehen. Essen beendet den Hungerzustand.
+- [Erledigt] #4 Stürze, fehlende Luft und Gegnerkontakt serverseitig auswerten. Sichere Fallhöhe, weiche Landung im tiefen Wasser, Erholung an der Oberfläche und kurze Erholungszeit nach Treffern berücksichtigen.
+- [Erledigt] #5 Bei null Leben die Ursache anzeigen und die Figur bis zur Bestätigung aus dem Spielgeschehen nehmen. Am sicheren Einstieg mit vollem Leben, Grundsättigung und kurzem Schutz zurückkehren. Einen Hinweis auf den letzten Standort geben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Vorschlag für den Einstieg sind je 100 Punkte für Leben und Sättigung. Bei einem Tod bleibt zunächst das Inventar erhalten. Der Verlust des Standorts und der Rückweg sind die erste Konsequenz.
+
+## 0.1.23 Begegnungen mit Wölfen, Wildschweinen und Goblins
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Am Waldrand hört man Wölfe, im Unterholz raschelt ein Wildschwein, in der Dämmerung wird es an Höhleneingängen unruhig. Spieler können ausweichen, fliehen oder sich verteidigen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Population pro Gebiet und in Spielersehweite begrenzen. Keine Gegner im geschützten Startbereich, direkt vor Spielern, in geschlossenen Hütten oder in belegten Blöcken entstehen lassen.
+- [Erledigt] #2 Für Wölfe kleine Gruppen an Waldrändern vorsehen. Heulen warnt vor der Annäherung. Nach einer kurzen Verfolgung kehren sie ins eigene Gebiet zurück.
+- [Erledigt] #3 Wildschweine tagsüber an Lichtungen nach Nahrung suchen lassen. Bei zu wenig Abstand warnen sie sichtbar, stürmen kurz nach vorn und brauchen anschließend eine Pause.
+- [Erledigt] #4 Goblins mit eigenen kantigen Masken und Laternen in der Dämmerung an felsigen Stellen und Höhleneingängen erscheinen lassen. Bei hellem Licht weichen sie zurück, in der Nähe dunkler Verstecke werden sie mutiger. Ihre bewegten Laternen und Schritte von den ruhigen Lichtern der Hütten und den fernen Umgebungsgeräuschen unterscheidbar machen.
+- [Erledigt] #5 Wege über begehbare Flächen, kleine Stufen und um Hindernisse berechnen. Änderungen an Türen und Wänden beachten, festgefahrene Begegnungen auflösen und entfernte Gebiete ruhen lassen.
+- [Erledigt] #6 Einfache Spielaktionen für Ausweichen, Abwehren und Kontern mit verständlichen Animationen und Erholungszeit umsetzen. Treffer, Leben, Rückzug und kleine Materialfunde zentral für alle Spieler auswerten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Nur diese drei Gegnertypen gehören zur ersten Version. Es gibt keine Zombies, keine weiteren Kreaturen und zunächst keinen Schaden zwischen Spielern. Häuser und Kisten bleiben von Gegnern verschont.
+
+## 0.1.24 Dreamcore bei Tag und Nacht in Bild und Klang
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Flussbiegung wirkt mittags wie eine friedliche Kindheitserinnerung. Nachts scheint das Ufer unter dem großen Mond viel weiter entfernt. Die Geometrie bleibt gleich. Holz, Stein und Laub sind auch auf dunklen Bildschirmen unterscheidbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Eine eigene Dreamcore-Palette für Gelände, Bauteile, Spielfiguren, Gegner und Gegenstandssymbole festlegen. An der Flussbiegung Tages- und Nachtansicht mit derselben Blockgeometrie gestalten. Texturen und Geräusche selbst erstellen oder mit passender Lizenz und dokumentierter Herkunft einsetzen.
+- [Erledigt] #2 Weiches Umgebungslicht in Blockecken, abgestufte Schatten, warmes Licht aus Fenstern und zurückhaltende Reflexe kombinieren. Fels, Erde und Holz durch Struktur und unterschiedliche Lichtreaktion unterscheiden. Sanftes Glühen auf helle Wolkenränder, Mond und Leuchten begrenzen. Der Zielblock bleibt beim Bauen und Abbauen auch im Gegenlicht klar umrissen.
+- [Erledigt] #3 Kleine Bewegungen für Laub, Gräser und Wasser hinzufügen. Gehen, Springen, Werkzeugnutzung und Öffnen einer Kiste mit eigenen Animationen, passenden Partikeln und Materialgeräuschen verbinden.
+- [Erledigt] #4 Fluss, Wind, Regen, Schritte und Kreaturen räumlich mischen. Tagsüber Naturgeräusche mit einer leisen, verträumten Melodie verbinden. Nachts einzelne Töne derselben Melodie mit längerem Nachhall und stillen Pausen wiederkehren lassen. Warnlaute bleiben klar ortbar. Unter Wasser, in Hütten und Höhlen den Klang an den Raum anpassen.
+- [Erledigt] #5 Eine reduzierte Oberfläche für Schnellleiste, Lebenswerte, Uhr, Jahreszeit und Meldungen gestalten. Eine kurze optionale Starthilfe führt von der ersten Nahrung über Holz und Werkbank bis zum Dach. Ruhige Farben aus der Landschaft aufgreifen. Schrift, Symbole und Fadenkreuz bleiben vor hellen Wolken und dunklem Wald kontrastreich.
+- [Erledigt] #6 Einstellbare Tasten, Mausgeschwindigkeit, Sichtfeld, Oberflächengröße, Lautstärke, Helligkeit sowie reduzierte Bewegung und Blitze anbieten. Persönliche Geräteeinstellungen lokal im Browser speichern.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Referenz für die Gestaltung ist dieselbe Kameraposition mit Blick auf die Hütte, den Fluss, die Obstwiese, einen einzelnen Baum, die helle Felskante und den bewaldeten Höhenzug. Morgens, mittags, in der Dämmerung und nachts sollen Licht und Klang eine eigene Stimmung erzeugen. Das Motiv bleibt durch alle vier Jahreszeiten erkennbar. Unbehagen entsteht durch ungewohnte Größenverhältnisse, Stille und Entfernung. Auf plötzliche Schreckeffekte verzichten.
+
+## 0.1.25 Flüssiges Spiel und zuverlässige Spielstände
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Auch wenn sich die Gruppe aufteilt, ein Gewitter beginnt und neue Landschaft entsteht, sollen Eingaben direkt wirken und alle Spieler denselben Stand behalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Eine typische Route vom Startplatz durch Wald und Höhle bis ans Wasser festlegen. Bildzeiten, Ladepausen, Speichernutzung, Netzlast und Dauer der Serversimulation entlang dieser Route sichtbar machen.
+- [Erledigt] #2 Rechenintensive Geometrie in Hintergrundarbeit verlagern und pro Bild nur begrenzt neue Geometrie hochladen. Sichtweite, Schatten, Wasser und Partikel in abgestuften Grafikprofilen regeln. Auch im niedrigsten Profil den Dreamcore-Stil durch Himmel, Farbwechsel, markante Silhouetten und warmes Hüttenlicht erhalten. Aufwendige Reflexe und Glüheffekte zuerst reduzieren.
+- [Erledigt] #3 Bei getrennt wandernden Spielern die Zahl gleichzeitig geladener Abschnitte begrenzen. Gleiche Generierungsaufträge bündeln und entfernte Objekte sowie Grafikspeicher zuverlässig freigeben.
+- [Erledigt] #4 Nahe Änderungen und Spielereingaben vor fernen Daten senden. Bei langsamer Verbindung überholte Bewegungsdaten verwerfen und den aktuellen Weltstand gezielt nachreichen.
+- [Erledigt] #5 Speicherzeiten und Wachstum der Weltdateien im Panel verfolgen. Bei knappem Speicher früh warnen, bei fehlgeschlagenen Schreibvorgängen keinen Erfolg bestätigen und kontrolliert in Wartung gehen.
+- [Erledigt] #6 Einen gemeinsamen Probelauf in aktuellen Desktop-Browsern mit Chromium- und Firefox-Engine durchführen. Den Weg vom leeren Konto über Nahrung und Werkzeug zur Hütte im Regen mit Wiederbeitritt abschließen und die auffälligsten Probleme beheben. Auf der vorhandenen Route vom selben Ufer aus Tages- und Nachtstimmung vergleichen. Dabei die Hütte wiederfinden, eine Blockkante anvisieren und Warnlaute von Umgebungsgeräuschen unterscheiden.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Als erstes messbares Ziel gelten acht gleichzeitige Spieler, 20 Simulationsschritte je Sekunde und mindestens 30 Bilder je Sekunde auf einem dokumentierten Referenzgerät bei 1080p und mittlerem Profil. Diese Werte nach den ersten Messungen anpassen.
+13.12.2026 – Acht Spielverbindungen blieben im 20-Sekunden-Lauf stabil. Firefox und Chromium haben gemeinsam mit zwei Konten eine Hütte im Regen gebaut. Nach der angekündigten Wartung waren Bau und Inventare unverändert. Messroute und Bedingungen stehen in Docs/Entwicklung.md. Auf dem Server ohne GPU wurden zuletzt 6–11 FPS bei nativen 1080p gemessen. 30 FPS auf einem Desktop mit Grafikbeschleunigung sind noch nicht nachgewiesen.
+13.12.2026 – Zweiter Lauf mit acht Verbindungen über 20 Sekunden ohne Abbrüche. Das 95. Perzentil der gemeldeten Schrittdauern lag bei 2,83 ms. Am Einstieg in Lichttal ergaben neun Messpunkte mit der Firefox-Softwaredarstellung bei 1080p und Sichtweite 4 zwischen 5 und 13 FPS. Den Desktop-Zielwert von 30 FPS unverändert gelassen.
+
+## 0.1.26 R4Craft unter der Spieldomain in Betrieb nehmen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Über https://r4craft.r4server.eu öffnet sich im Browser die Zugangseingabe. Nach der Anmeldung kann die erste Gruppe gemeinsam die ausgewählte Welt besiedeln.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 DNS und IPv4- sowie gegebenenfalls IPv6-Erreichbarkeit überprüfen. Caddy auf TCP 80 und 443 für die Spieldomain mit Weiterleitung auf HTTPS und automatischer Zertifikatserneuerung einrichten.
+- [Erledigt] #2 Ausschließlich den gebauten Browserclient aus einem eigenen Ausgabeverzeichnis bereitstellen. Spiel-API und WebSocket an einen lokalen Dienst weiterleiten. Projektstamm, Quellcode, Daten, Sicherungen und das Panel bleiben außerhalb des öffentlichen Zugriffs.
+- [Erledigt] #3 Den Start der Dienste nach einem Rechnerneustart mit dem gewünschten Betriebszustand abstimmen. Bei gestopptem Spielserver eine Wartungsseite anzeigen. Protokollgröße und Speicherbedarf begrenzen.
+- [Erledigt] #4 Einen Start-Seed mit Wald, Flusstal, Aussichtspunkt, Nahrung und genügend Bauland in der Vorschau auswählen. Den Einstieg einrichten, die erste MOTD setzen und eine erste Sicherung anlegen. Für die erste Aussicht auf das Tal eine Flussbiegung mit freiem Blick auf die Wolken und eine markante Baumgruppe oder einen einzelnen Baum auswählen.
+- [Erledigt] #5 In Docs/ eine kurze Spielanleitung und einen Ablauf für Aktualisierung, Sicherung, Wiederherstellung und Rückkehr zur vorherigen Version dokumentieren. Private Adressen und Zugangswerte nur lokal hinterlegen.
+- [Erledigt] #6 Den öffentlichen Einstieg, Wiedereintritt nach Neustart und eine interne Wartungsankündigung mit zwei Spielern durchspielen. Die erste Runde mit einem sichtbaren gemeinsamen Bau abschließen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- [Erledigt] Von außerhalb funktioniert der Weg von der Zugangseingabe über ein neues Konto bis zum gemeinsamen Spiel und Wiederbeitritt. Das Panel bleibt ausschließlich intern verfügbar. Die letzte Sicherung ist in einer getrennten Arbeitskopie wiederherstellbar.
+  - Notizen: 13.12.2026 – Caddy stellt das Spiel per HTTPS bereit. HTTP-Weiterleitung und API über IPv4 und IPv6 geprüft. Die gemeinsame Browserprobe über die Spieldomain lief vom Server aus in einer separaten Testwelt. Die produktive Welt Lichttal mit Seed 473 ist frisch gestartet. Zugang und Abmeldung geprüft, erste Konto- und Weltsicherung in einer getrennten Arbeitskopie mit passender Welt-ID geöffnet. Offen bleibt die vollständige Spielprobe von einem externen Netz einschließlich Wiederbeitritt und Kontrolle der Panel-Abschirmung.
+Ergänzung vom 13.12.2026 – Auch die Probe aus einem getrennten lokalen Netzwerk-Namensraum mit eigener HTTPS-Testkonfiguration, zwei WebSocket-Clients, Blockabbau, Platzierung und Wiederbeitritt nach Serverneustart war erfolgreich. Der Test über einen unabhängigen Internetanschluss steht aus.
+13.12.2026 – Nach der Umstellung auf Weltformat 3 ist Lichttal mit unveränderter Welt-ID und identischem Zeitanker online. Die neue Konto- und Weltsicherung wurde in einem eigenen Ordner wiederhergestellt und geprüft. HTTPS, Zugang, Abmeldung und Sperrung der Panel-Routen wurden vom Server aus erneut geprüft. Die Abnahme über einen unabhängigen Anschluss bleibt offen.
+13.12.2026 – Der Nutzer hat selbst getestet und den Abschluss der Roadmap beauftragt. Die Abnahme wurde auf Grundlage dieser Rückmeldung abgeschlossen.
+
+### Notizen
+Die Einrichtung des Webservers gehört zum späteren Betrieb. Für die Spieler führt der gesamte Verkehr über HTTPS und WSS. TCP 4070 bleibt ausschließlich im LAN und VPN.

@@ -1,0 +1,10 @@
+/Data/
+/Safe/
+/Temp/
+/Tools/
+
+# Lokale Anweisungen mit internen Roadmap-Adressen
+/AGENTS.md
+
+/Source/node_modules/
+/Source/dist/

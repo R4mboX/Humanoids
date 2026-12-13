@@ -1,0 +1,1540 @@
+# 0.2.X Direction
+
+**Status:** Abgeschlossen
+
+## Leitbild
+—
+
+## Notizen
+—
+
+## 0.2.1 Hauptmenü mit Tab öffnen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im laufenden Spiel öffnet Tab das Hauptmenü. Esc gibt die Maus im Browser frei. Die Spielansicht bleibt dabei sichtbar und Tab öffnet das Menü auch bei freier Maus.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Tab im laufenden Spiel für das Hauptmenü reservieren und den Fokuswechsel des Browsers nur dort abfangen. In Menüs und Formularen bleibt die Tab-Navigation erhalten. Konflikte mit gespeicherten Tastenbelegungen berücksichtigen.
+- [Erledigt] #2 Esc dem Browser überlassen. Beim Lösen der Mausbindung das Hauptmenü geschlossen lassen. Der erste Klick zurück ins Spiel soll die Maus wieder einfangen, ohne eine Spielaktion auszulösen.
+- [Erledigt] #3 Starthilfe, Steuerungsübersicht und Docs/Spielanleitung.md anpassen. Im Browser prüfen, dass Tab mit gebundener und freier Maus das Menü öffnet und „Weiterspielen“ die Maus wieder einfangen kann.
+- [Erledigt] #4 Nur Tab allein öffnet das Hauptmenü. Alt+Tab bleibt dem Betriebssystem vorbehalten. Beim Wechsel in ein anderes Fenster und bei der Rückkehr ins Spiel muss das Menü geschlossen bleiben, auch wenn der Browser dabei den Fokus oder die Mausbindung verliert. Mit gebundener und freier Maus prüfen.
+  - Notizen: In Source/client/play.ts die Zusatztasten vor preventDefault() prüfen. Die Ereignisse blur und pointerlockchange dürfen das Menü nicht öffnen. Beim Fokusverlust weiterhin gehaltene Tasten zurücksetzen und die Bewegung stoppen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/client/play.ts öffnen derzeit sowohl die Escape-Taste als auch der Verlust der Mausbindung über pointerlockchange das Menü. Beide Auslöser berücksichtigen.
+Tab mit freier und gebundener Maus, Wiederaufnahme per Klick und Alt+Tab in Firefox und Chromium geprüft. Auch der Wechsel in einen anderen Browser-Tab und zurück lässt das Menü geschlossen.
+
+## 0.2.2 Zuverlässig aus dem Wasser ans Ufer steigen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Wer auf ein erreichbares Ufer zuschwimmt und die Sprungtaste hält, soll in einem Zug an Land kommen. Die Figur soll weder an der Kante auf und ab hüpfen noch ins Wasser zurückrutschen. Präzises Sprungtiming und wiederholtes Drücken sollen entfallen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In der gemeinsamen Bewegungslogik von Browser und Server den Übergang vom Schwimmen zum Stehen an der Wasseroberfläche korrigieren. Beim Schwimmen zum Ufer mit gehaltener Sprungtaste einen freien Standplatz auf gleicher Höhe oder bis zu einem Block über dem Wasserspiegel zuverlässig erreichen.
+- [Erledigt] #2 Die Ausstiegshilfe auf erreichbare Ufer in Bewegungsrichtung begrenzen. Standfläche, Kopffreiheit und den Weg über die Kante prüfen. Hohe Wände und Überhänge bleiben Hindernisse. Schwimmen im offenen Wasser und die Sprunghöhe an Land bleiben unverändert.
+- [Erledigt] #3 An flachen und tiefen Uferstellen gerade und schräg auf die Kante zuschwimmen. Mit unterschiedlichen Bildraten prüfen, dass die Figur nach dem Ausstieg sicher steht und der Server sie nicht wieder ins Wasser zurücksetzt.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Mit der ausgelieferten Bewegung aus Source/shared/move.ts in tiefem Wasser reproduziert. Bei einer Wasseroberfläche auf Y 10 erreichten die Füße bei 20 und 60 Schritten pro Sekunde nur etwa Y 9,5. Selbst der Ausstieg auf ein Ufer auf Y 10 misslang. Die Schwimmprüfung endet, sobald die Messstelle einen Block über den Füßen aus dem Wasser ragt. Dann greift die Hilfe zum Übersteigen kleiner Kanten nicht mehr.
+720 Varianten mit 20 bis 144 Schritten pro Sekunde geprüft. Flache und tiefe Ufer bis einen Block über der Wasserlinie sind erreichbar. Wände und Überhänge blockieren den Ausstieg weiterhin.
+
+## 0.2.3 Beim Loslassen der Bewegungstasten sofort stehen bleiben
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Beim Gehen, Sprinten und Schleichen soll die Figur auf festem Boden sofort anhalten, sobald die letzte Richtungstaste losgelassen wird. Die Kamera soll weder nachgleiten noch zurückspringen. Beim diagonalen Laufen endet nur die losgelassene Richtung.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Änderungen der Bewegungsrichtung beim Drücken und Loslassen sofort lokal übernehmen und an den Server senden. Bei Fokusverlust und beim Öffnen eines Menüs die gehaltenen Tasten zurücksetzen und den Stopp direkt übermitteln.
+- [Erledigt] #2 Die eigene Position anhand der vom Server bestätigten Eingaben abgleichen und neuere lokale Eingaben berücksichtigen. Verzögerte Positionsmeldungen dürfen die Figur nach dem Anhalten nicht weiterschieben. Echte Korrekturen bei Kollisionen und Positionswechseln weiter übernehmen.
+- [Erledigt] #3 Gerade und diagonal gehen, sprinten und schleichen, auch kurz vor einer Blockkante. Bei unterschiedlichen Bildraten und mit Netzverzögerung prüfen, dass Figur und Kamera unmittelbar anhalten, die Position stabil bleibt und andere Spieler denselben Endpunkt sehen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/client/play.ts entfernt keyup die Taste nur aus der lokalen Liste. Der Client sendet die Bewegung regulär alle 50 ms. Source/server/game.ts bestätigt die letzte Eingabe mit seq alle 100 ms. Der Client nutzt diese Bestätigung beim Positionsabgleich bislang nicht und gleicht kleinere horizontale Abweichungen pro Nachricht um 28 Prozent an. Das kann nach dem Anhalten sichtbares Nachrutschen verursachen.
+256 Varianten mit bis zu 360 ms simulierter Netzlaufzeit geprüft. Im Firefox-Test mit zwei Spielern und 160 ms Laufzeit stimmten die Endpositionen nach Tastendruck und Fokusverlust überein.
+
+## 0.2.4 Hände in der Ego-Perspektive, Abbauanimation und Risse am Block
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+In der Ego-Perspektive sind die eigenen blockigen Hände zu sehen. Beim Abbauen schlägt die Figur mit der leeren Hand oder dem gehaltenen Werkzeug auf den Zielblock ein. Feine Risse breiten sich mit jedem Schlag aus, bis der Block zerbricht. Die Risse ersetzen den Fortschrittsbalken beim Abbauen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Blockige 3D-Hände und Unterarme für die Ego-Perspektive gestalten. Bei leerem Platz in der Schnellleiste bleibt die Hand sichtbar. Ausgewählte Werkzeuge und Baublöcke passend in der Hand darstellen. Fadenkreuz und Zielblock im Blick lassen.
+- [Erledigt] #2 Beim Abbauen mit der Hand oder dem Werkzeug ausholen, zuschlagen und zurückschwingen. Die Bewegung bei längerem Abbau wiederholen und die Treffmomente mit Materialgeräuschen und kleinen Splittern abstimmen. Die Einstellung für reduzierte Bewegung berücksichtigen.
+- [Erledigt] #3 Den Abbaubalken entfernen. Eigene Rissmuster stufenweise auf den sichtbaren Flächen des getroffenen Blocks einblenden. Den Schaden an der bestätigten Abbaudauer ausrichten, sodass Material und Werkzeug den Fortschritt bestimmen. Auch bei Dielen, Dachschrägen und Türen müssen die Risse der Form folgen.
+- [Erledigt] #4 Animation und Risse an den konkreten Abbauvorgang und seine Blockposition binden. Bei Loslassen, Ziel- oder Werkzeugwechsel, Abbruch oder Entfernung durch einen Mitspieler sofort zurücksetzen. Erst bei bestätigtem Abbau den Block zerbrechen lassen. Die Fortschrittsanzeigen für Essen und Kochen beibehalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Eigene 3D-Modelle und Rissmuster im Dreamcore-Stil von R4Craft gestalten. Source/client/play.ts zeigt bisher ein bewegtes Werkzeugsymbol in #hand und verwendet #work für mehrere Aktionen. Den Balken nur für den Abbau ausblenden. Die Abbaudauer und das Entfernen des Blocks bestimmt weiterhin der Server.
+Eigene Hände, Werkzeuge, Risse und Splitter im Spiel geprüft. Bei gemeinsamem Abbau desselben Stamms wurde genau einmal Holz gutgeschrieben, der zweite Abbau wurde abgebrochen.
+
+## 0.2.5 Gegenstände per gehaltenem Linksklick benutzen und Essen animieren
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Wer Nahrung in der Schnellleiste auswählt und die linke Maustaste gedrückt hält, führt sie in der Ego-Perspektive zum Mund und isst sie mit sichtbaren Bissen. Erst nach dem letzten Bissen wird die Nahrung verbraucht. Wer vorher loslässt, behält sie.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Für benutzbare Gegenstände in der Schnellleiste die passende Aktion beim Halten der linken Maustaste auslösen. Nahrung als ersten Anwendungsfall umsetzen. Das Essen braucht kein anvisiertes Ziel und hat Vorrang vor Abbauen und Angreifen. Bei vollem Hungerbalken oder nach dem letzten Stück darf derselbe Klick keine andere Aktion auslösen.
+- [Erledigt] #2 Die Hand mit der gewählten Nahrung zum Mund führen, in kleinen Bewegungen abbeißen und wieder absenken. Bissgeräusche und kleine Krümel auf die Animation abstimmen. Die Dauer an den serverseitigen Essvorgang koppeln und reduzierte Bewegung berücksichtigen.
+- [Erledigt] #3 Bei frühem Loslassen, Platzwechsel in der Schnellleiste, Öffnen eines Menüs oder Fokusverlust die Benutzung und Animation abbrechen. Bei Abbruch bleiben Stückzahl und Sättigung unverändert. Der Server verbraucht pro vollständig abgeschlossenem Essvorgang genau ein Stück und wendet dessen Nährwert einmal an.
+- [Erledigt] #4 Hinweise an der Schnellleiste, Hungerwarnung, Steuerungsübersicht und Spielanleitung auf „Linke Maustaste halten“ abstimmen. Weiterhin klar zeigen, wann Linksklick einen Gegenstand benutzt und wann er abbaut.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die Hände aus 0.2.4 verwenden. In Source/client/play.ts löst Linksklick bisher Abbau oder Angriff aus. Den ersten Klick zum erneuten Einfangen der Maus aus 0.2.1 von Spielaktionen freihalten. Die bestehende Essensaktion in Source/server/game.ts soll weiterhin die Dauer und Sättigung bestimmen.
+Linksklick und alternativ die belegbare Taste G werden gehalten. Abbruch beim Loslassen und beim Öffnen von Menü oder Chat geprüft. Beim vollständigen Essen wurde eine Kartoffel verbraucht.
+
+## 0.2.6 Gras, Blumen und Zweige mit einfachen 3D-Modellen gestalten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Wiesen sollen vor allem aus der Nähe deutlich natürlicher und abwechslungsreicher wirken. Gras und Blumen haben Vorrang. Für die Pflanzen und losen Zweige sind frei geformte 3D-Modelle mit wenigen Dreiecken vorgesehen. Der Boden behält seine Blockform. Auch dicht bewachsene Flächen sollen flüssig laufen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Grasbüschel aus schmalen, spitz zulaufenden und leicht gebogenen Halmen modellieren. Höhe, Neigung, Drehung und Grüntöne je Standort variieren. Die Halme am Boden verankern und nur die Spitzen sanft im Wind bewegen. Wege und Blockkanten erkennbar lassen.
+- [Erledigt] #2 Wiesenblumen mit dünnen Stängeln, seitlichen Blättern, einer sichtbaren Blütenmitte und einzelnen geneigten Blütenblättern gestalten. Mehrere gut unterscheidbare Formen wie Gänseblümchen und Glockenblumen in warmem Weiß, Gelb, Rosa und Flieder ausarbeiten. Blüten auch von der Seite erkennbar machen und in das Licht der Tages- und Jahreszeiten einpassen.
+- [Erledigt] #3 Lose Zweige mit unregelmäßiger Biegung, dünner werdenden Enden und kleinen Astgabeln darstellen. Die Modelle natürlich auf dem Boden ausrichten. Zweige, Blumen und Wiesenkräuter bleiben wie bisher erkennbar und sammelbar.
+- [Erledigt] #4 Wenige Modellvarianten wiederverwenden und die Geometrie pro Gebiet bündeln. Mit der Entfernung Halme und Blütendetails vereinfachen und die Dichte des Ziergrases reduzieren. Keine eigenen Zeichenaufrufe oder laufenden Berechnungen pro Halm auf der CPU. Bei reduzierter Bewegung den Wind abschalten.
+- [Erledigt] #5 Auf derselben dicht bewachsenen Wiese in Lichttal vor und nach der Umstellung Nahansicht und Fernwirkung vergleichen. Bei gleicher Kameraposition, Auflösung und Sichtweite die Bildzeiten, Dreiecke und Zeichenaufrufe im niedrigen und mittleren Profil messen. Bei spürbaren Mehrkosten zuerst entfernte Details vereinfachen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Source/client/mesh-worker.ts baut Grashalme, Blüten und Zweige derzeit aus Quadern auf. Die vorhandene Unterscheidung zwischen nahen und fernen Gebieten sowie die Wind- und Jahreszeitensteuerung in Source/client/shaders.ts nutzen. Dekoratives Gras und sammelbare Wiesenkräuter unterscheiden. Die Darstellung soll ohne Änderungen an Spielständen und Weltgenerierung auskommen.
+Messroute, Bildzeiten und Geometrie in Docs/Entwicklung.md dokumentiert. Vier Ansichten mit 5 bis 12 Prozent weniger Dreiecken bei unveränderten Zeichenaufrufen. Auf dem Testserver mit Software-Rendering fielen die Bildzeiten je nach Blickrichtung unterschiedlich aus.
+
+## 0.2.7 Ingame-Chat mit Enter öffnen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Alle Spieler in der gemeinsamen Welt können sich direkt im Spiel schreiben. Enter öffnet den Chat und setzt den Cursor in die Eingabe. Erneutes Drücken von Enter sendet die Nachricht und schließt die Eingabe. Esc schließt sie ohne Senden.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im laufenden Spiel mit Enter oder der Eingabetaste am Ziffernblock das Chatfeld unten links öffnen und sofort fokussieren. Beim Senden leere Nachrichten verwerfen. Ein gehaltener Tastendruck darf den Chat nicht gleich wieder schließen. In Formularen und Menüs behält Enter seine bisherige Funktion.
+- [Erledigt] #2 Beim Öffnen die Bewegung stoppen und laufende Mausaktionen abbrechen. Solange der Chat offen ist, lösen Tastatureingaben und Mausklicks keine Spielaktionen aus. Beim Schließen zur Spielsteuerung zurückkehren, ohne das Hauptmenü zu öffnen oder beim erneuten Einfangen der Maus einen Block abzubauen.
+- [Erledigt] #3 Nachrichten über die bestehende WebSocket-Verbindung an alle aktiven Spieler derselben Welt einschließlich des Absenders verteilen. Den Namen aus der angemeldeten Sitzung übernehmen. Länge und Häufigkeit serverseitig begrenzen und Nachrichten als reinen Text anzeigen.
+- [Erledigt] #4 Neue Nachrichten mit Spielernamen unten links kurz einblenden und anschließend ausblenden. Bei geöffnetem Chat die letzten Nachrichten der laufenden Sitzung zum Nachlesen anzeigen. Servermeldungen klar von Spielertext unterscheiden. Steuerungsübersicht und Spielanleitung ergänzen.
+- [Erledigt] #5 Ist der Chat geöffnet, schließt Tab die Eingabe ohne Senden. Das Hauptmenü bleibt dabei auch bei gehaltener Tab-Taste geschlossen. Erst ein neuer Druck auf Tab im Spiel öffnet das Hauptmenü.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Den Chat mit der Menü- und Maussteuerung aus 0.2.1 sowie dem Bewegungsstopp aus 0.2.3 abstimmen. Vorhandene Servernachrichten und die MOTD bleiben erhalten.
+In Firefox und Chromium mit zwei Spielern geprüft. Enter sendet, Tab verwirft den Entwurf und schließt nur den Chat. Auch bei gehaltener Tab-Taste bleibt das Menü geschlossen. Erst der nächste Tastendruck öffnet es.
+
+## 0.2.8 Blockbeschreibung beim Anvisieren ausblenden
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Beim Blick auf einen Block soll unter dem Fadenkreuz keine Blockbeschreibung wie „Wiese · 0.7 s · Erde“ mehr erscheinen. Fadenkreuz, Blockumrandung, Bauvorschau und Abbaurisse bleiben sichtbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Blocknamen, Abbauzeit, Zeitersparnis, Ausbeute, Werkzeuganforderung und Haltbarkeit aus der Zielanzeige entfernen. Bei gewöhnlichen Blöcken auch den Hintergrund der Beschriftung vollständig ausblenden.
+- [Erledigt] #2 Bei interaktiven Zielen nur den kurzen Bedienhinweis mit der belegten Taste wie „F benutzen“ oder „F ernten“ beibehalten. Beim Wechsel auf einen gewöhnlichen Block den Hinweis sofort ausblenden.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/client/play.ts erzeugt die Zeichenschleife den Text für #target. Die Zielerkennung und die serverseitige Abbaudauer bleiben unverändert.
+Im Browser geprüft. Bei Fels ist die Zielanzeige samt Hintergrund ausgeblendet. Beim Wechsel zu Beerenstrauch oder Feuerstelle erscheint nur der passende Tastenhinweis. Die Umrandung, Bauvorschau und Abbaurisse sind unabhängig davon.
+
+## 0.2.9 Rucksack mit 2×2-Crafting und Rezeptvorlagen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Beim Öffnen des Rucksacks stehen Inventar, vier Craftingfelder im Quadrat und ein Ergebnisfeld nebeneinander. Spieler legen die Zutaten selbst in der passenden Anordnung aus. Der bestehende Bereich „Rezepte“ zeigt ausschließlich Anleitungen für den Rucksack.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Mit E oder über das Menü den Rucksack stets mit Inventar, 2×2-Raster, Pfeil und Ergebnisfeld öffnen. Das gilt auch beim Blick auf eine Werkbank oder Feuerstelle. Das Inventar muss beim Befüllen des Rasters sichtbar und bedienbar bleiben.
+- [Erledigt] #2 Zutaten zwischen Inventar und Raster verschieben, einzeln ablegen, Stapel aufteilen und wieder aufnehmen. Beim Schließen oder Verbindungsabbruch bleiben unverbrauchte Gegenstände vollständig erhalten, auch bei vollem Inventar.
+- [Erledigt] #3 In den gemeinsamen Rezeptdaten die Anordnung mit Leerfeldern, Ausgabemenge und zulässiger Station hinterlegen. Kleine Muster dürfen im Raster verschoben werden. Zusätzliche Zutaten oder eine falsche Anordnung ergeben keine Vorschau. Ein Stamm in einem beliebigen Feld ergibt vier Bretter, vier Bretter im Quadrat eine Werkbank.
+- [Erledigt] #4 Das Ergebnis bei jeder Änderung aktualisieren. Erst beim Entnehmen prüft der Server Raster, Bestände, Inventarstand und Platz für die Ausgabe. Pro belegtem Feld genau eine Zutat verbrauchen und das Ergebnis einmal gutschreiben. Bei verbleibenden Zutaten erneut die Vorschau zeigen. Die bisherige Herstellung per Rezeptnummer für Rucksackrezepte ablösen.
+- [Erledigt] #5 Den bestehenden Bereich „Rezepte“ über C und im Rucksack als Nachschlagewerk öffnen. Nur im 2×2-Rucksack herstellbare Rezepte anzeigen, auch wenn Zutaten fehlen. Werkbank- und Kochrezepte samt unpassenden Filtern ausblenden. Die Vorlage zeigt Zutaten an ihren genauen Positionen, leere Felder, fehlende Materialien und die Ausgabemenge. Ein Klick zeigt nur die Anleitung und verändert weder Raster noch Inventar.
+- [Erledigt] #6 Die bisherigen Craftingrezepte entfernen. Im Rucksack und an der Werkbank bleiben nur ein Stamm für vier Bretter und vier Bretter im Quadrat für eine Werkbank. Ofenkartoffel, Kompott und Glas separat an der Feuerstelle erhalten. Starthilfe, Inventarhinweise und Spielanleitung aktualisieren und den Weg vom ersten Stamm bis zur Werkbank prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Source/client/play.ts leitet die Station bisher vom anvisierten Block ab. Source/shared/items.ts speichert nur Mengen, Source/server/game.ts nimmt eine Rezeptnummer entgegen. Das gemeinsame Raster soll später auch die Werkbank bedienen. Die Werkbank selbst muss von Anfang an mit vier Brettern im Rucksack herstellbar sein.
+In Firefox und Chromium vom einzelnen Stamm über vier Bretter zur Werkbank gespielt. Das Rezeptbuch zeigt beide Anordnungen und fehlende Zutaten. Es ändert den Inhalt des Rasters nicht. Bei vollem Inventar, Schließen und Verbindungsabbruch blieben unverbrauchte Zutaten erhalten. Anleitung und Hinweise aktualisiert.
+
+## 0.2.10 Werkbank mit 3×3-Crafting und passenden Rezeptvorlagen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Werkbank öffnet ein eigenes 3×3-Raster neben dem Inventar. Beide Holzrezepte passen an jede gültige Position. Das Rezeptbuch zeigt die Anordnung für die jeweils geöffnete Station.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Werkbank gezielt mit der Benutzen-Taste öffnen. Inventar, 3×3-Raster und Ergebnisfeld gemeinsam zeigen. Bedienung, Stapel, Vorschau und Rückgabe der Zutaten aus dem Rucksack übernehmen. Jeder Spieler belegt sein eigenes Raster.
+- [Erledigt] #2 Ein Stamm auf jedem beliebigen Feld ergibt vier Bretter. Vier Bretter in einem beliebigen zusammenhängenden 2×2-Quadrat ergeben eine Werkbank. Keine weiteren Craftingrezepte übernehmen. Neue Muster sollen später einzeln ergänzt und auf Überschneidungen geprüft werden können.
+- [Erledigt] #3 Beide Holzrezepte im Rezeptbuch der Werkbank mit 3×3-Vorlage und Ausgabemenge anzeigen. Die direkte Herstellung per „Bauen“ entfällt. Die drei Garrezepte bleiben ausschließlich an der Feuerstelle.
+- [Erledigt] #4 Beim Entnehmen serverseitig auch die konkrete Werkbank und ihre Reichweite prüfen. Bei Entfernung der Werkbank, Verlassen der Reichweite oder Abbruch alle unverbrauchten Zutaten erhalten. Das Herstellen über die frühere reine Rezeptnummer für Werkbankrezepte ablösen.
+- [Erledigt] #5 Alle gültigen Positionen beider Rezepte im Rucksack und an der Werkbank sowie falsche Anordnungen prüfen. Frühere Rezepte dürfen auch über die alte Rezeptnummer keine Gegenstände mehr herstellen. Bereits vorhandene Gegenstände und Feuerstellen bleiben nutzbar.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Änderung auf Wunsch des Spielers am 13.12.2026. Nur Bretter und Werkbank sind herstellbar. Weitere Craftingrezepte werden einzeln neu geplant. Die drei Garrezepte an der Feuerstelle bleiben getrennt erhalten.
+Alle 18 gültigen Positionen und 19 746 übrige Belegungen aus leeren Feldern, Stamm und Brettern geprüft. Zwei Spieler nutzten dieselbe Werkbank unabhängig. Nach ihrem Abbau blieben die Zutaten erhalten. Alte Rezeptnummern, falsche Station und doppelte Entnahme wurden abgewiesen. Ofenkartoffel, Kompott und Glas separat an der Feuerstelle gegart.
+
+## 0.2.11 Blöcke im Inventar durch eigene Texturen besser unterscheiden
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Erde und Baumstamm sollen auch in kleinen Inventarfeldern auf den ersten Blick unterscheidbar sein, ohne den Mauszeiger über das Symbol zu bewegen. Die Blocksymbole greifen typische Oberflächen und Formen der Spielwelt im Dreamcore-Stil von R4Craft auf.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Erde mit unregelmäßiger, körniger Oberfläche, helleren Steinchen und dunklen Erdklumpen darstellen. Dem Baumstamm eine helle Schnittfläche mit gut sichtbaren Jahresringen und dunkle, längs gefurchte Rinde geben. Beide Symbole sollen sich auch anhand des Musters unterscheiden lassen.
+- [Erledigt] #2 Die übrigen Blocksymbole auf Verwechslungen prüfen und mit charakteristischen Texturen und Formen überarbeiten. Wiese erhält eine grüne Grasdecke, Bretter erhalten waagerechte Fugen und Maserung. Stein, Kies, Lehm sowie ähnliche Bauteile durch erkennbare Materialmerkmale voneinander abheben.
+- [Erledigt] #3 Dieselben Symbole in Rucksack, Schnellleiste, Kisten, Rezeptvorlagen sowie den Zutaten- und Ergebnisfeldern der beiden Craftingraster verwenden. Vorbereitete Grafiken wiederverwenden, damit keine eigene 3D-Szene pro Feld nötig ist.
+- [Erledigt] #4 Erde und Baumstamm direkt nebeneinander in normaler und kleinster unterstützter Anzeigegröße prüfen. Auch bei ausgewähltem Feld und eingeblendeter Stapelzahl müssen die Texturmerkmale und die Zahlen gut erkennbar bleiben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/client/play.ts zeichnet glyph() für Erde und Stamm denselben schattierten Würfel in ähnlichen Brauntönen. Die gemeinsame Darstellung der Symbole überarbeiten. Die Texturen der Spielwelt bleiben unverändert.
+Die gemeinsamen Inventarsymbole zeigen unter anderem Erdklumpen und Steinchen auf Erde sowie Jahresringe und Rinde am Stamm. In der Schnellleiste bei 100 und 70 Prozent Anzeige mit Auswahl und Stückzahlen verglichen. Auch im Rucksack, in der Vorratskiste und auf beiden Rezeptseiten geprüft.
+
+## 0.2.12 Direkter Spielstart ohne Willkommensfenster
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Nach „Welt betreten“ soll die Figur direkt nach dem Laden steuerbar sein. Das Willkommensfenster mit „WASD zum Laufen“ und dem zusätzlichen Klick auf „Loslaufen“ entfällt.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/client/play.ts den Willkommensdialog beim Betreten der Welt entfernen. Sobald die Welt bereit ist, direkt ins Spiel wechseln. Ladeanzeige und Todesbildschirm weiterhin berücksichtigen.
+- [Erledigt] #2 Die Maus wie beim Weiterspielen einfangen. Falls der Browser einen Klick verlangt, den ersten Klick ins Spiel nur für die Mausbindung verwenden. Den Einstieg in Docs/Spielanleitung.md entsprechend aktualisieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Ein eigenes Tutorial ist für später vorgesehen. Die Steuerungsübersicht im Tab-Menü bleibt erreichbar.
+Das Willkommensfenster und der zusätzliche Klick auf „Loslaufen“ sind entfallen. Direkter Start in Firefox und Chromium geprüft. In Firefox zusätzlich verweigerte Mausbindung, Bewegung, erster Klick, Steuerung im Tab-Menü und Rückkehr eines gestorbenen Spielers geprüft. Einstieg in der Spielanleitung aktualisiert.
+
+## 0.2.13 Mit Umschalt-Klick möglichst viel auf einmal herstellen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ein Umschalt-Klick auf das Ergebnis im Rucksack oder an der Werkbank stellt das gezeigte Rezept so oft wie möglich her und legt die Produkte direkt ins Inventar. Ein normaler Klick führt das Rezept weiterhin einmal aus.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Umschalt-Klick auf das Ergebnisfeld im 2×2- und 3×3-Raster erkennen. Den Bedienhinweis und die Spielanleitung ergänzen. Das schnelle Verschieben von Zutaten per Umschalt-Klick beibehalten.
+- [Erledigt] #2 Der Server berechnet für das angezeigte Rezept die maximale Anzahl vollständiger Durchgänge aus den belegten Feldern und dem Platz im Inventar. Nur eingelegte Zutaten verbrauchen, nichts nachfüllen. Platz in bestehenden Stapeln und frei werdenden Inventarplätzen berücksichtigen. Passt keine vollständige Ausgabe, bleiben alle Zutaten erhalten.
+- [Erledigt] #3 Verbrauch und Ausgabe für alle Durchgänge in einer einzigen Aktion verbuchen und die Anzahl dem Client bestätigen. Das Raster genau um diese Anzahl je belegtem Feld reduzieren, übrige Zutaten an ihrer Position belassen und die Vorschau aktualisieren. Doppelte Anfragen dürfen die Ausgabe nicht vervielfachen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Aus acht Stämmen in einem Feld entstehen bei genügend Platz 32 Bretter. Liegen im Quadrat 5, 3, 4 und 3 Bretter, entstehen drei Werkbänke. Die übrigen zwei und ein Brett bleiben in ihren Feldern. Die Feuerstelle bleibt unverändert.
+Die Vorschau nennt die mögliche Menge. Ein Umschalt-Klick stellt in einer Transaktion so viel her, wie aus den eingelegten Zutaten ins Inventar passt. In beiden Browsern ergaben acht Stämme 32 Bretter. Bei 5, 3, 4 und 3 Brettern entstanden drei Werkbänke, die Reste blieben in ihren Feldern. Volle Rucksäcke, frei werdende Plätze, gemischte Stapel und wiederholte Anfragen geprüft.
+
+## 0.2.14 Werkbankrezepte für Holzschaufel, Holzaxt, Holzspitzhacke und Holzschwert
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Werkbank erhält vier neue Rezepte für ihr 3×3-Raster. Jeder Durchgang ergibt einen Gegenstand. Im Rucksack bleiben die bisherigen zwei Rezepte und an der Feuerstelle die drei Garrezepte erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die vier Muster in Source/shared/crafting.ts ausschließlich für die Werkbank hinterlegen. Holzschaufel „.B. / .S. / .S.“, Holzaxt „BB. / BS. / .S.“, Holzspitzhacke „BBB / .S. / .S.“ und Holzschwert „.B. / .B. / .S.“. Seitliches Verschieben zulassen, soweit das Muster ins Raster passt. Die Holzaxt auch gespiegelt erkennen.
+- [Erledigt] #2 Das Holzschwert als eigenen, nicht stapelbaren Spielgegenstand mit neuer, dauerhafter Gegenstandsnummer ergänzen. Ein eigenes Symbol und eine passende Darstellung in der Hand vorsehen. Bestehende Gegenstandsnummern beibehalten.
+- [Erledigt] #3 Alle vier Vorlagen im Rezeptbuch der Werkbank mit Zutaten, Mengen und Ergebnis anzeigen. Für die gespiegelte Holzaxt genügt ein Eintrag. Die Spielanleitung um die vier Rezepte und den Fundort der Stäbe ergänzen.
+- [Erledigt] #4 Bei normalem Klick und Umschalt-Klick die Entnahme über die bestehende serverseitige Werkbankprüfung abwickeln. Für jedes nicht stapelbare Ergebnis einen eigenen Platz berücksichtigen. Überschüssige Zutaten bleiben im Raster.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Stäbe sind bereits über gesammelte Zweige erhältlich. Für die drei Werkzeuge die vorhandenen Gegenstände verwenden. Das Holzschwert fehlt bisher im Gegenstandskatalog. Die Raster unten sind von oben nach unten zu lesen. B steht für Brett, S für Stab und ein Punkt für ein leeres Feld.
+Die Werkbank bietet sechs Vorlagen, der Rucksack zwei. Alle vier neuen Gegenstände sind einzeln herstellbar und belegen jeweils einen Platz. Das Holzschwert hat die Gegenstandsnummer 61, ein Inventarsymbol und ein Modell für die Hand. Alle 29 gültigen Anordnungen einschließlich der gespiegelten Holzaxt geprüft. Zwei Spieler konnten unabhängig an derselben Werkbank herstellen. Inventar nach erneutem Login und alle drei Garrezepte geprüft.
+
+## 0.2.15 Stöcke und lose Gegenstände mit F aufheben
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Spieler können Zweige am Boden sowie lose Gegenstände direkt anvisieren und mit der Benutzen-Taste aufheben. Die Standardbelegung ist F.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Bei einem anvisierten Zweig oder losen Gegenstand in Reichweite den kurzen Hinweis „F aufheben“ mit der aktuell belegten Taste anzeigen. Nur das sichtbare Ziel berücksichtigen. Ernten, Türen, Kisten und Stationen bleiben über dieselbe Taste erreichbar.
+- [Erledigt] #2 Beim Aufheben eines Zweigs direkt einen Stab ins Inventar legen, ohne vorherigen Abbau. Bei einem losen Gegenstand den vorhandenen Stapel samt Stückzahl und gegebenenfalls Haltbarkeit übernehmen.
+- [Erledigt] #3 Der Server prüft Ziel, Entfernung, freie Sicht und Inventarplatz. Den Gegenstand erst nach erfolgreicher Übernahme aus der Welt entfernen. Bei Platzmangel bleibt er liegen. Gleichzeitiges Aufheben durch mehrere Spieler oder durch automatisches Einsammeln darf den Gegenstand nur einmal vergeben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In der Welt sind Zweige als Pflanzen und lose Gegenstände getrennt gespeichert. Das bestehende automatische Einsammeln loser Gegenstände bleibt zusätzlich möglich.
+Mit zwei Testkonten geprüft. Beim gleichzeitigen Aufheben wurden der lose Gegenstand mit seiner Haltbarkeit und der Zweig jeweils nur einmal vergeben. Bei vollem Inventar blieben beide liegen. Ein Gegenstand hinter einer Kiste war nicht erreichbar.
+
+## 0.2.16 Inventar um zwei Reihen auf 45 Plätze erweitern
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Das persönliche Inventar wächst von drei auf fünf Reihen mit jeweils neun Plätzen. Die erste Reihe bleibt die Schnellleiste.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Neue Spieler erhalten 45 Plätze. Bei bestehenden Spielständen einmalig 18 leere Plätze hinten anfügen. Belegung, Reihenfolge, Mengen, Haltbarkeit und ausgewählte Schnellleistenposition erhalten. Erneutes Laden darf keine weiteren Plätze hinzufügen.
+- [Erledigt] #2 Alle fünf Reihen beim Öffnen des Inventars, an Kisten und an der Feuerstelle zugänglich machen. Platzanzeige, Aufheben, Verschieben, Stapelteilung und Umschalt-Klick berücksichtigen alle 45 Plätze. Auch bei kleinen Fenstern müssen die unteren Reihen erreichbar bleiben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die 18 zusätzlichen Plätze gehören zum persönlichen Inventar. Vorratskisten behalten ihre bisherigen 18 Plätze.
+Im Spieltest wurde ein bestehendes Inventar von 27 auf 45 Plätze erweitert. Auch nach erneuter Anmeldung blieb es bei 45 Plätzen. Teilen, Reiterwechsel, Übertragen aus Platz 45 in eine Kiste mit 18 Plätzen und ein schmales Fenster wurden geprüft.
+
+## 0.2.17 E-Menü mit den Reitern Inventar und Crafting einführen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Oben im E-Menü stehen die Reiter „Inventar“ und „Crafting“. Das bisherige Craftingsystem und alle sechs Craftingrezepte entfallen. Der neue Reiter ist für den späteren Ersatz vorgesehen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Mit E und über das Hauptmenü den Reiter „Inventar“ öffnen. Dort die fünf Inventarreihen ohne Craftingraster, Ergebnisfeld oder Rezeptbuch zeigen. Beim Reiterwechsel bleiben Gegenstände und Stapel vollständig erhalten.
+- [Erledigt] #2 Das bisherige 2×2-Crafting im Rucksack und das 3×3-Crafting an der Werkbank samt Vorlagen und Ergebnisentnahme entfernen. Auch C und die Benutzen-Taste an einer Werkbank dürfen die alte Oberfläche nicht mehr öffnen. Vorhandene Werkbänke bleiben als Blöcke erhalten.
+- [Erledigt] #3 Alle sechs Craftingrezepte aus den gemeinsamen Daten entfernen und alte Herstellungsanfragen auf dem Server ohne Verbrauch oder Ausgabe abweisen. Vorhandene Gegenstände und Bauwerke bleiben erhalten. Ofenkartoffel, Kompott und Glas bleiben separat an der Feuerstelle verfügbar.
+- [Erledigt] #4 Starthilfe, Bedienhinweise, Tastenübersicht und Dokumentation an das neue E-Menü und das Aufheben mit F anpassen. Veraltete Prüfungen für das entfernte Raster und seine Rezepte bereinigen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die neue Herstellungsweise wird separat festgelegt. Bis dahin zeigt der Reiter „Crafting“ einen leeren Bereich mit einem kurzen Hinweis. Die drei eigenständigen Garrezepte an der Feuerstelle bleiben erhalten.
+E öffnet das Inventar. C öffnet Crafting oder wechselt den Reiter. Raster und alle sechs Craftingrezepte sind entfernt. Der Server wies eine alte Craftinganforderung ohne Inventaränderung ab. Die drei Garrezepte blieben an der Feuerstelle verfügbar. Eine Ofenkartoffel wurde im Spieltest fertig gegart. Spielhilfe und Dokumentation sind aktualisiert.
+
+## 0.2.18 Verwaltung mit Reitern für Status, Blöcke, Rezepte und Forschungen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Kopfzeile zeigt rechts neben dem R4Craft-Schriftzug die vier Hauptreiter „Status“, „Blöcke“, „Rezepte“ und „Forschungen“. Die Listen entstehen automatisch aus den gemeinsamen Spieldaten. Änderungen am Spiel erfordern keine zweite Datenpflege in der Verwaltung.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 „Verwaltung“ aus der Kopfzeile und dem Seitentitel entfernen. Die vier Hauptreiter in der gewünschten Reihenfolge oben rechts neben R4Craft anordnen. Den aktiven Reiter kennzeichnen und beim Öffnen „Status“ auswählen.
+- [Erledigt] #2 Unter „Status“ alle bisherigen Anzeigen und Funktionen einschließlich Serversteuerung, Kennzahlen und der Unterreiter „Spielbetrieb“, „Welt & Sicherungen“ und „Protokoll“ erhalten. Beim Aktualisieren der Serverdaten den gewählten Hauptreiter und laufende Eingaben beibehalten.
+- [Erledigt] #3 Die Listen aus denselben Definitionen beziehen, die das Spiel verwendet. Namen und Verweise über die gemeinsamen Kennungen auflösen. Neue, geänderte und entfernte Einträge sollen mit jeder Spielversion automatisch berücksichtigt werden. Keine separaten Kataloge oder manuell gepflegten Kopien in der Verwaltung anlegen.
+- [Erledigt] #4 Unter „Blöcke“ alle im Spiel definierten Blocktypen mit Kennung und Namen auflisten, auch natürlich vorkommende und nicht platzierbare Blöcke. Reine Inventargegenstände über die gemeinsamen Spieldaten abgrenzen. Die Anzeige darf nicht von den aktuell geladenen Weltabschnitten abhängen.
+- [Erledigt] #5 Unter „Rezepte“ alle Craftingrezepte aus dem Spiel mit Zutaten, Mengen und Ergebnis anzeigen. Nach 0.2.17 bei leerer Liste „Noch keine Craftingrezepte vorhanden“ anzeigen. Die Garrezepte der Feuerstelle gehören nicht in diese Liste.
+- [Erledigt] #6 Unter „Forschungen“ zunächst „Noch keine Forschungen vorhanden“ anzeigen. Sobald das Spiel Forschungsdaten enthält, diese direkt aus den gemeinsamen Definitionen auflisten. Keine Beispieldaten anlegen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Folgt auf die Entfernung der bisherigen Craftingrezepte in 0.2.17. Die drei separaten Garrezepte der Feuerstelle bleiben eigenständig. Die neuen Ansichten dienen der Übersicht. Die Forschung selbst wird später geplant.
+Die Verwaltung öffnet Status und liest die weiteren Reiter aus den gemeinsamen Spieldaten. Im Browser wurden 47 Blocktypen, die Suche, die leeren Reiter Rezepte und Forschungen sowie der Erhalt von Eingaben bei Reiterwechsel und automatischer Aktualisierung geprüft.
+
+## 0.2.19 Hauptmenü vereinfachen und eigenen Charakter zurücksetzen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im Tab-Menü ersetzt „Reset“ den Inventarzugang. Spieler können ihren Charakter ohne persönlichen Fortschritt und mit leerem Inventar neu starten. Die gemeinsame Spielwelt bleibt erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Hauptmenü (Tab) den Zugang „Inventar & Rezepte“ (derzeit „Inventar“) und den Satz „Die gemeinsame Welt läuft weiter.“ entfernen. Den Menüpunkt „Reset“ ergänzen. Inventar und Crafting bleiben über E und C erreichbar.
+- [Erledigt] #2 Vor dem Reset ausdrücklich bestätigen lassen, dass Inventar und persönlicher Fortschritt unwiderruflich verloren gehen und die Welt erhalten bleibt. Abbrechen oder Schließen lässt den Charakter unverändert.
+- [Erledigt] #3 Nach Bestätigung nur den eigenen Charakter in der aktuellen Welt an einem sicheren Startplatz neu spawnen. Alle 45 Inventarplätze einschließlich Schnellleiste leeren, keine Startgegenstände vergeben und keine Gegenstände fallen lassen. Persönlichen Fortschritt, Auswahl und aktive Effekte zurücksetzen, laufende Aktionen abbrechen und mit vollen Lebens- und Luftwerten starten.
+- [Erledigt] #4 Den Reset auf dem Server für die angemeldete Spielfigur in einem Schritt speichern und direkt im Spiel anzeigen. Beim erneuten Anmelden bleibt der neue Stand erhalten. Ist kein sicherer Startplatz verfügbar oder schlägt das Speichern fehl, bleibt der bisherige Stand erhalten. Keine Änderungen an Konto, Einstellungen, anderen Spielern, Bauwerken aus Gelände, losen Gegenständen oder der übrigen Spielwelt.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Der normale Wiedereinstieg nach einem Tod behält das Inventar wie bisher. Die Löschung gilt ausschließlich für den ausdrücklich bestätigten Reset.
+Reset im Tab-Menü mit ausdrücklicher Bestätigung. Abbrechen, leerer Rucksack, Startposition, erneute Anmeldung und unveränderter zweiter Spieler wurden auf einer Testwelt geprüft.
+
+## 0.2.20 Natürliche Wolken mit geringem Grafikaufwand
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Der Himmel soll räumlich und natürlich wirken und den Dreamcore-Stil von R4Craft bewahren. Die Wolken bilden unregelmäßige Formationen, die sich mit Wind, Licht und Wetter verändern. Auch auf schwächeren Geräten soll die Bildrate stabil bleiben.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Das sichtbare Raster aus gleichmäßig verteilten Ovalen im Spielhimmel ersetzen. Große aufgetürmte Haufenwolken, flachere Bänke und kleine abgelöste Fetzen in unregelmäßigen Gruppen mit unterschiedlich großen Himmelslücken verteilen. Auch bei weitem Blick und am Horizont dürfen keine Kachelgrenzen oder wiederkehrenden Reihen auffallen.
+- [Erledigt] #2 Den Wolken mit weichen, ausgefransten Rändern, unterschiedlich dichter Bewölkung, hellen Kuppen und schattigen Unterseiten räumliche Tiefe geben. Die Lichtrichtung von Sonne und Mond berücksichtigen. Tagsüber große weiße Traumwolken, bei Sonnenaufgang und Sonnenuntergang warme Lichtkanten, nachts kühle, geheimnisvolle Silhouetten darstellen.
+- [Erledigt] #3 Die Wolken mit dem Wind ruhig ziehen und ihre Form langsam verändern lassen. Bei Regen, Gewitter und Schnee die Decke stufenlos verdichten und abdunkeln. Bei Kameraschwenks und Wetterwechseln auf Flimmern, sichtbare Sprünge und unnatürliche Aussparungen um Sonne oder Mond achten.
+- [Erledigt] #4 Himmel und Wasserspiegelung aus derselben Wolkenverteilung und Windbewegung ableiten. Im Wasser eine vereinfachte Darstellung verwenden. Die vorhandenen Shader nutzen, vorberechnete Texturen mit mehreren Detailstufen wiederverwenden und den Detailaufwand nach Grafikprofil begrenzen. Keine zusätzlichen Zeichenaufrufe pro Wolke oder aufwendige Volumenberechnung pro Bild.
+- [Erledigt] #5 Vorher und nachher auf der vorhandenen Lichttal-Messroute am Einstieg, am Flussufer und am Aussichtspunkt vergleichen. Bei gleicher Kameraposition, Uhrzeit, Wetterlage und Auflösung sowohl das sparsame als auch das höhere Grafikprofil prüfen. Vergleichsbilder bei Tag, Dämmerung, Nacht und Unwetter sowie typische Bildzeit, 95. Perzentil der Bildzeiten und Zeichenaufrufe festhalten. Bei messbaren Einbußen gezielt nachoptimieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/client/shaders.ts erzeugen skyShader und der Wasserzweig von terrainShader derzeit jeweils ein Raster mit einer Ellipse je Zelle. Beide Darstellungen gemeinsam überarbeiten. Für den Leistungsvergleich die vorhandene Messroute aus Docs/Entwicklung.md nutzen und Hardware- und Software-Rendering getrennt ausweisen.
+Wolken und Wasserspiegelungen nutzen dieselbe vorberechnete Textur mit Detailstufen. Vergleich in Firefox mit Software-Rendering auf der Lichttal-Route, zwei Grafikprofilen und vier Licht- bzw. Wettersituationen. Messwerte und Grenzen stehen in Docs/Entwicklung.md.
+
+## 0.2.21 Flimmernde Apfelflächen am Baum beheben
+
+**Status:** Verworfen
+
+### Beschreibung
+Auf dem Spielerbild sind zwei rote Äpfel am Baum zu sehen, deren Flächen von dunklen, unregelmäßigen Sprenkeln durchzogen sind. Betroffen ist die Darstellung an der erntbaren Baumkrone. Verdacht auf Z-Fighting.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- Keine abgeschlossenen Aufgaben.
+
+### Verworfene Aufgaben
+- [Verworfen] #1 Den Bildfehler nachstellen. Reife Äpfel an einzelnen und direkt benachbarten Obstlaubblöcken aus der Nähe und schräg von unten betrachten. Bei ruhender und bewegter Kamera prüfen, ob sich Fruchtflächen untereinander oder mit dem Laub überlagern.
+- [Verworfen] #2 Die Ursache der gesprenkelten, flimmernden Apfelflächen beheben. Fruchtgeometrie nur an sichtbaren Außenseiten erzeugen und doppelte oder deckungsgleiche Flächen auch über Chunkgrenzen hinweg vermeiden. Die Äpfel sollen klar vom Laub zu unterscheiden sein.
+- [Verworfen] #3 Beim Vorbeigehen, Drehen und Wechsel der Sichtentfernung prüfen, dass die Äpfel stabil dargestellt werden. Nach dem Ernten mit F und beim Nachwachsen müssen die Früchte korrekt verschwinden und wieder erscheinen. Ertrag und Ernteverhalten beibehalten.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/client/mesh-worker.ts erzeugt Block 38 (B.Fruit) die Fruchtkörper auch an verdeckten Seiten. Bei benachbarten Fruchtblöcken können die Körper an der gemeinsamen Z-Grenze dieselbe Position einnehmen. Diesen Fall und die Unterscheidung von Frucht und Laub in Source/client/shaders.ts prüfen. Die genaue Ursache am reproduzierten Fehler bestätigen.
+Entfällt mit 0.2.26. Alle Apfelbäume und Früchte werden entfernt.
+
+## 0.2.22 Abgebaute Blöcke als Gegenstände zu Boden fallen lassen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Abbauerträge fallen sichtbar in die Welt. Erst beim Einsammeln in der Nähe oder gezielt mit F gelangen sie in das Inventar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Bei erfolgreichem Abbau eines abbaubaren Geländeblocks den vorgesehenen Ertrag als losen Gegenstand am abgebauten Block erzeugen, auch bei freiem Inventar. Gegenstandsart und Menge beibehalten, etwa Erde beim Abbau von Wiese. Bei abgebrochenem oder fehlgeschlagenem Abbau entsteht kein Gegenstand.
+- [Erledigt] #2 Gegenstände als erkennbare Miniaturen aus dem Block hervorkommen und mit Schwerkraft auf die nächste tragfähige Oberfläche fallen lassen. Sie dürfen weder in Blöcken stecken noch in der Luft hängen bleiben. Wird die Unterlage entfernt, fallen sie weiter. Die Bewegung für alle Spieler flüssig darstellen und ruhende Gegenstände leicht drehen und schweben lassen.
+- [Erledigt] #3 Erst nach der Landung und einer kurzen sichtbaren Pause das Aufheben per F mit dem vorhandenen Hinweis sowie das automatische Einsammeln in der Nähe zulassen. Auch direkt vor dem Block darf die Beute nicht sofort im Inventar verschwinden. Der Server prüft für beide Wege die Freigabe, Reichweite, freie Sicht und Inventarplatz. Bei vollem Inventar bleibt der Gegenstand liegen.
+- [Erledigt] #4 Blockänderung und Erträge gemeinsam speichern. Bei gleichzeitigem Zugriff mehrerer Spieler und konkurrierender automatischer und manueller Aufnahme jeden Stapel nur einmal vergeben. Nach erneutem Laden oder Serverneustart bleiben noch nicht eingesammelte Gegenstände bis zum bisherigen Ablaufzeitpunkt erhalten. Beim Abbau vieler Blöcke die nahe Beute zuverlässig anzeigen und aufhebbar halten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Mit 0.2.26 abstimmen. Die Abbauerträge betreffen die verbleibenden Geländeblöcke. Die bestehende Speicherung loser Gegenstände sowie pickup für beide Aufnahmewege weiterverwenden.
+Abbau erzeugt einen sichtbaren Stapel mit Schwerkraft. Aufheben ab 350 ms nach Landung. Mit zwei Konten wurden Abbruch, gleichzeitiger Zugriff, volles Inventar und Weiterfallen nach Entfernen des Untergrunds geprüft.
+
+## 0.2.23 Stöcke und lose Zweige vollständig entfernen
+
+**Status:** Verworfen
+
+### Beschreibung
+Stäbe und am Boden liegende Zweige verschwinden aus neuen und bestehenden Welten. Die Feuerstelle bleibt mit allen drei Garrezepten nutzbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- Keine abgeschlossenen Aufgaben.
+
+### Verworfene Aufgaben
+- [Verworfen] #1 Den Inventargegenstand „Stab“ (ID 40) und den am Boden liegenden „Zweig“ (ID 58) aus dem Spiel nehmen. Keine Bodenzweige mehr erzeugen. Das übrige Gelände und die Platzierung anderer Pflanzen in bestehenden Welten beibehalten. Beide IDs dauerhaft für alte Spielstände reservieren.
+- [Verworfen] #2 Beim Abbau von Sträuchern, Trieben, abgeernteten Apfelbäumen und Wiesenkräutern keine Stäbe und keine unbeabsichtigten Ersatzgegenstände erzeugen. Das direkte Aufheben von Bodenzweigen entfernen. Ernten, Nachwachsen und das Aufheben anderer loser Gegenstände mit F oder beim Vorbeigehen erhalten.
+- [Verworfen] #3 Stäbe als Zutat für Ofenkartoffel und Kompott aus den gemeinsamen Garrezepten entfernen. Beide Gerichte mit den übrigen Zutaten an der Feuerstelle verfügbar halten. Das Garrezept für Glas bleibt unverändert.
+- [Verworfen] #4 Bestehende Spielstände beim Laden sicher bereinigen. Stäbe und Bodenzweige aus Inventaren einschließlich Schnellleisten, Kisten, losen Gegenständen und gespeicherten Weltabschnitten entfernen. Andere Gegenstände, ihre Plätze, Bauwerke und Pflanzen erhalten. Auch nach erneutem Laden oder Wiederherstellen eines alten Spielstands dürfen keine ungültigen Einträge zurückbleiben.
+- [Verworfen] #5 Modelle, Symbole, Interaktionshinweise und Einträge für Stäbe und Bodenzweige aus Spiel und Verwaltung entfernen. Spielhilfe und aktuelle Dokumentation anpassen.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+„Obstzweig“ (ID 39) ist der abgeerntete Zustand am Apfelbaum und bleibt für das Nachwachsen erhalten. Nur sein bisheriger Stabertrag entfällt. Die neuen Abbaugegenstände aus 0.2.22 berücksichtigen.
+Durch 0.2.26 ersetzt. Stäbe und Zweige werden zusammen mit allen Pflanzen, Lebensmitteln und Stationen entfernt. Die bisherigen Ausnahmen für Obstzweige und Garrezepte entfallen.
+
+## 0.2.24 Wasser sichtbar über Höhenstufen fließen lassen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im Spielerbild trennt eine senkrechte, beinahe reglose Wasserwand zwei Wasserflächen. Der Blick soll der Strömung von der oberen Fläche über die Kante nach unten bis zum Auftreffen auf der tieferen Ebene folgen können.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim Aufbau der Wasserflächen aus den benachbarten Wasserständen und freien Kanten ermitteln, wo Wasser auf eine tiefere Ebene übergeht. Die Fließrichtung für jede Stufe vor Ort bestimmen. An festen Ufern und auf ebenen Wasserflächen keine Wasserfalleffekte erzeugen.
+- [Erledigt] #2 Die obere Wasserfläche sichtbar über die Kante in eine zusammenhängende, leicht gewölbte Fallfläche überführen. Feine, unregelmäßige Strömungslinien und Lichtreflexe zur Kante hin und über die gesamte Fallhöhe abwärts animieren. Auch bei einer einzelnen Blockstufe muss die Richtung aus seitlicher und schräger Sicht klar erkennbar sein.
+- [Erledigt] #3 Am Auftreffen auf die untere Wasserfläche einen schmalen, unregelmäßigen Saum aus hellem Schaum und kleinen auslaufenden Wellen darstellen. Die Bewegung in Fließrichtung fortsetzen und mit Abstand zur Stufe abklingen lassen. Bei mehreren Stufen sollen die Übergänge ohne Lücken oder flimmernde Überlagerungen ineinandergreifen.
+- [Erledigt] #4 Die Darstellung an einer breiten einzelnen Stufe wie im Spielerbild, an mehreren aufeinanderfolgenden Stufen und an Chunkgrenzen in Bewegung prüfen. Änderungen durch Bauen und Abbauen berücksichtigen. Die vorhandene Wassergeometrie und den Shader nutzen, Details in der Ferne reduzieren und die Abwärtsbewegung auch im sparsamen Grafikprofil erkennbar halten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die bestehende Wassersimulation und das Schwimmverhalten bleiben erhalten. In Source/client/scene.ts stammt der bisherige Fließwert vom Spielerstandort. Für die Darstellung einzelner Stufen die örtlichen Höhenunterschiede in Source/client/mesh-worker.ts berücksichtigen und in Source/client/shaders.ts auch die vertikale Bewegung abbilden. Die Wasserspiegelungen aus 0.2.20 berücksichtigen.
+Die Darstellung verwendet lokale Kanten und Wasserstände für Fallflächen, abwärts laufende Reflexe und Schaum. Einzelne und mehrstufige Übergänge wurden im Browser geprüft. Die Wassersimulation bleibt erhalten.
+
+## 0.2.25 Textmeldung und Warnton beim Anvisieren durch Wölfe entfernen
+
+**Status:** Verworfen
+
+### Beschreibung
+Wenn ein Wolf einen Spieler ins Visier nimmt, erscheint die Meldung „Wölfe heulen am Waldrand.“ nicht mehr. Die Zielerfassung erfolgt ohne Heulen oder andere akustische Warnung.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- Keine abgeschlossenen Aufgaben.
+
+### Verworfene Aufgaben
+- [Verworfen] #1 In Source/server/game.ts die Meldung „Wölfe heulen am Waldrand.“ beim Anvisieren eines Spielers durch einen Wolf entfernen. Die bisherige Wartezeit und das Verhalten der Wölfe beibehalten.
+- [Verworfen] #2 In Source/client/figures.ts die Tonfolge beim Wechsel eines Wolfs in die Phase „Warnt“ entfernen. Auch bei erneutem Anvisieren oder mehreren Wölfen darf kein akustisches Signal zur Zielerfassung ertönen. Die Warnlaute von Wildschweinen und Goblins sowie Geräusche bei tatsächlichen Treffern beibehalten.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die separate Markierung „! Wolf“ über dem Tier bleibt unverändert.
+Entfällt mit 0.2.26. Alle Gegner einschließlich ihrer Meldungen, Markierungen und Warngeräusche werden entfernt.
+
+## 0.2.26 Spielwelt auf Gelände und Wasser reduzieren
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Übrig bleiben die natürlichen Geländeblöcke einschließlich Wiese als grüner Grasblock, Wasser und technisch notwendige Luft. Alle Pflanzen, Bäume, Gegner, Bauteile, Nahrung, Werkzeuge, Kisten, Stationen, Lichtquellen, Kohle und sonstigen Gegenstände entfallen. Abbau, Einsammeln und Platzieren von Gelände bleiben spielbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den gemeinsamen Blockkatalog auf zehn bestehende IDs begrenzen. Luft (0), Fels (1), Erde (2), Wiese (3), Sand (4), Wasser (5), Kies (6), Lehm (7), Firn (17) und Grundgestein (18) bleiben erhalten. Wiese bleibt als grüner Grasblock mit Erdseiten und ohne einzelne Halme. Luft bleibt der technische Leerraum. Die entfernten IDs für alte Spielstände reservieren.
+- [Erledigt] #2 In neuen und bestehenden Welten alle Pflanzen und Bäume einschließlich Ziergras, Schilf, Blumen, Sträuchern, Zweigen, Stämmen, Baumkronen, Früchten und zugehörigen Partikeln entfernen. Ernte und Nachwachsen entfallen. Kohleflöze im Gestein durch Fels ersetzen. Geländeverlauf, Höhlen, Wasserstände und bestehende Änderungen an verbleibenden Geländearten bewahren.
+- [Erledigt] #3 Startplatzsuche, Wiedereinstieg, Weltvorschau und Ressourcenhinweise in der Verwaltung anpassen. Holz und Nahrung sind keine Startbedingungen mehr. Neue Welten, manuell gewählte Startpunkte und der Reset müssen auf einer sicheren freien Wiese ohne Vegetation funktionieren.
+- [Erledigt] #4 Wölfe, Wildschweine und Goblins vollständig entfernen. Erzeugung, Verhalten, Treffer, Beute, Warnungen, Geräusche, Modelle, Markierungen und Netzwerkdaten für Gegner entfallen. Auch reine Kampffunktionen wie Abwehr und Konter samt Tastenhinweisen entfernen. Andere Spieler, Bewegung, Lebenspunkte, Atem, Sturzschaden und Ertrinken bleiben erhalten.
+- [Erledigt] #5 Alle hergestellten Bauteile, Türen, Fenster, Wege, Werkzeuge, Ausrüstung, Kisten, Werkbänke, Feuerstellen und platzierbaren Lichtquellen samt Bedienoberflächen und Funktionen entfernen. Auch Stäbe, Harz, Kohle und sämtliche übrigen Gegenstände außerhalb der Geländeliste entfallen. Keine alten Gegenstände über Spielbefehle erzeugen oder benutzen lassen.
+- [Erledigt] #6 Alle Lebensmittel und Garrezepte einschließlich Glas entfernen. Keine Startkartoffeln mehr vergeben. Essen, Sättigung, Hungeranzeige und Hungerschaden entfallen. Sprinten, Regeneration, Wiedereinstieg und Charakterreset funktionieren ohne Nahrungswert. Alle 45 Inventarplätze und die Schnellleiste bleiben für Gelände nutzbar.
+- [Erledigt] #7 Den Abbau der erlaubten festen Geländeblöcke einschließlich Fels mit der Hand ermöglichen. Grundgestein bleibt unzerstörbar, Luft und Wasser sind keine Inventargegenstände. Abbauerträge nach 0.2.22 fallen zu Boden, lassen sich mit F oder in der Nähe einsammeln, stapeln und wieder platzieren. Die bestehenden Ertragsregeln der Geländearten beibehalten.
+- [Erledigt] #8 Vor der Umstellung eine wiederherstellbare Sicherung anlegen und die Migration an einer Kopie prüfen. Alte Blockdaten einschließlich komprimierter Abschnitte und Einzeländerungen, Inventare, lose Gegenstände, Kisten und Erntedaten berücksichtigen. Erlaubte Kisteninhalte vor Entfernen der Kisten als aufhebbare Stapel sichern. Keine verwaisten Blockhälften oder ungültigen IDs hinterlassen. Spieler nach Wegfall ihres Standorts sicher platzieren. Auch nach erneutem Laden und bei alten Sicherungen keine entfernten Inhalte zurückbringen oder Stapel verdoppeln.
+- [Erledigt] #9 Veraltete Modelle, Symbole, Aktionen, Tastenbelegungen, Geräusche und Hilfetexte entfernen. In der Verwaltung nur die gemeinsamen verbleibenden Blockdefinitionen zeigen. Die vorhandenen leeren Reiter für Crafting, Rezepte und Forschungen beibehalten. Spielanleitung und technische Dokumentation aktualisieren. Bestehende Prüfungen für Weltstart, Speichern und Laden an den reduzierten Inhalt anpassen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Gilt auch für vorhandene Welten. Die Spielwelt wird nicht zurückgesetzt. Nur die entfernten Inhalte entfallen. Tageslauf, Jahreszeiten, Wetter, natürliche Beleuchtung, Wolken und fließendes Wasser bleiben erhalten. Die Aufgaben zu Äpfeln (0.2.21) und Wölfen (0.2.25) entfallen. Die Entfernung der Stöcke aus 0.2.23 ist hier vollständig enthalten.
+Zehn Blockdefinitionen einschließlich Grasblock und Luft. Das Weltformat 4 entfernt übrige Inhalte einmalig. Migration an einer Kopie von Lichttal sowie mit künstlichen Kisten und komprimierten Änderungen geprüft. Spielanleitung und Betriebsdokumentation aktualisiert.
+
+## 0.2.27 Natürliche Regenstreifen und unregelmäßige Tropfenringe auf Wasser
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Auf dem Spielerbild liegen die Ringe in geraden Reihen. Fallender Regen wirkt wie helle Punkte. Die Einschläge sollen sich natürlich verteilen und der Regen als feine, bewegte Streifen erkennbar sein.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Einschlagorte auf freien Wasseroberflächen räumlich und zeitlich unregelmäßig verteilen. Bei jedem neuen Tropfen den Ort variieren, mit natürlichen Lücken und kleinen Gruppen. Keine sichtbaren Raster, Reihen oder synchronen Wiederholungen. Entstandene Ringe bleiben bei Kamerabewegungen am selben Ort in der Welt.
+- [Erledigt] #2 Die Ringe mit leicht unterschiedlicher Größe, Helligkeit und Lebensdauer nach außen laufen und weich verblassen lassen. Mit zunehmender Regenstärke mehr Einschläge erzeugen. Überlappungen ohne abgeschnittene Kreise darstellen. Wasserfälle und Schaum müssen lesbar bleiben.
+- [Erledigt] #3 Fallenden Regen als schmale, halbtransparente, längliche Streifen mit weichen Enden zeichnen. Die Streifen an Fallbewegung und Wind ausrichten, Länge und Deckkraft leicht variieren und die Dichte an die Niederschlagsstärke anpassen. Auch aus der Nähe sollen keine hellen Kugeln oder Quadrate auffallen. Schnee bleibt flockig.
+- [Erledigt] #4 An einem flachen Ufer wie im Spielerbild bei Regen und Gewitter aus der Nähe und der Ferne sowie beim Schwenken prüfen. Flimmern und sichtbare Muster vermeiden, Regen unter Wasser und unter geschlossenen Flächen ausblenden. Die Effekte in beiden Grafikprofilen gebündelt und mit begrenztem Aufwand darstellen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Regen und Schnee werden gesammelt gezeichnet. Regen folgt dem Wind, Einschläge auf freien Wasseroberflächen wechseln Position und Lebensdauer. Die Browseransichten am Fluss und am flachen Testufer wurden geprüft.
+
+## 0.2.28 Fehlerhafte dunkle Blöcke auf gleichmäßig beleuchtetem Gelände beheben
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Auf dem Spielerbild sind zwei Grasblöcke auf ebener Wiese deutlich dunkler als ihre Nachbarn. In 0.2.26 lässt sich ein entsprechender Schattenfehler an Chunk-Ecken reproduzieren. Die genaue Position aus dem Bild ist unbekannt.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Nachbarabfrage in Source/client/mesh-worker.ts korrigieren. An den vier Chunk-Ecken die tatsächlich angrenzenden diagonalen Spalten für Geländehöhe und Umgebungsverdeckung verwenden. Keine Koordinate auf die gegenüberliegende Kante umbrechen. Bei fehlenden Nachbarn keine fremde Höhe als Schattenspender einsetzen.
+- [Erledigt] #2 In Source/client/scene.ts die benötigten Eckdaten bereitstellen. Beim Laden, Entladen, Bauen und Abbauen auch betroffene diagonale Nachbarn aktualisieren. Nur die betroffenen Bereiche neu berechnen. Sichtbare Schatten dürfen nach dem Entfernen eines Hindernisses nicht zurückbleiben.
+- [Erledigt] #3 Den reproduzierten Fall auf einer ebenen Wiese an allen vier Ecken prüfen. Dasselbe Gelände innerhalb eines Chunks und über Chunkgrenzen hinweg bei verschiedenen Sonnenständen und Grafikprofilen vergleichen. Echte Gelände- und Kontaktschatten sowie dezente Farbvariationen erhalten. Falls weitere isolierte dunkle Flächen auftreten, deren Ursache prüfen und beheben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Reproduktion mit dem ausgelieferten Mesh-Worker von 0.2.26. Ebene Wiese auf y=40 im Chunk (0,0), alle Ränder gleich hoch. Zwei zusätzliche Blöcke bei x=16, z=15 auf y=41 und 42 setzen. Die Grasflächen (14,0) und (15,0) erhalten in Richtung +X fälschlich den maximalen Schattenwinkel. Nach Entfernen verschwindet er. Bei x=16, z=-1 liest get() über die Maske & 15 den Randwert z=15 des östlichen Chunks.
+Die vier diagonalen Nachbarspalten werden separat an den Gelände-Worker übergeben. Vergleich aller vier Ecken mit entfernter Erhöhung und mit echtem Nachbarblock bestanden.
+
+## 0.2.29 Ruckler und Rücksprünge bei der Spielersteuerung verringern
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die eigene Figur soll bei schwankender Netzlaufzeit gleichmäßig reagieren. Das unmittelbare Anhalten beim Loslassen und die direkte Maussteuerung bleiben erhalten. Lokale Bildaussetzer als weitere Ursache untersuchen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Kurze Rücksprünge und lokale Bildaussetzer getrennt messen. Auf derselben Laufstrecke mit stabiler Verbindung und mit schwankender Paketlaufzeit die Bildzeiten, Server-Tickzeiten, Abstände der Eingaben und Größe der Positionskorrekturen vergleichen. Beim Drehen und Überqueren von Chunk-Grenzen auf Lade- und Renderpausen achten und nachgewiesene Engpässe gezielt beheben.
+- [Erledigt] #2 Die Verarbeitung gebündelt eintreffender Eingaben in MovementClock und die Bestätigung der Sequenznummern aufeinander abstimmen. Kurze Verzögerungen innerhalb eines begrenzten Zeitfensters ausgleichen, damit gültige Bewegungszeit nicht stillschweigend verloren geht. Keine unbeschränkte Warteschlange, doppelte Verarbeitung oder nachträgliche Beschleunigung. Zeit, Kollisionen, Fallbewegung und zulässige Geschwindigkeit bleiben unter Serverkontrolle.
+- [Erledigt] #3 Die lokale Bewegungsvorhersage mit dem tatsächlich verarbeiteten Serverstand abgleichen. Nur unbestätigte Eingaben nachberechnen. Verbleibende kleine Abweichungen bei Bedarf kurz und nur visuell ausgleichen. Tastendruck, Loslassen, Richtungswechsel und Mausblick bleiben direkt. Kein Nachlaufen, keine Kamera durch Wände und keine verschobenen Treffer beim Anvisieren. Große oder notwendige Korrekturen sowie Reset und Wiedereinstieg sofort übernehmen.
+- [Erledigt] #4 Den vorhandenen Bewegungstest um den reproduzierten Paketstau ergänzen. Gleichmäßiges Laufen mit und ohne Stau vergleichen und den Rücksprung von 0,465 Blöcken im Referenzfall beseitigen. Sprinten, abruptes Stoppen, Springen, Uferausstieg, Kollisionen und die Rückkehr aus einem inaktiven Tab prüfen. Bei längeren Aussetzern sicher mit dem Server synchronisieren, ohne alte Eingaben nachzuholen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Lokale Simulation mit der Bewegungslogik von 0.2.26 auf ebenem Boden. 2,6 Sekunden in +X laufen, Eingaben und Server-Ticks alle 50 ms, Positionsmeldungen alle 100 ms. Bei konstant 100 ms pro Richtung ergibt sich eine Strecke von 12,090 Blöcken ohne Rückkorrektur. Werden Eingaben ab 1,5 s für zusätzliche 200 ms gesammelt und geordnet gemeinsam zugestellt, bleiben 11,625 Blöcke und eine Rückkorrektur von 0,465 Blöcken. MovementClock.step leert auch unvollständig verarbeitete Zeitabschnitte, während der Server die letzte empfangene Sequenz bestätigt. Prediction.acknowledge übernimmt die Korrektur direkt. Die konkrete Verbindung des Spielers wurde nicht gemessen.
+Eingaben werden als ganze Zeitabschnitte verarbeitet. Im Referenzfall mit 200 ms Paketstau entfiel der Rücksprung von 0,465 Blöcken. Bei 900 ms Stau bleiben im Test 1,86 Blöcke Rückkorrektur. F3 zeigt Ping und Positionskorrekturen. Messungen in Docs/Entwicklung.md.
+
+## 0.2.30 Dichtes 3D-Gras und natürliche Windböen auf Grass-Blöcken
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Wiese wird zu Grass-Block. Dichtes, realistisch gebogenes Gras bedeckt freie Oberseiten als reine Dekoration. Wind läuft in sichtbaren Wellen über den Boden. Die Blockwelt bleibt gut lesbar und die Steuerung auch auf großen Grasflächen flüssig.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den Block „Wiese“ im gemeinsamen Katalog in „Grass-Block“ umbenennen, Mehrzahl „Grass-Blöcke“. Anzeigen, Verwaltung, Startplatzhinweise und aktuelle Dokumentation angleichen. ID 3, Spielstände, Blockeigenschaften und den Abbauertrag Erde beibehalten.
+- [Erledigt] #2 Gras rein grafisch auf freien, trockenen Oberseiten von Grass-Blöcken erzeugen. Keine Halme unter Wasser, in überdeckten Flächen, an Seitenwänden oder schwebend an Kanten. Bei Abbau, Platzieren, Überflutung, Freilegen und Laden von Chunks den Bewuchs aktualisieren. Keine neue Block-ID und keine gespeicherten oder über das Netzwerk übertragenen Halme.
+- [Erledigt] #3 Die Halme sind weder anvisierbar, abbaubar noch einsammelbar. Keine Kollision, Beute oder Interaktion. Der Boden bleibt durch das Gras hindurch direkt anvisierbar und abbaubar. Blockumriss, Abbaufortschritt, Gegenstände und Platzierung auf dem Boden bleiben gut erkennbar.
+- [Erledigt] #4 Dichte, natürlich wirkende Grasflächen aus schmalen, spitz zulaufenden 3D-Halmen gestalten. Im Nahbereich die Halme als gebogene Dreiecksstreifen entlang quadratischer Bézierkurven formen. Wuchsrichtung, Länge, Krümmung und Grüntöne innerhalb lockerer Büschel variieren. Über Blockgrenzen hinweg große und kleine Gruppen mit wenigen lichten Stellen verteilen. Keine Pixelgras-Sprites, gekreuzten Bildflächen oder sichtbaren Wiederholungen.
+- [Erledigt] #5 Die Verteilung aus Welt-Seed und Weltkoordinaten reproduzierbar ableiten. Vorberechnete, unregelmäßig verteilte Positionen mit Mindestabstand als Ausgangspunkt verwenden und die Dichte durch großflächige Variation steuern. Beim Gehen, Drehen, erneuten Laden und an Chunkgrenzen bleiben die Halme an ihrem Ort. Keine regelmäßigen kahlen Streifen zwischen Grass-Blöcken.
+- [Erledigt] #6 Ein gemeinsames Windfeld mit Grundrichtung, Stärke und sanften Wetterübergängen aus Weltzeit und Wetter ableiten. Großflächige Böen durch die Landschaft wandern lassen und eine zweite feinere Bewegung überlagern. Im Vertex-Shader die Spitzen stärker als die Halmmitte biegen, Wurzeln verankern und Halmlängen annähernd erhalten. Bei Windstille nur leichte Bewegung, bei Gewitter kräftigere Wellen. Gleichlauf aller Halme und sprunghafte Wechsel vermeiden. Mit der Regenrichtung aus 0.2.27 abstimmen und die vorhandene Bewegungsoption respektieren.
+- [Erledigt] #7 Weiche Abdunklung am Boden, hellere Spitzen und dezent durchscheinendes Gegenlicht mit der Beleuchtung des Untergrunds abstimmen. Die Dreamcore-Farbwelt bei Dämmerung und Nacht erhalten. Jahreszeiten, Regen und Schneedecke berücksichtigen. Wege über Blockstufen, Ufer und Klippen bleiben ablesbar.
+- [Erledigt] #8 Im bestehenden Three.js-WebGL2-Renderer kompakte Instanzdaten für sichtbare Flächen bündeln und beim Aufbau der Chunks vorbereiten. Geometrie und Material wiederverwenden, verdeckte oder außerhalb des Blickfelds liegende Bereiche möglichst früh ausschließen. Keine CPU-Simulation oder eigenen Zeichenaufrufe pro Halm. Beim Entladen Speicher freigeben. Bewegungen und Kameraschwenks dürfen keinen laufenden Neuaufbau aller Halme auslösen.
+- [Erledigt] #9 Die Detailstufe abhängig von Entfernung und Grafikprofil abstufen. In der Nähe gebogene Einzelhalme, weiter entfernt weniger Segmente und weniger, maßvoll breitere Halme. Zum Horizont weich in eine farblich passende Bodenstruktur mit dezenter Windschattierung übergehen. Keine plötzlich kahlen Flächen, sichtbaren Ringe oder flimmernden Kanten. Auch das sparsame Profil soll in der Nähe dicht wirken.
+- [Erledigt] #10 Auf der vorhandenen Lichttal-Messroute und auf einer großen offenen Grasfläche mit und ohne Gras vergleichen. Beide Grafikprofile bei identischer Kamera, Auflösung und Witterung prüfen. Stand, Sprint, schnelle Schwenks und Chunkwechsel einbeziehen. Bildzeiten im Median und 95. Perzentil, Zeichenaufrufe, Dreieckszahl und Speicherbedarf dokumentieren. Besonders auf die Ruckler aus 0.2.29 achten und bei Einbußen zuerst Ferndetails und Aufwand pro Fläche reduzieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Technische Grundlage für die Umsetzung in R4Craft
+Der vorhandene Three.js-WebGLRenderer verwendet WebGL 2. Der aktuelle Wert u.wind in Source/client/scene.ts bildet die Bewegungsoption ab. Die Stärke des simulierten Winds getrennt führen. Die Konzepte aus der Fachliteratur mit Instancing und Vertex-Shadern umsetzen, ohne einen Wechsel auf Mesh-Shader vorauszusetzen. Die tatsächlichen Kosten im Browser messen.
+
+- AMD GPUOpen über Halmgeometrie, Biegung und Breitenkompensation bei reduzierter Dichte https://gpuopen.com/learn/mesh_shaders/mesh_shaders-procedural_grass_rendering/
+- Sucker Punch über zwei überlagerte Böenfelder https://blog.playstation.com/2021/01/12/how-stunning-visual-effects-bring-ghost-of-tsushima-to-life/
+- GDC über prozedurale Grasflächen und begrenzten Speicherbedarf https://gdcvault.com/play/1027214/
+- Three.js für gebündelte Geometrie https://threejs.org/docs/pages/InstancedBufferGeometry.html
+Grass-Block bleibt ID 3. Gras hat keine Spielphysik und nutzt drei Instanzgruppen mit windbewegten Dreiecksstreifen. Messung in Firefox mit Software-Rendering und beiden Sichtweiten dokumentiert. Die bewegte Testfläche bei Sichtweite 4 sank gegenüber dem ersten Grasentwurf von 283.518 auf 50.520 Dreiecke.
+
+## 0.2.31 Natürliche Geländeformen, neues Lichttal und Update einspielen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Lange künstliche Wände und regelmäßige Geländestufen beseitigen. Abwechslungsreiche, begehbare Landschaften mit natürlichen Tälern und Gewässern erzeugen. Nach Prüfung Lichttal neu generieren und das Update abschließend live schalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Ursache der langen Geländewände in Source/shared/world.ts beheben. Die natürliche Landhöhe als kontinuierliches Feld unabhängig vom gestuften Wasserpegel berechnen. Änderungen der Flusspegel, Einzugsgebiete, Nebenflüsse und Küsten dürfen keine geraden Höhenversätze durch das Hinterland ziehen. Erst die fertige Geländeform in Blockhöhen umrechnen.
+- [Erledigt] #2 Großräumige Landschaftsformen, weiche Hügel und lokale Bodendetails mit mehreren unterschiedlich gewichteten Rauschfrequenzen (fBm) gestalten. Die Abtastkoordinaten sanft und unregelmäßig verzerren (Domain Warping), damit Täler und Höhenzüge keine wiederkehrenden Achsen oder Streifen bilden. Zwischen Landschaftstypen stetig überblenden. Die bisher festen Abstände der Wasserscheiden und Küsten überarbeiten.
+- [Erledigt] #3 Bergzüge mit verzweigtem Kammprofil (Ridged Noise), Pässen und erosionsähnlichen Einschnitten formen. Im Flachland die Neigung begrenzen und gut begehbare Übergänge sowie zusammenhängende Bauflächen bewahren. Steilere natürliche Felswände, Täler, Höhlen und Inseln erhalten. Keine pauschale Glättung der gesamten Welt.
+- [Erledigt] #4 Flüsse und Nebenarme über lokale Tal- und Uferprofile in das Gelände einschneiden. Breite und Tiefe entlang des Laufs variieren und Übergänge an Quellen, Einmündungen, Seen und Küsten weich auslaufen lassen. Wasser fließt abwärts oder bleibt auf gleichem Pegel. Seen bleiben eben, Wasserfälle lokal begrenzt. Keine offenen Wasserränder oder künstlichen Dämme quer durch die Landschaft.
+- [Erledigt] #5 Generatorversion eindeutig kennzeichnen. Client, Server, Chunk-Worker, Verwaltungsvorschau und Startplatzsuche müssen für dieselben Parameter dieselbe Landschaft liefern. Alte und neue Generatordaten nicht mischen. Die bisherige Welt darf die Umstellung des Dienstes auf die neue Generatorversion nicht blockieren. Darstellung und Spawn auf Grass-Blöcken aus 0.2.30 berücksichtigen.
+- [Erledigt] #6 Alten und neuen Generator mit Seed 473 an den dokumentierten Kanten vergleichen und weitere Seeds, Maßstäbe und Meereshöhen stichprobenartig prüfen. Länge gerader Höhenversätze ab zwei Blöcken im Flachland vor und nach der Änderung messen. Grenzfälle über Chunkgrenzen, negative Koordinaten und unterschiedliche Ladereihenfolgen prüfen. Gelände im Spiel vom Boden und in der Übersicht beurteilen. Sicheren Startplatz, begehbare Wege, Wasserverläufe und Kosten der Chunk-Erzeugung beim Sprinten kontrollieren.
+- [Erledigt] #7 Nach den Tests Lichttal mit dem verbesserten Generator als frische Welt mit eigener Welt-ID und sicherem Startplatz erzeugen. Bisherige Weltparameter als Ausgangspunkt verwenden. Keine alten Geländeänderungen, weltgebundenen Spielerstände, Inventare oder losen Gegenstände übernehmen. Benutzerkonten, Zugangsdaten, Servereinstellungen und MOTD erhalten. Die bisherige aktive Welt darf nach erfolgreicher Umstellung ohne zusätzliche Sicherung gelöscht werden. Vorhandene Sicherungen und andere Welten unberührt lassen.
+- [Erledigt] #8 Zum Schluss alle noch ausstehenden Änderungen bis einschließlich dieser Unterversion auf r4craft.r4server.eu einspielen. Vorher den installierten Build und die aktive Welt prüfen, um doppelte Installation oder erneutes Zurücksetzen zu vermeiden. Spielversion an die zuletzt abgeschlossene Unterversion angleichen. Den Wechsel auf das neue Lichttal mit dem Dienstwechsel koordinieren. Ein Neustart mit Trennung verbundener Spieler ist ausdrücklich freigegeben, ohne auf einen leeren Server zu warten. Anschließend öffentliche Version, laufende Dienste, aktive Welt-ID, Generatorversion, Konten, Anmeldung und Einstieg in Lichttal prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Reproduktion mit Generator 1 aus 0.2.26, Seed 473, Skalierung 1, Meereshöhe 29. Im unveränderten generierten Gelände entlang der Grenze z = −152 / −151 zwischen x = −215 und −100 liegen 116 aufeinanderfolgende Paare von Grasflächen mit je zwei Blöcken Höhenunterschied. Bei z = −69 / −68 zwischen x = 169 und 230 sind es 62. Das sind reproduzierbare Beispiele, die Position des Spielerbilds ist unbekannt. In drainage() fällt der Pegel bei d = 42 abrupt um zwei Blöcke. column() verwendet waterline auch in high weit abseits des Flusses. Die Begrenzung des Höhenprofils auf waterline + 1 erzeugt besonders ebene Terrassen.
+
+Methoden zur Prüfung
+- Überlagerung mehrerer Frequenzen und Höhenformen https://www.redblobgames.com/maps/terrain-from-noise/
+- Domain Warping und fraktale Rauschfunktionen https://github.com/Auburn/FastNoiseLite/wiki/Documentation
+- Lokales Einschneiden von Flussbetten https://perso.liris.cnrs.fr/apeytavi/website/publication/hal-02281637/
+
+Die Freigabe zur Neugenerierung, zum Löschen der alten aktiven Welt ohne zusätzliche Sicherung und zur Spielertrennung gilt für diese Umstellung. Das Update ist der abschließende Arbeitsschritt.
+Generator 2 entfernt die beiden reproduzierten Geländekanten. 24 Startplatzkombinationen geprüft. Lichttal mit Seed 473, Skalierung 1 und Meereshöhe 29 als frische Welt aktiviert. Der bisherige aktive Weltordner wurde nach Prüfung entfernt. Konten und MOTD stimmen überein. 0.2.31 über IPv4 und IPv6 geprüft. Die Hauptversion bleibt offen.
+
+## 0.2.32 Dichtes Wildgras mit optimierten Einzelhalmen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die gewählte Variante 1 aus dem zweiten Grasvergleich ersetzt das bisherige Gras. Die Wiese soll so dicht und hoch wie in der ausgewählten Vorschau wirken und mit einem Dreieck pro Halm auskommen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Variante 1 „Einzelhalme“ aus dem Wildgrasvergleich als reguläre Grasdarstellung übernehmen. Auf freien, trockenen Grass-Blöcken pro Block 5 × 5 versetzte Wurzelpositionen vorsehen und wie in der Vorschau anhand des Welt-Seeds rund 8 % auslassen. Höhe, Neigung, Farbabstufungen und dichten Wuchs der gewählten Vorschau treffen.
+- [Erledigt] #2 Jeden Halm als einzelnes Dreieck zeichnen. Die Breite am Fuß zur Kamera ausrichten, die Wurzel ortsfest halten und die Spitze mit dem vorhandenen Windfeld bewegen. Im hohen Profil wie in der Vorschau 7, 4 und 2 Halme je Büschel mit Übergängen bei 6 und 13 Blöcken und weichem Ausblenden bis 25 Blöcke verwenden. Die drei Instanzgruppen und die Sichtbarkeitsprüfung beibehalten. Puffer und Detailstufen für beide Grafikprofile so anpassen, dass beim Schwenken keine kahlen Stellen oder sichtbaren Sprünge entstehen.
+- [Erledigt] #3 Beleuchtung, Jahreszeiten, Schnee, Wetter, Windoption und freie Sicht auf anvisierte Blöcke und Abbaurisse erhalten. Gras bleibt reine Dekoration ohne Kollision, eigene Trefferfläche, Abbau oder Beute. Beim Bauen, Abbauen und Laden von Chunks den Bewuchs aktualisieren. Die bestehende Welt und alle Spielstände unverändert weiterverwenden.
+- [Erledigt] #4 Das Ergebnis am Referenzstandort in Lichttal mit Variante 1 vergleichen. Nahansicht, Wind, Gehen und schnelle Schwenks in beiden Grafikprofilen prüfen. Mit der vorhandenen Messroute Dreieckszahl, Zeichenaufrufe und Bildzeiten mit der bisherigen Live-Darstellung und der Wildgras-Vorschau vergleichen und in Docs/Entwicklung.md dokumentieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Lokale Referenz unter Temp/Wildgras/Wildgras.html, Taste 1. Bild 1.png, Verteilung in setup.ts, Geometrie und Shader in techniques.ts unter FANS. Referenzkamera bei Seed 473, X 0,5, Y 41, Z −59,5, Blickwinkel yaw 3,26 und pitch −0,39. In Firefox bei 960 × 540 und Sichtweite 4 wurden 30.886 Grasdreiecke gegenüber 90.698 in der ursprünglichen Wildgras-Vorschau gemessen. Die rund 66 % Ersparnis beziehen sich auf die Wildgras-Vorschau. Die Softwaremessung in Temp/Wildgras/Messung.md ist ein Vergleichswert, keine FPS-Vorgabe.
+Variante 1 mit 5 × 5 versetzten Wurzeln, Seed-Auslassungen und einem Dreieck je Halm integriert. Beide Profile in Firefox im Stand sowie beim Schwenken und Gehen geprüft. 31.208 Grasdreiecke am Referenzstandort. Die Bildzeiten im Software-Rendering sind höher als in 0.2.31. Messwerte und Vergleich in Docs/Entwicklung.md.
+
+## 0.2.33 Mehr zusammenhängende Ebenen und seltenere Gebirgszüge
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Welt insgesamt etwas flacher gestalten. Große, gut bebaubare Wiesen und sanfte Hügel sollen sich mit klar abgegrenzten Bergregionen abwechseln. Bereits am Einstieg soll flaches Gelände gut erreichbar sein.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Großräumig zwischen Ebenen, sanftem Hügelland und Gebirgsregionen unterscheiden. In den Ebenen kurze und mittlere Höhenwellen deutlich dämpfen, sodass zusammenhängende, weitgehend ebene Wiesen mit Platz für mehrere Gebäude entstehen. Leichte natürliche Bodenunterschiede bewahren.
+- [Erledigt] #2 Berge seltener und in erkennbaren Gebirgszügen gruppieren. Markante Gipfel, natürliche Felswände und Pässe innerhalb der Gebirge erhalten. Die Ausläufer über breite, sanfte Hügel in die Ebenen überführen. Keine abrupten Regionsgrenzen oder neuen langen Stufen erzeugen.
+- [Erledigt] #3 Bei der automatischen Startplatzsuche die weitere Umgebung berücksichtigen. Bevorzugt einen sicheren Grass-Block in der Nähe großer trockener, gut begehbarer Bauflächen wählen. Auch im Flachland natürliche Ufer, Flussgefälle, Seen und Höhleneingänge erhalten. Vorschau, manuelle Startplatzwahl und Spielwelt konsistent halten.
+- [Erledigt] #4 Die vorgeschlagene Geländeform mit Generator 2 bei Seed 473 und weiteren Seeds vergleichen. Im Startgebiet und über größere Ausschnitte den Anteil zusammenhängender flacher Landflächen prüfen, darunter trockene 16 × 16 und 32 × 32 Felder mit höchstens einem Block Höhenunterschied. Im Spiel und in der Übersicht kontrollieren, dass mehr große Ebenen entstehen und einzelne Gebirgszüge erhalten bleiben.
+- [Erledigt] #5 Die geänderte Generierung versionieren und an getrennten Testwelten prüfen. Bestehende Spielstände und Geländeänderungen in Lichttal erhalten, keine unterschiedlichen Geländeprofile an Chunkgrenzen mischen. Für diese Änderung ist keine erneute Löschung oder Neugenerierung der Livewelt beauftragt.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Ausgangsmessung mit column() aus Generator 2, Seed 473, Skalierung 1, Meereshöhe 29. Im 128 × 128 großen Startgebiet (X −64 bis 63 und Z −80 bis 47) liegen bei nur 2 von 38 vollständig trockenen, am Chunkraster ausgerichteten 16 × 16 Feldern die Höhen höchstens einen Block auseinander. In der größeren Stichprobe (X und Z −256 bis 255) sind es 351 von 917 bei 16 × 16 und 32 von 211 bei 32 × 32. Die Werte beziehen sich auf das generierte Höhenprofil ohne Spieleränderungen und dienen als Vergleichswerte.
+Generator 3 für neue Welten und deren Vorschau. Bei Seed 473 im Startgebiet 27 statt 2 der 38 trockenen Felder flach. Vier Seeds und 24 Startplatzkombinationen verglichen. Lichttal bleibt auf Generator 2. Eine Datenbankkopie und 49 Chunks wurden auf unveränderte Bestandsdaten geprüft.
+
+## 0.2.34 Fehlende Böden beim Blick in offene Berghöhlen beheben
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Beim Blick von einer Bergkante in eine tiefe Öffnung erscheint stellenweise hellblauer Himmel anstelle des Höhlenbodens. Der tatsächlich vorhandene Boden soll bereits von oben sichtbar sein.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/client/mesh-worker.ts die starre Tiefenbegrenzung für oberirdische Betrachter so überarbeiten, dass durch Öffnungen sichtbare Böden, Seitenwände und Unterseiten von Überhängen vollständig gezeichnet werden. Auch schräg unter Felsvorsprüngen und bei tiefen Schächten darf der Himmel nicht durch das Gelände scheinen. Keine künstliche Abdeckung, keine Änderungen an Welt, Kollisionen oder Blockauswahl.
+- [Erledigt] #2 Das Nachladen und Aktualisieren in Source/client/scene.ts mit der Sichtbarkeitsberechnung abstimmen. Beim Wechsel der Detailstufe, beim Abstieg in eine Höhle, bei Öffnungen über Chunkgrenzen sowie nach Abbau oder Platzierung dürfen keine Lücken entstehen. Verdeckt liegende Bereiche weiterhin effizient auslassen. Den Aufwand beim Laden und Schwenken prüfen.
+- [Erledigt] #3 Den reproduzierten Fall und einen natürlichen offenen Bergschacht von oben, seitlich und beim Abstieg in beiden Grafikprofilen vergleichen. Sichtbare Flächen mit der vollständigen Höhlendarstellung abgleichen. Auch bei geringer Sichtweite müssen entfernte Böden und Wände sauber im Nebel auslaufen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Reproduktion mit dem ausgelieferten Mesh-Worker von 0.2.31 in einem künstlichen Felsabschnitt. Fels bis einschließlich Y 60, Hohlraum X 3–13, Z 4–12 von Y 41 bis 57, bei X 3–7 nach oben offen. Freie Sicht von (2,5 / 62,6 / 8,5) zur Oberseite des Felsblocks (12 / 40 / 8). Mit underground=false liefert der Worker entlang Z 8 nur Bodenflächen X 3–8, mit underground=true alle von X 3–13. Reproduzierbar bei beiden Werten von far. Die bisherige Untergrenze outside minus 5 bzw. 10 lässt sichtbare Flächen unter dem Überhang aus. Die konkrete Position des Spielerbilds ist unbekannt.
+Der Worker gruppiert unterirdische Flächen nach Höhe. Die Szene berechnet die Sicht durch Öffnungen unabhängig von der Detailstufe. Synthetischer Überhang und natürlicher Schacht bei X −15, Z 5 in beiden Profilen aus je drei Positionen pixelgleich mit der vollständigen Geometrie.
+
+## 0.2.35 Weltkarte auf M mit Erkundung, Mitspielern und serverseitiger Speicherung
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Jeder Spieler deckt die Weltkarte durch eigenes Erkunden auf und sieht die anderen aktiven Spieler derselben Welt. Beim Wechsel des Browsers stehen die eigene Karte, der Spielstand und die persönlichen Einstellungen nach der Anmeldung wieder zur Verfügung.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Weltkarte im Spiel standardmäßig mit M öffnen und wieder schließen. Die Taste in die frei belegbare Steuerung und die Spielanleitung aufnehmen. Eingaben in Chat, Menüs und Tastenbelegung berücksichtigen. Solange die Karte offen ist, Bewegung und Blockaktionen stoppen. Beim Schließen Blickrichtung beibehalten und die Spielsteuerung wieder freigeben.
+- [Erledigt] #2 Eine übersichtliche, nach Norden ausgerichtete Karte im Stil von R4Craft zeichnen. Erkundete Landschaften mit Höhenunterschieden, Ufern und Gewässern darstellen. Eigene Position und Blickrichtung deutlich markieren. Beim Öffnen auf die eigene Figur zentrieren, Verschieben, Zoomen und erneutes Zentrieren ermöglichen. Unerkundete Bereiche bleiben verdeckt.
+- [Erledigt] #3 Der Spielserver deckt nur die Umgebung tatsächlich besuchter Positionen der eigenen Figur in einem begrenzten, von der Grafiksichtweite unabhängigen Umkreis auf. Beim Einstieg ist nur der unmittelbare Standort mit Umgebung bekannt. Weder Verschieben oder Zoomen noch vorgeladene Chunks, fremde Spieler oder Teleports dürfen unbereiste Strecken aufdecken.
+- [Erledigt] #4 Alle anderen aktuell verbundenen, im Spiel befindlichen Spieler derselben Welt mit Namen und gut unterscheidbaren Markierungen auf der Karte anzeigen. Auch Spieler außerhalb der lokalen 3D-Sichtweite einbeziehen. Über unbekanntem Gebiet bleibt nur die Markierung sichtbar, die Landschaft darunter bleibt verdeckt. Positionen beim Bewegen aktualisieren, bei Verbindungsende oder Weltwechsel entfernen. Keine fremden Erkundungsdaten teilen.
+- [Erledigt] #5 Die Karte gekachelt und bedarfsgerecht laden. Für den gewählten Ausschnitt nur bekannte Kartendaten und die benötigten Änderungen übertragen. Entfernte Kartenbereiche ohne Laden kompletter Spiel-Chunks darstellen. Kartendaten und Aktualisierungen der Spielermarker sparsam übertragen und von der laufenden Bewegungssimulation trennen.
+- [Erledigt] #6 Erkundete Flächen kompakt in der Welt-Datenbank unter der serverseitig bestimmten Spieler-ID speichern. Änderungen regelmäßig und beim Verlassen sichern. Nach Browserwechsel, erneuter Anmeldung, Neustart und Wiederherstellung derselben Welt bleiben Entdeckungen erhalten. Ein normaler Tod erhält die Karte. Ein bestätigter Charakterreset löscht nur die eigene Erkundung dieser Welt zusammen mit dem übrigen Fortschritt. Den Bestätigungstext entsprechend ergänzen. Neue Welten starten mit einer eigenen Karte.
+- [Erledigt] #7 Position, Inventar, Lebenswerte, Karte und künftigen dauerhaften Spielfortschritt serverseitig führen. Persönliche Einstellungen einschließlich Tastenbelegung, Grafik, Maus, Lautstärke und Hinweisen vom lokalen Browserspeicher in das serverseitige Kontoprofil übernehmen. Bestehende lokale Einstellungen beim ersten Einrichten des Profils übernehmen, ohne gespeicherte Serverwerte beim Browserwechsel zu überschreiben. Keine Vermischung bei mehreren Konten im selben Browser. Ein Charakterreset lässt die Kontoeinstellungen unverändert.
+- [Erledigt] #8 Mit zwei Konten und getrennten Browserprofilen prüfen, dass dieselbe Anmeldung Karte, Spielstand und Einstellungen wiederherstellt. Unterschiedliche Erkundungsstände, entfernte Mitspieler im verdeckten Gebiet, Abmeldung, Neustart und Charakterreset prüfen. Das Verhalten in Spielanleitung und technischer Dokumentation festhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Ausgangslage in 0.2.31: Source/server/game.ts speichert Position, Inventar, Lebenswerte und Auswahl bereits pro Spieler in der Welt. Die normalen Positionsmeldungen für die 3D-Ansicht enthalten nur Spieler im Umkreis von 65 Blöcken. Die Karte benötigt eine eigene, sparsame Übertragung der weiter entfernten Positionen. Source/client/play.ts und audio.ts halten r4.settings, r4.hints und r4.volume derzeit lokal. Flüchtige Sitzungsinformationen wie r4.rejoin sind kein Spielfortschritt.
+Weltkarte auf M mit Erkundungsradius 24, Spielerpositionen, Zoom, Verschieben und Zentrieren. Weltformat 5 speichert Entdeckungen pro Figur. Kontoformat 2 speichert persönliche Einstellungen. Zwei getrennte Erkundungsstände, entfernte Markierung, Abmeldung, Browserwechsel von Firefox zu Chromium, Neustart, Wiederherstellung und Reset geprüft.
+
+## 0.2.36 Beim Abbauen mit der Hand von oben auf den Block schlagen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Hand soll sichtbar ausholen und kraftvoll von oben auf den Zielblock schlagen. Der bisherige gerade Fauststoß nach vorne entfällt.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim Abbau die rechte Hand aus der Ruheposition kurz nach rechts oben ausholen lassen. Den Unterarm drehen und die Hand in einem zügigen, überwiegend vertikalen Bogen nach unten und leicht zur Bildmitte auf den Block schlagen lassen. Die Vorwärtsbewegung deutlich reduzieren. Nach dem Aufprall kurz zurückfedern und flüssig zum nächsten Schlag oder zur Ruheposition übergehen.
+- [Erledigt] #2 Den sichtbaren Aufprall mit der nächsten Rissstufe am Zielblock, den Partikeln und dem Kontaktgeräusch synchronisieren. Bei gedrückter Maustaste die Schläge rhythmisch wiederholen. Beim Loslassen, Zielwechsel oder Abbruch keine weiteren Treffer auslösen. Abbautempo, Reichweite und serverseitige Blockänderung bleiben unverändert.
+- [Erledigt] #3 Die Bewegung in der Ego-Perspektive bei kurzen und langen Abbauzeiten an Boden, Wand und Decke prüfen. Fadenkreuz und Blockschaden müssen erkennbar bleiben. Die Haltung mit ausgewähltem Block, die ruhende linke Hand und die Einstellung für reduzierte Bewegung berücksichtigen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Source/client/hands.ts steuert Position und Drehung der rechten Hand. Source/client/play.ts berechnet in gesture() die Schlagphase und die Zeitpunkte für Risse, Partikel und Geräusche. Aktuell steigt die Hand beim Vorstoß und der Treffer wird vor dem Maximum der Bewegung ausgelöst.
+Rechte Hand holt aus und schlägt abwärts. Trefferbild löst Rissstufe, Partikel und Kontaktgeräusch aus. In Firefox an Erde, Fels und Grass-Block geprüft, mit und ohne gehaltenen Block, am Boden, an der Wand und an der Decke. Abbruch über die Karte und reduzierte Bewegung geprüft. Version 0.2.36 ausgerollt.
+
+## 0.2.37 Sichtbare Gewitterblitze, Donner und Voreinstellungen für alle Profile
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Blitze sollen bei Gewittern standardmäßig sichtbar sein. Die Umstellung aktiviert sie einmalig auch für alle bestehenden Kontoprofile. Danach können Spieler sie jederzeit wieder ausschalten. Die drei freigegebenen Varianten erzeugen sichtbare Entladungen am Himmel, örtliche Beleuchtung, Wasserreflexionen und entfernungsabhängig verzögerten Donner.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Blitze in den gemeinsamen Voreinstellungen für neue Konten einschalten. Auch beim ersten Import alter Browser-Einstellungen Blitze einmalig aktivieren. Alle übrigen Einstellungen übernehmen.
+- [Erledigt] #2 In der Kontodatenbank bei der Migration für jedes bestehende Profil einmalig flashes auf true setzen, auch bei bisher ausdrücklich deaktivierten Blitzen. Alle anderen Profilwerte und Spielstände unverändert lassen.
+- [Erledigt] #3 Den Schalter „Blitze“ beibehalten. Prüfen, dass ein späteres Ausschalten nach erneuter Anmeldung, Browserwechsel und Serverneustart erhalten bleibt. Den bisherigen Hinweis zum Standardwert in Docs/Spielanleitung.md aktualisieren.
+- [Erledigt] #4 Pro Gewitterereignis eine der drei freigegebenen Blitzvarianten wählen. 60 % Erdblitz mit kräftigem blauweißem Hauptkanal und feinen Verästelungen bis zum Boden, 30 % violetter Wolkenblitz quer durch die Wolkendecke und 10 % Doppelblitz mit zwei kurz zeitversetzten Entladungen an unterschiedlichen Einschlagsorten. Form, Verzweigungen, Helligkeit und Position pro Ereignis variieren.
+  - Notizen: Freigegebene lokale Vorschau in Temp/Blitze/Blitze.html. Die Standbilder 1.png, 2.png und 3.png im selben Ordner zeigen Erdblitz, Wolkenblitz und Doppelblitz. Die Gewichtung gilt pro Ereignis, der Doppelblitz zählt einmal.
+- [Erledigt] #5 Blitze als deutlich sichtbare, animierte Entladungen am Himmel darstellen. Den hellen Kern und feine Verästelungen vor den Wolken erkennbar halten. Die Wolken am Ursprung aufleuchten lassen, die Umgebung örtlich aufhellen und das Licht auf bewegtem Wasser spiegeln. Gelände verdeckt dahinterliegende Blitze. Die bisherige pauschale Bildschirmaufhellung ersetzen. Bei deaktivierten Blitzen alle zugehörigen Lichteffekte ausschalten.
+  - Notizen: Die gemeinsame Wassergrundfarbe aus 0.2.39 bleibt von kurzzeitigen Reflexionen unabhängig.
+- [Erledigt] #6 Position, Zeitpunkt und Variante je Gewitterereignis für alle Spieler in der Umgebung konsistent bestimmen. Den Donner zur sichtbaren Entladung passend mit entfernungsabhängiger Verzögerung abspielen. Beim Wolkenblitz die Entladung in den Wolken als Schallquelle verwenden, beim Doppelblitz beide Orte und Zeitpunkte berücksichtigen.
+  - Notizen: Die bestehende Donnerlogik in Source/client/scene.ts an die tatsächlichen Positionen der Entladungen koppeln.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Voreinstellung und einmalige Migration in Kontoformat 3. Schalter bleibt speicherbar. Erd-, Wolken- und Doppelblitze mit örtlichem Licht und Donner. Profilübernahme an Datenbankkopie getestet.
+
+## 0.2.38 Dezentes Plopp beim Aufheben von Blöcken und Items
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Variante 1 aus den Hörproben übernehmen. Beim Einsammeln ertönt ein kurzer, weicher, leicht ansteigender Ton mit dezenter zufälliger Tonhöhenvariation.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den rund 90 ms langen Plopp aus Variante 1 in Source/client/audio.ts nachbilden. Die Tonhöhe bei jeder Aufnahme leicht variieren und die eingestellte Spiellautstärke einschließlich Stummschaltung beachten.
+- [Erledigt] #2 Bei erfolgreicher, serverseitig bestätigter Aufnahme per F oder beim Darüberlaufen genau einen Ton je aufgenommenem Stapel für den aufhebenden Spieler auslösen. Bei vollem Inventar, abgelehnter oder doppelter Aufnahme sowie anderen Inventaränderungen bleibt der Plopp aus.
+- [Erledigt] #3 Beide Aufnahmewege einzeln und beim schnellen Einsammeln mehrerer Stapel mit der Hörprobe vergleichen. Der Plopp soll neben den Spielgeräuschen dezent bleiben und sich bei mehreren Aufnahmen nicht störend überlagern.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Lokale Referenz unter Temp/Aufheben/01-Plopp-einzeln.wav und 01-Plopp.wav. Die Synthese steht in Temp/Aufheben/klang.py unter sound(0). Beide Aufnahmewege laufen in Source/server/game.ts über pickup().
+Originale Hörprobe 1 mit Tonhöhenvariation. Einzelbestätigung bei Aufnahme mit F und im Vorbeigehen geprüft, auch bei Wiederholung und vollem Inventar.
+
+## 0.2.39 Einheitliche Wasserfarbe unabhängig von der Tiefe
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Wasseroberfläche soll vom flachen Ufer bis zur tiefen Mitte denselben Grundfarbton haben. Die blockförmigen Übergänge von hellem Türkis zu dunklem Blau aus dem Spielerbild sollen verschwinden.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Mesh-Worker die tiefenabhängige Farbwahl und die dafür verwendete Tiefenmessung durch eine einheitliche Grundfarbe für die Wasseroberfläche ersetzen. Auch die zufällige Farbabweichung je Oberflächenblock entfernen.
+- [Erledigt] #2 Im Shader die Aufhellung von Flachwasser und die zusätzliche Blaufärbung tiefer Stellen entfernen. Die Deckkraft so abstimmen, dass der Untergrund keine sichtbaren Farbstufen nach Wassertiefe erzeugt. Wellen, Reflexionen, Regenringe, Beleuchtung, Nebel und sichtbare Strömung über Höhenstufen erhalten.
+- [Erledigt] #3 Eine zusammenhängende Wasserfläche mit flachem Ufer und tiefem Becken in beiden Grafikprofilen von oben und schräg prüfen. Bei gleicher Beleuchtung dürfen weder an Tiefenstufen noch an Chunkgrenzen blockförmige Farbwechsel sichtbar sein. Die Änderung bleibt rein grafisch.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In 0.2.36 wechselt Source/client/mesh-worker.ts die Grundfarbe bei 3 und 6 Wasserblöcken Tiefe. Source/client/shaders.ts hellt flache Stellen zusätzlich auf und färbt tiefes Wasser im hohen Profil blauer. Die Variable depth im Shader misst den Kameraabstand und steuert unter anderem den Nebel.
+Einheitliche Wasserfarbe mit erhaltener Strömung und Reflexion. Tiefenwechsel von einem auf acht Blöcke über einer Chunkgrenze in beiden Grafikprofilen aus zwei Perspektiven geprüft.
+
+## 0.2.40 Talregen als neues Regengeräusch
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die gewählte Variante 3 „Talregen“ ersetzt das bisherige Regengeräusch. Der räumliche Schauer mit sanften Windbewegungen, wechselnder Intensität und leichtem Nachhall soll im Freien wie in der Hörprobe klingen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/client/audio.ts das kurze gefilterte Regenrauschen durch Talregen gemäß Hörprobe ersetzen. Das Stereobild, die sanften Böen, einzelne Tropfen und den dezenten Nachhall erhalten. Bei längerem Regen hörbare Schleifenübergänge vermeiden.
+- [Erledigt] #2 Die Lautstärke weich an die tatsächliche Regenstärke anpassen. Die bestehende Dämpfung unter Dächern und unter Wasser sowie die persönliche Lautstärke und Stummschaltung berücksichtigen. Bei trockenem Wetter und Schnee bleibt der Regen aus.
+- [Erledigt] #3 Im Spiel den Klang im Freien und unter einem Dach mit der Hörprobe vergleichen. Bei längerem Regen, Wetterwechseln und beim Wechsel ins Freie auf saubere Übergänge und eine ausgewogene Lautstärke neben Wind und anderen Spielgeräuschen achten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Klangreferenz ist die 24 Sekunden lange Stereo-Hörprobe Temp/Regen/03-Talregen.wav. Die Synthese steht in Temp/Regen/regen.mjs, der Vergleich in Temp/Regen/Vergleich.html. Temp bleibt lokal. Die Spielversion muss alle benötigten Ressourcen aus Source beziehen.
+Talregen als Stereoaufnahme der freigegebenen Hörprobe eingebunden. Übergang am Schleifenende überblendet. Dämpfung unter Dach und Wasser sowie Wind und Regenstärke in Web Audio berücksichtigt.
+
+## 0.2.41 Weniger freiliegender Fels auf flachen Wiesen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im Flachland sollen zusammenhängende Wiesen mit nur vereinzelten kleinen Felsstellen entstehen. Markante Felsen an steilen Hängen und im Gebirge bleiben erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Verteilung natürlicher Felsstellen an die tatsächliche Geländeneigung anpassen. Auf ebenen, trockenen Wiesen den Anteil und die Größe der Flecken deutlich reduzieren. Dort überwiegend Grass-Blöcke mit dem üblichen Wildgras erzeugen. Übergänge über Chunkgrenzen hinweg gleichmäßig gestalten.
+- [Erledigt] #2 Die Wahl des Oberflächenmaterials von der Höhlenbildung trennen. Die Korrektur für Lichttal und neue Welten anwenden, ohne die bestehende Welt neu zu generieren. Höhen, Ufer, Höhleneingänge, unterirdischen Fels und gespeicherte Spieleränderungen einschließlich selbst platzierter und freigelegter Steine erhalten.
+- [Erledigt] #3 Den Felsanteil vor und nach der Anpassung für die angegebene Stichprobe und weitere Seeds vergleichen. Aus der Nähe und von erhöhten Standorten prüfen, ob ebene Wiesen zusammenhängend wirken und felsige Hänge sowie Gebirge erhalten bleiben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/shared/world.ts ersetzt generate() Grass-Blöcke allein anhand von noise(x, z, 7, s + 116) > 0.59 durch Fels. Dasselbe Merkmal rock erlaubt oberflächennahe Höhlen. Vergleich für 0.2.36 bei Seed 473, Skalierung 1, Meereshöhe 29, X −64 bis 63, Z −80 bis 47. Gezählt wurden Spalten mit vorgesehener Grasoberfläche und trockenem 5 × 5 Umfeld mit höchstens einem Block Höhenunterschied, jeweils an der generierten Sollhöhe ohne Spieleränderungen. Bei Generator 2 waren 202 von 3.136 Gras- oder Felsblöcken Fels (6,4 %), bei Generator 3 waren es 855 von 10.503 (8,1 %).
+Flache Wiesen bei Seed 473 im Vergleichsfeld von 202 auf 4 Felsblöcke bei Generator 2 und von 855 auf 12 bei Generator 3. Weitere Seeds und 49 Chunks der Lichttal-Kopie verglichen.
+
+## 0.2.42 Unregelmäßige Flussnetze und eigenständige Binnenseen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Flüsse sollen sich abwechslungsreich durch die Landschaft ziehen. Neben Flussseen entstehen auch Seen, die vollständig von Land umgeben sind und keinen Zufluss oder Abfluss über einen Fluss haben.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Einzugsgebiete, Quellen und Mündungen abhängig von Seed und Gelände unregelmäßig verteilen. Abstände und Hauptrichtungen der Flüsse variieren. Regionen mit verzweigten Gewässern und größere trockene Ebenen vorsehen, ohne regelmäßig wiederkehrende parallele Flussbänder.
+- [Erledigt] #2 Verlauf, Länge, Breite, Mäander und Anzahl der Nebenflüsse je Einzugsgebiet variieren. Nebenflüsse an unterschiedlichen Stellen zusammenführen, natürliche Ufer und ein durchgängiges Gefälle bis zur Mündung sicherstellen.
+- [Erledigt] #3 Zusätzlich zu Flussseen eigenständige Seen in natürlichen Senken erzeugen. Größe, Tiefe und Uferform variieren. Einen waagerechten Wasserspiegel und einen geschlossenen Landrand sicherstellen, damit die Seen auch über Chunkgrenzen hinweg von Flüssen und Meer getrennt bleiben.
+- [Erledigt] #4 Die Gewässeränderung für neue Welten versionieren. Bei gleichem Seed und gleichen Einstellungen müssen Vorschau, Spielwelt und Erkundungskarte übereinstimmen, unabhängig von der Ladereihenfolge der Chunks. Bestehende Welten und Spielstände bewahren.
+- [Erledigt] #5 Große Kartenausschnitte bei Seed 473 und weiteren Seeds mit der bisherigen Verteilung vergleichen. Flussabstände, Richtungen und Verzweigungen prüfen und durch zusammenhängende Wasserflächen nachweisen, dass eigenständige Seen keine Verbindung zu Flüssen oder Meer haben. Ufer, Übergänge und Ladeaufwand im Spiel prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/shared/world.ts verwendet column() bei Skalierung 1 ein Grundraster von 328 Blöcken für Flusstäler. Die drei möglichen Nebenflüsse folgen einem Abstandsmuster von 128 Blöcken. Bisherige Flussseen entstehen durch eine Verbreiterung an einer von drei Positionen. Die neue Gewässerverteilung gilt für neu erzeugte Welten. Lichttal bleibt erhalten.
+Generator 4 für Vorschau, neue Welten und Karte. Bei den Seeds 473, 13 und 768 in jeweils 1024 × 1024 Blöcken 9, 12 und 9 größere isolierte Seeflächen gezählt. Lichttal bleibt auf Generator 3.
+
+## 0.2.43 Slot 0 für leere Hände rechts in der Schnellleiste
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Rechts neben den neun Gegenstandsplätzen der unteren Schnellleiste kommt die Auswahl 0 für leere Hände hinzu. Sie bleibt immer frei und erscheint nur in der Schnellleiste. Das Inventar behält seine 45 Plätze.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Schnellleiste in der Reihenfolge 1 bis 9 und ganz rechts 0 darstellen. Slot 0 als leere Hände kenntlich machen und bei Auswahl hervorheben. Das Inventar im E-Menü bleibt bei fünf Reihen mit je neun Gegenstandsplätzen ohne Hand-Slot.
+- [Erledigt] #2 Leere Hände per Taste 0 und über das Mausrad auswählbar machen. Beim Scrollen in beide Richtungen zwischen 9, 0 und 1 wechseln. Die Spielanleitung und die Steuerungsübersicht aktualisieren.
+- [Erledigt] #3 Die Handauswahl auf Client und Server getrennt von den Inventarplätzen behandeln und beim erneuten Anmelden wiederherstellen. Mit leeren Händen bleiben Abbau und Aufheben möglich. Kein Item anzeigen, platzieren, ablegen oder verbrauchen. Auch für Mitspieler sind die Hände leer.
+- [Erledigt] #4 Mit vollem Inventar und belegtem ersten Platz der zweiten Reihe prüfen, dass Slot 0 stets frei bleibt, gesammelte Gegenstände nur reguläre Plätze belegen und bisherige Spielstände ihre Auswahl und Gegenstände behalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/client/play.ts und Source/server/game.ts entspricht der gespeicherte Index 0 bislang der Taste 1. Diese Zuordnung für bestehende Spielstände erhalten. Die Auswahl für leere Hände separat abbilden, damit sie auch bei vollem Rucksack niemals auf den ersten Platz der zweiten Inventarreihe zugreift.
+Handauswahl ganz rechts per 0 und Mausrad. Die 45 Inventarplätze bleiben unverändert. Volles Inventar und Wiederanmeldung geprüft.
+
+## 0.2.44 Beitritt und Verlassen der Welt im Chat anzeigen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Alle Spieler in der Welt sehen im Weltchat, wer beitritt oder die Welt verlässt. Die Meldungen erscheinen unabhängig von der Entfernung als Systemnachrichten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim ersten erfolgreichen Eintritt in die geladene Spielwelt einmalig „<Spielername> hat die Welt betreten.“ an alle aktiven Spieler derselben Welt einschließlich des beitretenden Spielers senden. Den Namen aus dem angemeldeten Konto verwenden.
+- [Erledigt] #2 Beim Verlassen einmalig „<Spielername> hat die Welt verlassen.“ an alle verbleibenden Spieler der Welt senden. Auch Tab-Schließen, Verbindungsabbruch und Trennung durch den Server berücksichtigen. Keine doppelten Meldungen oder Meldungen bei abgebrochenem Laden, Tod oder Wiedereinstieg nach einem Tod erzeugen.
+- [Erledigt] #3 Beide Ereignisse im bestehenden Weltchat als Systemmeldungen anzeigen. Sie sollen auch bei geschlossenem Chat kurz sichtbar und anschließend im Chatverlauf lesbar sein. Mit zwei räumlich getrennten Spielern Beitritt, Verlassen und erneutes Verbinden prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/server/game.ts den ersten Wechsel auf ready und das zentrale leave() nutzen. Der Chat unterstützt in Source/client/play.ts bereits hervorgehobene Servermeldungen.
+Systemmeldungen im Weltchat an alle spielbereiten Teilnehmer. Wiederholte Bereitschaft und Trennung mit zwei Testfiguren geprüft.
+
+## 0.2.45 Gras-Sichtweite separat einstellen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Unter Tab → Einstellungen lässt sich die Sichtweite der Grashalme unabhängig von der allgemeinen Sichtweite erhöhen oder senken. Der Regler zeigt die Entfernung in Blöcken an und wirkt direkt im Spiel.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Neben der allgemeinen Sichtweite einen eigenen Regler „Gras-Sichtweite“ mit sichtbarem Blockwert einbauen. Ohne manuelle Wahl die bisherigen 15 bzw. 25 Blöcke je nach Grafikprofil beibehalten. Änderungen direkt anwenden und die Rückkehr zur Automatik ermöglichen.
+- [Erledigt] #2 Die gewählte Distanz für die Berechnung sichtbarer Grasbüschel, das weiche Ausblenden im Shader und die Bereitstellung der Wurzeldaten aufeinander abstimmen. Nur bereits geladene Landschaft verwenden. Die allgemeine Sichtweite, den Grass-Block und die Spielphysik unverändert lassen.
+- [Erledigt] #3 Die Auswahl im serverseitigen Kontoprofil speichern, beim Browserwechsel wiederherstellen und ältere Profile ohne diesen Wert mit der bisherigen Automatik laden.
+- [Erledigt] #4 In beiden Grafikprofilen niedrige und hohe Werte auf einer dicht bewachsenen Ebene beim Gehen und Schwenken prüfen. Detailstufen und Puffer so abstimmen, dass keine kahlen Streifen oder abrupten Übergänge entstehen. Den Leistungsaufwand bei maximaler Entfernung prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Bisher liegen die Grenzen in Source/client/meadow.ts bei 15 und 25 Blöcken. Source/client/scene.ts steuert über die Detailstufe der Chunks, wo Wurzeldaten vorliegen. Als manueller Bereich sind zunächst 5 bis 40 Blöcke vorgesehen.
+Eigener Regler für 5–40 Blöcke mit Automatik 15/25. Messroute in Firefox mit beiden Profilen und manuell gewählter Reichweite. Kontopersistenz geprüft.
+
+## 0.2.46 Saison-Countdown ausblenden und Client-FPS unten rechts anzeigen
+
+**Status:** Verworfen
+
+### Beschreibung
+Oben rechts bleiben Uhrzeit, Jahreszeit und Wetter sichtbar. Unten rechts zeigt das HUD beim Spielen dauerhaft die Bildrate des eigenen Browsers an.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- Keine abgeschlossenen Aufgaben.
+
+### Verworfene Aufgaben
+- [Verworfen] #1 Den gesamten Zusatz „Wechsel in … h“ einschließlich Trennzeichen für alle Restzeiten aus der Anzeige oben rechts entfernen. Die Jahreszeiten wechseln weiterhin wie bisher.
+- [Verworfen] #2 Die Client-Bildrate unten rechts dezent und gut lesbar als ganze Zahl mit dem Zusatz „FPS“ anzeigen, auch bei geschlossenem F3-Bereich. Die vorhandene FPS-Messung in Source/client/play.ts für beide Anzeigen verwenden. Die übrigen F3-Messwerte bleiben wie bisher abrufbar.
+- [Verworfen] #3 Bei verschiedenen Fenstergrößen und Anzeigeskalierungen prüfen, dass die FPS-Anzeige frei von der Schnellleiste einschließlich Slot 0 bleibt und mit dem F3-Wert übereinstimmt.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+—
+
+## 0.2.47 Rotbuche im Jahreslauf, Fällen und Wachstum aus Samen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die erste Baumart heißt im Spiel „Rotbuche“. Gestaltung nach Variante 3 der Vorschau. Die Krone verändert sich mit den vier Jahreszeiten. Der Baum fällt als Ganzes, der liegende Stamm lässt sich zerteilen und der Stumpf separat entfernen. Aus eingepflanzten Bucheckern wachsen in 60 aktiven Minuten neue Rotbuchen. Das neue Biom Laubwald hat häufig Rotbuchen und selten Totholz. In den Biomen 1–5 kommen beide vereinzelt vor, im Grasland sehr selten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Rotbuche nach Variante 3 modellieren. Den leicht geschwungenen, silbergrauen Stamm mit sichtbaren Wurzelansätzen, fein verzweigten Ästen und einer ausladenden, unregelmäßig gestuften Krone gestalten. Durch die Krone fällt Licht. Blattgruppen bewegen sich im vorhandenen Wind. Stamm, Äste und Laub sind frei geformte 3D-Geometrie ohne Blockraster.
+- [Erledigt] #2 Frühling und Sommer nutzen dieselbe Kronenform und dieselben Blattgruppen. Im Frühling treiben zarte hellgrüne Blätter aus. Im Sommer zeigt die volle Krone die gelbgrünen Lichtspitzen und blaugrünen Schatten der gewählten Vorschau.
+- [Erledigt] #3 Im Herbst die Krone uneinheitlich von Goldgelb über Orange bis Kupferrot färben und das Laub nach und nach ausdünnen. Im Winter das feine kahle Astwerk sichtbar lassen und bei Schnee die Oberseiten stärkerer Äste leicht weiß überziehen. Im nächsten Frühling wächst das Laub auf demselben Astgerüst nach.
+- [Erledigt] #4 Farbe und Blattdichte an den vorhandenen serverseitigen Jahreszeitenwechsel koppeln. Die Übergänge weich überblenden. Bei neu geladenen Chunks, Wiedereinstieg und für andere Spieler bleiben Wuchsform, Saison und Fällzustand konsistent. Ein Saisonwechsel lässt keine gefällten Bäume nachwachsen.
+- [Erledigt] #5 Natürlich vorkommende Rotbuchen im Laubwald häufig, im Hügelland, auf Bergwiesen, in Auen, im Hochland und auf Schneefeldern (IDs 1–5) nur vereinzelt und im Grasland (ID 0) sehr selten erzeugen. Tragfähige, trockene Standorte je Biom wählen, sodass auch Biome ohne Grass-Block einzelne Bäume zulassen. Höhe, Neigung und Verzweigung nach Welt-Seed variieren. Stammkollision und Treffer am tatsächlichen Stamm ausrichten. Laub bleibt durchlässig und ist nicht als Block abbaubar.
+- [Erledigt] #6 Stehende Bäume ausschließlich mit einer ausgerüsteten Axt durch wiederholte Schläge am Stamm fällen. Der Server prüft das Werkzeug bei jedem Schlag. Bloße Hände und andere Gegenstände bewirken keinen Fällfortschritt. Beim letzten Schlag kippt der Baum am Schnittpunkt als Ganzes um. Gelände und Hindernisse beim Fall und beim Aufliegen berücksichtigen. Beim Aufprall das Laub lösen. Der Stamm bleibt als zusammenhängendes Objekt am Boden liegen.
+- [Erledigt] #7 Den liegenden Stamm durch gezielte Schläge in einzelne Stammabschnitte zerhacken. Schnittflächen sichtbar machen und die Abschnitte über das vorhandene Aufsammelsystem als Item „Baumstamm“ aufnehmen lassen. Der verwurzelte Stumpf bleibt unabhängig vom Stamm stehen und kann separat weggehackt werden.
+- [Erledigt] #8 Fällen, Zerteilen, Aufsammeln und Entfernen des Stumpfs serverseitig verwalten und dauerhaft speichern. Gleichzeitige Aktionen dürfen Holz nicht verdoppeln. Im Mehrspielerbetrieb und nach einem Neustart den Zustand prüfen.
+- [Erledigt] #9 Für entfernte Buchen vereinfachte Kronen und Äste verwenden, Blattgruppen gebündelt zeichnen und die Windbewegung im Shader berechnen. Die vier Jahreszeiten am selben Baum sowie die Bildrate in einer Baumgruppe in beiden Grafikprofilen prüfen.
+- [Erledigt] #10 Alle drei Totholzformen als frei geformte 3D-Modelle ohne Blockraster verteilen. Totholz im Laubwald selten, in den Biomen 1–5 vereinzelt und im Grasland (ID 0) sehr selten erzeugen. Totholz in erreichbarer Nähe zu Startgebieten berücksichtigen, ohne die Dichte im Grasland zu erhöhen. Mit wenigen Schlägen der leeren Hand abbaubar. Erst nach Auswahl eines Fundorts die Variante und Beute bestimmen. Astgabel 55 % und 1–2 Einheiten, Moosstamm mit Baumpilzen 15 % und 3–5 Einheiten, Reisighaufen 30 % und 2–3 Einheiten. Beim Abbau aller drei Varianten fällt direkt „Holz“ zum Einsammeln an. Es ist ohne weitere Verarbeitung zum Craften verwendbar. Abbau und Beute serverseitig speichern und für alle Spieler synchronisieren.
+  - Notizen: Lokale Modellvorlagen in Temp/Totholz/Totholz.html und den Bildern 1.png bis 3.png im selben Ordner. Das erste Holz muss vor der ersten Axt erreichbar sein. Für den Weg zur ersten Axt darf kein Holz aus einem selbst gefällten Baum nötig sein.
+- [Erledigt] #11 „Baumstamm“ und „Holz“ als getrennte, nicht platzierbare Inventargegenstände führen. Beide müssen sich aufnehmen, stapeln und dauerhaft speichern lassen. Bei Auswahl keine Platzierungsvorschau anzeigen und Platzieren auch serverseitig ausschließen. „Holz“ ist direkt als Craftingzutat verwendbar. Baumstämme bleiben in 0.2.47 unverarbeitet.
+  - Notizen: In Source/shared/items.ts setzt give() aktuell Platzierbarkeit voraus. Die Aufnahme ins Inventar unabhängig davon prüfen. Die Verarbeitung von Baumstämmen zu Holz wird erst später geplant. Rezept und Ausbeute bleiben offen.
+- [Erledigt] #12 Beim erfolgreichen Fällen jedes Baums entscheidet der Server einmalig mit 25 % Wahrscheinlichkeit, ob genau ein Samen derselben Baumart zu Boden fällt. Bei einer Rotbuche ist das eine Buchecker. Den Samen wie die Beute eines abgebauten Blocks als sichtbares Item in der Welt erscheinen lassen und über das bestehende Aufsammelsystem aufnehmen.
+  - Notizen: Die Chance gilt pro Baum für alle Spieler gemeinsam. Gleichzeitige Schläge, erneutes Laden, das Zerteilen des Stamms und das Entfernen des Stumpfs dürfen keinen weiteren Wurf oder doppelten Samen auslösen.
+- [Erledigt] #13 Aufgesammelte Samen lassen sich einpflanzen. Bei erfolgreicher Pflanzung verbraucht der Server genau einen Samen und legt am Pflanzort einen Setzling derselben Baumart an. Bei ungeeignetem oder bereits belegtem Platz bleibt der Samen erhalten. Aus einer Buchecker wächst eine Rotbuche. In allen Spielanzeigen heißt die Baumart „Rotbuche“.
+  - Notizen: Die gewählte 3D-Form aus Variante 3 beibehalten.
+- [Erledigt] #14 Drei sichtbare Stufen für die Rotbuche vorsehen. Direkt nach dem Einpflanzen erscheint ein kleiner Setzling mit wenigen Blättern. Nach 30 aktiven Minuten folgt ein Jungbaum mit schlankem Stamm und ersten Seitenästen. Nach insgesamt 60 aktiven Minuten ist die Rotbuche ausgewachsen und entspricht der gewählten Variante 3. Die Blätter folgen der Jahreszeit.
+  - Notizen: Aufteilung für die Vorschau unter Temp/Wachstum/Wachstum.html.
+Der Nutzer hat die drei Modelle der Rotbuche aus Temp/Wachstum/Stufen.png und Temp/Wachstum/Wachstum.html als Vorlage für die Umsetzung bestätigt. Setzling beim Pflanzen, Jungbaum nach 30 und ausgewachsene Rotbuche nach 60 Minuten aktiver Chunkzeit.
+- [Erledigt] #15 Wachstumszeit serverseitig nur dann zählen, wenn der Chunk am Pflanzort für mindestens einen verbundenen Spieler geladen ist. Mehrere Spieler beschleunigen das Wachstum nicht. Beim Verlassen des letzten Spielers pausiert die Zeit. Beim erneuten Aktivieren am gespeicherten Stand fortsetzen. Inaktive Zeit und Serverstillstand werden nicht nachgeholt.
+  - Notizen: Baumart, Pflanzort und bisherige aktive Wachstumsdauer in der Welt speichern. Den Ladezustand der Spieler in Source/server/game.ts berücksichtigen. Reine Cache-Einträge zählen nicht. Alle Spieler sehen dieselbe Stufe.
+- [Erledigt] #16 Laubwald als eigenes Biom mit ID 10 ergänzen. Die IDs 0–9 beibehalten. Zusammenhängende Waldflächen mit unregelmäßigen Rändern und Lichtungen über Chunkgrenzen hinweg aus dem Welt-Seed ableiten. Rotbuchen häufig und Totholz selten erzeugen. Die Häufigkeiten aus Aufgaben 5 und 10 gelten für die natürliche Verteilung. Selbst gepflanzte Bäume bleiben davon unabhängig. Laubwald auf der Weltkarte und in der Verwaltungsvorschau mit eigener Farbe kennzeichnen.
+  - Notizen: In Source/shared/world.ts die Bodenwahl für den Laubwald explizit berücksichtigen, da die Bedingung biome >= 7 sonst Kies oder Lehm zuweist. Geeignete Standorte in den Biomen 1–5 auch auf trockenen Ufern, Fels und Firn berücksichtigen. Kartenfarben in Source/client/map.ts und terrainColors ergänzen.
+- [Erledigt] #17 Beim Schlag mit bloßer Hand gegen einen stehenden Baum oder beim Versuch, Fels (Stein, Block 1) mit bloßer Hand abzubauen, einmal den Schmerzlaut „Tss!“ abspielen und die Hand für 5 Sekunden sperren. Der Schlag erzielt keinen Abbau- oder Fällfortschritt und erzeugt keine Beute. Fels lässt sich ausschließlich mit einer ausgerüsteten Spitzhacke abbauen. Für stehende Bäume gilt die Axtpflicht aus Aufgabe 6. Totholz bleibt von Hand abbaubar.
+  - Notizen: Ausgewählt ist Variante 3 aus Temp/Schmerz/03-Tss.wav, ein kurzes scharfes Einatmen durch die Zähne (398 ms). Werkzeug und Sperrzeit serverseitig prüfen. Während der Sperre lösen weitere Eingaben weder einen neuen Schmerzlaut noch eine Verlängerung der Sperre aus. Bei der Werkzeugplanung berücksichtigen, dass die erste Spitzhacke ohne zuvor abgebauten Fels erreichbar sein muss.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Lokale Gestaltungsreferenz unter Temp/Rotbuche/3.png und Temp/Rotbuche/Rotbuche.html (Variante 3). Die Demo zeigt den Ablauf vereinfacht. Für die Saisonwechsel calendar() in Source/shared/world.ts mit prev, season und blend verwenden.
+Rotbuchen, Laubwald, drei Totholzformen, Holz und Bucheckern mit Serverzustand in Weltformat 6. Nutzerentscheidung umgesetzt und Axt sowie Spitzhacke vorerst unerhältlich gelassen. Fällen, Stumpf, fünf Stammabschnitte, Samen und aktives Wachstum mit Testzuständen geprüft. Ohne Werkzeuge bleiben Fels und stehende Bäume gesperrt. Totholz lässt sich mit leeren Händen abbauen.
+
+## 0.2.48 Wetterupdate – wandernde Fronten, Jahreszeiten und Wetterverwaltung
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Eigenständiges Wetterupdate für R4Craft. Wettergebiete ziehen über die Welt und kündigen sich am Horizont an. Längere regionale Wetterphasen, dynamischer Wind, nasse und verschneite Oberflächen, seltene Dreamcore-Lichteffekte und ein eigener Wetterreiter in der Verwaltung gehören zusammen. Alle Spieler am gleichen Ort erleben dasselbe Wetter.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Ein gemeinsames Wettermodell pro Welt auf dem Server aufbauen. Pro Rasterzelle Luftdruck, Temperatur, Luftfeuchtigkeit, Windrichtung, Windgeschwindigkeit, Bewölkung, Niederschlagsintensität und Gewitteraktivität berechnen. Welt-Seed, Serverzeit, Höhenlage, Gelände und Jahreszeit einbeziehen. Die vier Jahreszeiten von jeweils 24 Stunden beibehalten.
+  - Notizen: Mit 64 × 64 Blöcken pro Rasterzelle und Aktualisierungen alle 5–10 Sekunden beginnen. Zellgröße und Takt nach Messungen abstimmen. Verlauf und Position der Wettergebiete dürfen beim Wechsel geladener Chunks nicht springen.
+- [Erledigt] #2 Wandernde Hoch- und Tiefdruckgebiete, Regenfelder, Gewitterzellen und lokale Schauer mit unterschiedlichen Ausdehnungen erzeugen. Gebiete entstehen, bewegen sich mit dem Wind, verändern sich und lösen sich wieder auf. Übergänge an den Rändern weich gestalten.
+  - Notizen: Zielgrößen in Blöcken
+Hochdruckgebiete 1.500–4.000
+Tiefdruckgebiete 800–2.500
+Regengebiete 300–1.200
+Gewitterzellen 150–500
+Lokale Regenschauer 80–250
+- [Erledigt] #3 Sonnig beziehungsweise nachts klar, leicht bewölkt, bedeckt, Nieselregen, Regen, Gewitter, Schneefall, Nebel, Sturm und Schneesturm unterscheiden. Die lokale Dauer aus Ausdehnung, Zuggeschwindigkeit und Entwicklung der Gebiete ableiten. Die folgenden typischen Zeitspannen an festen Standorten anstreben. Begleiteffekte wie Nebel und Wind dürfen sich überlagern.
+  - Notizen: Richtwerte in realen Minuten, keine festen Umschaltzeiten
+Sonnig oder klar 45–180
+Leicht bewölkt 30–120
+Bedeckt 20–90
+Nieselregen 10–30
+Regen 15–60
+Gewitter 5–25
+Schneefall 20–90
+Nebel 15–60
+Sturm 10–30
+Schneesturm 10–30
+- [Erledigt] #4 Die Häufigkeiten nach Jahreszeit gewichten und beim Saisonwechsel weich überblenden. Temperatur und Feuchtigkeit vor Ort entscheiden mit, sodass im Tal Regen und auf dem Berg gleichzeitig Schnee möglich sind. Die Gewichtung für Bewölkung und Regen jeweils auf die zugehörigen Abstufungen anwenden.
+  - Notizen: Reihenfolge je Zeile ist Frühling / Sommer / Herbst / Winter.
+Sonnig oder klar – häufig / sehr häufig / gelegentlich / gelegentlich
+Bewölkt – häufig / gelegentlich / sehr häufig / häufig
+Regen – häufig / gelegentlich / häufig / selten
+Gewitter – gelegentlich / häufig / gelegentlich / sehr selten
+Nebel – häufig / selten / sehr häufig / gelegentlich
+Schnee – selten / nur in Hochlagen / selten / sehr häufig
+Sturm – gelegentlich / selten / häufig / gelegentlich
+Schneesturm – sehr selten / nie / sehr selten / gelegentlich
+- [Erledigt] #5 Nur die benötigten regionalen Wetterdaten und die am Horizont sichtbaren Fronten an die Clients übertragen. Räumlich zwischen Rasterzellen und zeitlich zwischen Serverständen interpolieren. Spieler am selben Ort erleben dieselben Fronten, Windböen und Gewitter, auch bei späterem Beitritt oder Browserwechsel. Die Wetteranzeige im Spiel und den Status in der Verwaltung aus diesem Modell speisen.
+- [Erledigt] #6 Heranziehende Fronten am Horizont sichtbar machen. Wolken ziehen mit dem Wind auf, verdichten und verdunkeln sich vor dem Regen. Entfernte Regenvorhänge und Gewitter über Bergen sind auch von einer noch sonnigen Wiese aus erkennbar. Beim Durchqueren der Front wechseln Licht, Sichtweite, Niederschlag und Klang allmählich.
+- [Erledigt] #7 Windrichtung und Windstärke kontinuierlich ändern. Räumlich wandernde Böen gemeinsam auf Wolken, Wildgras, Blätter, Äste, Baumkronen, Regen, Schnee, Wasser und Windgeräusch anwenden. Die Rotbuchen aus 0.2.47 einbinden.
+  - Notizen: Windstille – Gras und Blätter bewegen sich kaum.
+Leichte Brise – sanfte Wellen im Gras.
+Windig – Baumkronen und Wolken bewegen sich deutlich.
+Starkwind – Grashalme biegen sich und Regen fällt schräg.
+Sturm – Bäume schwanken, kräftige Böen jagen über die Wiesen, Wasser wird aufgewühlt und der Wind rauscht deutlich lauter.
+- [Erledigt] #8 Nieselregen, Schauer und kräftigen Regen über Tropfendichte, Neigung, Oberflächenreaktion und Klang unterscheiden. Beregnete Oberflächen dunkeln nach und glänzen leicht, anschließend trocknen sie langsam. Geschützte Flächen unter Dächern berücksichtigen. Talregen aus 0.2.40 mit der örtlichen Regenstärke und den Böen verbinden. Die einheitliche Wassergrundfarbe aus 0.2.39 bei Wellen und Reflexionen erhalten.
+- [Erledigt] #9 Schneefall und Schneestürme temperatur- und windabhängig darstellen. Auf exponiertem Boden und geeigneten Ästen wächst die Schneedecke allmählich und schmilzt bei Tauwetter. Wetterbedingte Auflagen vom dauerhaften Firn unterscheiden. Nässe und Schnee beim erneuten Laden eines Gebiets konsistent wiedergeben.
+- [Erledigt] #10 Gewitterzellen mit den sichtbaren Blitzen und dem entfernungsabhängig verzögerten Donner aus 0.2.37 verbinden. Die vereinbarte Verteilung von 60 % Erdblitzen, 30 % Wolkenblitzen und 10 % Doppelblitzen beibehalten. Entferntes Wetterleuchten erhellt nachts den Horizont. Die persönliche Einstellung für Blitze auch bei entfernten Lichtblitzen beachten.
+- [Erledigt] #11 Nebel bevorzugt in Tälern und über Gewässern bilden und langsam auflösen. Seltene Dreamcore-Effekte an passende Tageszeiten und Wetterlagen binden. Morgens färbt die aufgehende Sonne Bodennebel rosa. In klaren Nächten kann bläulich-silberner Mondnebel entstehen.
+- [Erledigt] #12 Seltene Lichteffekte ergänzen. Goldregen entsteht bei leichtem Regen im Sonnenschein. Nach einem Schauer kann bei passendem Sonnenstand ein Regenbogen erscheinen. Gerichtete Sonnenstrahlen fallen durch Wolkenlücken und Baumkronen. Blockkanten, Wege und Bedienelemente in beiden Grafikprofilen gut lesbar halten.
+- [Erledigt] #13 Im bestehenden LAN- und VPN-Admin-Panel einen eigenen Reiter „Wetter“ einrichten. Eine Live-Wetterkarte mit wandernden Fronten, eine Temperaturkarte sowie Windrichtung und Windstärke anzeigen. Für einen gewählten Ort eine Vorhersage aus dem simulierten Verlauf der Wettergebiete ableiten und mit dem aktuellen Wetter vergleichen können.
+- [Erledigt] #14 In der Wetterverwaltung Wetter manuell auslösen, die Wetterentwicklung beschleunigen oder pausieren und die automatische Simulation wiederherstellen können. Den aktiven Modus und manuelle Eingriffe sichtbar anzeigen. Die Steuerung betrifft nur das Wetter. Tageszeit, Jahreszeiten, Baumwachstum und übrige Spielsimulation laufen unabhängig weiter.
+- [Erledigt] #15 Wolken, Niederschlag, Windanimationen, Licht und Reflexionen auf der GPU darstellen. Aufwand nach Distanz und Grafikprofil abstufen. Mit der vorhandenen Messroute Serverlast, Datenverkehr und Bildzeiten bei klarem Himmel, einer durchziehenden Gewitterfront und Schneesturm vergleichen. Die Zielzeiten und saisonalen Häufigkeiten an festen Standorten über mehrere simulierte Jahreszeiten prüfen und das Verhalten für Spieler und Verwaltung dokumentieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die bestehenden Unterversionen 0.2.37 für Blitze und Donner, 0.2.39 für die Wasserfarbe, 0.2.40 für Talregen und 0.2.47 für Rotbuchen bleiben erhalten. Dieses Update verbindet sie mit der gemeinsamen Wettersimulation. Größen und Zeitspannen sind Zielbereiche für die Abstimmung.
+Eigenständige regionale Wettersimulation mit Steuerung, Wetterkarte und Vorhersage. Zeitverlauf über acht simulierte Tage je Standort mit drei Seeds ausgewertet. Messwerte und Grenzen in Docs/Entwicklung.md. Die Zeitspannen sind Richtwerte.
+
+## 0.2.49 HP-Regeneration auf 1 HP alle 10 Sekunden verlangsamen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die passive Grundregeneration heilt pro Spieler nach jeweils 10 Sekunden regenerationsfähiger Spielzeit 1 HP, höchstens bis 100 HP.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/server/game.ts die bisherige Heilung von 0,28 HP alle fünf Serverticks durch einen individuellen, zeitbasierten Rhythmus ersetzen. Pro vollen 10 Sekunden genau 1 HP gutschreiben. Die bisherigen Voraussetzungen beibehalten. Nur lebende, spielbereite Charaktere mit Luft und außerhalb der Schutzzeit regenerieren. Bei vollen HP keine Heilung ansparen.
+  - Notizen: Die Berechnung von der Bildrate und der Anzahl der Serverticks entkoppeln. Die Luftversorgung, Schadensberechnung und das Aufsammeln von Items unverändert lassen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Spätere Skills sollen die Regeneration beschleunigen können. Die Grundrate zentral festlegen. Das Skillsystem und konkrete Boni folgen erst später.
+Serverseitige Heilung pro Figur in vollständigen Intervallen von 10 Sekunden. Grenzen bei 9.999, 10.000 und 30.000 ms geprüft.
+
+## 0.2.50 Dynamischer Dreamcore-Soundtrack mit 30 Musikstücken
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Musik folgt der Stimmung von R4Craft im Hauptmenü und in der Welt. Neun Kategorien decken Tagesphasen, Wetter, Winter und Höhlen ab. Die Stücke dauern jeweils 2–5 Minuten. Zufällige Musikpausen von 5–15 Minuten lassen Raum für die Klangkulisse der Spielwelt.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die fortlaufende Achttonfolge in Source/client/audio.ts durch einen dynamischen Dreamcore-Soundtrack ersetzen. Für jedes der 30 eigenständigen Stücke eine Laufzeit von 2–5 Minuten vorsehen. Stücke nach Bedarf laden und die gemeinsame Audioausgabe für Umgebungsgeräusche und Spieleffekte erhalten.
+- [Erledigt] #2 Für das Hauptmenü 2 nostalgische Stücke mit verträumtem Klavier und für die Morgendämmerung 3 Stücke mit sanften Streichern und Harfe komponieren und einbinden.
+- [Erledigt] #3 Für den Tag 6 ruhige Stücke mit Klavier und warmen Ambient-Klängen sowie für die Abenddämmerung 3 melancholische, emotionale Stücke komponieren und einbinden.
+- [Erledigt] #4 Für die Nacht 5 mysteriöse, leicht unheimliche Stücke und für Höhlen 3 Stücke mit tiefen, geheimnisvollen Klängen und räumlichem Hall komponieren und einbinden. Auf plötzliche Schreckeffekte verzichten.
+- [Erledigt] #5 Für Regen 3 gemütliche, melancholische Stücke und für Gewitter 2 Stücke mit dunklen, atmosphärischen Klangflächen komponieren und einbinden. Die Musik mit Talregen und Donner abstimmen.
+- [Erledigt] #6 Für den Winter 3 Stücke mit kristallklaren Klängen und dezentem Glockenspiel komponieren und einbinden.
+- [Erledigt] #7 Das nächste Stück passend zu Hauptmenü, serverseitiger Tageszeit, Jahreszeit, örtlichem Wetter und Höhlenaufenthalt auswählen. Bei überlappenden Bedingungen nur ein Stück spielen. Unmittelbare Wiederholungen verhindern. Die lokalen Wetterdaten aus 0.2.48 verwenden.
+- [Erledigt] #8 Zwischen den Stücken jeweils eine zufällige Musikpause von 5–15 Minuten einlegen. In dieser Zeit die Umgebungsgeräusche ohne musikalische Untermalung wirken lassen. Spielaktionen bleiben hörbar. Ein Wechsel der Wetterlage oder Tagesphase überspringt die Pause nicht.
+- [Erledigt] #9 Musik sanft ein- und ausblenden. Übergänge zwischen Menü und Welt sowie bei wechselnden Umgebungen ohne abrupte Schnitte, häufige Neustarts oder doppelte Wiedergabe gestalten.
+- [Erledigt] #10 In den Einstellungen einen eigenen Regler „Musik“ ergänzen. Musik lässt sich unabhängig von Umgebungsgeräuschen und Spieleffekten bis auf null regeln. Gesamtlautstärke und Stummschaltung gelten weiterhin. Die Musikeinstellung im serverseitigen Kontoprofil speichern und bei einem Browserwechsel wiederherstellen. Bestehende Lautstärkeeinstellungen erhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Verteilung der 30 Stücke
+Hauptmenü 2 · Morgendämmerung 3 · Tag 6 · Abenddämmerung 3 · Nacht 5 · Regen 3 · Gewitter 2 · Winter 3 · Höhlen 3
+30 eigene Partituren für neun Stimmungen. Web Audio erzeugt die Musik taktweise. Getrennte Lautstärke, situationsabhängige Auswahl und Musikpausen im Client.
+
+## 0.2.51 Hauptmenü nach Charakter-Reset automatisch schließen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Nach dem erfolgreichen Respawn über den Menüpunkt „Reset“ schließt sich das Hauptmenü automatisch. Der Spieler kann ohne Klick auf „Weiterspielen“ fortfahren.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Nach der Serverbestätigung des Resets die neue Spielerposition übernehmen, das Hauptmenü schließen und die Spielsteuerung wieder aktivieren. Bei Abbruch oder fehlgeschlagenem Reset bleibt das Menü offen. Den normalen Respawn nach dem Tod unverändert lassen.
+  - Notizen: In Source/client/play.ts beim Empfang von teleport mit reset=true nach Aktualisierung von Position und Prediction den bestehenden resume()-Ablauf einschließlich Maussteuerung verwenden.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Nach bestätigtem Reset schließt das Menü und die Steuerung wird aktiv. Im Test mit Firefox und Chromium geprüft.
+
+## 0.2.52 Ingame-Mauszeiger und durchgehender Pointer Lock bei Menüwechseln
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Maus bleibt während normaler Menüwechsel eingefangen. Ein eigener Mauszeiger bedient die Menüs, während die Kamera stillsteht. Nach dem Schließen geht es ohne erneute Firefox-Meldung und ohne zusätzlichen Klick direkt weiter.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Maus beim Spieleinstieg einmalig einfangen. Bestehenden Pointer Lock in Hauptmenü (Tab), Untermenüs, Inventar und Crafting (E), Karte (M) und Chat (Enter) durchgehend behalten. Kameradrehung, Bewegung und laufende Spielaktionen beim Öffnen stoppen. Beim Schließen direkt weiterspielen, ohne erneute Anforderung oder zusätzlichen Klick. Das gilt auch beim automatischen Schließen nach erfolgreichem Reset aus 0.2.51.
+  - Notizen: In Source/client/play.ts die Freigabe in modal(), im Chat und in pointerlockchange sowie die Wiederaufnahme in resume() aufeinander abstimmen. Menüzustand und tatsächlichen Verlust des Pointer Locks getrennt behandeln.
+- [Erledigt] #2 Bei aktivem Pointer Lock in den mit der Maus bedienbaren Menüs einen gut sichtbaren Mauszeiger im R4Craft-Stil anzeigen. Die Position aus relativen Mausbewegungen berechnen, auf die Spielfläche begrenzen und bei Auflösungs-, Fenstergrößen- und UI-Skalierungswechseln korrekt halten. Im Spiel den Zeiger ausblenden und das Fadenkreuz verwenden.
+- [Erledigt] #3 Eingaben an das Bedienelement unter dem virtuellen Zeiger leiten. Schaltflächen, Hervorhebungen, Hinweise, Schieberegler und Scrollbereiche unterstützen. Im Inventar Links- und Rechtsklick, Umschalt-Klick und Drag & Drop erhalten. Auf der Karte Verschieben durch Ziehen und Zoom per Mausrad an der Zeigerposition erhalten. Menüklicks und Mausrad dürfen keine Spielaktionen auslösen.
+  - Notizen: Source/client/inventory.ts und Source/client/map.ts nutzen bisher die Position und das Ziel des Systemzeigers. Auch die Bedienung mit Tastatur und ohne verfügbaren Pointer Lock erhalten.
+- [Erledigt] #4 Im Chat den Texteingabefokus und die bisherige Bedienung erhalten. Enter sendet, Tab schließt den Chat, ohne das Hauptmenü zu öffnen. Nach dem Schließen keine ungewollte Kamerabewegung oder hängende Eingabe auslösen.
+- [Erledigt] #5 ESC muss die Maus weiterhin tatsächlich freigeben. Alt+Tab wechselt das Fenster, ohne das Menü zu öffnen. Bei Fokusverlust oder entsperrter Maus Eingaben und Ziehvorgänge beenden. Menüs bei freier Maus mit dem Systemzeiger bedienbar halten. Nach tatsächlichem Verlust den Pointer Lock erst bei bewusster Nutzeraktion wieder anfordern. Bei Spielende oder Verbindungsabbruch die Maus freigeben.
+- [Erledigt] #6 In Firefox und einem Chromium-Browser im Fenstermodus wiederholte Menüwechsel, Chat, Inventar, Karte, Reset und Fokuswechsel prüfen. Bei durchgehendem Pointer Lock darf ein normaler Menüwechsel keine neue Mausfangmeldung auslösen.
+  - Notizen: Die Browsermeldung beim erstmaligen Einfangen und nach echtem Verlust kann weiterhin erscheinen. Keine Änderung der Browsereinstellungen erforderlich.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Virtueller Spielzeiger in Menüs. Bei Tab, E, M, Enter, Chat schließen und Reset keine erneute Mausbindung in den Browserläufen mit Chromium und Firefox.
+
+## 0.2.53 Verwaltung – Zeitversatz und Welt mit zufälligem Seed
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im Statusbereich die Spieluhr gegenüber der Serverzeit verschieben und die aktive Welt auf Wunsch mit neuem Zufallsseed, gleichem Namen und dem neuesten Generator neu erstellen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Reiter „Status“ bei der Weltzeit einen positiven oder negativen Zeitversatz in Stunden und Minuten einstellen können. Serverzeit, eingestellten Versatz und resultierende Spielzeit anzeigen. Änderungen übernehmen und den Versatz auf null zurücksetzen können. Überläufe über Mitternacht korrekt behandeln.
+- [Erledigt] #2 Den Zeitversatz serverseitig dauerhaft speichern und ohne Neustart an alle verbundenen und später beitretenden Spieler übertragen. Uhranzeige, Sonnenstand, Tag und Nacht, Beleuchtung und tageszeitabhängige Musik und Effekte folgen der verschobenen Weltzeit. Die Uhr läuft weiterhin in Echtzeit. Jahreszeiten, Wachstumsdauer, Regeneration und andere Zeitintervalle bleiben unverändert.
+  - Notizen: In Source/shared/world.ts bei calendar() nur die Tageszeit verschieben. Serveruhr und Saisonanker unverändert lassen. Standardwert für bestehende Installationen ist null.
+- [Erledigt] #3 Unter „Status → Welt“ neben „Neu generieren“ eine eigene Schaltfläche „Mit zufälligem Seed neu generieren“ anbieten. Vor der Bestätigung den Erhalt des Weltnamens sowie die Auswirkungen auf die bisherige Welt und die Spielstände deutlich nennen. Die bisherige Funktion für denselben Seed erhalten.
+- [Erledigt] #4 Für die neue Aktion serverseitig einen vom bisherigen Seed verschiedenen Zufallswert erzeugen. Den aktuellen Weltnamen, Maßstab und Meeresspiegel übernehmen und automatisch den neuesten installierten Weltgenerator verwenden. Einen passenden Startpunkt im neuen Gelände suchen. Nach erfolgreicher Erstellung den neuen Seed und die verwendete Generatorversion im Status anzeigen.
+  - Notizen: In Source/server/admin.ts den vorhandenen Ablauf mit Bestätigung, Sicherung, Serverneustart und Rückkehr zur vorherigen Welt im Fehlerfall nutzen. In Source/server/data.ts verwendet newWorld() bereits GEN. Bei geändertem Seed die alten Spawnkoordinaten nicht erzwingen. Konten bleiben erhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Weltzeitversatz mit Speicherung und Aktualisierung ohne Neustart. Zufallsseed und Wiederholung desselben Seeds an separater Testwelt geprüft. Version 0.2.53 auf Lichttal eingespielt. Bestehende Welt und Konten erhalten.
+
+## 0.2.54 Sichtbarer Handschlag gegen Baumstämme
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Beim Schlag mit bloßer Hand gegen den Stamm einer stehenden Rotbuche soll die Hand einmal sichtbar von oben auf den Stamm schlagen, auch wenn ohne Axt kein Abbau möglich ist.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Bei einem Schlag mit leerer Hand gegen einen stehenden Baum einmal sichtbar ausholen, von oben zuschlagen und die Hand zurückführen. Auch bei kurzem Klick die Bewegung zu Ende spielen. Den Schmerzlaut „Tss!“ mit dem Treffer abstimmen.
+- [Erledigt] #2 Die fünfsekündige Handsperre und die Axtpflicht beibehalten. Gedrückthalten und weitere Klicks während der Sperre dürfen weder zusätzliche Schläge noch Schmerzlaute auslösen oder die Sperre verlängern. Kein Fällfortschritt, keine Beute. Nach Ablauf ist ein neuer Schlag möglich.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/client/play.ts beendet hurtHand derzeit die Aktion, bevor gesture() eine Schlagdauer erhält. Für den einzelnen Handschlag die bestehende Aushol- und Schlagbewegung unabhängig vom Abbaufortschritt verwenden. Source/server/game.ts nutzt hurtHand auch für Fels. Die Änderung auf den Baumstamm begrenzen.
+Mit 0.2.55 eingespielt. Im Firefox-Test lösten ein kurzer Klick und ein weiterer Versuch während der Sperre genau einen sichtbaren Treffer mit Schmerzlaut aus. Die Geste erreicht den vollen Ausschlag ohne Schadensanzeige oder Abbau. Nach fünf Sekunden gelang der nächste Schlag. Der Server unterscheidet den stehenden Stamm von Fels und liegendem Holz.
+
+## 0.2.55 Flüssige Bewegung bei Verzögerungen und an Hindernissen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Rücksprünge und kurze Aussetzer bei hoher Bildrate reduzieren. Serverpausen, Netzschwankungen und lokales Zittern an Hindernissen getrennt behandeln. Die Steuerung soll direkt bleiben. Fortsetzung von 0.2.29.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In der vorhandenen Diagnose und im Server zeitlich zuordnen, wann ein Bild stockt, eine Eingabebestätigung ausbleibt oder die Position korrigiert wird. Tick-Abstand und Rechenzeit getrennt messen, Spitzen für Speichern, Weltsimulation, Chunk-Erzeugung, Versand und Client-Aufbau festhalten. Ping zeitlich vom Speichern entkoppeln. Zusätzlich die Wartezeit auf Pong-Verarbeitung, soweit messbar, sowie die Größe der Sendewarteschlange berücksichtigen.
+- [Erledigt] #2 Spitzen im 50-ms-Serverzyklus reduzieren. In Source/server/game.ts die synchronen Speicherarbeiten und gleichzeitig fällige periodische Aufgaben messen, entzerren und teure Arbeit bei Bedarf aus dem Spielzyklus auslagern. In Source/server/chunks.ts synchrone Nachgenerierung bei Bewegung prüfen. Konsistente Spielstände, Speichertakt und sicheres Speichern beim Stoppen erhalten.
+- [Erledigt] #3 Positionsmeldungen und Eingabebestätigungen auch beim Erkunden rechtzeitig ausliefern. Derzeit werden pro Spieler bis zu drei Chunks vor dem Bewegungszustand verschickt und bei mehr als 95.000 Byte Rückstau ganze Positionsmeldungen ausgelassen. Chunks und Kartendaten bei Rückstau früh dosieren, aktuelle Bewegungsdaten priorisieren und Abhängigkeiten zu Kollisionsdaten beachten. An Chunk-Grenzen das Laden und den Aufbau im Browser mitmessen.
+- [Erledigt] #4 In Source/shared/motion.ts kurze Verzögerungen von langen Verbindungsabbrüchen unterscheiden. Bei mehr als 350 ms aufgestauter Eingaben verwirft MovementClock aktuell die gesamte Warteschlange und bestätigt sie pauschal. Gültige Eingaben geordnet innerhalb der verstrichenen Serverzeit verarbeiten, verworfene eindeutig abgleichen und die lokale Vorhersage bei verzögerten Bestätigungen begrenzt fortsetzen. Nach längerer Unterbrechung sicher neu synchronisieren. Keine zusätzliche Laufstrecke und kein Nachlaufen beim Loslassen.
+- [Erledigt] #5 Kleine verbleibende Positionsabweichungen nur in der Darstellung kurz und kollisionssicher ausgleichen. Blick und lokale Steuerung müssen sofort reagieren. Serverposition und Trefferprüfung bleiben maßgeblich. Bei Respawn, Reset und großen Positionswechseln den Ausgleich zurücksetzen.
+- [Erledigt] #6 Zittern an Wänden und Stämmen in Source/shared/move.ts und Prediction.draw beheben. Bei blockierten Schritten für Teilbilder und volle Schritte dieselbe zulässige Kontaktposition bestimmen. Seitliches Gleiten, Uferaufstieg, Schleichen und Sprünge erhalten. Bei gehaltenem Vorwärtslaufen am Hindernis darf die Kamera auch bei 240 FPS nicht periodisch zurückspringen.
+- [Erledigt] #7 Bestehende Bewegungsprüfung gezielt um Teilbilder bei 240 FPS und gebündelte Eingaben erweitern. Auf derselben Laufstrecke bei 60 und 240 FPS vor und nach der Änderung konstante Laufzeiten, schwankende Zustellung sowie Pausen von 200 bis 450 ms in verschiedenen Tick-Phasen vergleichen. Größten sichtbaren Rücksprung, Stillstand, Bestätigungslücken und Tick-Spitzen beim Speichern und Erkunden dokumentieren. Auch sofortiges Anhalten und längere Unterbrechung prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Untersuchung mit 0.2.53 in Lichttal. In einer Minute mit einem Spieler lieferten 381 Statusabfragen eine mittlere Tick-Rechenzeit (Median) von 0,59 ms, das 95. Perzentil lag bei 14,3 ms. Sieben Stichproben überstiegen das Zeitbudget von 50 ms, die längste dauerte 305,6 ms. Der bisherige Höchstwert seit Start betrug 452 ms. Stichproben erfassen nur den jeweils letzten Tick. Der gemeldete Ping schwankte zwischen 14 und 327 ms. Ping und synchrones Speichern fallen alle 100 Ticks zusammen. Beim höchsten Ping dauerte der Speichervorgang 217,5 ms. Die Verarbeitung der Antwort kann dadurch verzögert werden. Die reine Internetlaufzeit und der genaue Auslöser beim Spieler bleiben ohne parallele Clientmessung offen.
+
+Lokale Simulation mit der Bewegungslogik von 0.2.53, 240 Bildern/s, Eingaben und Simulation alle 50 ms, Positionsmeldungen alle 100 ms. Geradeaus auf ebenem Boden bei konstant 0, 150 und 300 ms Hin- und Rücklaufzeit ohne Rücksprünge. Bei 50 ms Grundlaufzeit und 450 ms Serverpause in allen zwölf getesteten Tick-Phasen Rücksprung bis 1,395 Blöcke. Bei 350 ms gebündelten Eingaben bis 1,628 Blöcke. Der Client begrenzt seine Vorhersage bei ausbleibender Bestätigung auf 350 ms. Gegen eine Wand oder einen Stamm selbst bei 0 ms bis 0,097 Blöcke rückwärts je sichtbarem Sprung ohne Serverkorrektur. Kurze Teilschritte rücken noch vor, größere verwerfen die ganze Bewegung auf der Achse.
+
+Datenvolumen lokal geschätzt, keine Messung der Spielerleitung. Je 137 frisch generierte Chunks samt Bäumen für Generator 3 und 4. Bei ausgehandelter WebSocket-Kompression je Chunk im Median rund 0,7 bis 0,8 KiB. Beim geraden Wechsel um einen Chunk mit Radius 6 kamen in diesem Beispiel rund 8 bis 9 KiB für 13 neue Chunks hinzu. Versandspitzen und Warteschlangen separat prüfen.
+Mit 0.2.55 eingespielt. Alle sieben Kernprüfungen und TypeScript bestanden. Die Simulation bei 60 und 240 FPS zeigte bei 450 ms Serverpause, 450 ms gebündelten Eingaben und an Stamm und Wand jeweils 0 Blöcke Rücksprung. Bei 240 FPS sank die Zahl der Stillstandsbilder auf freier Strecke bei 450 ms Serverpause von bis zu 58 auf 0, trotz bis zu 554 ms Bestätigungslücke. Bei mehr als 600 ms aufgestauten Eingaben bleibt eine Neusynchronisierung möglich. Im lokalen Vergleich mit 180 Schritten und 41 Chunks lagen vorher fünf und im abschließenden Lauf ein Schritt über 50 ms. Längster Speicherschritt 59,9 auf 12,4 ms. Bei künstlich 100.000 Byte Sendestau kamen alle vier fälligen Positionsmeldungen an. Parallel zum Speichern wurden Kartenänderungen, Baumwachstum, Reset, Trennen und manuelles Speichern geprüft. Messbedingungen in Docs/Entwicklung.md. Lichttal mit Generator 4 blieb erhalten. Sicherung, Neustart, SQLite-Prüfung, Spiel und Verwaltung sowie öffentliche Auslieferung per IPv4 und IPv6 geprüft.
