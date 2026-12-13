@@ -5,7 +5,7 @@ import { Prediction } from '../shared/motion.js'
 import { Chat } from './chat.js'
 import { Stage } from './scene.js'
 import { $, escape, icon, guide } from './ui.js'
-import { audio, tone, contact, volume, effect, musicVolume } from './audio.js'
+import { audio, tone, contact, volume, effect, mixVolumes } from './audio.js'
 import { items, id, type Bag } from '../shared/items.js'
 import { H, key, dist, seasons, clamp } from '../shared/world.js'
 import { type Body, eye, look, ray, aimedDrop, PROTOCOL, still, type Hit } from '../shared/move.js'
@@ -284,7 +284,9 @@ export function play() {
             ['sensitivity', 'Maus', 0.2, 3, 0.1],
             ['brightness', 'Helligkeit', 0.75, 1.8, 0.05],
             ['scale', 'Anzeige', 0.7, 1.3, 0.05],
-            ['volume', 'Lautstärke', 0, 1, 0.05],
+            ['volume', 'Gesamtlautstärke', 0, 1, 0.05],
+            ['effects', 'Soundeffekte', 0, 1, 0.05],
+            ['ambient', 'Umgebungsgeräusche', 0, 1, 0.05],
             ['music', 'Musik', 0, 1, 0.05],
             ['grass', 'Gras-Sichtweite', 4, 40, 1],
           ] as const
@@ -342,9 +344,9 @@ export function play() {
           if (k === 'grass') {
             settings.grass = +v === 4 ? 0 : +v
             $('#grass-value').textContent = settings.grass ? settings.grass + ' Blöcke' : 'Automatisch'
-          } else if (k === 'music') {
-            settings.music = +v
-            musicVolume(+v)
+          } else if (k === 'music' || k === 'effects' || k === 'ambient') {
+            settings[k] = +v
+            mixVolumes(settings)
           } else if (k === 'volume') audio(+v)
           else if (k === 'hints') {
             hints = !!v
@@ -502,8 +504,8 @@ export function play() {
       version = m.state.version
       Object.assign(settings, m.settings ? preferences(m.settings) : initialPreferences())
       hints = settings.hints
+      mixVolumes(settings)
       audio(settings.volume)
-      musicVolume(settings.music)
       if (!m.settings) send('profile', { initial: true, settings })
       world = new Stage(area, m.world, settings, send)
       prediction = new Prediction(p, world.get)

@@ -3,13 +3,15 @@ import { Soundtrack } from './music.js'
 import { clamp } from '../shared/world.js'
 let ctx: AudioContext,
   master: GainNode,
+  effects: GainNode,
+  ambient: GainNode,
   filter: BiquadFilterNode,
   wind: GainNode,
   rain: GainNode,
   river: GainNode
 let waterPan: StereoPannerNode
 let music: Soundtrack | undefined
-let musicLevel = 0.65
+let levels = { music: 0.65, effects: 1, ambient: 1 }
 const samples = new Map<string, AudioBuffer>()
 let lastPlopp = -1
 export function effect(key: 'plopp' | 'tss') {
@@ -23,12 +25,15 @@ export function effect(key: 'plopp' | 'tss') {
     g.gain.value = ctx.currentTime - lastPlopp < 0.06 ? 0.57 : 1
     lastPlopp = ctx.currentTime
   }
-  src.connect(g).connect(filter)
+  src.connect(g).connect(effects)
   src.start()
 }
-export function musicVolume(v: number) {
-  musicLevel = v
-  music?.volume(v)
+export function mixVolumes({ music: m, effects: e, ambient: a }: typeof levels) {
+  levels = { music: m, effects: e, ambient: a }
+  if (!ctx) return
+  music?.volume(m)
+  effects.gain.setTargetAtTime(e, ctx.currentTime, 0.015)
+  ambient.gain.setTargetAtTime(a, ctx.currentTime, 0.015)
 }
 function noise(hz: number, pan: number) {
   const src = ctx.createBufferSource(),
@@ -45,7 +50,7 @@ function noise(hz: number, pan: number) {
   gain.gain.value = 0
   src.buffer = a
   src.loop = true
-  src.connect(f).connect(p).connect(gain).connect(filter)
+  src.connect(f).connect(p).connect(gain).connect(ambient)
   src.start()
   return gain
 }
@@ -58,14 +63,20 @@ export function audio(v: number) {
     filter = ctx.createBiquadFilter()
     filter.frequency.value = 14500
     filter.connect(master)
+    effects = ctx.createGain()
+    effects.gain.value = levels.effects
+    effects.connect(filter)
+    ambient = ctx.createGain()
+    ambient.gain.value = levels.ambient
+    ambient.connect(filter)
     wind = noise(300, -0.12)
     rain = ctx.createGain()
     rain.gain.value = 0
-    rain.connect(filter)
+    rain.connect(ambient)
     river = noise(960, 0.52)
     wind.gain.value = 0.12
     music = new Soundtrack(ctx, filter)
-    music.volume(musicLevel)
+    music.volume(levels.music)
     for (const name of ['talregen', 'tss', 'plopp']) {
       fetch('/' + name + '.wav')
         .then((r) => r.arrayBuffer())
@@ -105,6 +116,7 @@ export function tone(
   type: OscillatorType = 'triangle',
   delay = 0,
   pan = 0,
+  channel: 'effects' | 'ambient' = 'effects',
 ) {
   if (!ctx || !volume) return
   const osc = ctx.createOscillator(),
@@ -117,7 +129,7 @@ export function tone(
   gain.gain.setValueAtTime(0.0001, t)
   gain.gain.exponentialRampToValueAtTime(level, t + Math.min(len / 5, 0.16))
   gain.gain.exponentialRampToValueAtTime(0.0001, t + len)
-  osc.connect(gain).connect(p).connect(filter)
+  osc.connect(gain).connect(p).connect(channel === 'ambient' ? ambient : effects)
   osc.start(t)
   osc.stop(t + len)
 }
@@ -161,7 +173,7 @@ export function contact(sound: 'stone' | 'earth') {
   f.type = 'lowpass'
   f.frequency.value = cutoff
   gain.gain.value = 0.73
-  source.connect(f).connect(gain).connect(filter)
+  source.connect(f).connect(gain).connect(effects)
   source.start()
   tone(pitch, 0.09, length, 'triangle')
   if (sound === 'stone') tone(862, 0.036, 0.13, 'sine', 0.018)

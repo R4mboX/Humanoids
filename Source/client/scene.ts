@@ -373,7 +373,7 @@ export class Stage {
               at,
           )
           for (let i = 0; i < 7; i++)
-            tone(36 + 7 * i, 0.09 / (1 + distance / 350), 2.1, 'triangle', delay + i * 0.04)
+            tone(36 + 7 * i, 0.09 / (1 + distance / 350), 2.1, 'triangle', delay + i * 0.04, 0, 'ambient')
         }
       }
       if (this.opt.flashes) {

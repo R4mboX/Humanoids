@@ -36,6 +36,8 @@ export function preferences(value: unknown) {
     motion: v.motion !== false,
     flashes: v.flashes !== false,
     grass: v.grass ? Math.round(num('grass', 5, 40, 0)) : 0,
+    effects: num('effects', 0, 1, 1),
+    ambient: num('ambient', 0, 1, 1),
     music: num('music', 0, 1, 0.65),
     keys: {} as Record<string, string>,
   }
