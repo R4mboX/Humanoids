@@ -13,7 +13,7 @@ Die **Gras-Sichtweite** lässt sich zwischen 5 und 40 Blöcken einstellen. Ganz 
 
 ## Aufheben und Inventar
 
-Ein kurzer Linksklick spielt einen vollständigen Schlag, auch in die Luft. In der Ego-Perspektive siehst du nur die rechte Hand. Halte die **linke Maustaste** auf einen Block gerichtet, bis er zerbricht. Die rechte Hand holt aus und schlägt von oben zu. Bei jedem Treffer wachsen die Risse. Loslassen oder Wegschauen bricht den Abbau ab. Fels erfordert eine Spitzhacke. Die Beute fällt zu Boden. Kurz nach der Landung kannst du sie mit **F** aufheben oder einfach darüberlaufen. Ein leises Plopp bestätigt die Aufnahme. Ist dein Inventar voll, bleibt der Stapel liegen. Lose Gegenstände verschwinden nach zehn Minuten.
+Ohne ausgewählte Nahrung spielt ein kurzer Linksklick einen vollständigen Schlag, auch in die Luft. In der Ego-Perspektive siehst du nur die rechte Hand. Halte die **linke Maustaste** auf einen Block gerichtet, bis er zerbricht. Die rechte Hand holt aus und schlägt von oben zu. Bei jedem Treffer wachsen die Risse. Loslassen oder Wegschauen bricht den Abbau ab. Fels erfordert eine Spitzhacke. Die Beute fällt zu Boden. Kurz nach der Landung kannst du sie mit **F** aufheben oder einfach darüberlaufen. Ein leises Plopp bestätigt die Aufnahme. Ist dein Inventar voll, bleibt der Stapel liegen. Lose Gegenstände verschwinden nach zehn Minuten.
 
 **E** öffnet den Rucksack im Reiter **Inventar**. Du hast fünf Reihen mit je neun Plätzen. Die erste Reihe belegt die Plätze **1–9** der Schnellleiste. **0** ganz rechts wählt die leeren Hände. Das ist kein zusätzlicher Lagerplatz.
 
@@ -61,8 +61,8 @@ Die Karte gehört zu deiner Figur in dieser Welt. Tod und Browserwechsel erhalte
 | Leertaste | Springen. Zum Auftauchen und Aussteigen gedrückt halten und auf ein flaches Ufer zuschwimmen. |
 | Linke Umschalttaste, linke Strg-Taste | Sprinten, an Kanten schleichen |
 | 1–9, 0, Mausrad | Gegenstand oder leere Hände wählen |
-| Linksklick halten | Block abbauen |
-| Rechtsklick | Platzieren, Werkbank öffnen, Samen pflanzen oder Beere essen |
+| Linksklick halten | Block abbauen oder fortlaufend essen |
+| Rechtsklick | Platzieren, Werkbank öffnen, Samen pflanzen oder ein Stück essen |
 | R | Werkbank vor dem Platzieren drehen |
 | F | Aufheben, Bruchstein einsammeln oder Beeren ernten |
 | E, C, K | Inventar, Crafting oder Fertigkeiten öffnen |
@@ -107,7 +107,7 @@ Der Helm und die Stiefel zählen je 1 Punkt, Brust und Beinschienen je 2. Nur an
 
 ## Beeren
 
-Mit **F** erntest du einen reifen Strauch am Waldrand (5 Brombeeren) oder eine Pflanze im Laubwald (2 Walderdbeeren). Die Pflanze bleibt stehen und trägt nach einer Stunde erneut Früchte. Wähle die Frucht in der Leiste und iss sie mit Rechtsklick. Eine Brombeere gibt 2 Nahrung, eine Walderdbeere 4. Bei 100 bleibt die Frucht im Inventar.
+Mit **F** erntest du einen reifen Strauch am Waldrand (5 Brombeeren) oder eine Pflanze im Laubwald (2 Walderdbeeren). Die Pflanze bleibt stehen und trägt nach einer Stunde erneut Früchte. Wähle die Frucht in der Leiste und halte die **linke Maustaste** gedrückt, um Stück für Stück zu essen. Jeder Bissen dauert eine Sekunde. Loslassen, Platzwechsel oder ein geöffnetes Menü brechen den laufenden Bissen ohne Verbrauch ab. Bei vollem Balken oder leerem Stapel hörst du automatisch auf. Ein **Rechtsklick** isst genau ein Stück, außer du zielst auf eine Werkbank. Dann öffnest du die Bank. Eine Brombeere gibt 2 Nahrung, eine Walderdbeere 4. Bei 100 bleibt die Frucht im Inventar.
 
 Zerstörst du die Pflanze mit dem Holzschwert, erhältst du mit 25 % Wahrscheinlichkeit einen Samen. Auch abgeerntete Pflanzen können Samen liefern. Bäume haben unabhängig davon eine Chance von 25 % auf eine Buchecker. Pflanze Beerensamen mit Rechtsklick oben auf einen freien Grasblock in einem beliebigen Biom. Bis zur ersten Ernte dauert es eine Stunde. Pflanzen wachsen auch während deiner Abwesenheit weiter.
 

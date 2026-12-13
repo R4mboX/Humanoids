@@ -1,10 +1,11 @@
+import { heldFruit, bitePose } from './berries.js'
 import { props } from './stations.js'
 import { trace, type Body } from '../shared/move.js'
 import type { Read } from '../shared/world.js'
 import type { Bag } from '../shared/items.js'
 import { character } from './character.js'
 import * as T from 'three'
-import { items } from '../shared/items.js'
+import { items, eatMs } from '../shared/items.js'
 import { hash } from '../shared/world.js'
 // A single instanced mesh for all loose blocks, with separate top and side shading.
 function miniatures() {
@@ -30,11 +31,14 @@ type Player = Body & {
   slow: boolean
   swimming: boolean
   swingAt?: number
+  eatingAt?: number
   mining: boolean
 }
 const cube = new T.BoxGeometry(0.23, 0.23, 0.23)
 const blocks = new Map<number, T.Mesh>()
 function heldItem(id: number) {
+  const fruit = heldFruit(id)
+  if (fruit) return fruit
   const prop = props.get(id)?.clone()
   if (prop) {
     prop.scale.setScalar(id === 85 ? 0.21 : 0.73)
@@ -60,6 +64,7 @@ function avatar(obj: Player) {
     obj,
     slot: 0,
     stamp: 0,
+    bite: 1,
     phase: 0,
     pace: 0,
     side: 0,
@@ -113,7 +118,13 @@ function pose(a: Avatar, dt: number) {
     0,
     side + 0.48 * a.air + 0.23 * a.swim,
   )
-  if (a.strike < 1 || o.mining) {
+  if (o.eatingAt) {
+    a.strike = 1
+    a.bite += (dt * 1000) / eatMs
+    const lift = bitePose(a.bite)
+    hand.rotation.x += (1.98 - hand.rotation.x) * lift
+    hand.rotation.z += (-0.61 - hand.rotation.z) * lift
+  } else if (a.strike < 1 || o.mining) {
     if (a.strike >= 1) a.strike = 0
     a.strike = Math.min(1, a.strike + dt / 0.33)
     const arc = Math.sin(a.strike * Math.PI)
@@ -174,6 +185,7 @@ export class Figures {
       }
       if (!a.obj.ground && obj.ground && a.obj.vy < -1) a.land = 1
       a.obj = obj
+      if (obj.eatingAt) a.bite = (m.now - obj.eatingAt) / eatMs
       if (obj.swingAt && obj.swingAt !== a.stamp) {
         a.stamp = obj.swingAt
         if (m.now - obj.swingAt < 330) a.strike = 0

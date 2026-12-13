@@ -1,6 +1,6 @@
 import { starClock } from './clock.js'
-import { crops } from '../shared/berries.js'
-import { benchId } from '../shared/items.js'
+import { bitePose } from './berries.js'
+import { benchId, eatMs } from '../shared/items.js'
 import { recipes, planBench, queue, type Queue } from '../shared/crafting.js'
 import { menuCursor } from './cursor.js'
 import { cell, Inventory } from './inventory.js'
@@ -32,7 +32,8 @@ function initialPreferences() {
 type HeldAction = {
   uid: string
   source: string
-  kind: 'break'
+  kind: 'break' | 'eat'
+  item?: number
   target?: Hit
   start: number
   duration: number
@@ -168,6 +169,20 @@ export function play() {
     held.clear()
     stopAction()
     sync()
+  }
+  function eat(repeat: boolean) {
+    if (!active || press || now() < painUntil || !items[item()]?.food || !frame || frame.food >= 100) return
+    swing = undefined
+    const uid = crypto.randomUUID()
+    press = {
+      uid,
+      source: repeat ? 'mouse' : 'single',
+      kind: 'eat',
+      item: item(),
+      start: performance.now(),
+      duration: eatMs,
+    }
+    send('eat', { uid, item: press.item })
   }
   function startAction(source: string) {
     if (press || now() < painUntil) return
@@ -573,6 +588,15 @@ export function play() {
       version = m.version
       select(slot)
       inventory?.update(inv, m.uid)
+      if (press?.kind === 'eat' && m.uid === press.uid) {
+        const repeat = press.source === 'mouse' && item() === press.item
+        press = undefined
+        if (m.applied) {
+          frame.food = m.food
+          hud()
+          if (repeat) eat(true)
+        }
+      }
     }
     if (m.t === 'frame' || m.t === 'motion') {
       if (m.t === 'motion') {
@@ -690,10 +714,15 @@ export function play() {
     amplitude += (Math.min(1, pace / 4) - amplitude) * smoothing
     if (!settings.motion || amplitude < 0.0001) amplitude = 0
     const g: Gesture = {
+      bite: 0,
       lift: 0,
       swing: 0,
       bob: Math.sin(stride) * 0.005 * amplitude,
       damage: 0,
+    }
+    if (press?.kind === 'eat') {
+      g.bite = bitePose((t - press.start) / press.duration, settings.motion)
+      return g
     }
     // Mining ends on release. The current visible stroke always follows through.
     if (press?.duration) {
@@ -865,9 +894,8 @@ export function play() {
       return
     }
     sync()
-    if (e.button === 0) startAction('mouse')
-    else if (!press && crops.some((c) => c.fruit === item()) && hit?.n !== benchId)
-      send('eat', { item: item() })
+    if (items[item()]?.food && (e.button === 0 || hit?.n !== benchId)) eat(e.button === 0)
+    else if (e.button === 0) startAction('mouse')
     else if (hit && !press) {
       const b = world.stations.at(hit.x, hit.y, hit.z)
       if (b && hit.n === benchId) openBag(true, b.uid)

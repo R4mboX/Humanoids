@@ -13,7 +13,9 @@ export const B = {
   Base: 18,
 } as const
 export const id = (block: number) => block & 127
+export const eatMs = 1000
 export type Def = {
+  food?: number
   name: string
   color: string
   time: number
@@ -112,7 +114,8 @@ for (const c of crops) {
   block(c.fruit, c.name, c.kind === 4 ? '744585' : 'db3a3f', 0, {
     worldBlock: false,
     place: false,
-    info: 'Rechtsklick · +' + c.food + ' Nahrung',
+    food: c.food,
+    info: 'Links halten oder rechts einzeln essen · +' + c.food + ' Nahrung',
   })
   block(c.seed, c.name + 'nsamen', 'd8a565', 0, {
     worldBlock: false,

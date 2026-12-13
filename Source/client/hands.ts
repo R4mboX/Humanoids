@@ -1,8 +1,10 @@
+import { heldFruit } from './berries.js'
 import { props } from './stations.js'
 import * as T from 'three'
 import { B, items } from '../shared/items.js'
 
 export type Gesture = {
+  bite: number
   damage: number
   lift: number
   swing: number
@@ -47,6 +49,11 @@ function arm(side: number) {
   return model(parts)
 }
 function held(n: number) {
+  const fruit = heldFruit(n)
+  if (fruit) {
+    fruit.position.set(-0.018, 0.14, -0.024)
+    return fruit
+  }
   const prop = props.get(n)?.clone()
   if (prop) {
     const scale = n === 85 ? 0.17 : 0.61
@@ -145,6 +152,14 @@ export class Hands {
       0.31 - 0.19 * lift + 0.36 * swing,
       -0.21 + 0.48 * lift - 0.52 * swing,
     )
+    if (g.bite) {
+      this.right.position.x += (0.075 - this.right.position.x) * g.bite
+      this.right.position.y += 0.045 * g.bite
+      this.right.position.z += 0.385 * g.bite
+      this.right.rotation.x -= 0.4 * g.bite
+      this.right.rotation.y += 0.53 * g.bite
+      this.right.rotation.z += 0.48 * g.bite
+    }
     this.droplets()
     renderer.autoClear = false
     renderer.info.autoReset = false

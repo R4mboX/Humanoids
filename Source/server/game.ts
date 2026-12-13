@@ -15,6 +15,7 @@ import { WebSocket } from 'ws'
 import { type Pos, key, index, clamp, H, dist, calendar, localDate, DAY, timeZone } from '../shared/world.js'
 import {
   bag,
+  eatMs,
   inventorySize,
   give,
   id,
@@ -63,14 +64,13 @@ type State = {
   death: string
 }
 type Drop = Pos & { uid: string; s: Stack; until: number; readyAt?: number; vy?: number }
+type Action = { kind: 'break'; hit: Hit } | { kind: 'eat'; item: number; hit?: never }
 type Timed = {
   uid: string
-  kind: 'break'
   slot: number
   at: number
   end: number
-  hit: Hit
-}
+} & Action
 type Peer = {
   u: User
   atlas: Atlas
@@ -430,6 +430,7 @@ export class Game {
   inventory(a: Peer, uid?: string, applied = false) {
     send(a, {
       t: 'inventory',
+      food: a.state.food ?? 100,
       gear: a.state.gear,
       armor: armor(a.state.gear ?? []),
       logging: a.state.logging,
@@ -623,10 +624,16 @@ export class Game {
     if (!--s.n) a.state.inv[a.slot] = null
     return true
   }
-  begin(a: Peer, kind: Timed['kind'], duration: number, hit: Hit, uid: string) {
+  begin(a: Peer, uid: string, duration: number, action: Action) {
     const at = Date.now()
-    a.task = { uid, kind, slot: a.slot, at, end: at + duration, hit }
-    send(a, { t: 'progress', kind, duration, at, uid, hit })
+    a.task = { uid, slot: a.slot, at, end: at + duration, ...action }
+    if (action.kind === 'break') send(a, { t: 'progress', duration, at, uid, ...action })
+  }
+  private meal(a: Peer, item: number) {
+    const stack = a.slot === 9 ? null : a.state.inv[a.slot]
+    if (!a.active || !stack || stack.id !== item || stack.n < 1 || (a.state.food ?? 100) >= 100) return
+    const food = items[stack.id]?.food
+    if (food) return { stack, food }
   }
   cancel(a: Peer) {
     const uid = a.task?.uid
@@ -636,8 +643,22 @@ export class Game {
   finish(a: Peer, now: number) {
     const task = a.task
     if (!task) return
+    if (task.slot !== a.slot) return this.cancel(a)
+    if (task.kind === 'eat') {
+      const meal = this.meal(a, task.item)
+      if (!meal || a.ws.readyState !== WebSocket.OPEN) return this.cancel(a)
+      if (now < task.end) return
+      a.task = undefined
+      this.change(a, task.uid, () => {
+        a.state.food = Math.min(100, (a.state.food ?? 100) + meal.food)
+        a.state.p.starving = false
+        if (!--meal.stack.n) a.state.inv[a.slot] = null
+        return true
+      })
+      return
+    }
     const h = this.grove.target(a.state.p, ray(a.state.p, this.chunks.get))
-    if (task.slot !== a.slot || (task.hit && (!h || !same(task.hit, h) || !this.allowed(a, h)))) {
+    if (!h || !same(task.hit, h) || !this.allowed(a, h)) {
       return this.cancel(a)
     }
     if (now < task.end) return
@@ -666,9 +687,10 @@ export class Game {
   action(a: Peer, m: any) {
     const st = a.state,
       p = st.p
-    if (m.t !== 'input' && ++a.actions > 25) {
+    if (m.t === 'eat' && a.task?.uid === m.uid) return
+    if (m.t !== 'input' && m.t !== 'cancel' && ++a.actions > 25) {
       // The inventory waits for an acknowledgement before accepting another move.
-      if ((m.t === 'craft' || m.t === 'move') && isCommandId(m.uid)) this.inventory(a, m.uid)
+      if ((m.t === 'craft' || m.t === 'move' || m.t === 'eat') && isCommandId(m.uid)) this.inventory(a, m.uid)
       return
     }
     if (m.t === 'profile' && m.settings && typeof m.settings === 'object') {
@@ -803,7 +825,7 @@ export class Game {
       return
     }
     if (a.task || this.stopping) {
-      if (m.t === 'craft' || m.t === 'move') this.inventory(a, m.uid)
+      if (m.t === 'craft' || m.t === 'move' || m.t === 'eat') this.inventory(a, m.uid)
       return
     }
     if (m.version !== st.version) {
@@ -817,6 +839,10 @@ export class Game {
     ) {
       send(a, { t: 'progress' })
       return
+    }
+    if (m.t === 'eat') {
+      if (!this.meal(a, m.item)) return this.inventory(a, m.uid)
+      return this.begin(a, m.uid, eatMs, { kind: 'eat', item: m.item })
     }
     const h = this.grove.target(p, ray(p, this.chunks.get))
     if (m.t === 'swing') {
@@ -842,18 +868,6 @@ export class Game {
         } else changed = enqueue(q, st.inv, m.code, a.u.id, m.uid, now, st.logging?.level)
         if (changed && m.station) this.saveStation(b!)
         return changed
-      })
-      return
-    }
-    if (m.t === 'eat') {
-      this.change(a, m.uid, () => {
-        const s = a.slot === 9 ? null : st.inv[a.slot]
-        const c = crops.find((c) => c.fruit === s?.id)
-        if (!s || !c || m.item !== s.id || (st.food ?? 100) >= 100) return false
-        st.food = Math.min(100, (st.food ?? 100) + c.food)
-        st.p.starving = false
-        if (!--s.n) st.inv[a.slot] = null
-        return true
       })
       return
     }
@@ -911,7 +925,7 @@ export class Game {
       if (now - (a.swingAt ?? 0) >= 300) a.swingAt = now
       if (!this.allowed(a, h, true)) return send(a, { t: 'progress' })
       const t = h.part !== undefined && h.part !== -1 ? 1 : breakTime(h.n)
-      if (t) this.begin(a, 'break', t * 1000, h, m.uid)
+      if (t) this.begin(a, m.uid, t * 1000, { kind: 'break', hit: h })
       else msg(a, 'Grundgestein')
     }
     if (m.t === 'place') this.change(a, m.uid, () => this.places(a, h, m.turn))
@@ -1126,7 +1140,8 @@ export class Game {
                   ...b.u,
                   gear: b.state.gear,
                   swingAt: b.swingAt,
-                  mining: !!b.task,
+                  mining: b.task?.kind === 'break',
+                  eatingAt: b.task?.kind === 'eat' ? b.task.at : undefined,
                   slow: b.active && b.input.slow,
                   swimming: wet(
                     this.chunks.get(

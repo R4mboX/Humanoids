@@ -8,7 +8,7 @@ const tint = (c, v) => new T.Color(c).multiplyScalar(v)
 const sphere = new T.DodecahedronGeometry(1, 0)
 const leafy = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.89 })
 const glossy = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.41 })
-export function plant(type) {
+export function plant(type, single = false) {
   let seed = type ? 899 : 2881
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   let p = [],
@@ -127,7 +127,8 @@ export function plant(type) {
     pebble(center.clone().add(V(0, 0.1 * sz, 0.25 * sz)), sz * 0.395, sz * 0.397, sz * 0.35, 0xffbb27)
   }
   const fruit = []
-  if (!type) {
+  if (single) fruit.push(V(0, 0.09, 0))
+  else if (!type) {
     const canes = [
       [
         [-0.052, 0, 0.007],
@@ -318,7 +319,7 @@ export function plant(type) {
       spray(runner, s * 0.62, 0.58, 0.122, 0.94)
     }
   }
-  const body = finish(crops[type].name + ' – Pflanze')
+  const body = single ? null : finish(crops[type].name + ' – Pflanze')
   for (const anchor of fruit) {
     if (type) {
       const rings = [
@@ -388,8 +389,25 @@ export function plant(type) {
       )
   }
   const berries = finish(crops[type].name + ' – Früchte', glossy)
+  if (single) return berries
   const group = new T.Group()
   group.name = crops[type].name
   group.add(body, berries)
   return { group, body, berries }
+}
+
+const fruitModels = new Map()
+export function heldFruit(id) {
+  const type = crops.findIndex((c) => c.fruit === id)
+  if (type < 0) return
+  if (!fruitModels.has(id)) fruitModels.set(id, plant(type, true))
+  return fruitModels.get(id).clone()
+}
+
+export function bitePose(phase, motion = true) {
+  if (phase <= 0 || phase >= 1) return 0
+  const lift = T.MathUtils.smoothstep(phase, 0, 0.38) * (1 - T.MathUtils.smoothstep(phase, 0.68, 1))
+  if (!motion) return lift * 0.25
+  const chew = T.MathUtils.smoothstep(phase, 0.38, 0.68)
+  return lift * (1 - 0.085 * Math.sin(2 * Math.PI * chew) ** 2)
 }
