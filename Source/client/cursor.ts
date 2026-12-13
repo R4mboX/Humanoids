@@ -81,7 +81,7 @@ export function menuCursor(open: () => boolean, cancel: () => void) {
       return
     }
     if (e.type === 'click' || e.type === 'contextmenu') return
-    if (e.type === 'mousedown') down = target
+    if (e.type === 'mousedown' && (e.button === 0 || !down)) down = target
     if (down instanceof HTMLInputElement && down.type === 'range') {
       slide(down)
       if (e.type === 'mouseup') {
@@ -90,11 +90,20 @@ export function menuCursor(open: () => boolean, cancel: () => void) {
       }
       return
     }
-    const canvas = down instanceof HTMLCanvasElement ? down : target
-    if (canvas instanceof HTMLCanvasElement)
-      canvas.dispatchEvent(new PointerEvent(e.type.replace('mouse', 'pointer'), opts))
+    // After acquiring pointer lock mid-drag the initial press was native.
+    // Forward moves and releases even when the virtual cursor is outside a canvas.
+    const recipient = down instanceof HTMLCanvasElement ? down : el
+    recipient.dispatchEvent(
+      new PointerEvent(e.type.replace('mouse', 'pointer'), {
+        ...opts,
+        pointerType: 'mouse',
+        isPrimary: true,
+        movementX: e.movementX,
+        movementY: e.movementY,
+      }),
+    )
     el.dispatchEvent(new MouseEvent(e.type, opts))
-    if (e.type === 'mouseup') {
+    if (e.type === 'mouseup' && !(e.buttons & 1)) {
       if (down === target && [0, 2].includes(e.button))
         el.dispatchEvent(new MouseEvent(e.button === 0 ? 'click' : 'contextmenu', opts))
       down = null

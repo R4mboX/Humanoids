@@ -57,6 +57,7 @@ export class WorldMap {
   private width = 0
   private height = 0
   private frame = 0
+  private events = new AbortController()
   constructor(
     private root: HTMLElement,
     private w: World,
@@ -78,21 +79,65 @@ export class WorldMap {
       e.preventDefault()
       this.zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.offsetX - this.width / 2, e.offsetY - this.height / 2)
     }
-    let x = 0,
-      y = 0
+    const options = { signal: this.events.signal }
+    let drag: { x: number; y: number; id: number; locked: boolean; type: string } | undefined
+    const stop = () => {
+      drag = undefined
+    }
     canvas.onpointerdown = (e) => {
+      if (e.button !== 0 || !e.isPrimary || drag) return
       if (e.isTrusted) canvas.setPointerCapture(e.pointerId)
-      x = e.clientX
-      y = e.clientY
+      drag = {
+        x: e.clientX,
+        y: e.clientY,
+        id: e.pointerId,
+        locked: !!document.pointerLockElement,
+        type: e.pointerType,
+      }
     }
-    canvas.onpointermove = (e) => {
-      if (e.isTrusted ? !canvas.hasPointerCapture(e.pointerId) : !(e.buttons & 1)) return
-      this.center.x -= (e.clientX - x) / this.scale
-      this.center.z -= (e.clientY - y) / this.scale
-      x = e.clientX
-      y = e.clientY
-      this.schedule()
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        const locked = !!document.pointerLockElement
+        // Ignore the native event on the game canvas when the menu cursor forwards its own.
+        if (!drag || locked === e.isTrusted || drag.type !== e.pointerType) return
+        if (!(e.buttons & 1)) return stop()
+        if (drag.locked !== locked) {
+          // Native and virtual cursors have independent origins. Rebase before panning.
+          drag.x = locked ? e.clientX - e.movementX : e.clientX
+          drag.y = locked ? e.clientY - e.movementY : e.clientY
+          drag.id = e.pointerId
+          drag.locked = locked
+          if (!locked) canvas.setPointerCapture(e.pointerId)
+        }
+        if (e.pointerId !== drag.id) return
+        this.center.x -= (e.clientX - drag.x) / this.scale
+        this.center.z -= (e.clientY - drag.y) / this.scale
+        drag.x = e.clientX
+        drag.y = e.clientY
+        this.schedule()
+      },
+      options,
+    )
+    window.addEventListener(
+      'pointerup',
+      (e) => {
+        if (e.button === 0 && drag?.type === e.pointerType) stop()
+      },
+      options,
+    )
+    window.addEventListener('pointercancel', stop, options)
+    window.addEventListener('blur', stop, options)
+    canvas.onlostpointercapture = (e) => {
+      if (drag?.id === e.pointerId && !document.pointerLockElement) stop()
     }
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (document.hidden) stop()
+      },
+      options,
+    )
     this.observer = new ResizeObserver(() => this.resize())
     this.observer.observe(canvas)
     this.focus(player)
@@ -119,6 +164,7 @@ export class WorldMap {
     this.schedule()
   }
   close() {
+    this.events.abort()
     this.observer.disconnect()
     cancelAnimationFrame(this.frame)
     clearTimeout(this.timer)
