@@ -1,7 +1,9 @@
 //! Exclusive ownership, schema initialization and standalone SQLite snapshots.
 //! The simulation never opens a database or reads a file.
+pub mod backup;
 mod import;
 mod maps;
+pub mod save;
 use anyhow::{Context, Result, bail, ensure};
 pub use maps::{GENERATOR, Map, PlayerState, WorldDb};
 use rusqlite::{Connection, OpenFlags, OptionalExtension};
@@ -116,6 +118,8 @@ fn connect(path: &Path, kind: i32, create: bool) -> Result<Connection> {
 fn snapshot(db: &Connection, target: &Path) -> Result<()> {
     ensure!(!target.try_exists()?, "Sicherung existiert bereits");
     db.backup(rusqlite::MAIN_DB, target, rusqlite::backup::NO_PROGRESS)?;
+    Connection::open(target)?.execute_batch("PRAGMA journal_mode=DELETE;")?;
+    File::open(target)?.sync_all()?;
     readonly(target)?;
     Ok(())
 }
@@ -168,27 +172,5 @@ impl Store {
     fn world_file(&self, id: &str) -> Result<PathBuf> {
         ensure!(Uuid::parse_str(id)?.to_string() == id, "Ungültige Welt-ID");
         Ok(self.root.join("worlds").join(format!("{id}.sqlite")))
-    }
-
-    pub fn backup(&self) -> Result<PathBuf> {
-        let root = self.root.join("backups");
-        private_dir(&root)?;
-        let id = format!("{}-{}", now_ms(), Uuid::new_v4());
-        let staging = root.join(format!(".{id}"));
-        let target = root.join(id);
-        private_dir(&staging)?;
-        snapshot(&self.server, &staging.join("server.sqlite"))?;
-        if let Some(active) = self.active_id()? {
-            let world = self
-                .active_world()?
-                .context("Aktive Welt fehlt. Sicherung unvollständig.")?;
-            private_dir(&staging.join("worlds"))?;
-            snapshot(
-                &world.db,
-                &staging.join("worlds").join(format!("{active}.sqlite")),
-            )?;
-        }
-        fs::rename(staging, &target)?;
-        Ok(target)
     }
 }

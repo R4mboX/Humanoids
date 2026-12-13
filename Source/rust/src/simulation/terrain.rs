@@ -108,9 +108,7 @@ impl Game {
             match worker.update(&mut world.chunks, self.tick, &wanted, &order) {
                 Ok(n) => stats.jobs.store(n as u64, Relaxed),
                 Err(err) => {
-                    if !stats.maintenance.swap(true, Relaxed) {
-                        eprintln!("Wartung wegen Geländefehler: {err}");
-                    }
+                    stats.fail(err);
                     return;
                 }
             }

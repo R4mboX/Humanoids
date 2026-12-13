@@ -22,6 +22,11 @@ async fn main() -> anyhow::Result<()> {
         println!("{VERSION}");
         return Ok(());
     }
+    if let [op, src, dest] = args.as_slice()
+        && op == "restore-full"
+    {
+        return r4craft::storage::backup::restore_full(Path::new(src), Path::new(dest));
+    }
     let bind: SocketAddr = env::var("R4_BIND")
         .unwrap_or_else(|_| "127.0.0.1:4071".into())
         .parse()
@@ -76,8 +81,10 @@ async fn main() -> anyhow::Result<()> {
                     && matches!(uri.host(), Some("localhost" | "127.0.0.1" | "[::1]")))),
         "GAME_ORIGIN muss ein HTTPS-Ursprung sein"
     );
+    let auto = store.next_auto()?;
     let file = r4craft::auth::offline::access_file(&store);
     let auth = r4craft::auth::Auth::new(store, file);
+    let backups = tokio::spawn(service::backups(auth.clone(), stats.clone(), auto));
     let cleanup = auth.clone();
     let expiry = tokio::spawn(async move {
         loop {
@@ -112,6 +119,7 @@ async fn main() -> anyhow::Result<()> {
         .await;
     stats.stopping.store(true, Relaxed);
     expiry.abort();
+    backups.await?;
     connections.drain().await;
     tick.join()
         .map_err(|_| io::Error::other("Fehler in der Spielschleife"))?;
@@ -120,5 +128,9 @@ async fn main() -> anyhow::Result<()> {
         stats.tick.load(Relaxed)
     );
     result?;
+    anyhow::ensure!(
+        !stats.failed.load(Relaxed),
+        "Speicherfehler im Betrieb. Sicherung und Datenablage prüfen."
+    );
     Ok(())
 }

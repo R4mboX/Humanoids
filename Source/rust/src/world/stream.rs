@@ -2,6 +2,8 @@
 //! calls on the simulation thread. A job number also distinguishes re-requests.
 use super::{Chunk, Key, Position};
 use crate::storage::WorldDb;
+use crate::storage::save::Changes;
+use std::collections::VecDeque;
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::mpsc::{self, TryRecvError, TrySendError},
@@ -40,7 +42,7 @@ pub fn around(origin: Key, radius: u8, yaw: f64, limit: usize) -> Vec<Key> {
 
 enum Task {
     Load(Key, u64),
-    Block(Key, usize, u16, u64),
+    Save(Changes, mpsc::Sender<anyhow::Result<()>>),
 }
 type ResultChunk = anyhow::Result<(Key, u64, Chunk)>;
 
@@ -52,6 +54,9 @@ pub struct Stream {
     last_used: BTreeMap<Key, u64>,
     serial: u64,
     outstanding: usize,
+    pub dirty: Changes,
+    saves: VecDeque<(u64, mpsc::Receiver<anyhow::Result<()>>)>,
+    pub saved_tick: u64,
 }
 
 impl Stream {
@@ -65,11 +70,14 @@ impl Stream {
                 while let Ok(task) = receive.recv() {
                     let result = match task {
                         Task::Load(at, n) => db.chunk(at).map(|c| (at, n, c)),
-                        Task::Block(at, index, block, rev) => {
-                            match db.save_edit(at, index, Some(block), rev) {
-                                Ok(()) => continue,
-                                Err(err) => Err(err),
+                        Task::Save(changes, confirm) => {
+                            let result = changes.write(&mut db);
+                            let error = result.is_err();
+                            let _ = confirm.send(result);
+                            if error {
+                                break;
                             }
+                            continue;
                         }
                     };
                     let failed = result.is_err();
@@ -86,15 +94,48 @@ impl Stream {
             last_used: BTreeMap::new(),
             serial: 0,
             outstanding: 0,
+            dirty: Changes::default(),
+            saves: VecDeque::new(),
+            saved_tick: 0,
         })
     }
 
-    pub fn record(&self, at: Key, index: usize, block: u16, rev: u64) -> bool {
-        self.jobs
-            .as_ref()
-            .unwrap()
-            .try_send(Task::Block(at, index, block, rev))
-            .is_ok()
+    pub fn record(&mut self, at: Key, index: usize, block: u16, rev: u64) {
+        self.dirty.blocks.insert((at, index), block);
+        self.dirty.revisions.insert(at, rev);
+    }
+
+    pub fn confirmed(&mut self, wait: bool) -> anyhow::Result<()> {
+        while let Some((tick, rx)) = self.saves.front() {
+            if wait {
+                rx.recv()??;
+            } else {
+                match rx.try_recv() {
+                    Ok(result) => result?,
+                    Err(TryRecvError::Empty) => break,
+                    Err(TryRecvError::Disconnected) => anyhow::bail!("Speicherbestätigung fehlt"),
+                }
+            }
+            self.saved_tick = *tick;
+            self.saves.pop_front();
+        }
+        Ok(())
+    }
+
+    pub fn commit(&mut self, tick: u64, wait: bool) -> anyhow::Result<()> {
+        self.confirmed(wait)?;
+        if !self.dirty.is_empty() {
+            anyhow::ensure!(self.saves.len() < 3, "Speicherdienst antwortet nicht");
+            let (done, result) = mpsc::channel();
+            let batch = std::mem::take(&mut self.dirty);
+            self.jobs
+                .as_ref()
+                .unwrap()
+                .try_send(Task::Save(batch, done))
+                .map_err(|_| anyhow::anyhow!("Speicherauftrag nicht angenommen"))?;
+            self.saves.push_back((tick, result));
+        }
+        self.confirmed(wait)
     }
 
     pub fn update(
@@ -109,7 +150,7 @@ impl Stream {
             if wanted.contains(at) {
                 *t = tick
             }
-            let keep = tick - *t < RELEASE_TICKS;
+            let keep = tick - *t < RELEASE_TICKS || self.dirty.revisions.contains_key(at);
             if !keep {
                 chunks.remove(at);
             }
@@ -131,7 +172,7 @@ impl Stream {
                 let Some((&old, _)) = self
                     .last_used
                     .iter()
-                    .filter(|(k, _)| !wanted.contains(*k))
+                    .filter(|(k, _)| !wanted.contains(*k) && !self.dirty.revisions.contains_key(*k))
                     .min_by_key(|(_, t)| *t)
                 else {
                     continue;

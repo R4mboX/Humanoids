@@ -68,15 +68,19 @@ impl Map {
     }
 }
 
-#[derive(Clone, Deserialize, Serialize)]
+#[derive(Clone, PartialEq, Deserialize, Serialize)]
 pub struct Stack {
     pub id: u16,
     pub n: u16,
 }
 
-#[derive(Clone, Deserialize, Serialize)]
+#[derive(Clone, PartialEq, Deserialize, Serialize)]
 pub struct PlayerState {
     pub p: Position,
+    #[serde(default)]
+    pub yaw: f64,
+    #[serde(default)]
+    pub pitch: f64,
     pub hp: u8,
     pub air: f64,
     pub food: u8,
@@ -91,6 +95,8 @@ impl PlayerState {
     pub fn fresh(spawn: Position) -> Self {
         Self {
             p: spawn,
+            yaw: 0.,
+            pitch: -0.18,
             hp: 100,
             air: 100.,
             food: 100,

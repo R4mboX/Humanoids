@@ -101,7 +101,7 @@ pub fn lookup(db: &Connection, sid: &str) -> Result<Option<Identity>> {
                     id: r.get(0)?,
                     name: r.get(1)?,
                     offset: 0,
-                    spawn: None,
+                    state: None,
                 })
             },
         )
@@ -413,7 +413,7 @@ impl Auth {
                             id: r.get(0)?,
                             name: r.get(1)?,
                             offset: 0,
-                            spawn: None,
+                            state: None,
                         },
                         r.get(2)?,
                     ))

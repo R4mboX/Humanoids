@@ -102,7 +102,8 @@ async fn status(State(host): State<Host>) -> Json<Value> {
     Json(json!({
         "version": VERSION, "protocol":WIRE.protocol, "catalog":WIRE.catalog,
         "world":s.world, "maintenance":s.maintenance.load(Relaxed), "stopping":s.stopping.load(Relaxed),
-        "tick":s.tick.load(Relaxed), "tick_us":s.last_us.load(Relaxed),
+        "save_tick":s.saved_tick.load(Relaxed),"save_failed":s.failed.load(Relaxed),
+        "backup_ms":s.last_backup.load(Relaxed),"tick":s.tick.load(Relaxed), "tick_us":s.last_us.load(Relaxed),
         "peak_us":s.peak_us.load(Relaxed), "dropped_steps":s.dropped_steps.load(Relaxed),
         "connections":s.connected.load(Relaxed), "players":s.players.load(Relaxed),
         "chunks":s.chunks.load(Relaxed),"terrain_jobs":s.jobs.load(Relaxed),
@@ -269,7 +270,7 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
             write(ws, reject("storage", "Spielstand nicht verfügbar.")).await;
             return "storage";
         };
-        account.spawn = Some(state.p);
+        account.state = Some(state);
     }
     let (incoming, input) = mpsc::channel(WIRE.limits.input_window + 1);
     let (ordered, mut output) = mpsc::channel(16);

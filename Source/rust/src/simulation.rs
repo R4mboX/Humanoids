@@ -1,10 +1,12 @@
 //! Fixed time steps on a dedicated thread. No sockets, file handles or platform signals.
+mod save;
 mod terrain;
+use crate::storage::PlayerState;
 use crate::{
     CATALOG, VERSION,
     movement::{Body, Clock},
     protocol::{Client, Delivery, Packet, WIRE, reject},
-    world::{Cell, Key, Position, World},
+    world::{Cell, Key, World},
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -34,6 +36,13 @@ pub struct Stats {
     pub jobs: AtomicU64,
     pub deferred: AtomicU64,
     pub queue_max: AtomicU64,
+    pub failed: AtomicBool,
+    pub saved_tick: AtomicU64,
+    pub save_request: AtomicU64,
+    pub save_done: AtomicU64,
+    pub backup_request: AtomicU64,
+    pub backup_done: AtomicU64,
+    pub last_backup: AtomicU64,
 }
 
 /// Complete movement frames can replace pending frames. Other messages are ordered.
@@ -66,7 +75,7 @@ pub struct Identity {
     #[serde(default)]
     pub offset: i32,
     #[serde(skip)]
-    pub spawn: Option<Position>,
+    pub state: Option<PlayerState>,
 }
 
 struct Player {
@@ -74,7 +83,8 @@ struct Player {
     name: String,
     body: Body,
     clock: Clock,
-    air: f64,
+    state: PlayerState,
+    checkpoint: PlayerState,
     landing: f64,
     ready: bool,
     radius: u8,
@@ -156,7 +166,7 @@ pub struct Game {
     tick: u64,
     world: Option<World>,
     players: BTreeMap<String, Player>,
-    positions: BTreeMap<String, Position>,
+    recent: BTreeMap<String, (u64, PlayerState)>,
 }
 
 impl Game {
@@ -181,13 +191,23 @@ impl Game {
             return;
         };
         let id = identity.id;
-        let mut spawn = identity.spawn.unwrap_or(world.spawn);
-        spawn[0] += f64::from(identity.offset);
-        let p = self.positions.get(&id).copied().unwrap_or(spawn);
+        let mut state = identity.state.unwrap_or_else(|| {
+            let mut spawn = world.spawn;
+            spawn[0] += f64::from(identity.offset);
+            PlayerState::fresh(spawn)
+        });
+        if let Some((_, recent)) = self.recent.remove(&id) {
+            state = recent;
+        }
+        let mut checkpoint = state.clone();
         if let Some(mut old) = self.players.remove(&id) {
+            old.snapshot();
+            state = old.state;
+            checkpoint = old.checkpoint;
             old.peer
                 .send(reject("replaced", "An einem anderen Gerät angemeldet."));
         }
+        let p = state.p;
         peer.send(
             json!({"t":"welcome","initial_chunks":crate::world::stream::FIRST,"world":world.id,"self":id,"p":p,"tick":self.tick,
             "version":VERSION,"protocol":WIRE.protocol,"catalog":WIRE.catalog}),
@@ -197,9 +217,14 @@ impl Game {
             Player {
                 peer,
                 name: identity.name,
-                body: Body::from_position(p),
+                body: Body {
+                    yaw: state.yaw,
+                    pitch: state.pitch,
+                    ..Body::from_position(p)
+                },
                 clock: Clock::default(),
-                air: 100.,
+                state,
+                checkpoint,
                 landing: 0.,
                 ready: false,
                 radius: 3,
@@ -214,22 +239,8 @@ impl Game {
     fn step(&mut self, waiting: &mut mpsc::Receiver<Peer>, stats: &Stats) {
         self.tick += 1;
         stats.tick.store(self.tick, Relaxed);
+        self.retire(stats);
         let maintenance = stats.maintenance.load(Relaxed);
-        self.players.retain(|id, player| {
-            if maintenance {
-                player
-                    .peer
-                    .send(reject("maintenance", "Der Server ist in Wartung."));
-            }
-            if player.peer.stalled {
-                stats.overflow.fetch_add(1, Relaxed);
-            }
-            if maintenance || player.peer.ordered.is_closed() || player.peer.stalled {
-                self.positions.insert(id.clone(), player.body.p);
-                return false;
-            }
-            true
-        });
         for _ in 0..4 {
             let Ok(mut peer) = waiting.try_recv() else {
                 break;
@@ -241,6 +252,9 @@ impl Game {
             }
         }
         let Some(world) = self.world.as_mut() else {
+            stats
+                .save_done
+                .store(stats.save_request.load(Relaxed), Relaxed);
             return;
         };
         let mut changes = Vec::new();
@@ -257,7 +271,7 @@ impl Game {
                     } else {
                         CATALOG.motion.air_recovery
                     };
-                    player.air = (player.air + delta).clamp(0., 100.);
+                    player.state.air = (player.state.air + delta).clamp(0., 100.);
                 }
             }
         }
@@ -265,6 +279,12 @@ impl Game {
             for player in self.players.values_mut() {
                 player.delta(at, &change, stats);
             }
+        }
+        if !stats.failed.load(Relaxed)
+            && let Err(err) = self.save(stats, false)
+        {
+            stats.fail(err);
+            return;
         }
         self.landscape(stats);
         if !(self.tick * CATALOG.timing.step_ms).is_multiple_of(CATALOG.timing.snapshot_ms) {
@@ -276,7 +296,7 @@ impl Game {
             .filter(|(_, p)| p.ready)
             .map(|(id, p)| {
                 json!({
-                    "id":id, "name":p.name,"body":p.body,"air":p.air,
+                    "id":id, "name":p.name,"body":p.body,"air":p.state.air,
                     "hand":0,"gear":[null,null,null,null]
                 })
             })
@@ -311,6 +331,9 @@ impl Game {
             stats.last_us.store(elapsed, Relaxed);
             stats.peak_us.fetch_max(elapsed, Relaxed);
             next += step;
+        }
+        if let Err(err) = self.save(stats, true) {
+            stats.fail(err);
         }
     }
 }

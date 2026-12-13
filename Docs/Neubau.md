@@ -362,3 +362,21 @@ Mit 0.4.12, Seed 13 und einer Verbindung wurden bei Radius 6 insgesamt 137 Chunk
 Für die Fälle aus [Entwicklung.md](Entwicklung.md) hat Rust die Eingaben, bestätigten Bewegungsstände und Endpunkte in Temp ausgegeben. Godot hat daraus die Vorhersage bei 60 und 240 Bildern pro Sekunde für alle drei bzw. zwölf Bildphasen des 50-ms-Intervalls berechnet. Geprüft wurden Gehen, 450 ms Serverpause, 450 ms gebündelte Eingaben, ein Wandkontakt, ein Stamm, Uferausstieg mit Stopp nach 1.521 ms, Springen, Schleichen, Rennen und 300 ms Hin- und Rückweg. Der Lauf über vier Sekunden ergab 18,6 Blöcke beim Gehen, 7,2 beim Schleichen und 26,4 beim Rennen.
 
 Am Ufer versetzte der alte Algorithmus die Figur während eines Teilschritts um bis zu 0,096875 Blöcke zurück. Beide Implementierungen suchen beim Hochsteigen jetzt den letzten freien Kontaktpunkt an der Kante. Alle 150 Kombinationen endeten ohne messbaren Rücksprung und innerhalb 0,00002 Blöcken vom bestätigten Ergebnis. Eine fehlende Landschaft bleibt eine feste Grenze. Die Luft wird alle fünf Schritte auf Augenhöhe geprüft und unter Wasser angezeigt.
+
+## Spielstand und Sicherung ab 0.4.14
+
+Die Simulation übergibt die geänderten Figuren, Blöcke und Revisionen alle 100 Schritte an den Schreibdienst der Welt. Dieser führt die SQLite-Transaktionen nacheinander aus. Eine ältere Revision darf eine neuere nicht ersetzen. Ungespeicherte Abschnitte bleiben im Cache. Beim Verlassen, vor einer Sicherung und beim Dienststopp wartet der Server auf die Bestätigung. `GET /api/status` liefert den zuletzt bestätigten `save_tick`, `backup_ms` als Zeitpunkt der letzten Sicherung im laufenden Prozess sowie `save_failed` und `maintenance`. Bei einem Schreibfehler bleibt die Wartung bis zur Prüfung der Datenablage und einem Neustart aktiv.
+
+Alle sechs Stunden und beim ersten Start ohne vorherige automatische Sicherung entsteht unter `R4_DATA/backups/<Zeit>-<UUID>/` ein eigener Ordner. `server.json` und `world.json` enthalten die gemeinsame Kennung, Typ, Erstellungszeit, Spielversion, Format, Welt-ID und Generatorstand sowie die jeweiligen SHA-256-Prüfsummen und Dateigrößen. Ohne aktive Welt gibt es nur die Serversicherung. Die letzten 14 automatischen Sicherungsläufe mit Welt und bis zu 14 reine Serverläufe werden getrennt von manuellen und Vorabkopien aufbewahrt. SIGHUP fordert im laufenden Dienst eine manuelle Sicherung an. Auf die Bestätigung im Dienstprotokoll warten.
+
+Für den gestoppten Testserver mit eigenem `R4_DATA` sind folgende Befehle vorgesehen. Die Umgebungsvariable `server` im Beispiel zeigt auf das neu gebaute Programm. Das Ziel der vollständigen Wiederherstellung muss neu sein, der übergeordnete Ordner bereits existieren.
+
+~~~bash
+kopie=$("$server" backup)
+"$server" restore-full "$kopie" "$R4_DATA-kopie"
+"$server" restore-world "$kopie"
+~~~
+
+Der letzte Befehl ist eine eigenständige Alternative für die aktive Testablage. Er erstellt zuerst eine Vorabkopie und schaltet dann eine neue Welt-ID mit dem gesicherten Inhalt aktiv. Die Kontodaten und die vorherige Weltdatei bleiben erhalten. Die vollständige Wiederherstellung verwirft alte Sitzungen, Freigaben und Einmalcodes und setzt `requested` auf `stop`. Das separat verwaltete Zugangspasswort über `PASS_FILE` bereitstellen oder neu setzen. Vor dem Kopieren werden Zusammengehörigkeit, Formate, Größe, Prüfsummen, SQLite-Integrität und freier Platz geprüft. Sicherungen aus 0.3.X bleiben beim damaligen Wiederherstellungsverfahren.
+
+Im isolierten Test wurden 16 automatische Läufe auf 14 reduziert. Zwei manuelle Sicherungen und eine Vorabkopie blieben erhalten. Falsche Formate, vertauschte Manifeste und eine veränderte Datenbank wurden abgewiesen. Nach dem Wiederanlauf aus einer manuellen Sicherung waren die Position und die persönliche Tastenbelegung des Beispielkontos wieder vorhanden. Ein absichtlich abgebrochener Schreibvorgang in einer weiteren Testkopie löste die Wartung aus.

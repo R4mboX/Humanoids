@@ -19,6 +19,18 @@ pub fn execute(store: &mut Store, args: &[String]) -> Result<()> {
             println!("{new} übernommen, {old} unverändert");
         }
         ("backup", []) => println!("{}", store.backup()?.display()),
+        ("backup", [mode]) => {
+            let kind = match mode.as_str() {
+                "auto" => r4craft::storage::backup::Kind::Auto,
+                "pre" => r4craft::storage::backup::Kind::Pre,
+                _ => bail!("Unbekannte Sicherungsart"),
+            };
+            println!("{}", store.backup_as(kind)?.display());
+        }
+        ("restore-world", [folder]) => println!(
+            "{}",
+            serde_json::to_string(&store.restore_world(Path::new(folder))?)?
+        ),
         ("preview", [scale, sea, seeds @ ..]) if !seeds.is_empty() => {
             for seed in seeds {
                 let generator = Generator::new(seed.parse()?, scale.parse()?, sea.parse()?)?;

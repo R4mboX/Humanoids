@@ -46,10 +46,8 @@ impl World {
         if chunk.blocks[index] == id {
             return None;
         }
-        if let Some(stream) = &self.stream
-            && !stream.record(key, index, id, chunk.rev + 1)
-        {
-            return None;
+        if let Some(stream) = &mut self.stream {
+            stream.record(key, index, id, chunk.rev + 1);
         }
         Arc::make_mut(&mut chunk.blocks)[index] = id;
         chunk.rev += 1;
