@@ -31,7 +31,7 @@ Das Panel öffnet **Status** mit der Serversteuerung und den Bereichen **Spielbe
 
 ### Uhr und Wetter
 
-Unter **Status** stehen Serverzeit, Zeitversatz und Spielzeit nebeneinander. Einen Wert zwischen −23:59 und +23:59 in Stunden und Minuten eingeben und übernehmen. **Zurücksetzen** setzt den Versatz auf null. Die Änderung wirkt sofort auf Tageslicht, Uhr und Musik. Jahreszeiten, Wachstum und Heilung folgen weiter der verstrichenen echten Zeit.
+Unter **Status** stehen Serverzeit, Zeitversatz und Spielzeit nebeneinander. Einen Wert zwischen −23:59 und +23:59 in Stunden und Minuten eingeben und übernehmen. **Zurücksetzen** setzt den Versatz auf null. Die Änderung wirkt sofort auf Tageslicht, Uhr und Musik. Die Jahreszeit wechselt täglich um 00:00 Uhr Serverzeit (Europe/Berlin), unabhängig vom Zeitversatz. Bei der Zeitumstellung dauert sie 23 oder 25 Stunden. Die erste Saison einer neuen Welt ist Frühling. Bestehende Welten behalten bei der Umstellung ihre laufende Saison bis Mitternacht. Wachstum und Heilung folgen der verstrichenen echten Zeit.
 
 **Wetter** zeigt Fronten oder Temperaturen auf einer Fläche von 2.624 × 2.624 Blöcken. Ein Klick zentriert die Karte auf dem gewählten Ort. Die Pfeile weisen in Zugrichtung des Windes. Die Ortsvorhersage berücksichtigt den aktuellen Wettermodus und das gewählte Tempo. Die Zeitangaben gelten in echten Minuten.
 

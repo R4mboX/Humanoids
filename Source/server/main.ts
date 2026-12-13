@@ -76,7 +76,7 @@ const control = createServer(async (req, res) => {
     }
     if (v.cmd === 'status') {
       const { anchor, spawn } = game.world
-      const c = calendar(anchor, Date.now(), climate.offset)
+      const c = calendar(anchor, Date.now(), climate.offset, game.world.seasonShift)
       json(res, {
         players: [...game.peers.values()].map(({ state, u, latency, joined }) => ({
           ...u,

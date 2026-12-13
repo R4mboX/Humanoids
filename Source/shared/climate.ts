@@ -166,12 +166,12 @@ export function region(w: World, x: number, z: number, c: Control, now: number) 
   const left = Math.round(x / 64) * 64 - 64,
     top = Math.round(z / 64) * 64 - 64
   const frames = [now, now + 6000].map((t) => {
-    const s = calendar(w.anchor, t, c.offset)
+    const s = calendar(w.anchor, t, c.offset, w.seasonShift)
     return Array.from({ length: 9 }, (_, i) =>
       cell(w, left + (i % 3) * 64, top + Math.floor(i / 3) * 64, c, t, s),
     )
   })
-  const s = calendar(w.anchor, now, c.offset)
+  const s = calendar(w.anchor, now, c.offset, w.seasonShift)
   const horizon = Array.from({ length: 8 }, (_, i) => {
     const a = (i * Math.PI) / 4
     const f = field(w, x + Math.cos(a) * 415, z + Math.sin(a) * 415, weatherTime(c, now), s, c.mode)
@@ -189,7 +189,7 @@ export function sample(w: World, x: number, z: number, now: number, r: Region) {
   const [v, u] = r.frames.map((f) =>
     f[k].map((n, l) => mix(mix(n, f[k + 1][l], a - i), mix(f[k + 3][l], f[k + 4][l], a - i), b - j)),
   )
-  const s = calendar(w.anchor, now, r.c.offset)
+  const s = calendar(w.anchor, now, r.c.offset, w.seasonShift)
   const data = local(
     w,
     x,
@@ -205,7 +205,7 @@ export function report(w: World, x: number, z: number, c: Control, now: number) 
   return sample(w, x, z, now, region(w, x, z, c, now))
 }
 export function chart(w: World, x: number, z: number, c: Control, now: number) {
-  const s = calendar(w.anchor, now, c.offset),
+  const s = calendar(w.anchor, now, c.offset, w.seasonShift),
     t = weatherTime(c, now)
   const cells = Array.from({ length: 41 ** 2 }, (_, i) => {
     const X = x + ((i % 41) - 20) * 64,

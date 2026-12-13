@@ -14,6 +14,7 @@ export type World = Config & {
   name: string
   created?: number
   anchor: number
+  seasonShift?: number
   spawn: Pos
   gen: number
 }
@@ -479,9 +480,28 @@ const clock = new Intl.DateTimeFormat('de-DE', {
   second: '2-digit',
   hourCycle: 'h23',
 })
-export function calendar(anchor: number, now: number, offset = 0) {
-  const elapsed = Math.max(0, now - anchor),
-    season = Math.floor(elapsed / DAY) % 4
+// Berlin midnight precedes UTC midnight by one or two hours. Check the
+// offset at each boundary independently, including days with a DST change.
+const boundaries = new Map<number, number>()
+function midnight(date: number) {
+  let at = boundaries.get(date)
+  if (at === undefined) {
+    at = date * DAY - 7200000
+    if (!clock.format(at).startsWith('00:')) at += 3600000
+    if (boundaries.size > 64) boundaries.clear()
+    boundaries.set(date, at)
+  }
+  return at
+}
+export function localDate(t: number) {
+  const utc = Math.floor(t / DAY)
+  return utc + Number(t >= midnight(utc + 1))
+}
+
+export function calendar(anchor: number, now: number, offset = 0, shift = 0) {
+  const date = localDate(now)
+  const days = Math.max(0, date - localDate(anchor))
+  const season = (days + shift) % 4
   const server = clock.format(now)
   const [serverH, serverM, s] = server.split(':').map(Number)
   const minutes = (serverH * 60 + serverM + offset + 1440) % 1440
@@ -489,20 +509,20 @@ export function calendar(anchor: number, now: number, offset = 0) {
     m = minutes % 60
   const time = offset ? [h, m, s].map((v) => String(v).padStart(2, '0')).join(':') : server
   const hour = h + m / 60 + s / 3600
-  const phase = elapsed % DAY
+  const phase = now - midnight(date)
   const blend = fade(clamp(phase / 1200000))
   const prev = (season + 3) % 4
   const lengths = [12, 15, 12, 9]
-  const length = mix(lengths[prev], lengths[season], elapsed < DAY ? 1 : blend)
+  const length = mix(lengths[prev], lengths[season], days === 0 ? 1 : blend)
   const sun = Math.sin((Math.PI * (hour - 12 + length / 2)) / length)
   return {
     time,
     season,
-    blend: elapsed < DAY ? 1 : blend,
+    blend: days === 0 ? 1 : blend,
     prev,
     hour,
     sun,
     day: clamp(0.17 + sun * 1.6),
-    next: DAY - (elapsed % DAY),
+    next: midnight(date + 1) - now,
   }
 }

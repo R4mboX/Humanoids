@@ -7,7 +7,7 @@ import { axe, pick, seedId, logId, woodId } from '../shared/forest.js'
 import { MovementClock } from '../shared/motion.js'
 import { randomUUID } from 'node:crypto'
 import { WebSocket } from 'ws'
-import { type Pos, key, index, clamp, H, dist, calendar, DAY, timeZone } from '../shared/world.js'
+import { type Pos, key, index, clamp, H, dist, calendar, localDate, DAY, timeZone } from '../shared/world.js'
 import {
   bag,
   inventorySize,
@@ -157,8 +157,12 @@ export class Game {
   private peaks = { gap: 0, tick: 0, simulation: 0, stream: 0 }
   epoch = randomUUID()
   constructor() {
-    if (!this.world.anchor) {
-      this.world.anchor = Date.now()
+    if (!this.world.anchor || this.world.seasonShift === undefined) {
+      const now = Date.now()
+      this.world.anchor ||= now
+      const oldDays = Math.max(0, Math.floor((now - this.world.anchor) / DAY))
+      const days = Math.max(0, localDate(now) - localDate(this.world.anchor))
+      this.world.seasonShift = ((oldDays - days) % 4 + 4) % 4
       this.db.prepare('UPDATE info SET data=?').run(JSON.stringify(this.world))
     }
     for (const d of this.db.prepare('SELECT * FROM drops').all()) {
@@ -908,7 +912,7 @@ export class Game {
     }
     const simulated = performance.now()
     if (this.step % 2 === 0) {
-      const { season, next } = calendar(this.world.anchor, now)
+      const { season, next } = calendar(this.world.anchor, now, 0, this.world.seasonShift)
       for (const a of this.peers.values()) {
         // Preserve the acknowledgement cadence while throttling secondary
         // payloads. Bound even the high priority stream for a stalled socket.

@@ -338,7 +338,7 @@ export class Stage {
       z = Math.floor(p.z),
       y = Math.floor(p.y + 1.6)
     if (now - this.last > 225 || this.last === 0 || this.last > now) {
-      this.skyClock = calendar(this.config.anchor, now, this.control.offset)
+      this.skyClock = calendar(this.config.anchor, now, this.control.offset, this.config.seasonShift)
       this.conditions = this.region
         ? sample(this.config, p.x, p.z, now, this.region)
         : report(this.config, p.x, p.z, this.control, now)

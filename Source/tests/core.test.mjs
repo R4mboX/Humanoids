@@ -3,7 +3,7 @@ import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { calendar, DAY, H, decode, encode, generate, spawn } from '../dist/shared/world.js'
+import { calendar, H, decode, encode, generate, spawn } from '../dist/shared/world.js'
 import { B, items } from '../dist/shared/items.js'
 import { body, buildError, placement, ray, still } from '../dist/shared/move.js'
 import { Atlas } from '../dist/server/atlas.js'
@@ -112,13 +112,17 @@ test('legacy terrain, packed edits and chest contents migrate once', () => {
     }
   }
 })
-test('24 hour seasons when Europe/Berlin changes to summer time', () => {
-  const t = Date.parse('2026-03-28T11:00:00Z')
-  for (let i = 1; i <= 4; i++) {
-    assert.equal(calendar(t, t + i * DAY - 1).season, i - 1)
-    assert.equal(calendar(t, t + i * DAY).season, i % 4)
+test('seasons change at Berlin midnight across both DST transitions', () => {
+  for (const [iso, hours] of [['2026-03-28T23:00Z', 23], ['2026-10-24T22:00Z', 25]]) {
+    const start = Date.parse(iso), end = start + hours * 3600000
+    const anchor = start - 12345678
+    assert.equal(calendar(anchor, start - 1).season, 0)
+    assert.equal(calendar(anchor, start).next, end - start)
+    assert.equal(calendar(anchor, end - 1, 180).season, 1)
+    assert.equal(calendar(anchor, end).time, '00:00:00')
+    assert.equal(calendar(anchor, end).season, 2)
+    assert.equal(calendar(anchor, end, 0, 3).season, 1)
   }
-  assert.equal(calendar(t, t + DAY).time, '13:00:00')
 })
 test('terrain can be mined and placed without tools, water does not block aiming', () => {
   const p = body({ x: 0.5, y: 1, z: 3.5 })
