@@ -10,9 +10,9 @@ export type Recipe = {
   cost: [number, number][]
   hand: number
   level: number
-  bench: number | null
+  bench: number
 }
-const recipe = (out: number, wood: number, hand = 10, bench: number | null = 5, level = 0): Recipe => ({
+const recipe = (out: number, wood: number, hand = 10, bench = 5, level = 0): Recipe => ({
   level,
   code: out,
   out,
@@ -28,8 +28,7 @@ export const recipes: Recipe[] = [
   recipe(shovel, 2),
   recipe(pick, 3),
   recipe(sword, 2),
-  // Only the station is defined for armor. Duration follows when level 10 is playable.
-  ...[2, 4, 3, 2].map((cost, i) => recipe(88 + i, cost, 0, null, 10)),
+  ...[2, 4, 3, 2].map((cost, i) => recipe(88 + i, cost, 0, 5, 1)),
 ]
 export const research: { id: number; name: string }[] = []
 export type Job = {
@@ -58,7 +57,7 @@ export function enqueue(
 ) {
   const r = recipes.find((r) => r.code === code)
   if (!r || level < r.level || q.jobs.length >= 5 || !enough(inv, r)) return false
-  const ms = (q.output.length ? (r.bench ?? 0) : r.hand) * 1000
+  const ms = (q.output.length ? r.bench : r.hand) * 1000
   if (!ms) return false
   for (const [id, cost] of r.cost) {
     let left = cost

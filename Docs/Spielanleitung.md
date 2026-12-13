@@ -99,7 +99,7 @@ Dein persönliches Passwort änderst du am Titelbildschirm. Falls du es vergesse
 
 ## Fertigkeiten
 
-**K** öffnet die Fertigkeiten. Für jeden erfolgreich zerlegten Stammabschnitt erhältst du 1 EP in Holzfällen. Fällen, Stumpf, Totholz und Aufheben zählen nicht. Bei 20 EP erreichst du Level 1 und damit vorerst das Maximum. Die Werkbankrezepte für Holzrüstung erfordern Level 10 und sind noch gesperrt.
+**K** öffnet die Fertigkeiten. Für jeden erfolgreich zerlegten Stammabschnitt erhältst du 1 EP in Holzfällen. Fällen, Stumpf, Totholz und Aufheben zählen nicht. Bei 20 EP erreichst du Level 1 und damit vorerst das Maximum. Ab Level 1 kannst du an der **Werkbank** die komplette Holzrüstung herstellen. Der Helm kostet 2 Holz, das Brustteil 4 Holz, die Beinschienen 3 Holz und die Stiefel 2 Holz. Jedes Teil braucht 5 Sekunden.
 
 ## Ausrüstung
 
