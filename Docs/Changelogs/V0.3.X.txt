@@ -1,0 +1,745 @@
+# 0.3.X Neu
+
+**Status:** Abgeschlossen
+
+## Leitbild
+—
+
+## Notizen
+—
+
+## 0.3.1 Soundeffekte und Umgebungsgeräusche getrennt regeln
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Spieler können zum Beispiel den Regen leiser stellen, ohne dass Schritte oder das Aufheben von Gegenständen leiser werden.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Hauptmenü unter Einstellungen neben Gesamtlautstärke und Musik die Regler „Soundeffekte“ und „Umgebungsgeräusche“ ergänzen. Beide von 0 bis 100 % unabhängig und sofort einstellbar machen. Bei 0 % verstummt nur die jeweilige Gruppe.
+- [Erledigt] #2 Schritte, Abbau, Aufheben und Warnlaute über Soundeffekte regeln. Wind, Regen und atmosphärische Hintergrundklänge über Umgebungsgeräusche regeln. Änderungen auch auf laufende Klänge anwenden. Musik bleibt separat regelbar. Gesamtlautstärke und globale Stummschaltung gelten für alle Gruppen.
+- [Erledigt] #3 Beide Werte im serverseitigen Kontoprofil speichern und bei einem Browserwechsel wiederherstellen. Fehlende Werte mit 100 % vorbelegen, damit der bisherige Klangmix und vorhandene Lautstärkeeinstellungen erhalten bleiben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+—
+
+## 0.3.2 Offene Felder vor tiefen Löchern schützen und Höhlen an Berghängen öffnen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Felder, Wiesen und flache Hochflächen sollen ohne überraschende Stürze in natürliche Schächte begehbar sein. Natürliche Höhleneingänge auf Berghänge und Felswände im Gebirge begrenzen. Unterirdische Höhlen bleiben auch im Flachland erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/shared/world.ts die oberflächennahe Höhlenbildung von zufälligen Felsstellen im Gras entkoppeln. Außerhalb geeigneter Berghänge eine durchgehende Bodenschicht über den Höhlen erhalten, auch an Ufern und Chunkgrenzen. Tiefer liegende Tunnel und Kammern bewahren.
+- [Erledigt] #2 Berggelände und tatsächliche Hangneigung gemeinsam berücksichtigen. Seitlich erkennbare, begehbare Zugänge mit sicherem Tritt und Anschluss ans Höhlennetz erhalten. Senkrechte Einsturzlöcher auch auf Gipfeln und Plateaus vermeiden.
+- [Erledigt] #3 Für neue Welten und Lichttal die gemeinsame Geländeberechnung konsistent anwenden. Bestehende natürliche Löcher nur dort schließen, wo Spielerbauten, selbst gegrabene Zugänge und gespeicherte Spielerpositionen geschützt bleiben. Keine Welt zurücksetzen.
+- [Erledigt] #4 An mehreren Welten und bekannten Problemstellen im Flachland sowie an Berghängen prüfen, dass Felder geschlossen bleiben und erreichbare Höhleneingänge im Gebirge erhalten sind. Übergänge zwischen Chunks und Aufwand der Geländeerzeugung mitprüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+—
+
+## 0.3.3 Jahreszeiten täglich um 00:00 Uhr Serverzeit wechseln
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Jahreszeit wechselt bei jedem Datumswechsel in Europe/Berlin. Die Erstellungszeit der Welt und der einstellbare Zeitversatz der Spieluhr haben darauf keinen Einfluss.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die gemeinsame Kalenderberechnung auf lokale Kalendertage umstellen. Frühling, Sommer, Herbst und Winter wechseln jeweils um 00:00 Uhr, auch bei Sommer- und Winterzeit mit 23 oder 25 Stunden pro Tag. Den nächsten Wechsel und die Restzeit anhand der nächsten Mitternacht bestimmen.
+- [Erledigt] #2 In bestehenden Welten die laufende Jahreszeit bei der Umstellung bis zur nächsten Mitternacht beibehalten. Danach auch bei Serverneustart, längerer Auszeit und erneutem Beitritt die korrekte Jahreszeit aus dem Datum ableiten. Neue Welten starten wie bisher im Frühling.
+- [Erledigt] #3 Anzeige, Wetter, Vegetation und Musik auf denselben Wechsel abstimmen. Weiche Übergänge ab Mitternacht erhalten. Die Zeitregel in der Betriebsdokumentation aktualisieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+—
+
+## 0.3.4 Vollständige Schlaganimation bei kurzem Linksklick, auch in die Luft
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ein einzelner Linksklick im Spiel löst sofort genau einen vollständigen Schlag aus. Die Hand holt aus, schlägt zu und kehrt in die Ruheposition zurück, auch wenn die Maustaste sofort losgelassen wird oder kein Ziel in Reichweite ist.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/client/play.ts die Dauer der sichtbaren Schlagbewegung vom Gedrückthalten und vom anvisierten Ziel entkoppeln. Die vorhandene Animation für die leere Hand und gehaltene Gegenstände nutzen und reduzierte Bewegung berücksichtigen.
+- [Erledigt] #2 Beim Gedrückthalten nahtlos in den bisherigen Abbau übergehen. Beim Loslassen den laufenden Schwung beenden, ohne den Abbau zu verlängern. Bei bestätigten Baumtreffern keinen zweiten Schlag abspielen. Luftschläge verursachen weder Blockschaden noch Risse, Trefferpartikel oder Aufprallgeräusche.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+—
+
+## 0.3.5 Ruhigere Handbewegungen beim Gehen und Rennen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Beide Hände sollen beim Laufen dezent und gleichmäßig im Schrittrhythmus mitschwingen. Die kurzen, hektischen Ausschläge bei jedem Schritt entfallen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/client/play.ts und Source/client/hands.ts den abrupten Höhenversatz pro Schritt durch eine fließende, leicht gegenläufige Bewegung beider Hände ersetzen. Den Rhythmus an die tatsächliche Bewegung am Boden anpassen. Auch beim Rennen den Ausschlag klein halten.
+- [Erledigt] #2 Beim Anlaufen, Tempowechsel und Anhalten weich ein- und ausblenden. Im Stand ruhen die Hände. Die Einstellung für reduzierte Bewegung respektieren und die vollständige Schlaganimation aus 0.3.4 sowie den Blockabbau unbeeinträchtigt lassen.
+- [Erledigt] #3 Die linke Hand einschließlich Ärmel in der Ego-Perspektive vollständig ausblenden. Die Laufbewegung aus den vorigen Aufgaben gilt dort nur noch für die rechte Hand. Charakteransicht im E-Menü und Darstellung von Mitspielern behalten beide Hände.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+—
+
+## 0.3.6 Handsperre bei Stamm und Stein am roten Handsymbol anzeigen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Nach einem Schlag mit bloßer Hand gegen einen Stamm oder Stein wird das Handsymbol auf Platz 0 der Schnellleiste vollständig rot. Während der fünfsekündigen Sperre kehrt die normale Darstellung von oben nach unten zurück.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die bestehende fünfsekündige Handsperre bei Stamm und Stein (Fels, Block 1) auch bei kurzem Linksklick zuverlässig auslösen. Den auslösenden Schlag aus 0.3.4 genau einmal vollständig zeigen und den Schmerzlaut einmal abspielen. Gedrückthalten oder weitere Klicks während der Sperre lösen keinen weiteren Schlag aus und verlängern die Sperre nicht.
+- [Erledigt] #2 Nur das Handsymbol auf Platz 0 rot einfärben. Die Oberkante der roten Fläche gleichmäßig nach unten bewegen. Nach halber Sperrzeit ist die obere Hälfte wieder normal und nur die untere Hälfte rot. Bei Freigabe ist das ganze Symbol wieder normal. Ziffer und Auswahlrahmen unverändert lassen.
+- [Erledigt] #3 Den Fortschritt aus dem vom Server gemeldeten Sperrende (hurtHand.until) ableiten. Die Anzeige auch beim Wechsel des ausgewählten Platzes und nach Rückkehr aus dem Menü mit der tatsächlichen Restzeit synchron halten.
+- [Erledigt] #4 Wenn ein Schlag mit der bloßen Hand gegen einen Baumstumpf oder Stein (Fels, Block 1) eine neue, vom Server bestätigte Handverletzung auslöst, beim Aufprall in der Ego-Perspektive einmalig kleine rote Pixelblutspritzer direkt an den Knöcheln der schlagenden Hand zeigen. Die Partikel kurz auseinanderfliegen und verschwinden lassen. Aufprall, Schmerzlaut und Spritzer synchronisieren. Keine Spritzer bei Luftschlägen, Werkzeuggebrauch oder weiteren Klicks während der Sperre. Der Effekt ändert weder Lebenspunkte noch Sperrdauer.
+  - Notizen: Den Baumstumpf (h.part === -3) berücksichtigen. Das bisherige Feld hurtHand.trunk kennzeichnet nur den stehenden Stamm. Den Partikeleffekt an die Kontaktphase der Schlaganimation in Source/client/play.ts koppeln.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+—
+
+## 0.3.7 Crafting im Rucksack und an der Werkbank
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Aus Holz lassen sich eine Werkbank und vier Holzwerkzeuge herstellen. Die Werkbank fertigt Werkzeuge in der halben Zeit. Rucksack und jede Werkbank haben getrennte Warteschlangen mit je fünf Plätzen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/shared/crafting.ts für jedes Rezept Ergebnis, Zutaten und Herstellungszeit je erlaubter Station hinterlegen. Die Rezeptliste und die Prüfung auf dem Server nutzen dieselben Daten. Als Zutat gilt Holz aus Totholz, kein Baumstamm. Jeder Auftrag stellt ein Exemplar her.
+- [Erledigt] #2 Werkbank aus 4 Holz in 20 Sekunden herstellen. Dieses Rezept ausschließlich im Rucksack anbieten und zulassen.
+- [Erledigt] #3 Vier Werkzeuge im Rucksack und an der Werkbank anbieten. Axt (Holz) kostet 2 Holz, Schaufel (Holz) 2 Holz, Spitzhacke (Holz) 3 Holz und Schwert (Holz) 2 Holz. Jedes Werkzeug braucht im Rucksack 10 Sekunden und an der Werkbank 5 Sekunden.
+- [Erledigt] #4 Werkbank und vier Holzwerkzeuge als Gegenstände mit eigenen Symbolen für Inventar und Schnellleiste ergänzen. Für Axt und Spitzhacke die bereits vorgesehenen Gegenstandsnummern und Werkzeugprüfungen für Stamm und Fels verwenden. Die Werkbank in der Welt platzierbar und per Rechtsklick bedienbar machen.
+- [Erledigt] #5 Im Rucksack (E, Reiter „Crafting“, weiterhin direkt über C) und beim Aktivieren einer Werkbank die jeweils verfügbaren Rezepte als Liste anzeigen. Pro Eintrag links oben den Namen und links darunter die Kosten mit Mengen anzeigen. Rechts die Herstellungszeit der jeweiligen Station rechtsbündig und über beide Zeilen vertikal zentriert darstellen.
+- [Erledigt] #6 Über die Rezeptliste einen Auftrag einreihen. Fehlende Zutaten und eine volle Warteschlange erkennbar machen. In der jeweiligen Ansicht fünf Auftragsplätze, die Reihenfolge, den Fortschritt des laufenden Auftrags und die Möglichkeit zum Abbrechen anzeigen.
+- [Erledigt] #7 Pro Rucksack und pro platzierter Werkbank eine eigene Warteschlange mit jeweils maximal fünf Aufträgen führen, einschließlich des laufenden Auftrags. Je Warteschlange einen Auftrag nach dem anderen in Eingangsreihenfolge ausführen. Rucksack und Werkbänke arbeiten parallel und auch bei geschlossenem Menü weiter.
+- [Erledigt] #8 Beim Einreihen auf dem Server Station, Rezept, freien Platz und Zutaten prüfen. Die Materialkosten sofort genau einmal aus dem Inventar des Auftraggebers entnehmen und dem Auftrag zuordnen. Bei Werkbankaufträgen verwahrt die Werkbank die Rohstoffe. Abgelehnte Aufträge verbrauchen nichts.
+- [Erledigt] #9 Fertige Handarbeiten ins Spielerinventar legen. Jede Werkbank erhält ein eigenes Ausgabeinventar, aus dem fertige Gegenstände entnommen werden können. Fehlt im Zielinventar Platz, das fertige Ergebnis bis zur Übergabe sicher aufbewahren. Beim Abbau einer Werkbank mit Aufträgen oder Inhalt Verluste und Verdopplungen verhindern.
+- [Erledigt] #10 Laufende und wartende eigene Aufträge einzeln abbrechen können. Alle eingesetzten Rohstoffe sofort ins Inventar des Auftraggebers zurückgeben. Nur die Restmenge, die nicht hineinpasst, beim Spieler auf den Boden fallen lassen. Nach Abbruch des laufenden Auftrags sofort den nächsten starten. Für fertige Ergebnisse keine Zutaten zurückerstatten.
+- [Erledigt] #11 Aufträge, Fortschritt, zugeordnete Rohstoffe und Werkbankausgaben serverseitig speichern. Beim Wiederbeitritt, nach Neustart und bei gleichzeitiger Bedienung derselben Werkbank durch mehrere Spieler die Reihenfolge und eindeutige Ausgabe oder Rückgabe erhalten.
+- [Erledigt] #12 Die vorhandene Rezeptübersicht der Verwaltung aus den gemeinsamen Rezeptdaten befüllen. Die Spielanleitung für Crafting, Werkbank, Holzwerkzeuge und Rückerstattungen aktualisieren.
+- [Erledigt] #13 Die freigegebenen 3D-Modelle für Werkbank, Axt (Holz), Schaufel (Holz), Spitzhacke (Holz) und Schwert (Holz) aus Temp/Werkbank/ übernehmen. Formen, Proportionen, Holzfarben, petrolfarbene Wicklungen und Rautenmotiv beibehalten. Die Werkbank mit schrägen Astbeinen, Seilbindungen, Bohlenplatte, Holzvorrat, Holzhammer und Schraubstock als zusammenhängendes Modell darstellen. Die Werkzeuge in der Hand zeigen und die Inventar- und Leistensymbole wie in der Vorschau aus den Modellen ableiten.
+- [Erledigt] #14 Bei ausgewählter Werkbank in der Schnellleiste das vollständige 3D-Modell bläulich transparent am anvisierten Boden einblenden. Die Grundfläche von 2 × 1 Blöcken hervorheben und beim Bewegen des Fadenkreuzes am Blockraster einrasten lassen. Mit R in 90°-Schritten um den anvisierten Block drehen. Beim Wechsel des Gegenstands oder nach erfolgreichem Platzieren die Vorschau ausblenden.
+- [Erledigt] #15 Zum Platzieren müssen zwei direkt benachbarte, gleich hohe, tragfähige Blockoberseiten mit ausreichend freiem Raum für das ganze Modell in Reichweite liegen. Bei fehlender Auflage, Kollision oder zu großer Entfernung die Vorschau rot anzeigen und das Platzieren ohne Verbrauch ablehnen. Wie beim Bauen im Spiel mit Rechtsklick platzieren. Der Server prüft beide Felder und die Ausrichtung vor dem Verbrauch genau einer Werkbank.
+- [Erledigt] #16 Die Werkbank in der angezeigten Position und Drehung als eine Station über beide Felder speichern, auch über Chunkgrenzen hinweg. Beide Hälften öffnen per Rechtsklick dieselbe Warteschlange und dasselbe Ausgabeinventar. Kollision und Abbau für die gesamte Werkbank berücksichtigen, sodass kein Teil zurückbleibt und keine doppelte Beute entsteht.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Freigegebene 3D-Modelle zu Aufgabe 4 vom 13.12.2026 unverändert als Gestaltungsvorlage übernehmen. Das Paket Temp/Werkbank/R4Craft-Modelle.zip enthält den Modellcode models.js, fünf GLB-Dateien unter Modelle/, Vorschau.png und die interaktive Werkbank.html. Die Platzierungsansicht zeigt zusätzlich Temp/Werkbank/Platzierung.png. Bei der Umsetzung die benötigten Ressourcen unter Source/ übernehmen, damit das Spiel unabhängig von Temp/ läuft.
+
+## 0.3.8 Fertigkeiten, Holzfällen und Rezeptfreischaltungen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im E-Menü zeigt der neue Reiter „Fertigkeiten“ den persönlichen Fortschritt. Holzfällen steigt vorerst nur bis Level 1. Die vier Werkbankrezepte für Holzrüstung sind für Level 10 vorgesehen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Rucksack (E) neben Inventar und Crafting den Reiter „Fertigkeiten“ ergänzen. K öffnet ihn direkt und wechselt auch im offenen Rucksack dorthin. Die Taste in die vorhandene Tastenbelegung integrieren und individuelle Belegungen erhalten.
+- [Erledigt] #2 Für jede Fertigkeit Name, Level, Fortschrittsbalken und EP als Zahlen anzeigen. Mit „Holzfällen“ auf Level 0 bei 0/20 EP beginnen. Den Balken nach jedem erfolgreichen Abbau aktualisieren. Bei 20/20 EP einmalig Level 1 erreichen und den vollen Balken als vorläufiges Maximum kennzeichnen. Vorerst keine weiteren EP oder Level vergeben.
+- [Erledigt] #3 Der Server vergibt genau 1 EP in Holzfällen an den Spieler, der einen Stammabschnitt erfolgreich abbaut und damit einen Gegenstand „Baumstamm“ erzeugt. Die Vergabe an den erfolgreichen Abbau in Source/server/forest.ts koppeln. Einzelne Schläge, das Umfallen des Baums, Stumpf, Totholz und späteres Aufheben geben keine zusätzlichen EP.
+- [Erledigt] #4 Fertigkeitsfortschritt pro Charakter und Welt auf dem Server speichern. Bestehende Charaktere ohne Fertigkeitsdaten bei Level 0 starten lassen. Beim Wiederbeitritt den gespeicherten Stand laden und beim Charakterreset zurücksetzen.
+- [Erledigt] #5 Bei einem Levelaufstieg die Fertigkeit und das erreichte Level kurz im Spiel einblenden, etwa „Holzfällen – Level 1 erreicht“. Bei Rezeptfreischaltungen alle neu verfügbaren Rezepte namentlich anzeigen. Gleichzeitige Meldungen bündeln oder nacheinander anzeigen und automatisch ausblenden. Bei erneutem Öffnen des Menüs oder Wiederbeitritt keine alten Meldungen wiederholen.
+- [Erledigt] #6 Die Rezepte aus 0.3.7 um Fertigkeitsvoraussetzungen erweitern. Die Freischaltung pro Charakter aus dem erreichten Level ableiten. Die Rezeptliste beim Freischalten aktualisieren und beim Einreihen an einer Werkbank die Berechtigung des Auftraggebers serverseitig vor Materialentnahme prüfen.
+- [Erledigt] #7 Vier Rezepte mit der Voraussetzung „Holzfällen ab Level 10“ hinterlegen. Helm (Holz) kostet 2 Holz, Rüstung (Holz) 4 Holz, Beinschienen (Holz) 3 Holz und Stiefel (Holz) 2 Holz. Alle vier ausschließlich an der Werkbank herstellen. Solange Level 1 das Maximum ist, bleiben diese Rezepte gesperrt. Beim Erreichen von Level 1 nur den Fertigkeitsaufstieg melden.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die EP-Schwellen für Level 2 bis 10 bleiben offen. Die Herstellungszeiten der vier Rüstungsteile sowie das Anlegen und die Wirkung der Rüstung werden separat geplant.
+
+## 0.3.9 Ausrüstung im E-Menü, Holzrüstung und Rüstungswert
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Links im Rucksack zeigt das eigene 3D-Charaktermodell die angelegte Ausrüstung. Vier Plätze und der aktuelle Rüstungswert machen die Wirkung des An- und Ablegens sichtbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im E-Menü links den Ausrüstungsbereich mit einer drehbaren 3D-Ansicht des eigenen Charakters und vier eindeutig gekennzeichneten Plätzen für Helm, Brust, Beine und Füße ergänzen. Die 45 Inventarplätze einschließlich Schnellleiste bleiben erhalten. Die Reiter Inventar, Crafting und Fertigkeiten bleiben per E, C und K erreichbar.
+  - Notizen: Das freigegebene E-Menü gemäß Inventar.png und Ohne.png umsetzen. Dunkles, abgerundetes Rucksackfenster mit Reitern und Tastenkürzeln oben, aktiven Reiter goldfarben hervorheben. Links die vier Plätze senkrecht neben der 3D-Figur mit leuchtendem Hintergrund, Einzelwerten und türkisfarbenem Schild mit Gesamtwert. Rechts das 9 × 5-Inventar mit hervorgehobener Schnellleiste und freier Platzanzahl. Unten kontextabhängige Bedienhinweise und Sammelaktion. Auf schmalen Bildschirmen die Ausrüstung wie in Klein.png über dem Inventar anordnen. Charakter per Ziehen oder Drehknopf drehen und die Ansicht über die Schaltfläche oben rechts vergrößern und wieder verkleinern.
+- [Erledigt] #2 Das vorhandene Spielermodell aus Source/client/figures.ts für die Charakteransicht und die Darstellung der Mitspieler gemeinsam nutzen und erweitern. Eigene 3D-Modelle und passende Inventarsymbole für Helm (Holz), Rüstung (Holz), Beinschienen (Holz) und Stiefel (Holz) im Stil der Holzwerkzeuge aus 0.3.7 erstellen. Jede Kombination einzeln darstellen und die Teile beim Gehen an den passenden Körperteilen mitbewegen.
+  - Notizen: Die freigegebenen Modelle aus Temp/Ausruestung/Modelle/ übernehmen. Charakter.glb als Basis, Helm.glb, Ruestung.glb, Beinschienen.glb und Stiefel.glb als separat tragbare Teile. Komplett.glb, Charakter.png und Ruecken.png zeigen den vollständigen Satz. Proportionen, Gesicht, Kleidung, Holzplatten, Blattverzierung, Petrol- und Goldakzente sowie Rautenmotive erhalten. Die Inventarsymbole wie in der Vorschau aus den Modellen ableiten.
+- [Erledigt] #3 Die vier Rüstungsteile aus 0.3.8 aus dem Inventar auf den passenden Ausrüstungsplatz ziehen und von dort ins Inventar zurücklegen können. Beim Ziehen das gültige Ziel hervorheben. Unpassende Gegenstände und ungültige Wechsel ablehnen. Bei vollem Inventar und fehlendem Zielplatz bleibt das Teil angelegt. Beim An- und Ablegen Modell und Anzeige sofort aktualisieren.
+  - Notizen: Wie in der freigegebenen Vorschau zusätzlich zum Ziehen einzelne Rüstungsteile per Klick an- und ablegen. Die Schaltfläche „Alles anlegen“ bzw. „Alles ablegen“ wechselt je nach Ausrüstungszustand. Beim gemeinsamen Ablegen bleiben Teile ohne freien Inventarplatz angelegt. Plätze, Symbole, 3D-Ansicht und Rüstungswert gemeinsam aktualisieren.
+- [Erledigt] #4 Den Charakterwert „Rüstung“ serverseitig aus den tatsächlich angelegten Teilen berechnen und im Ausrüstungsbereich anzeigen. Ohne Ausrüstung 0 Punkte. Helm (Holz) +1, Rüstung (Holz) +2, Beinschienen (Holz) +2, Stiefel (Holz) +1. Der vollständige Holzsatz ergibt 6 Punkte. Die einzelnen Beiträge an den Teilen anzeigen. Im Inventar gelagerte Teile zählen nicht.
+- [Erledigt] #5 Inventar und Ausrüstung als zusammengehörigen Charakterzustand auf dem Server prüfen, verschieben und speichern. Keinen Gegenstand beim Wechsel verlieren oder verdoppeln. Für bestehende Charaktere mit leeren Ausrüstungsplätzen starten. Nach Wiederbeitritt den Zustand wiederherstellen und angelegte Teile für andere Spieler synchronisieren. Charakterreset und Wiedereinstieg nach Tod wie beim übrigen Inventar behandeln.
+- [Erledigt] #6 Spielanleitung um die vier Plätze, die Bedienung und die Rüstungswerte ergänzen. Die Herstellungsbedingungen von 0.3.8 beibehalten. Die Vorschau verwendet ein Beispielinventar, die Teile werden im Spiel nicht automatisch vergeben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Modell- und Bedienvorschau unter Temp/Ausruestung/Ausruestung.html. Temp/Ausruestung/R4Craft-Ausruestung.zip enthält die Vorschau, Bilder, Modellcode und sechs GLB-Dateien. Die Bezeichnung „Hosen“ entspricht den Beinschienen aus 0.3.8. Die Berechnung der Schadensminderung ist noch offen. Die Rezeptfreischaltung ab Holzfällen Level 10 bleibt unverändert.
+Freigabe vom 13.12.2026 für das E-Menü, das erweiterte Charaktermodell und alle vier Holzrüstungsteile. Gestaltung und Bedienung aus Temp/Ausruestung/Ausruestung.html verbindlich übernehmen. Für die Umsetzung benötigte Ressourcen aus Temp/Ausruestung/ nach Source/ übernehmen, damit das Spiel ohne lokale Vorschau-Dateien läuft. Die Beispieldaten der Vorschau durch echte Charakterdaten ersetzen. Die Funktionen von Crafting und Fertigkeiten aus 0.3.7 und 0.3.8 bleiben erhalten.
+
+## 0.3.10 Nahrungsbalken und Auswirkungen von Hunger
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Unter den Lebenspunkten erscheint wieder der Nahrungsbalken. Ein voller Balken enthält 100 Punkte und leert sich in 25 Minuten aktiver Spielzeit. Bei 0 Punkten halbiert sich das Bewegungstempo und die HP-Regeneration pausiert.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den Nahrungswert pro Charakter und Welt auf dem Server zwischen 0 und 100 führen. Neue Charaktere und bestehende Spielstände ohne Nahrungswert starten mit 100 Punkten. Beim Charakterreset und beim Wiedereinstieg nach dem Tod den Balken wie die HP vollständig auffüllen.
+- [Erledigt] #2 Pro vollen 15 Sekunden aktiver Spielzeit eines lebenden Charakters genau 1 Nahrungspunkt abziehen, bis 0 erreicht ist. Nahrungswert und angebrochenes Intervall über Abmeldung und Serverneustart erhalten. Offline und während des Todesbildschirms keine Nahrung verbrauchen.
+- [Erledigt] #3 Im HUD den Nahrungsbalken dauerhaft unmittelbar unter dem HP-Balken anzeigen und mit dem Serverwert aktualisieren. Die Atemanzeige bei Bedarf darunter einblenden. Bei 0 Nahrung den bisherigen Hinweis zum Ausruhen an die ausbleibende Heilung anpassen. Atemwarnungen behalten Vorrang.
+- [Erledigt] #4 Bei 0 Nahrung die horizontale Bewegungsgeschwindigkeit beim Gehen, Sprinten, Schleichen und Schwimmen auf jeweils 50 % des normalen Werts senken. Dieselbe Regel auf dem Server und bei der Bewegungsvorhersage im Browser anwenden. Sprunghöhe und Fallphysik bleiben unverändert. Ab 1 Nahrungspunkt wieder das normale Tempo verwenden.
+- [Erledigt] #5 Bei 0 Nahrung die passive HP-Regeneration aus 0.2.49 stoppen. Keine Heilung ansparen und keinen direkten Hungerschaden verursachen. Sobald wieder Nahrung vorhanden ist, unter den bisherigen Voraussetzungen mit dem regulären Heilungsintervall von 10 Sekunden je HP beginnen. Spielanleitung und HUD-Hinweise entsprechend aktualisieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Lebensmittel, Nährwerte und das Essen selbst sind noch offen.
+
+## 0.3.11 Brombeeren und Walderdbeeren ernten und essen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Brombeeren am Waldrand und Walderdbeeren im Wald sind die ersten Nahrungsmittel. Beide Pflanzen tragen eine Stunde nach der Ernte wieder Früchte. Die Ernte liefert insgesamt 10 beziehungsweise 8 Nahrungspunkte beim Verzehr.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Brombeersträucher an Waldrändern und niedrige Walderdbeerpflanzen im Wald erzeugen. Die Standorte aus Welt-Seed und Umgebung bestimmen. Vorhandene Bauten und gespeicherte Spieleränderungen schützen. Beide Pflanzen mit und ohne Früchte als 3D-Modelle darstellen. Früchte, Blätter und Zweige sollen auch beim erneuten Laden an derselben Stelle erscheinen.
+  - Notizen: Formen, Proportionen und Farben der freigegebenen Modelle beibehalten. Die Brombeere als verzweigten Strauch mit fünf dunkelvioletten Früchten darstellen, die Walderdbeere als niedrige Pflanze mit Ausläufern, weißen Blüten und zwei roten Früchten. Die getrennten Modellteile „Pflanze“ und „Früchte“ verwenden. Bei der Ernte nur die Früchte ausblenden und bei erneuter Reife an denselben Positionen wieder einblenden. Laub, Blüten, Ranken und Wuchsform bleiben erhalten.
+- [Erledigt] #2 Den Standard für alle essbaren Sträucher und nachwachsenden Beerenpflanzen zentral festlegen. Dazu gehören die Ernte mit F, der Erhalt der Pflanze und eine gemeinsame einstellbare Nachwachszeit von 60 Minuten. Brombeere und Walderdbeere verwenden dieselbe Zeitvariable. Erntemenge, Frucht, Samen und Nahrungswert pro Stück werden je Art hinterlegt.
+- [Erledigt] #3 Mit der Aktion „Benutzen“ (standardmäßig F) die anvisierte reife Pflanze in Reichweite einmal ernten. Eine Brombeerpflanze liefert 5 Brombeeren, eine Walderdbeerpflanze 2 Walderdbeeren. Nur die Früchte verschwinden. Ohne reifes Pflanzenziel bleibt das Aufheben mit F erhalten. Keine doppelte Aktion oder Ernte bei gleichzeitigem Zugriff.
+- [Erledigt] #4 Bei der Ernte serverseitig den nächsten Reifezeitpunkt bestimmen. Nach einer Stunde verstrichener Serverzeit trägt die Pflanze wieder den vollen Ertrag. Der Zeitpunkt bleibt auch beim Entladen des Gebiets, bei Abmeldung und Neustart erhalten. Alle Spieler sehen denselben Reifezustand. Beim Zerstören die Pflanze dauerhaft entfernen und das Nachwachsen beenden.
+- [Erledigt] #5 Zwei unabhängig einstellbare globale Samenchancen festlegen, jeweils zunächst 25 %. Die bisherige feste Chance für Bucheckern in Source/server/forest.ts durch den Wert für Bäume ersetzen. Den gemeinsamen Wert für Sträucher bei Brombeeren und Walderdbeeren verwenden. Pro mit dem Schwert zerstörter Pflanze genau einmal auf einen Samen der passenden Art würfeln, auch bei abgeernteten Pflanzen. Ernten mit F gibt keine Samen.
+- [Erledigt] #6 Brombeeren und Walderdbeeren als essbare Inventargegenstände mit eigenen Symbolen und Nahrungswerten einführen. Beim Essen pro verbrauchter Brombeere 2 Nahrungspunkte und pro Walderdbeere 4 Nahrungspunkte gutschreiben, höchstens bis 100. Bei vollem Balken keine Frucht verbrauchen. Sobald der Nahrungswert über 0 liegt, greifen wieder die normalen Bewegungs- und Heilungsregeln aus 0.3.10.
+- [Erledigt] #7 Die Samen beider Arten als unterscheidbare Gegenstände darstellen. Fundorte, Ernte, Nachwachsen, Samenchancen und Nahrungswerte in der Spielanleitung beschreiben. Die Regel aus 0.3.10 beibehalten, dass nicht eingeloggte Spieler keine Nahrung verlieren und beim Wiedereinstieg kein Verbrauch für die Offlinezeit nachgeholt wird.
+- [Erledigt] #8 Brombeer- und Walderdbeersamen in der Schnellleiste auswählen und per Rechtsklick auf die freie Oberseite eines Grasblocks einpflanzen können, unabhängig vom Biom. Der Server prüft den Pflanzplatz und verbraucht nur bei Erfolg genau einen Samen der gewählten Art. Das Einpflanzen und die Wartezeit bis zur ersten Ernte in der Spielanleitung ergänzen.
+- [Erledigt] #9 Ab dem Einpflanzen die Jungpflanze wachsen lassen. Nach 60 Minuten verstrichener Serverzeit ist sie ausgewachsen und trägt sofort die erste volle Ernte von 5 Brombeeren bzw. 2 Walderdbeeren. Vorher ist keine Ernte möglich. Den ersten Reifezeitpunkt auch bei Abmeldung, ungeladenem Gebiet und Neustart erhalten. Nach dem Ernten mit F gilt die gemeinsame Nachwachszeit aus Aufgabe 2.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Interaktive Modellvorschau unter Temp/Beeren/Beeren.html mit F-Ernte und simulierter Zeit. Temp/Beeren/R4Craft-Beeren.zip enthält die Vorschau, Bilder, Modellcode und beide GLB-Dateien mit getrennten Pflanzenteilen und Früchten. Die genaue Essenssteuerung ist noch offen.
+Modellfreigabe vom 13.12.2026 für Brombeere und Walderdbeere. Beide 3D-Modelle aus Temp/Beeren/Modelle/Brombeere.glb und Temp/Beeren/Modelle/Walderdbeere.glb in der gezeigten Gestaltung übernehmen. Verbindliche Referenzen für beide Zustände sind Temp/Beeren/Beeren.png (reif) und Temp/Beeren/Geerntet.png (abgeerntet). Die benötigten Ressourcen bei der Umsetzung unter Source/ ablegen, damit das Spiel unabhängig von Temp/ läuft.
+
+## 0.3.12 Sternenuhr mit wetterabhängigem Zifferblatt und Servertag
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Oben rechts zeigt die analoge Sternenuhr die Spielzeit. Ihr Hintergrund spiegelt das Wetter vor Ort wider. Als einziger Text bleibt der fortlaufende Servertag unter der Uhr.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die bisherige Anzeige oben rechts im HUD durch die freigegebene analoge Sternenuhr aus Variante 3 ersetzen. Goldenen Rahmen mit Sternen, Stundenmarken, zwei kontrastreiche Zeiger, gestaffelte Hügel und die abgerundete Plakette „Tag N“ darunter übernehmen. Die digitale Uhrzeit, die Jahreszeit, den Wettertext und den gesamten Hinweis „Wechsel in …“ einschließlich Trennzeichen entfernen. Außer dem Servertag keinen Text in diesem HUD-Bereich anzeigen.
+- [Erledigt] #2 Stunden- und Minutenzeiger der bisherigen Spieluhr einschließlich des eingestellten Weltzeitversatzes folgen lassen. Den Servertag für alle Spieler derselben Welt einheitlich zählen. Tag 1 ist der Kalendertag des ersten Serverstarts dieser Welt. Bei bestehenden Welten den ursprünglichen Startzeitpunkt beibehalten. Ab jeder Mitternacht nach Serverzeit (Europe/Berlin wie in 0.3.3) zählt ein neuer Tag. Neustarts, Sommerzeitwechsel, Spielerwechsel und Änderungen des Spielzeitversatzes dürfen die Zählung nicht verfälschen.
+- [Erledigt] #3 Den Hintergrund innerhalb des Zifferblatts an das lokale Wetter am Spielerstandort aus Source/shared/climate.ts koppeln. Bei klarem Himmel die freigegebene Sternenlandschaft zeigen. Bei leichter Bewölkung einzelne Wolken, bei bedecktem Himmel eine dichte Wolkendecke und bei Nebel helle Schleier über die Hügel legen. Nieselregen und Regen durch feinere bzw. dichtere Regenstriche unterscheiden. Gewitter mit dunkelvioletten Wolken, Sturm mit windgepeitschten Wolken, Schneefall mit weißen Flocken und Schneesturm mit dichtem, schrägem Schneetreiben darstellen.
+- [Erledigt] #4 Beim Orts- und Wetterwechsel die Hintergründe sanft überblenden. Die Effekte auf das Zifferblatt begrenzen und hinter Zeigern und Stundenmarken halten. Uhr und Tageszahl müssen bei jedem Wetter, bei Tag und Nacht sowie bei längeren Tageszahlen gut lesbar bleiben. Auf blinkende Effekte verzichten und die Einstellung für reduzierte Bewegung beachten.
+- [Erledigt] #5 Die Spielanleitung für die analoge Uhr, den fortlaufenden Servertag und die Wetterdarstellung im Zifferblatt aktualisieren. Die bisherige Wetter- und Jahreszeitensimulation bleibt erhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Freigegeben ist Variante 3 „Sternenuhr“ aus Temp/Uhren/Uhren.html. Referenz für Position, Größe und Gestaltung ist Temp/Uhren/Sternenuhr.png. Die SVG-Vorlage steht in Temp/Uhren/vorlage.html. Die benötigten Bestandteile bei Umsetzung nach Source/ übernehmen. „Tag 42“ ist ein Beispielwert.
+
+## 0.3.13 Sammelbare Bruchsteine in drei Formen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Auf dem Boden liegen vereinzelt kleine Bruchsteine. Sie unterscheiden sich in ihrer Form und lassen sich mit F einsammeln.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den ausgewählten Bruchstein in drei Formvarianten übernehmen. Die kompakte Originalform, eine flachere breite Form und eine asymmetrische Keilform verwenden. Die gleiche graue Gesteinsfarbe, kantige Flächen und feine Sprenkel beibehalten. Keine Moosauflage, Quarzader oder andere Zusätze. Die Breite beträgt je nach Form etwa 30 bis 34 Prozent eines Blocks.
+- [Erledigt] #2 Einzelne Bruchsteine gelegentlich auf freien, festen Bodenflächen verteilen. Modell und Drehung anhand von Welt-Seed und Fundort variieren. Die Steine direkt auf dem Untergrund aufliegen lassen und aus Spielerhöhe gut erkennbar halten. Gebäude, Pflanzen und Wege beim Platzieren berücksichtigen.
+- [Erledigt] #3 Beim Anvisieren eines erreichbaren Bruchsteins „F Einsammeln“ mit der aktuell belegten Taste anzeigen. Mit der Benutzen-Aktion genau einen Bruchstein aufnehmen. Alle Formen ergeben denselben stapelbaren Inventargegenstand „Bruchstein“ mit eigenem Symbol. Bei fehlendem Inventarplatz bleibt der Stein liegen. Mit der Beerenernte und dem Aufheben anderer Gegenstände abstimmen, sodass ein Tastendruck nur eine Aktion auslöst.
+- [Erledigt] #4 Die Aufnahme auf dem Server prüfen, den Fund für alle Spieler synchron entfernen und den Zustand beim Neuladen des Gebiets und nach Neustart erhalten. Gleichzeitiges oder wiederholtes Einsammeln darf den Stein nur einmal vergeben. In der Spielanleitung das Einsammeln mit F ergänzen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Vorlage ist Variante 2 der ersten Steinvorschau. Die drei Bruchsteinformen stehen in Temp/Bruchstein/Modelle/ als Bruchstein.glb, Bruchstein-Flach.glb und Bruchstein-Keil.glb bereit. Temp/Bruchstein/Bruchstein.html zeigt Nahansicht, Größenvergleich und Spielerhöhe. Das Paket Temp/Bruchstein/R4Craft-Bruchstein.zip enthält Modelle, Code und Referenzbilder. Benötigte Ressourcen bei Umsetzung nach Source/ übernehmen.
+
+## 0.3.14 Seitliches Weggleiten der Wolken beim Vorwärtslaufen beheben
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Beim Geradeauslaufen wirkt es, als würden die Wolken nach rechts geschoben. Die Bewegung am Himmel soll zur Perspektive und zur tatsächlichen Wetterbewegung passen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/client/scene.ts und Source/client/shaders.ts die Projektion der Wolken korrigieren. In cloudUV wird der Blickstrahl gedreht und unterschiedlich skaliert, der Positionsversatz aus drift dagegen erst danach addiert. Beide in ein gemeinsames Weltkoordinatensystem bringen und die sichtbare Kameraposition berücksichtigen. Bei geradem Vorwärts- oder Rückwärtslauf darf sich eine Wolke in Blickmitte ohne Wind nicht systematisch seitlich verschieben.
+- [Erledigt] #2 Die natürliche Perspektivänderung beim Gehen, die Bewegung der Wetterfronten und die zeitliche Verformung der Wolken getrennt berücksichtigen. Die Wolken sollen auch im Stand mit dem Wetter ziehen. Die Korrektur für Himmel und Wolkenspiegelungen im Wasser konsistent anwenden. Wolkenform, Beleuchtung und die Einstellung für reduzierte Bewegung erhalten.
+- [Erledigt] #3 Bei eingefrorener Wetterzeit und unveränderter Blickrichtung in vier Himmelsrichtungen Stand, Vorwärts- und Rückwärtslauf über je 16 Blöcke vergleichen. Anschließend bei laufendem Wetter Gehen, Sprinten, seitliche Bewegung und Kameradrehungen in beiden Grafikprofilen prüfen. Seitlicher Wind darf weiterhin sichtbar sein.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Im isolierten WebGL-Versuch mit dem aktuellen Himmelsshader bestätigt. 1280 × 720 Pixel, 73° Sichtfeld, Blick 30° nach oben, Zeit und Wolkenverformung eingefroren. Für jeden Blickwinkel wurde derselbe Wolkenausschnitt in der Bildmitte gewählt. Nach 16 Blöcken vorwärts ergab der Bildvergleich bei 0°, 90°, 180° und 270° jeweils 16, 23, 22 und 25 Pixel nach rechts. Rückwärts 13 bis 21 Pixel nach links, im Stand 0. Bei gemeinsamer Projektion des Kamerawegs und des Blickstrahls im Versuch höchstens 2 Pixel seitlicher Restversatz. Lokale Messung unter Temp/Wolkenbewegung/measure.mjs und messung.json. Die Variante im Versuch dient der Ursacheneingrenzung.
+
+## 0.3.15 „Luft“ bei leeren Schnellleistenplätzen ausblenden
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ist der ausgewählte Platz leer, soll über der Schnellleiste kein Gegenstandsname erscheinen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/client/play.ts beim Auswählen eines leeren Schnellleistenplatzes 1–9 den Text von #held leeren. Das gilt auch, wenn der ausgewählte Stapel aufgebraucht, abgelegt oder verschoben wird. Die vorhandene CSS-Regel #held:empty blendet die Anzeige aus. Bei belegten Plätzen den Gegenstandsnamen und auf Platz 0 die separate Anzeige „Leere Hände“ beibehalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+item() liefert für einen leeren Platz die ID 0. Der Eintrag für Luft in Source/shared/items.ts bleibt für die Spielwelt erhalten.
+
+## 0.3.16 Mitspieler mit animierten 3D-Charakteren und sichtbarer Ausrüstung
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Andere Spieler sollen in der Welt als dieselben Charaktere erkennbar sein, die sie im E-Menü sehen. Ihre Bewegungen, gehaltenen Gegenstände und angelegten Rüstungsteile sind für Mitspieler sichtbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Andere Spieler in der Spielwelt mit dem vollständigen, in 0.3.9 freigegebenen 3D-Charaktermodell darstellen. Die Figur im E-Menü und die Außenansicht verwenden dasselbe Modell. Den eigenen Körper in der Ego-Perspektive wie bisher ausblenden. Die bestehende Namensanzeige über dem Kopf positionieren und bei Verdeckung durch Gelände oder Wände ausblenden.
+- [Erledigt] #2 Position, Körperdrehung und Blickrichtung zwischen den Servermeldungen flüssig darstellen. Den Kopf beim Hoch- und Herunterschauen mitbewegen. Bei Beitritt, Verlassen, Tod, Wiedereinstieg und Wechsel der Sichtweite die richtigen Figuren ein- und ausblenden. Nach Positionssprüngen keine Bewegung quer durch die Welt anzeigen.
+- [Erledigt] #3 Für jeden Spieler einen eigenen Bewegungsablauf aus tatsächlich zurückgelegter Strecke und Bewegungszustand ableiten. Im Stand ruhig bleiben. Beim Gehen, Sprinten und Schleichen Arme und Beine gegenläufig aus Schulter und Hüfte schwingen lassen. Hände und Füße folgen den Gliedmaßen. Schrittlänge und Tempo auch beim seitlichen und rückwärtigen Laufen anpassen. Sanfte Übergänge beim Loslaufen und Anhalten sowie eigene Bewegungen für Sprung, Fall, Landung und Schwimmen vorsehen.
+- [Erledigt] #4 Helm, Brustpanzer mit Schulterteilen, Beinschienen und Stiefel aus 0.3.9 in jeder Kombination am Charakter des Mitspielers zeigen. Die Teile folgen den jeweiligen Körperbewegungen. Beim An- oder Ablegen die Darstellung für alle Beobachter sofort aktualisieren. Später hinzukommende Spieler sehen die aktuell getragene Ausrüstung.
+- [Erledigt] #5 Den ausgewählten Gegenstand oder die leere Hand am Mitspieler zeigen. Einzelne Schläge, fortlaufenden Abbau und Werkzeugbewegungen passend zur tatsächlich ausgeführten Aktion animieren. Die Armbewegung mit dem Laufzyklus kombinieren und nach Aktionsende sauber in die normale Haltung zurückkehren.
+- [Erledigt] #6 Mit zwei gleichzeitig angemeldeten Spielern in derselben Welt die gegenseitige Sichtbarkeit, Bewegungen, Werkzeugwechsel und das An- und Ablegen einzelner Rüstungsteile prüfen. Auch nach einem Wiederbeitritt müssen Modell und Ausrüstung übereinstimmen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Auf 0.3.9 aufbauen. Source/server/game.ts liefert bereits Spieler in der Nähe mit Position, Blickrichtung und ausgewähltem Gegenstand. Source/client/figures.ts verwendet ein einfaches Modell mit gemeinsamem Schwingrhythmus. Die vorhandene Übertragung und Modellverwaltung erweitern. Die Animation lokal aus den Bewegungs- und Aktionsdaten berechnen.
+
+## 0.3.17 Zeiger der Sternenuhr immer im Vordergrund anzeigen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+—
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Stunden- und Minutenzeiger der Sternenuhr oben rechts immer im Vordergrund darstellen. Wolken, Nebel, Niederschlag und alle anderen Elemente des Zifferblatts müssen hinter den Zeigern bleiben, auch während der Wetterübergänge. Die Ablesbarkeit besonders vor hellen Wolken und bei Schneesturm im Spiel prüfen.
+  - Notizen: In Source/client/clock.ts stehen die Zeiger im SVG bereits nach den Wetterebenen. Die tatsächliche Darstellung im Browser einschließlich Überblendungen und Kontrast prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+—
+
+## 0.3.18 Weltkarte zuverlässig mit der Maus verschieben
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Gelegentlich reagiert die mit M geöffnete Weltkarte beim Ziehen nicht. Unterbrechungen und Sprünge beheben.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/client/map.ts und Source/client/cursor.ts das Verschieben der Weltkarte mit gedrückter linker Maustaste für freie und gebundene Maus vereinheitlichen. Nur ein Druck auf die Kartenfläche startet das Ziehen. Die Karte folgt der Bewegung auch über den Rand hinaus. Beim Hineinfahren mit bereits gedrückter Taste darf sie nicht springen.
+- [Erledigt] #2 Bei Wechsel der Mausbindung während des Ziehens die Bewegung ohne Sprung fortsetzen, solange die linke Taste nachweislich gehalten wird. Bei Loslassen, Fokusverlust, Abbruch, Schließen oder Verlust der Zeigererfassung den Zustand zuverlässig zurücksetzen. Das nächste Ziehen muss sofort funktionieren. Auch die Übergänge beim Öffnen und erneuten Öffnen mit M in Source/client/play.ts prüfen.
+- [Erledigt] #3 Im Browser mit und ohne Mausbindung prüfen, auch bei schnellen Richtungswechseln, Randübertritten, wiederholtem Öffnen, nach dem Zoomen und beim Nachladen von Kartenbereichen. Mausrad, Zoomschaltflächen, Zentrieren und Spielermarkierungen müssen weiterhin funktionieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Isolierter Chromium-Versuch mit WorldMap und menuCursor aus 0.3.16. Normales Ziehen um 70 Pixel verschob die Karte bei Maßstab 7 in beiden Modi um 10 Blöcke. Nach Lösen der Mausbindung während des Ziehens blieben die folgenden 70 Pixel ohne Wirkung, erst der nächste Klick funktionierte wieder. Bei gebundener Maus sprang die Karte nach Drücken außerhalb und Hineinziehen um rund 106 × 57 Blöcke. Bei freier Maus bewegte auch die rechte Taste die Karte. Der genaue Auslöser des vom Spieler gemeldeten Aussetzers ist noch offen.
+
+## 0.3.19 Pixelblutspritzer bei Handverletzungen am Baumstamm anzeigen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+—
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/server/game.ts bei einer neuen Handverletzung durch einen Schlag mit bloßer Hand gegen den stehenden Baumstamm den vorhandenen Bluteffekt wie bei Fels und Baumstumpf auslösen. Auch liegende Stammabschnitte berücksichtigen, wenn sie dieselbe Verletzung auslösen. Die bestehende Handsperre von fünf Sekunden und die Lebenspunkte unverändert lassen.
+- [Erledigt] #2 Im Spiel am stehenden Baum, liegenden Stammabschnitt, Stumpf und Fels prüfen, dass beim Aufprall genau einmal rote Pixelspritzer an den Knöcheln der rechten Hand zusammen mit dem Schmerzlaut erscheinen. Kurzklick und Gedrückthalten prüfen. Keine weiteren Spritzer während der Sperre, bei Luftschlägen, Totholz oder Werkzeuggebrauch. Die Spielanleitung entsprechend aktualisieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Isolierte Prüfung der ausgelieferten 0.3.16 mit Game.allowed bestätigt die Ursache. Der Server sendet hurtHand mit blood=true nur für Fels (h.n === 1) und Stumpf (h.part === -3). Stehender Stamm (h.part === -1) und liegende Abschnitte (h.part >= 0) erhalten blood=false. In Source/shared/forest.ts tragen diese Stammteile die Kennung logId. Source/client/play.ts und hands.ts nutzen bereits das Signal für den Effekt.
+
+## 0.3.20 Essanimation und fortlaufendes Essen mit gedrückter linker Maustaste
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+—
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Eine gemeinsame Essaktion für alle Nahrungsmittel einführen. Essbarkeit und Nährwert zentral aus den Gegenstandsdaten ableiten. Brombeeren und Walderdbeeren sowie künftig ergänzte Lebensmittel verwenden dieselbe Steuerung und eine zentral einstellbare Essdauer pro Stück.
+- [Erledigt] #2 Ist in der Schnellleiste Nahrung ausgewählt, mit gedrückter linker Maustaste nacheinander je ein Stück essen, auch ohne anvisiertes Ziel. Dabei weder schlagen noch abbauen. Bei voller Nahrung oder leerem Stapel stoppen, ohne bei weiter gedrückter Taste zum Schlagen zu wechseln. Den bisherigen Rechtsklick für ein einzelnes Stück über dieselbe Essaktion führen. Rechtsklick auf eine Werkbank öffnet weiterhin die Werkbank.
+- [Erledigt] #3 In der Ego-Perspektive die rechte Hand mit dem erkennbaren Nahrungsmittel sichtbar zum Mund führen, eine kurze Essbewegung zeigen und die Hand wieder senken. Für jedes weitere Stück die Animation flüssig wiederholen. Die linke Hand bleibt ausgeblendet. Reduzierte Bewegung berücksichtigen. Mitspieler sehen die passende Armbewegung statt eines Schlags.
+- [Erledigt] #4 Essdauer, gewählten Stapel und Hunger serverseitig prüfen. Pro abgeschlossenem Essvorgang genau ein Stück abziehen und die Nahrung gleichzeitig erhöhen, höchstens auf 100. Brombeere +2, Walderdbeere +4. Bei vollem Balken nichts verbrauchen. Animation, Stapel und Nahrungsbalken synchron halten. Doppelklicks, beide Maustasten und verzögerte Bestätigungen dürfen keinen Doppelverbrauch auslösen.
+- [Erledigt] #5 Loslassen der linken Taste bricht den noch nicht abgeschlossenen Bissen ohne Verbrauch ab. Bei Platzwechsel, Menüöffnung, Fokusverlust, Tod oder Verbindungsabbruch die Essaktion ebenfalls sauber beenden. Im Browser beide Beeren einzeln und im Stapel prüfen, einschließlich Abbruch, letztem Stück und fast vollem Balken. Steuerungshilfe, Gegenstandshinweise und Spielanleitung aktualisieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Prüfung von 0.3.16 bestätigt die fehlende Essanimation. In Source/client/play.ts startet Linksklick immer startAction für Schlag oder Abbau. Rechtsklick sendet bei ausgewählten Beeren einmal eat. Source/server/game.ts verbucht die Frucht sofort. In Source/client/hands.ts und figures.ts fehlt eine Essbewegung. Die Nährwerte der beiden Beeren stehen in Source/shared/berries.ts. Die genaue Essdauer pro Stück ist noch offen.
+
+## 0.3.21 Holzaxt in der rechten Hand der Ego-Perspektive richtig ausrichten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+—
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Haltung der Axt (Holz, ID 83) in Source/client/hands.ts für die rechte Hand in der Ego-Perspektive korrigieren. Die Schneide soll nach vorn zum anvisierten Ziel zeigen. Den Stiel plausibel in der Hand positionieren und den Axtkopf in Ruhe gut sichtbar halten, ohne das Fadenkreuz zu verdecken. Modell, Inventarsymbol und Ausrichtung anderer Gegenstände beibehalten.
+- [Erledigt] #2 Die Ansicht im Spiel mit dem gemeldeten Screenshot vergleichen. Im Stand, beim Laufen, Ausholen, Kontakt und Zurückschwingen sowie bei fortlaufendem Abbau prüfen, dass die Orientierung stimmt und der Griff in der Hand bleibt. Auch reduzierte Bewegung und unterschiedliche Seitenverhältnisse berücksichtigen. Mit der Mitspieleransicht abgleichen.
+- [Erledigt] #3 Die Holzaxt in der rechten Hand der Ego-Perspektive gegenüber 0.3.16 gleichmäßig um 25 % vergrößern (Faktor 1,25). Den Griff in der Hand verankern. Im Stand, beim Laufen und während der Schlaganimation prüfen, dass der Axtkopf gut sichtbar bleibt und die vergrößerte Axt das Fadenkreuz nicht verdeckt. Inventarsymbol, Mitspieleransicht und andere Werkzeuge unverändert lassen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Screenshot und Prüfung der 3D-Transformationen in 0.3.16 bestätigen die Abweichung. Das Modell aus Source/client/workshop.js zeigt in der Ego-Perspektive nach rechts außen und leicht zur Kamera. In Source/client/hands.ts setzt equip() für alle Gegenstände dieselbe Drehung. Die separate Mitspieleransicht in Source/client/figures.ts zeigt die Axt in Ruhe nach vorn.
+
+## 0.3.22 Werkbankrezept ab Spielbeginn – 1 Baumstamm → 4 Holz
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+—
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Das Rezept „4 × Holz“ ausschließlich an der Werkbank ab Spielbeginn für alle Charaktere anbieten. Keine Fertigkeit oder Freischaltung voraussetzen. Pro Auftrag genau 1 Baumstamm (ID 81) einsetzen und 4 Holz (ID 80) herstellen. Das Holz ist für alle bestehenden Holzrezepte verwendbar.
+- [Erledigt] #2 In Source/shared/crafting.ts Zutaten und Ergebnismenge aus dem Rezept übernehmen. Die Stückzahl im Auftrag speichern und bei Abschluss genau einmal in die Werkbankausgabe legen. Bestehende Aufträge ohne Mengenangabe ergeben weiterhin ein Stück. Bei fehlendem Platz auf die vollständige Ausgabe warten. Bei Abbruch vor Fertigstellung den Baumstamm nach den bestehenden Rückgaberegeln erstatten.
+- [Erledigt] #3 In der Werkbank die Ausgabemenge von 4 Holz und die Kosten von 1 Baumstamm in der Rezeptliste eindeutig anzeigen. Mengen auch in Warteschlange, Ausgabeinventar und Verwaltung sichtbar machen. Spielanleitung aktualisieren und die Verarbeitung mit Holzfällen auf Level 0 prüfen, einschließlich mehrerer Aufträge, Abbruch, voller Ausgabe und Neustart.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In 0.3.16 fehlt dieses Rezept. Die Herstellungsdauer pro Auftrag ist noch offen. Die bisherige Holzgewinnung aus Totholz bleibt erhalten.
+
+## 0.3.23 Regen in der Sternenuhr steiler darstellen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+—
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Regenstriche bei Nieselregen, Regen, Gewitter und Sturm in der Sternenuhr näher zur Senkrechten ausrichten. Den seitlichen Versatz von rechts reduzieren. Unterschiede in der Dichte erhalten und die Darstellung mit den neuen Zeigern prüfen. Die Wetterdarstellung in der Spielwelt und den Schneesturm unverändert lassen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+—
+
+## 0.3.24 Vier Zeichen Mindestlänge für persönliche Passwörter
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Persönliche Kontopasswörter ab vier Zeichen erlauben. Die Anmeldung bestehender Konten und das gemeinsame Zugangspasswort bleiben unverändert.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Mindestlänge für Registrierung, Passwortänderung und Zurücksetzen zentral auf vier Zeichen setzen und Hinweise sowie Spielanleitung aktualisieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+—
+
+## 0.3.25 Im Browser dauerhaft angemeldet bleiben
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Keine automatische Abmeldung nach zwölf Stunden. Browser-Anmeldung bei jedem Besuch verlängern. Abmelden, Kontosperren, Passwortzurücksetzung und Wechsel des angemeldeten Geräts bleiben wirksam.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die feste Frist für das angemeldete Spielkonto entfernen, noch gültige ältere Anmeldungen beim nächsten Besuch übernehmen und die Spielanleitung aktualisieren. Kurzzeitige Zugangsfreigaben und Einmalcodes behalten ihre Fristen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+—
+
+## 0.3.26 Holzrüstung an der Werkbank ab Holzfällen Level 1
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Alle vier bestehenden Holzrüstungsrezepte auch für bereits erreichte Stufen freischalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Helm, Brustteil, Beinschienen und Stiefel ab Holzfällen Level 1 ausschließlich an der Werkbank herstellbar machen, die Spielanleitung aktualisieren und die rückwirkende Freischaltung prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+—
+
+## 0.3.27 Weltkarte nach dem Öffnen mit M zuverlässig ziehen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Erneute Meldung trotz 0.3.18. Die Weltkarte reagiert nach dem Öffnen manchmal nicht auf Ziehen mit gedrückter linker Maustaste. Die Karte soll ab dem ersten Zug reagieren, auch bei erneutem Öffnen und bei langen Bewegungen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den sporadischen Aussetzer direkt im Spiel weiter eingrenzen. In Source/client/play.ts, cursor.ts und map.ts den ersten Druck, die Weiterleitung der Bewegung und das Ende des Ziehens nach wiederholtem Öffnen mit M prüfen. Auch nach Inventar, Menü, Fokuswechsel und schnellem Schließen und Öffnen testen. Bei Bedarf die Ereignisfolge nur lokal protokollieren.
+- [Erledigt] #2 Bei gebundener Maus die relative Bewegung für einen auf der Kartenfläche begonnenen Zug auch am Fensterrand vollständig verarbeiten. Den sichtbaren Menüzeiger im Fenster halten und Bewegungen weder doppelt zählen noch beim Richtungswechsel springen lassen.
+- [Erledigt] #3 Beim Wechsel zwischen freier und gebundener Maus eine echte erste Bewegung mit gehaltener linker Taste übernehmen, ohne den Zeigerversatz als Bewegung zu werten. Auch bei einer bereits gehaltenen weiteren Maustaste den Linksdruck auf der Karte erkennen. Rechtsklick allein oder Hineinfahren mit schon gedrückter Taste startet keinen Zug. Nach Loslassen, Abbruch, Schließen und Fokusverlust muss der nächste Linksdruck sofort funktionieren.
+- [Erledigt] #4 Im Browser bei freier und gebundener Maus prüfen, dass 140 Pixel horizontal und vertikal bei Maßstab 7 jeweils 20 Blöcke verschieben, auch für einzelne schnelle Bewegungen, am Rand bei gebundener Maus und beim erneuten Öffnen. Zoom, Zentrieren und Spielermarkierungen erhalten. Prüfen, ob ein Aussetzer auch mitten auf der Karte ohne Wechsel der Mausbindung auftritt.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Prüfung von 0.3.26 in Chromium. Im lokalen Spiel verschob ein Zug um 140 Pixel die Kartenmitte bei Maßstab 7 um 20 Blöcke, auch nach erneutem Öffnen. Mit gebundener Maus blieb die Mitte am Fensterrand trotz weiterer 140 Pixel Bewegung unverändert. Source/client/cursor.ts begrenzt den Menüzeiger auf den Bildschirm, Source/client/map.ts berechnet die Verschiebung aus dessen begrenzten Koordinaten. Im separaten Versuch mit WorldMap und menuCursor nach Lösen der Mausbindung während des Ziehens blieb die erste einzelne Bewegung um 140 Pixel ohne Wirkung, die zweite verschob die Karte um 20 Blöcke. Beim Wechsel zur freien Maus setzt map.ts den Ausgangspunkt auf die aktuelle Position. Bei freier Maus startete im Spiel außerdem kein Zug, wenn die rechte Taste vor der linken gedrückt wurde. Ob diese Situationen den gemeldeten Aussetzer vollständig erklären, ist offen.
+Korrektur in 0.3.27. Bei gebundener Maus zählt die Karte die relative Bewegung unabhängig von der Begrenzung des Menüzeigers. Beim Lösen wird die native Ausgangsposition berücksichtigt, auch wenn Chromium zuerst keine relativen Werte liefert. Linksdruck bei bereits gehaltener rechter Maustaste wird auch bei freier Maus erkannt. Im lokalen Spiel mit Chromium funktionierten 16 Öffnungen nach Inventar, Menü, M und simuliertem Fokusverlust mit beiden Mausmodi. Am Fensterrand sowie nach Lösen der Bindung betrug die Verschiebung bei 140 Pixeln und Maßstab 7 wieder 20 Blöcke. Der isolierte Test beim Lösen gelang auch mit Firefox. Kein zusätzlicher Aussetzer in der Kartenmitte reproduzierbar.
+
+## 0.3.28 Gras unter neu platzierten Blöcken zu Erde machen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Wird ein Block direkt auf einen Grasblock gesetzt, wird der darunterliegende Grasblock sofort zu normaler Erde. Nach dem Abbauen des oberen Blocks bleibt die Erde bestehen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Nach allen erfolgreichen Platzierungsprüfungen in Game.places unter jeder neuen Blockzelle an derselben X- und Z-Position genau eine Ebene tiefer prüfen. Ausschließlich B.Grass in B.Soil umwandeln. Beide Änderungen im selben Bauvorgang über die bestehende Blockspeicherung und Synchronisierung übernehmen, ohne zusätzliche Beute oder Materialkosten.
+- [Erledigt] #2 Bei abgelehnter Platzierung, rein seitlicher Nachbarschaft oder einem Luftspalt bleibt das Gras erhalten. Samen und eigenständige Objekte wie die Werkbank bleiben unverändert. Keine nachträgliche Umwandlung bereits bebauter Flächen beim Laden der Welt.
+- [Erledigt] #3 Im Spiel prüfen, dass die Grasoberfläche und Grashalme verschwinden, auch für Mitspieler. Nach Abbau des oberen Blocks sowie nach erneutem Laden muss normale Erde sichtbar und abbaubar sein. Spielanleitung ergänzen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/server/game.ts schreibt Game.places bisher nur die neuen Blockzellen. Maßgeblich ist die Zelle direkt unter dem tatsächlich platzierten Block, auch wenn der Spieler zum Bauen eine benachbarte Seitenfläche anvisiert. Die Werkbank ist ein separates 3D-Objekt und folgt wie das Pflanzen von Samen einem eigenen Platzierungsablauf.
+
+## 0.3.29 Glaubwürdige rechte Hand und eigene Griffhaltung und Animation je Werkzeug
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Axt, Spitzhacke, Schaufel und Schwert sollen in der Egoansicht erkennbar in der rechten Hand liegen. Hand, Handgelenk und Unterarm natürlich drehen und im bestehenden Blockstil verfeinern. Für jedes Werkzeug Haltung, Ausrichtung und Bewegung individuell abstimmen. Die linke Hand bleibt ausgeblendet.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/client/hands.ts eine eigene Greifpose für die rechte Hand modellieren. Handfläche, Handrücken, vier leicht versetzte, gekrümmte Finger mit lesbaren Knöcheln und einen gegenüberliegenden Daumen aus abgestuften Formen aufbauen. Finger und Daumen sichtbar um den Griff schließen. Handgelenk und Ärmel gehen ohne Lücke ineinander über. Die Drehung des Unterarms und der Hand getrennt abstimmen.
+- [Erledigt] #2 Je Modell in lokalen Modellkoordinaten einen Griffpunkt, die Ausrichtung zur Hand und eine Ruhepose definieren. Hand und Werkzeug bewegen sich um gemeinsame Gelenke. Kein Durchstoßen des Handrückens, kein Schweben, Rutschen oder Verdrehen im Griff. Die freigegebenen Modelle und Inventarsymbole sowie die um 25 Prozent vergrößerte Ego-Axt erhalten. Für schmale Fenster den Bildausschnitt und die Pose anpassen.
+- [Erledigt] #3 Axt (Holz, 83) am gewickelten Griff verankern. Der Kopf bleibt gut sichtbar und die Schneide zeigt in der Spielansicht zum Ziel. Ein eigener kompakter Bogen mit ruhigem Ausholen, spürbarem Gewicht und weichem Zurückführen ersetzt die starre Armbewegung.
+- [Erledigt] #4 Spitzhacke (Holz, 84) am Stiel greifen und den Querkopf in Ruhe vollständig ins Bild drehen. Die Bewegung in einem höheren Bogen animieren, sodass die vordere Spitze zum visuellen Kontakt am anvisierten Block passt. Der Kopf verschwindet beim Ausholen nicht am oberen oder rechten Bildrand.
+- [Erledigt] #5 Schaufel (Holz, 86) umorientieren. Die rechte Hand umfasst den Bügelgriff, das Blatt ist vor der Hand sichtbar und zum Boden gerichtet. Eine kurze, tiefere Schöpfbewegung mit anschließendem Anheben animieren. Blatt und Bügel dürfen nicht mit der Faust verschmelzen.
+- [Erledigt] #6 Schwert (Holz, 87) mit eigener Handpose am modellierten Griff zeigen. Die Hand bleibt klar vom übrigen Modell getrennt, die Silhouette im Bild gut lesbar. Eine eigenständige flüssige diagonale Bewegung mit ruhiger Rückkehr animieren.
+- [Erledigt] #7 In Source/client/play.ts die Bewegungsphasen je Werkzeug mit dem sichtbaren Kontakt, den Partikeln und den bestehenden Geräuschen synchronisieren. Stand, Laufen, kurzer Linksklick ins Leere, fortlaufender Abbau, Loslassen und Werkzeugwechsel sollen ohne Sprünge ineinander übergehen. Die bestehenden Spielregeln und Abbauzeiten erhalten. Reduzierte Bewegung pro Modell berücksichtigen.
+- [Erledigt] #8 Die Ausrichtung der Modelle an der Hand von Mitspielern in Source/client/figures.ts abgleichen. Modellbezogene Griffpunkte verwenden, die Kameraanpassungen der Egoansicht getrennt halten. Leere Faust, Verletzungseffekt, Essen, gehaltene Blöcke und Werkbankvorschau dürfen sich durch die neuen Werkzeugposen nicht verschlechtern.
+- [Erledigt] #9 Alle vier Werkzeuge im Spiel in Ruhe, beim Laufen sowie während der gesamten Animation visuell vergleichen. Bei 16:9, 4:3 und schmalen Fenstern mit normaler und reduzierter Bewegung auf sichtbaren Griffkontakt, freie Sicht auf Fadenkreuz und Ziel, Bildränder und die Schnellleiste achten. Vergleichsbilder der Phasen Ruhe, Ausholen, Kontakt und Rückkehr mit der bisherigen Ansicht abgleichen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Sichtprüfung von 0.3.26 mit dem WebGL-Renderer Hands in Chromium. Die Faust bleibt beim Werkzeugwechsel unverändert. Nur die Axt hat eine eigene Pose. Spitzhacke, Schaufel und Schwert teilen sich Drehung und Versatz. Beim Schaufelmodell aus Source/client/workshop.js liegt das Blatt am unteren Modellende und der Bügel am oberen. In der Egoansicht steckt dadurch das Blatt in der Faust. Bei 16:9 sind bereits in Ruhe Teile der drei Modelle rechts abgeschnitten. In einer Stichprobe mit 51 Zeitpunkten je Bewegung lagen bei voller Bewegung Teile der Spitzhacke an 34, der Schaufel an 33 und des Schwerts an 30 Zeitpunkten außerhalb des Bildes. Die Axt blieb bei 16:9 im Bild, der Griff wirkt aber in den Handrücken gesteckt. Die Mitspieleransicht in Source/client/figures.ts verwendet eine eigene pauschale Drehung. Lokaler Bildvergleich der bisherigen Darstellung unter Temp/Weiter/werkzeuge-0.3.26.png.

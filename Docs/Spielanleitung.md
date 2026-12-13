@@ -23,13 +23,16 @@ Richte das Fadenkreuz auf einen Block und halte die **linke Maustaste** gedrück
 - Mit Rechtsklick nimmst du die Hälfte eines Stapels auf. Hältst du bereits einen Stapel, legst du mit Rechtsklick ein Stück ab.
 - Mit Umschalt-Klick verschiebst du einen Stapel zwischen Schnellleiste und den übrigen Reihen.
 
-**C** öffnet den Reiter **Crafting** oder wechselt im offenen Rucksack den Reiter. Dein erstes Holz gewinnst du aus Totholz. An der Werkbank kannst du schon mit Holzfällen auf Level 0 aus **1 Baumstamm** in **5 Sekunden** **4 Holz** herstellen. Klicke ein Rezept an, um die Zutaten einzusetzen und einen von fünf Auftragsplätzen zu belegen. Die Aufträge laufen auch bei geschlossenem Menü weiter. Brich eigene Aufträge per Klick ab. Die Zutaten bekommst du in den Rucksack zurück. Was nicht hineinpasst, fällt zu Boden.
+**C** öffnet den Reiter **Crafting** oder wechselt im offenen Rucksack den Reiter. Dein erstes Holz gewinnst du aus Totholz. Im Rucksack und an jeder Werkbank gibt es je fünf Auftragsplätze. Klicke auf ein Rezept, um die Zutaten einzusetzen und einen Platz zu belegen. Die Aufträge laufen auch bei geschlossenem Menü weiter. Brich eigene Aufträge per Klick ab. Die Zutaten bekommst du in den Rucksack zurück. Was nicht hineinpasst, fällt zu Boden.
 
 - Eine Werkbank kostet 4 Holz und braucht im Rucksack 20 Sekunden. Wähle sie in der Leiste und ziele auf zwei freie, ebene Blockoberseiten. Blau zeigt eine gültige Position, Rot eine ungültige. **R** dreht um 90°, Rechtsklick platziert die Bank.
-- Rechtsklick auf eine der beiden Hälften öffnet die Werkbank. Jede Bank arbeitet unabhängig vom Rucksack. Klicke fertige Stücke in der Ausgabe an. Zum Abbauen müssen Ausgabe und Warteschlange leer sein.
+- Rechtsklick auf eine der beiden Hälften öffnet die Werkbank. Jede Bank arbeitet unabhängig vom Rucksack. Klicke fertige Stücke in einem der neun Ausgabefächer an, um sie zu entnehmen. Zum Abbauen müssen Ausgabe und Warteschlange leer sein.
+- Schon mit Holzfällen auf Level 0 kannst du an der Werkbank aus **1 Baumstamm** in **5 Sekunden** **4 Holz** herstellen. Die Bank wartet, bis in der Ausgabe Platz für alle vier Stücke ist.
 - Axt, Schaufel und Schwert kosten je 2 Holz, die Spitzhacke 3. Im Rucksack dauert jedes Werkzeug 10 Sekunden, an der Werkbank 5. Ist das Zielinventar voll, wartet das Ergebnis auf Platz.
 
 ## Gelände und Bauen
+
+Suche natürliche Höhleneingänge an steilen Berghängen und Felswänden. Auch unter flachen Wiesen und Feldern gibt es Höhlen. Bei der Geländeentstehung bleibt dort eine geschlossene Bodenschicht über den Hohlräumen.
 
 Der **Grass-Block** gibt beim Abbauen Erde. Auf freien Oberseiten bewegen sich Grashalme im Wind. Du kannst direkt durch die Halme hindurch zielen, laufen und bauen. Sie selbst liefern keine Gegenstände.
 
@@ -43,13 +46,13 @@ Im Laubwald stehen besonders viele Rotbuchen. Im Herbst verfärben sich ihre Kro
 
 Wähle **0** und halte die linke Maustaste auf eine Astgabel, einen Moosstamm oder einen Reisighaufen. Nach wenigen Schlägen fällt Holz zu Boden. Holz und Baumstämme lassen sich stapeln, aber nicht platzieren.
 
-**Mit der Axt** fällst du Bäume und zerlegst Stämme. Für Fels brauchst du die **Spitzhacke**. Ein Schlag mit der bloßen Hand gegen einen Baum oder Fels tut weh und sperrt die Hand fünf Sekunden lang. Das rote Handsymbol auf Platz 0 wird von oben nach unten wieder frei. Beim Aufprall auf einen stehenden oder liegenden Stamm, Stumpf oder Fels siehst du einmal kurz rote Pixelspritzer an den Knöcheln. Gedrückthalten verlängert die Sperre nicht. Du kannst weiterlaufen. Ist in der Werkbankausgabe zu wenig Platz für alle vier Holz, wartet der Auftrag, bis du Platz schaffst.
+**Mit der Axt** fällst du Bäume und zerlegst Stämme. Für Fels brauchst du die **Spitzhacke**. Ein Schlag mit der bloßen Hand gegen einen Baum oder Fels tut weh und sperrt die Hand fünf Sekunden lang. Das rote Handsymbol auf Platz 0 wird von oben nach unten wieder frei. Beim Aufprall auf einen stehenden oder liegenden Stamm, Stumpf oder Fels siehst du einmal kurz rote Pixelspritzer an den Knöcheln. Gedrückthalten verlängert die Sperre nicht. Du kannst weiterlaufen.
 
 Du kannst den liegenden Stamm abschnittsweise zerlegen und den Stumpf separat entfernen. Beim Fällen fällt mit 25 % Wahrscheinlichkeit eine Buchecker zu Boden. Pflanze sie mit Rechtsklick auf einem freien Grass-Block. Der Setzling wird nach 30 Minuten zum Jungbaum und nach insgesamt 60 Minuten zur ausgewachsenen Rotbuche. Zeit zählt nur, solange mindestens ein Spieler das Gebiet geladen hat.
 
 ## Weltkarte
 
-Öffne und schließe die Karte mit **M**. Die Taste kannst du unter **Tab → Einstellungen → Tastenbelegung** ändern. Norden ist oben. Der goldene Pfeil zeigt deine Position und Blickrichtung. Ziehe die Karte mit der Maus und zoome mit dem Mausrad oder den Tasten **+** und **−**. **Zentrieren** bringt dich zurück zur eigenen Position. Die Koordinaten unten links beziehen sich auf die Kartenmitte.
+Öffne und schließe die Karte mit **M**. Die Taste kannst du unter **Tab → Einstellungen → Tastenbelegung** ändern. Norden ist oben. Der goldene Pfeil zeigt deine Position und Blickrichtung. Halte die **linke Maustaste** auf der Karte gedrückt und bewege die Maus. Wenn das Spiel den Mauszeiger festhält, kannst du am Fensterrand weiterziehen. Zoome mit dem Mausrad oder den Tasten **+** und **−**. **Zentrieren** bringt dich zurück zur eigenen Position. Die Koordinaten unten links beziehen sich auf die Kartenmitte.
 
 Gehe auf Erkundung, um das Gelände im Umkreis von 24 Blöcken aufzudecken. Dunkle Flächen sind unbekannt. Die Karte zeigt die natürliche Landschaft mit Gewässern, Ufern und Höhenstufen. Namen unter der Karte führen direkt zu den Mitspielern, auch weit außerhalb deiner Sichtweite. Ihr seht gegenseitig eure Standorte. Jeder erkundet das Gelände selbst.
 
@@ -118,5 +121,7 @@ Der Helm und die Stiefel zählen je 1 Punkt, Brust und Beinschienen je 2. Nur an
 Mit **F** erntest du einen reifen Strauch am Waldrand (5 Brombeeren) oder eine Pflanze im Laubwald (2 Walderdbeeren). Die Pflanze bleibt stehen und trägt nach einer Stunde erneut Früchte. Wähle die Frucht in der Leiste und halte die **linke Maustaste** gedrückt, um Stück für Stück zu essen. Jeder Bissen dauert eine Sekunde. Loslassen, Platzwechsel oder ein geöffnetes Menü brechen den laufenden Bissen ohne Verbrauch ab. Bei vollem Balken oder leerem Stapel hörst du automatisch auf. Ein **Rechtsklick** isst genau ein Stück, außer du zielst auf eine Werkbank. Dann öffnest du die Bank. Eine Brombeere gibt 2 Nahrung, eine Walderdbeere 4. Bei 100 bleibt die Frucht im Inventar.
 
 Zerstörst du die Pflanze mit dem Holzschwert, erhältst du mit 25 % Wahrscheinlichkeit einen Samen. Auch abgeerntete Pflanzen können Samen liefern. Bäume haben unabhängig davon eine Chance von 25 % auf eine Buchecker. Pflanze Beerensamen mit Rechtsklick oben auf einen freien Grasblock in einem beliebigen Biom. Bis zur ersten Ernte dauert es eine Stunde. Pflanzen wachsen auch während deiner Abwesenheit weiter.
+
+## Bruchsteine
 
 Kleine graue **Bruchsteine** liegen vereinzelt auf dem Boden. Ziele auf einen Stein und drücke **F** zum Einsammeln. Bei vollem Inventar bleibt er liegen. Alle drei Formen passen auf denselben Stapel.

@@ -26,7 +26,7 @@ async function copy(manifest, kind) {
   try {
     if (db.prepare('PRAGMA quick_check').get().quick_check !== 'ok') throw Error('Beschädigte Kopie')
     const v = db.prepare('PRAGMA user_version').get().user_version
-    if (!(kind === 'world' ? [1, 2, 3, 4, 5, 6] : [1, 2, 3]).includes(v))
+    if (!(kind === 'world' ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3]).includes(v))
       throw Error('Unbekannte Datenbankversion')
     if (kind === 'world') {
       const w = JSON.parse(db.prepare('SELECT data FROM info').get().data)

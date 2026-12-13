@@ -4,6 +4,7 @@
 
 | Version | Inhalt |
 | --- | --- |
+| [0.3.X](Changelogs/V0.3.X.txt) | 29 abgeschlossene Unterversionen mit 118 erledigten Aufgaben. Letzte Spielversion dieser Reihe ist 0.3.29. |
 | [0.2.X „Direction“](Changelogs/V0.2.X.txt) | 51 abgeschlossene und 4 verworfene Unterversionen. Die letzte Spielversion dieser Reihe ist 0.2.55. |
 | [0.1.X „Boot“](Changelogs/V0.1.X.txt) | Erste spielbare Version mit Aufgaben und Abnahmen. |
 
@@ -43,33 +44,55 @@ Die Spielversion entspricht der letzten abgeschlossenen Unterversion der Roadmap
 - `npm run build` erzeugt die Laufzeitdateien unter `Source/dist/`. Nur `dist/web/` darf öffentlich als Dateiverzeichnis verfügbar sein. Keine Entwicklungs- oder Serverdateien in das Webverzeichnis kopieren.
 - `npm run check` prüft die TypeScript-Typen. `npm test` erzeugt für die Kernprüfungen eigene temporäre Daten unter `Temp/`.
 
-## Eingaben und Mehrspielerbetrieb ab 0.2.X
+## Eingaben und Mehrspielerbetrieb
+
+Browser und Spielserver verwenden in 0.3.29 Protokoll 6. Die gemeinsame Konstante `PROTOCOL` steht in `shared/move.ts`. Die Verwaltung verwendet eine eigene Schnittstelle.
 
 Bei jeder Änderung der Bewegungstasten und ungefähr alle 50 ms sendet der Browser die neue Eingabe mit einer fortlaufenden Nummer `seq`. Die Zeitspanne `span` in Millisekunden gehört zur vorherigen Eingabe. In `shared/motion.ts` teilen Browser und Server die Zeit in dieselben Bewegungsschritte auf. Der Server begrenzt die verfügbare Zeit und prüft Kollisionen. Ab der zuletzt bestätigten Position spielt der Browser nur die noch unbestätigten Eingaben erneut durch. Beim Anhalten entfällt so das Nachziehen der Kamera. Die Ausstiegshilfe in `shared/move.ts` prüft die Wasserlinie, die Standfläche und den Platz über der Figur.
 
-Der Server bestätigt den Abbau mit Aktionsnummer, Startzeit und Dauer. Beim Abbau gehört auch die Blockposition zur Bestätigung. Beim Abbruch verschwindet die Darstellung sofort. Erst der Server verändert Blöcke und Inventare. Der Weltchat läuft über dieselbe WebSocket-Verbindung. Der Server setzt den Absender aus der Sitzung ein. Der Verlauf bleibt im Speicher des Browsers und endet beim Verlassen der Welt.
+Der Server bestätigt den Abbau mit Aktionsnummer, Blockposition, Startzeit und Dauer. Beim Abbruch verschwinden die Risse sofort. Die rechte Hand führt die begonnene Bewegung zu Ende. Erst der Server verändert Blöcke und Inventare. Der Weltchat läuft über dieselbe WebSocket-Verbindung. Der Server setzt den Absender aus der Sitzung ein. Der Verlauf bleibt im Speicher des Browsers und endet beim Verlassen der Welt.
+
+`client/tools.ts` definiert die Griffpunkte und Bewegungsphasen der vier Holzwerkzeuge. `client/hands.ts` verwendet die Kameraposen für die Egoansicht. `client/figures.ts` befestigt dieselben Modelle an der rechten Hand der Mitspieler. `client/play.ts` löst Partikel und Geräusch in der Kontaktphase aus. Die Abbaudauer bestimmt der Server.
 
 ## Inventar, Aufheben und Spieldaten
 
-`inventorySize` in `shared/items.ts` bestimmt die 45 persönlichen Plätze. Beim Betreten ergänzt der Server fehlende Plätze am Ende des gespeicherten Inventars. Die ersten neun Plätze bleiben die Schnellleiste.
+`inventorySize` in `shared/items.ts` bestimmt die 45 persönlichen Plätze. Beim Betreten ergänzt der Server fehlende Plätze am Ende des gespeicherten Inventars. Die ersten neun Plätze gehören zur Schnellleiste. Die Taste **0** wählt die leere Hand. Vier separate Ausrüstungsplätze nehmen die Rüstung auf.
 
-Der Katalog enthält Luft, Fels, Erde, Grass-Block, Sand, Wasser, Kies, Lehm, Firn und Grundgestein. `server/terrain-migration.ts` bereinigt in der Transaktion für Weltformat 4 auch komprimierte Änderungen, alte Blockausrichtungen und Stapel. Das Leeren eines abgeschafften Blocks wird als Luft gespeichert. Ein Feld ohne Änderung bleibt in gepackten Abschnitten als 65535 markiert. Der Generator behält die bisherigen Geländeparameter.
+Der Katalog in `shared/items.ts` enthält mit Stand 0.3.29 zehn Blocktypen und 17 weitere Gegenstände. Die Reihenfolge innerhalb jeder Zeile entspricht den IDs im Spielstand.
+
+| IDs | Einträge |
+| --- | --- |
+| 0–7 | Luft, Fels, Erde, Grass-Block, Sand, Wasser, Kies, Lehm |
+| 17–18 | Firn, Grundgestein |
+| 80–82 | Holz, Baumstamm, Buchecker |
+| 83–87 | Holzaxt, Holzspitzhacke, Werkbank, Holzschaufel, Holzschwert |
+| 88–91 | Holzhelm, Holzrüstung, Holzbeinschienen, Holzstiefel |
+| 92–95 | Brombeere, Walderdbeere, Brombeerensamen, Walderdbeerensamen |
+| 96 | Bruchstein |
+
+Die Verwaltung erstellt die Blockliste aus den Einträgen mit `worldBlock`. Rezepte und Forschungen liest sie aus `shared/crafting.ts`. Von zehn Rezepten stehen fünf im Rucksack und neun an der Werkbank zur Verfügung. Die vier Werkzeuge lassen sich an beiden Stationen herstellen. Die Werkbank verarbeitet ab Level 0 einen Baumstamm zu vier Holz. Seit 0.3.26 erscheinen alle vier Rüstungsrezepte ab Holzfällen Level 1. Die Forschungsliste ist leer.
+
+Der Rucksack und jede Werkbank haben je fünf Auftragsplätze einschließlich des laufenden Auftrags. Die Werkbank belegt zwei benachbarte Felder und hat neun Ausgabefächer. `server/game.ts` speichert die Bank mit Position, Drehung, Aufträgen und Ausgabe in `workbenches`. Die persönliche Warteschlange, Ausrüstung, Holzfällen-EP und Nahrung gehören zum Spielerstand in `players`.
+
+`shared/berries.ts` definiert die Erntemengen, Nahrungswerte, die gemeinsame Wachstumsdauer der Beerenpflanzen und die getrennten Samenchancen für Bäume und Sträucher. `server/forest.ts` speichert auch die Beerenpflanzen und Bruchsteine eines Gebiets in `forest`.
+
+`server/terrain-migration.ts` bereinigt in der Transaktion für Weltformat 4 auch komprimierte Änderungen, alte Blockausrichtungen und Stapel. Das Leeren eines abgeschafften Blocks wird als Luft gespeichert. Ein Feld ohne Änderung bleibt in gepackten Abschnitten als 65535 markiert. Die [Hinweise zu Weltformat 7](Betrieb.md#daten-und-sicherungen) beschreiben den Schutz bestehender Bauten bei der geänderten Höhlenerzeugung.
 
 Beim Abbau speichert der Server die Blockänderung zusammen mit dem losen Stapel. Er berechnet dessen Fall in festen Zeitschritten und speichert den Landeort. Entfällt der Boden, fällt der Stapel weiter. 350 ms nach dem Aufsetzen geben Server und Browser die Aufnahme frei. Der Server prüft Sicht und Reichweite und speichert die Aufnahme zusammen mit dem Entfernen des Stapels. Nur eine erfolgreiche Aufnahme löscht den Gegenstand. `reset` erfordert eine Bestätigung, die aktuelle Inventarversion und einen sicheren Startplatz. Erst nach dem Speichern der neuen Spielfigur erhält der Client Inventar und Position.
 
-Die Verwaltung liest die Blocktypen aus `shared/items.ts`. `shared/crafting.ts` enthält die leeren Listen für Rezepte und Forschungen. Neue Welten benötigen eine trockene, freie Startfläche.
+Neue Welten benötigen eine trockene, freie Startfläche. Seit 0.3.28 wandelt der Server beim erfolgreichen Setzen eines Blocks den Grasblock direkt darunter im selben Bauvorgang in Erde um. Vorhandene Bauten bleiben beim Laden unverändert.
 
 ## Grafik und Klang
 
 Der Schriftzug, die Blockmodelle, Texturen, Himmel, Weltdarstellung und Klänge stammen aus dem Projekt. Die beiden Titelbilder zeigen eine gesondert gerenderte Szene aus `Source/art/`. Das Spiel berechnet Materialien und Beleuchtung in `client/shaders.ts`, die Musik, Umgebungsgeräusche und Warnrufe per Web Audio im Browser. Three.js und die Schriftpakete für Manrope und Space Grotesk sind in `package-lock.json` festgelegt. Die Browserausgabe enthält die zugehörigen Lizenzhinweise und Schriftlizenzen.
 
-## Wolken und Wasser ab 0.2.26
+## Wolken und Wasser in 0.2.X
 
 `client/clouds.ts` berechnet einmalig eine nahtlos wiederholbare Textur mit Dichtewerten und Gradienten für die Beleuchtung. Himmel und Wasser lesen dieselbe Textur. Die höhere Sichtweite ergänzt eine zweite, versetzt wandernde Detailschicht. Der Gelände-Worker ermittelt an jeder Wasserkante das Gefälle im benachbarten Gelände. Er erzeugt die Fallfläche im Wassernetz des oberen Abschnitts. Der Shader bewegt die Streifen abwärts und zeichnet Schaum am Auftreffpunkt. Die Simulation auf dem Server bleibt unabhängig davon.
 
 Ab 0.2.53 verwenden Browser und Spielserver Protokoll 5. Nach dem Wechsel das Spiel im Browser neu laden. Die Verwaltung verwendet weiterhin ihre eigene Schnittstelle.
 
-## Bewegung, Speichern und Handschlag ab 0.2.55
+## Bewegung, Speichern und Handschlag in 0.2.55
 
 Bei einem bestätigten Treffer gegen einen stehenden Stamm sendet der Server seit 0.2.54 `hurtHand` mit `trunk`. Der Browser spielt einen einzelnen Schlag von 330 ms unabhängig vom Abbau und von der Dauer des Klicks. Beim Kontakt ertönt der Schmerzlaut. Die Sperrfrist von fünf Sekunden bestimmt der Server.
 
