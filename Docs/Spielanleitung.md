@@ -29,7 +29,11 @@ Ohne ausgewählte Nahrung spielt ein kurzer Linksklick einen vollständigen Schl
 
 ## Gelände und Bauen
 
-Der **Grass-Block** gibt beim Abbauen Erde. Auf freien Oberseiten bewegen sich Grashalme im Wind. Du kannst direkt durch die Halme hindurch zielen, laufen und bauen. Sie selbst liefern keine Gegenstände. Erde, Sand, Kies, Lehm und Firn kannst du einsammeln und mit Rechtsklick platzieren. Bereits vorhandener Fels lässt sich ebenfalls platzieren. Die Vorschau wird rot, wenn der Platz blockiert oder außer Reichweite ist. Grundgestein, Luft und Wasser kannst du nicht abbauen.
+Der **Grass-Block** gibt beim Abbauen Erde. Auf freien Oberseiten bewegen sich Grashalme im Wind. Du kannst direkt durch die Halme hindurch zielen, laufen und bauen. Sie selbst liefern keine Gegenstände.
+
+Setzt du einen Block direkt auf einen Grasblock, wird der Grasblock sofort zu **Erde**. Auch wenn du den oberen Block wieder abbaust, bleibt die Erde liegen. Beim Pflanzen von Samen und beim Aufstellen einer Werkbank bleibt das Gras erhalten.
+
+Erde, Sand, Kies, Lehm und Firn kannst du einsammeln und mit Rechtsklick platzieren. Bereits vorhandener Fels lässt sich ebenfalls platzieren. Die Vorschau wird rot, wenn der Platz blockiert oder außer Reichweite ist. Grundgestein, Luft und Wasser kannst du nicht abbauen.
 
 ## Rotbuchen und Totholz
 

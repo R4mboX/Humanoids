@@ -1,8 +1,6 @@
 import { crops } from '../shared/berries.js'
-import { sword } from '../shared/items.js'
 import { armor, equip, equipAll } from '../shared/equipment.js'
 import { queue, enqueue, complete, cancelJob, planBench, type Bench, type Queue } from '../shared/crafting.js'
-import { benchId } from '../shared/items.js'
 import { Worker } from 'node:worker_threads'
 import type { Snapshot } from './autosave.js'
 import { region } from '../shared/climate.js'
@@ -14,7 +12,9 @@ import { randomUUID } from 'node:crypto'
 import { WebSocket } from 'ws'
 import { type Pos, key, index, clamp, H, dist, calendar, localDate, DAY, timeZone } from '../shared/world.js'
 import {
+  B,
   bag,
+  benchId,
   eatMs,
   inventorySize,
   give,
@@ -22,6 +22,7 @@ import {
   items,
   breakTime,
   solid,
+  sword,
   wet,
   type Bag,
   type Stack,
@@ -620,7 +621,11 @@ export class Game {
       cells.some((q) => this.grove.top({ ...q, x: q.x + 0.5, z: q.z + 0.5 }, q.y, q.y + 1, 0.52) > -Infinity)
     )
       return false
-    for (const cell of cells) this.chunks.write(cell, cell.n)
+    for (const cell of cells) {
+      this.chunks.write(cell, cell.n)
+      const { x, y, z } = cell
+      if (this.chunks.get(x, y - 1, z) === B.Grass) this.chunks.write({ x, y: y - 1, z }, B.Soil)
+    }
     if (!--s.n) a.state.inv[a.slot] = null
     return true
   }

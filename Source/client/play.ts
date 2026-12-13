@@ -1,6 +1,5 @@
 import { starClock } from './clock.js'
 import { bitePose } from './berries.js'
-import { benchId, eatMs } from '../shared/items.js'
 import { recipes, planBench, queue, type Queue } from '../shared/crafting.js'
 import { menuCursor } from './cursor.js'
 import { cell, Inventory } from './inventory.js'
@@ -10,7 +9,7 @@ import { Chat } from './chat.js'
 import { Stage } from './scene.js'
 import { $, escape, icon, guide } from './ui.js'
 import { audio, tone, contact, volume, effect, mixVolumes } from './audio.js'
-import { items, id, type Bag } from '../shared/items.js'
+import { B, benchId, eatMs, items, id, type Bag } from '../shared/items.js'
 import { H, key, dist, clamp } from '../shared/world.js'
 import { type Body, eye, look, ray, aimedDrop, PROTOCOL, still, type Hit } from '../shared/move.js'
 import { preferences, hotkeys, allowedKey } from '../shared/preferences.js'
@@ -648,7 +647,8 @@ export function play() {
     if (['chunk', 'forest', 'forget', 'block'].includes(m.t)) {
       const previous = m.t === 'block' ? world.cache.get(m.k)?.a[m.idx] : 0
       world.on(m)
-      if (m.t === 'block' && ready && m.n !== 5) {
+      // The ground change belongs to the placement above it, which already plays the effect.
+      if (m.t === 'block' && ready && m.n !== B.Water && !(previous === B.Grass && m.n === B.Soil)) {
         const [cx, cz] = m.k.split(',').map(Number)
         const q = {
           x: cx * 16 + (m.idx & 15) + 0.5,
