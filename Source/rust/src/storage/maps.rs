@@ -1,0 +1,200 @@
+use super::{SCHEMA, Store, WORLD_DB, connect, now_ms};
+use crate::{
+    CATALOG,
+    world::{Key, Position},
+};
+use anyhow::{Context, Result, ensure};
+use rusqlite::{Connection, OptionalExtension, params};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::path::Path;
+use uuid::Uuid;
+
+pub const GENERATOR: u32 = 1;
+
+#[derive(Clone, Deserialize, Serialize)]
+pub struct Map {
+    pub id: String,
+    pub name: String,
+    pub schema: i32,
+    pub generator: u32,
+    pub seed: i32,
+    pub scale: f64,
+    pub sea: u8,
+    pub created_ms: i64,
+    pub calendar_ms: Option<i64>,
+    pub spawn: Position,
+}
+
+impl Map {
+    pub fn new(name: &str, seed: i32, scale: f64, sea: u8, spawn: Position) -> Result<Self> {
+        let map = Self {
+            id: Uuid::new_v4().to_string(),
+            name: name.trim().to_owned(),
+            schema: SCHEMA,
+            generator: GENERATOR,
+            seed,
+            scale,
+            sea,
+            created_ms: now_ms(),
+            calendar_ms: None,
+            spawn,
+        };
+        map.validate()?;
+        Ok(map)
+    }
+
+    pub fn validate(&self) -> Result<()> {
+        ensure!(self.schema == SCHEMA, "Unbekanntes Weltformat");
+        ensure!(
+            self.generator == GENERATOR,
+            "Unbekannte Generatorversion {}. Die Welt bleibt unverändert.",
+            self.generator
+        );
+        ensure!(
+            !self.name.is_empty() && self.name.chars().count() <= 48,
+            "Ungültiger Weltname"
+        );
+        ensure!(
+            (0.7..=2.0).contains(&self.scale) && (21..=36).contains(&self.sea),
+            "Ungültige Weltparameter"
+        );
+        let [x, y, z] = self.spawn;
+        ensure!(
+            x.abs() <= 100000. && z.abs() <= 100000. && (1.0..94.0).contains(&y),
+            "Ungültiger Startort"
+        );
+        Ok(())
+    }
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+pub struct Stack {
+    pub id: u16,
+    pub n: u16,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+pub struct PlayerState {
+    pub p: Position,
+    pub hp: u8,
+    pub air: u8,
+    pub food: u8,
+    pub death: String,
+    pub slots: Vec<Option<Stack>>,
+    pub gear: [Option<Stack>; 4],
+    pub jobs: Vec<Value>,
+    pub xp: u32,
+}
+
+impl PlayerState {
+    pub fn fresh(spawn: Position) -> Self {
+        Self {
+            p: spawn,
+            hp: 100,
+            air: 100,
+            food: 100,
+            death: String::new(),
+            slots: vec![None; CATALOG.inventory.slots],
+            gear: [const { None }; 4],
+            jobs: Vec::new(),
+            xp: 0,
+        }
+    }
+}
+
+pub struct WorldDb {
+    pub info: Map,
+    pub db: Connection,
+}
+
+impl WorldDb {
+    pub(super) fn open(path: &Path, id: &str) -> Result<Self> {
+        let db = connect(path, WORLD_DB, false)?;
+        let data: String =
+            db.query_row("SELECT data FROM info WHERE row=1", [], |row| row.get(0))?;
+        let info: Map = serde_json::from_str(&data)?;
+        ensure!(info.id == id, "Welt-ID gehört zu einer anderen Datei");
+        info.validate()?;
+        Ok(Self { db, info })
+    }
+
+    pub fn enter(&mut self, player: &str) -> Result<PlayerState> {
+        let tx = self.db.transaction()?;
+        let saved: Option<String> = tx
+            .query_row("SELECT state FROM players WHERE id=?1", [player], |r| {
+                r.get(0)
+            })
+            .optional()?;
+        let state = if let Some(saved) = saved {
+            serde_json::from_str(&saved)?
+        } else {
+            let fresh = PlayerState::fresh(self.info.spawn);
+            tx.execute(
+                "INSERT INTO players VALUES(?1,?2)",
+                params![player, serde_json::to_string(&fresh)?],
+            )?;
+            fresh
+        };
+        tx.commit()?;
+        Ok(state)
+    }
+
+    pub fn save_edit(
+        &mut self,
+        [x, z]: Key,
+        index: usize,
+        block: Option<u16>,
+        rev: u64,
+    ) -> Result<()> {
+        ensure!(index < crate::chunk_len(), "Ungültiger Blockindex");
+        let (index, rev) = (i64::try_from(index)?, i64::try_from(rev)?);
+        let tx = self.db.transaction()?;
+        if let Some(b) = block {
+            ensure!(
+                CATALOG.items.iter().any(|i| i.block && i.id == b),
+                "Unbekannter Block"
+            );
+            tx.execute(
+                "INSERT OR REPLACE INTO edits VALUES(?,?,?,?)",
+                params![x, z, index, b],
+            )?;
+        } else {
+            tx.execute(
+                "DELETE FROM edits WHERE x=? AND z=? AND idx=?",
+                params![x, z, index],
+            )?;
+        }
+        tx.execute(
+            "INSERT OR REPLACE INTO revisions VALUES(?,?,?)",
+            params![x, z, rev],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+}
+
+impl Store {
+    pub fn create_world(&mut self, map: Map) -> Result<WorldDb> {
+        map.validate()?;
+        let path = self.world_file(&map.id)?;
+        let mut db = connect(&path, WORLD_DB, true)?;
+        let tx = db.transaction()?;
+        tx.execute(
+            "INSERT INTO info VALUES(1,?)",
+            [serde_json::to_string(&map)?],
+        )?;
+        tx.commit()?;
+        let tx = self.server.transaction()?;
+        tx.execute("INSERT OR REPLACE INTO meta VALUES('world',?)", [&map.id])?;
+        tx.commit()?;
+        Ok(WorldDb { info: map, db })
+    }
+
+    pub fn enter(&self, db: &mut WorldDb, id: &str) -> Result<PlayerState> {
+        self.server
+            .query_row("SELECT 1 FROM users WHERE id=?", [id], |_| Ok(()))
+            .context("Unbekanntes Spielerkonto")?;
+        db.enter(id)
+    }
+}

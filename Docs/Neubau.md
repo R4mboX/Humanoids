@@ -287,3 +287,22 @@ Am 13. Dezember 2026 liefen alle drei Release-Exporte gleichzeitig auf dem Linux
 Jede Figur bewegte sich von Z 46,5 auf 46,035. In Chunk (2, 2) erreichten alle drei Clients nacheinander Revision 2, 3 und 4. Nach dem Wiederbeitritt meldeten sie drei anwesende Spieler und Revision 4. Die Bilder zeigen die zusammenhängende Lehmreihe von X 34 bis 36 auf Y 46 und Z 43 jeweils aus der eigenen Perspektive. Im ersten Versuch hatte eine Figur durch eine kürzere bestätigte Bewegung auf eine benachbarte Zelle gezielt. Der gemeinsame Lauf richtet den Blick jetzt von der bestätigten Position auf das Ziel.
 
 Bis zum Wiederbeitritt gab es keine ausgelassenen Server-Schritte und keinen gemeldeten Sendestau. Der längste Schritt dauerte 7,744 ms. Der Browser trat als letzter bei und teilte sich die sechs Kerne mit beiden Desktop-Renderern. Seine 14,12 Sekunden ab Navigation zeigen die hohe Last dieser Konstellation. Der Webclient bleibt beim gemessenen Standard ohne Threads aus 0.4.5. Für die spätere Optimierung sind eigene Messungen auf einem Rechner mit Grafikkarte nötig.
+
+## Konten und Weltstand ab 0.4.8
+
+Der Server und seine Offline-Befehle verwenden denselben exklusiven Verzeichniszugriff. Für Entwicklung und Proben immer ein eigenes `R4_DATA` unter `Temp/` verwenden. Die 0.4-Ablage enthält `server.sqlite`, `worlds/<UUID>.sqlite` und `backups/`. Die Datenbanken haben getrennte Anwendungskennungen und eigene Formatnummern. Der Server prüft beide vor dem Schreiben. Eine fehlende aktive Welt erscheint im Status als `null`.
+
+`import-v3` erwartet eine abgeschlossene SQLite-Sicherung des Kontoformats 3. Die Quelldatei wird ausschließlich lesend geöffnet. Ein noch gefülltes Journal neben der Sicherung erfordert zuerst eine vollständige Sicherung mit dem bisherigen Dienst. Der Import übernimmt Konto-ID, Name, Erstellungszeit, Argon2id-Prüfwert, gespeicherte Einstellungen und noch aktive Sperren. Er ignoriert die frühere Weltdatenbank, den alten Weltverweis, Freigaben, Sitzungen und Einmalcodes. Das gemeinsame Zugangspasswort bleibt eine getrennte Dienstdatei.
+
+Identische Einträge werden beim Wiederholen übersprungen. Namens- und ID-Konflikte, abweichende Einstellungen oder Prüfdaten brechen die ganze Transaktion ab. Der Import erfolgt bei gestopptem Rust-Dienst. Beispiel für eine eigene lokale Sicherung und einen neuen Ordner nach dem Build.
+
+~~~bash
+export R4_DATA="$(mktemp -d "$PWD/Temp/v04/probe-XXXXXXXX")"
+server="$CARGO_TARGET_DIR/release/r4craft-server"
+"$server" import-v3 "$PWD/Temp/v04/probe-konten.sqlite"
+"$server" backup
+~~~
+
+`world-info` zeigt die aktive Welt. `character <Konto-ID>` durchläuft die Erstanlage einer Figur für ein bestehendes Konto in der aktiven Welt oder liest den bereits vorhandenen Stand. Der Vorgang speichert beim ersten Mal die Startposition, 100 Lebens-, Atem- und Nahrungspunkte, 45 leere Plätze, vier leere Ausrüstungsplätze, keine Aufträge und null Erfahrung. Die Erkundungstabelle bleibt leer. Die Welt hält ihre eigenen Erzeugungsparameter, einen zunächst ungesetzten Kalenderanker, einzelne Blockänderungen und Objektzustände. Beim Entfernen eines generierten Objekts markiert ein leerer Zustand dessen Verschwinden.
+
+Die Probe mit zwei eigens erzeugten Konten bestätigte den unveränderten Inhalt der Quelldatei, den wiederholbaren Import und das vollständige Zurückrollen eines Konflikts. In der neuen Welt blieben geänderte Lebenspunkte beim zweiten Einstieg und nach dem Lesen der Sicherung erhalten. Bei einer fehlenden Weltdatei entstand keine Ersatzwelt.

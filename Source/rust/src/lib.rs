@@ -52,7 +52,16 @@ pub struct Motion {
 }
 
 #[derive(Deserialize)]
+pub struct Inventory {
+    pub slots: usize,
+    pub hotbar: usize,
+    pub jobs: usize,
+    pub output: usize,
+}
+
+#[derive(Deserialize)]
 pub struct Catalog {
+    pub inventory: Inventory,
     pub motion: Motion,
     pub schema: u16,
     pub ids: std::collections::HashMap<String, u16>,

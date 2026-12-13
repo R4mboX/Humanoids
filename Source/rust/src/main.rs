@@ -1,3 +1,4 @@
+mod commands;
 mod service;
 use r4craft::{
     VERSION,
@@ -15,32 +16,48 @@ use std::{
 use tokio::sync::{mpsc, watch};
 
 #[tokio::main(worker_threads = 2)]
-async fn main() -> io::Result<()> {
+async fn main() -> anyhow::Result<()> {
+    let args: Vec<_> = env::args().skip(1).collect();
+    if args == ["--version"] {
+        println!("{VERSION}");
+        return Ok(());
+    }
     let bind: SocketAddr = env::var("R4_BIND")
         .unwrap_or_else(|_| "127.0.0.1:4071".into())
         .parse()
         .map_err(|_| io::Error::other("Ungültige Adresse in R4_BIND"))?;
     if !bind.ip().is_loopback() {
-        return Err(io::Error::other("R4_BIND muss auf Loopback liegen"));
+        anyhow::bail!("R4_BIND muss auf Loopback liegen");
     }
     let path = env::var_os("R4_DATA")
         .filter(|p| !p.is_empty())
         .ok_or_else(|| io::Error::other("Eigene Datenablage mit R4_DATA angeben"))?;
-    let _store = Store::open(Path::new(&path))?;
+    let mut store = Store::open(Path::new(&path))?;
+    if !args.is_empty() {
+        return commands::execute(&mut store, &args);
+    }
     let listener = tokio::net::TcpListener::bind(bind).await?;
     let local = listener.local_addr()?;
     let origin = env::var("GAME_ORIGIN").unwrap_or_else(|_| format!("http://{local}"));
     let (world, accounts) = match env::var_os("R4_REFERENCE") {
-        None => (None, Default::default()),
+        None => {
+            let world = store.active_world()?.map(|db| r4craft::world::World {
+                id: db.info.id,
+                spawn: db.info.spawn,
+                chunks: Default::default(),
+            });
+            if world.is_none() {
+                eprintln!("Keine aktive Spielwelt verfügbar.");
+            }
+            (world, Default::default())
+        }
         #[cfg(feature = "reference")]
         Some(folder) if origin == "https://127.0.0.1:18444" => {
             let (world, accounts) = r4craft::reference::load(Path::new(&folder))?;
             (Some(world), accounts)
         }
         _ => {
-            return Err(io::Error::other(
-                "Referenzwelt nur im lokalen Entwicklungsbetrieb verfügbar",
-            ));
+            anyhow::bail!("Referenzwelt nur im lokalen Entwicklungsbetrieb verfügbar");
         }
     };
     let game = Game::new(world);
@@ -79,5 +96,6 @@ async fn main() -> io::Result<()> {
         "R4Craft beendet nach {} Schritten",
         stats.tick.load(Relaxed)
     );
-    result
+    result?;
+    Ok(())
 }

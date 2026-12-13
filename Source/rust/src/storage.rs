@@ -1,18 +1,128 @@
-//! Exclusive ownership of a data directory. No I/O is performed by the simulation.
+//! Exclusive ownership, schema initialization and standalone SQLite snapshots.
+//! The simulation never opens a database or reads a file.
+mod import;
+mod maps;
+use anyhow::{Context, Result, bail, ensure};
+pub use maps::{GENERATOR, Map, PlayerState, WorldDb};
+use rusqlite::{Connection, OpenFlags, OptionalExtension};
 use std::{
     fs::{self, File},
-    io,
     path::{Path, PathBuf},
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
+use uuid::Uuid;
+
+const SERVER_DB: i32 = 0x52345304;
+const WORLD_DB: i32 = 0x52345704;
+const SCHEMA: i32 = 1;
+
+pub fn now_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as i64
+}
 
 pub struct Store {
     pub root: PathBuf,
+    pub server: Connection,
     _lock: File,
 }
 
+fn private_dir(path: &Path) -> Result<()> {
+    let mut builder = fs::DirBuilder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    builder.recursive(true).create(path)?;
+    Ok(())
+}
+
+pub fn check(db: &Connection) -> Result<()> {
+    let status: String = db.query_row("PRAGMA integrity_check", [], |row| row.get(0))?;
+    ensure!(status == "ok", "Integritätsprüfung fehlgeschlagen");
+    ensure!(
+        !db.prepare("PRAGMA foreign_key_check")?.exists([])?,
+        "Ungültige Verweise"
+    );
+    Ok(())
+}
+
+/// Standalone snapshots only. Immutable mode also prevents side files in the backup directory.
+pub fn readonly(path: &Path) -> Result<Connection> {
+    let source = path.canonicalize()?;
+    for suffix in ["-wal", "-journal"] {
+        let mut side = source.as_os_str().to_os_string();
+        side.push(suffix);
+        let side = Path::new(&side);
+        ensure!(
+            !side.try_exists()? || side.metadata()?.len() == 0,
+            "Keine eigenständige SQLite-Sicherung"
+        );
+    }
+    let file = source
+        .to_str()
+        .context("Ungültiger Sicherungspfad")?
+        .replace('%', "%25")
+        .replace('?', "%3F")
+        .replace('#', "%23");
+    let uri = format!("file:{file}?mode=ro&immutable=1");
+    let db = Connection::open_with_flags(
+        uri,
+        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI,
+    )?;
+    db.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA query_only=ON;")?;
+    check(&db)?;
+    Ok(db)
+}
+
+fn connect(path: &Path, kind: i32, create: bool) -> Result<Connection> {
+    if create {
+        let mut options = File::options();
+        options.create_new(true).write(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        options.open(path)?;
+    }
+    let mut db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+    db.busy_timeout(Duration::from_secs(3))?;
+    db.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON;")?;
+    if create {
+        let tx = db.transaction()?;
+        tx.execute_batch(if kind == SERVER_DB {
+            include_str!("storage/accounts.sql")
+        } else {
+            include_str!("storage/world.sql")
+        })?;
+        tx.pragma_update(None, "application_id", kind)?;
+        tx.pragma_update(None, "user_version", SCHEMA)?;
+        tx.commit()?;
+    }
+    let version: i32 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    let app: i32 = db.query_row("PRAGMA application_id", [], |r| r.get(0))?;
+    ensure!(
+        app == kind && version == SCHEMA,
+        "Unbekannte Datenbank oder Formatversion. Separate 0.4-Ablage erforderlich."
+    );
+    db.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;")?;
+    Ok(db)
+}
+
+fn snapshot(db: &Connection, target: &Path) -> Result<()> {
+    ensure!(!target.try_exists()?, "Sicherung existiert bereits");
+    db.backup(rusqlite::MAIN_DB, target, rusqlite::backup::NO_PROGRESS)?;
+    readonly(target)?;
+    Ok(())
+}
+
 impl Store {
-    pub fn open(path: &Path) -> io::Result<Self> {
-        fs::create_dir_all(path)?;
+    pub fn open(path: &Path) -> Result<Self> {
+        private_dir(path)?;
         let root = path.canonicalize()?;
         let lock = File::options()
             .create(true)
@@ -20,11 +130,65 @@ impl Store {
             .read(true)
             .write(true)
             .open(root.join("r4craft.lock"))?;
-        lock.try_lock().map_err(|error| {
-            io::Error::other(format!(
-                "Datenverzeichnis kann nicht gesperrt werden: {error}"
-            ))
-        })?;
-        Ok(Self { root, _lock: lock })
+        lock.try_lock()
+            .context("Datenverzeichnis kann nicht gesperrt werden")?;
+        let path = root.join("server.sqlite");
+        let maps = root.join("worlds");
+        let fresh = !path.try_exists()?;
+        if fresh && maps.try_exists()? && maps.read_dir()?.next().is_some() {
+            bail!("Serverdaten fehlen in einer vorhandenen Weltablage");
+        }
+        let server = connect(&path, SERVER_DB, fresh)?;
+        private_dir(&maps)?;
+        Ok(Self {
+            root,
+            server,
+            _lock: lock,
+        })
+    }
+
+    pub fn active_id(&self) -> Result<Option<String>> {
+        Ok(self
+            .server
+            .query_row("SELECT v FROM meta WHERE k='world'", [], |r| r.get(0))
+            .optional()?)
+    }
+
+    pub fn active_world(&self) -> Result<Option<WorldDb>> {
+        let Some(id) = self.active_id()? else {
+            return Ok(None);
+        };
+        let path = self.world_file(&id)?;
+        if !path.try_exists()? {
+            return Ok(None);
+        }
+        Ok(Some(WorldDb::open(&path, &id)?))
+    }
+
+    fn world_file(&self, id: &str) -> Result<PathBuf> {
+        ensure!(Uuid::parse_str(id)?.to_string() == id, "Ungültige Welt-ID");
+        Ok(self.root.join("worlds").join(format!("{id}.sqlite")))
+    }
+
+    pub fn backup(&self) -> Result<PathBuf> {
+        let root = self.root.join("backups");
+        private_dir(&root)?;
+        let id = format!("{}-{}", now_ms(), Uuid::new_v4());
+        let staging = root.join(format!(".{id}"));
+        let target = root.join(id);
+        private_dir(&staging)?;
+        snapshot(&self.server, &staging.join("server.sqlite"))?;
+        if let Some(active) = self.active_id()? {
+            let world = self
+                .active_world()?
+                .context("Aktive Welt fehlt. Sicherung unvollständig.")?;
+            private_dir(&staging.join("worlds"))?;
+            snapshot(
+                &world.db,
+                &staging.join("worlds").join(format!("{active}.sqlite")),
+            )?;
+        }
+        fs::rename(staging, &target)?;
+        Ok(target)
     }
 }
