@@ -25,14 +25,14 @@ function cookie(res: ServerResponse, name: string, value: string = '', seconds =
       (prefix ? '; Secure' : ''),
   )
 }
-function token(req: IncomingMessage, name: string) {
+function cookieValue(req: IncomingMessage, name: string) {
   const key = prefix + name + '='
-  return digest(
+  return (
     (req.headers.cookie || '')
       .split(';')
       .map((s) => s.trim())
       .find((s) => s.startsWith(key))
-      ?.slice(key.length) ?? '',
+      ?.slice(key.length) ?? ''
   )
 }
 export function trusted(req: IncomingMessage) {
@@ -96,15 +96,18 @@ export async function gate(ip: string, password: string, now = Date.now) {
   })
   return permit
 }
+// Only legacy sessions have a deadline. Zero means valid until revoked.
+const persistent = 0
+const browserMaxAge = 400 * 24 * 3600
 export type User = { id: string; name: string }
 export function user(session: string): User | undefined {
   return db
     .prepare(
-      'SELECT u.id,u.name FROM users u JOIN sessions s ON u.id=s.player WHERE s.token=? AND s.expires>? AND NOT EXISTS (SELECT 1 FROM bans b WHERE b.player=u.id AND b.until>?)',
+      'SELECT u.id,u.name FROM users u JOIN sessions s ON u.id=s.player WHERE s.token=? AND (s.expires=? OR s.expires>?) AND NOT EXISTS (SELECT 1 FROM bans b WHERE b.player=u.id AND b.until>?)',
     )
-    .get(session, Date.now(), Date.now()) as User | undefined
+    .get(session, persistent, Date.now(), Date.now()) as User | undefined
 }
-export const session = (req: IncomingMessage) => token(req, 'sid')
+export const session = (req: IncomingMessage) => digest(cookieValue(req, 'sid'))
 const counts = new Map<string, { n: number; until: number }>()
 export function limit(key: string, max: number, period: number) {
   const now = Date.now()
@@ -118,8 +121,8 @@ export function limit(key: string, max: number, period: number) {
 export function expire() {
   const now = Date.now()
   for (const [k, v] of counts) if (v.until <= now) counts.delete(k)
-  for (const table of ['sessions', 'permits', 'resets'])
-    db.prepare('DELETE FROM ' + table + ' WHERE expires<=?').run(now)
+  db.prepare('DELETE FROM sessions WHERE expires!=? AND expires<=?').run(persistent, now)
+  for (const table of ['permits', 'resets']) db.prepare('DELETE FROM ' + table + ' WHERE expires<=?').run(now)
 }
 let busy = 0
 export async function auth(
@@ -130,9 +133,10 @@ export async function auth(
   disconnect: (id: string) => void,
 ) {
   const ip = address(req),
-    sid = session(req),
+    browserSession = cookieValue(req, 'sid'),
+    sid = digest(browserSession),
     u = user(sid)
-  const permit = token(req, 'entry')
+  const permit = digest(cookieValue(req, 'entry'))
   const allowed = () =>
     !!db
       .prepare('SELECT 1 FROM permits WHERE token=? AND ip=? AND ver=? AND expires>?')
@@ -143,7 +147,11 @@ export async function auth(
     access: !!player || allowed(),
   })
   if (path === 'status') {
-    if (!u) blocked(ip, Date.now())
+    if (u) {
+      // Refresh the browser cookie only after validating the existing session.
+      db.prepare('UPDATE sessions SET expires=? WHERE token=? AND expires>?').run(persistent, sid, Date.now())
+      cookie(res, 'sid', browserSession, browserMaxAge)
+    } else blocked(ip, Date.now())
     return info(u)
   }
   if (path === 'logout') {
@@ -219,12 +227,12 @@ export async function auth(
         throw new ClientError('Dein Konto ist momentan gesperrt.', 403)
       db.prepare('DELETE FROM permits WHERE token=?').run(permit)
       db.prepare('DELETE FROM sessions WHERE player=?').run(player.id)
-      db.prepare('INSERT INTO sessions VALUES (?,?,?)').run(digest(t), player.id, Date.now() + 12 * hour)
+      db.prepare('INSERT INTO sessions VALUES (?,?,?)').run(digest(t), player.id, persistent)
       return { id: player.id, name: player.name }
     })
     disconnect(profile.id)
     cookie(res, 'entry')
-    cookie(res, 'sid', t, 12 * 3600)
+    cookie(res, 'sid', t, browserMaxAge)
     return info(profile)
   } finally {
     busy--
