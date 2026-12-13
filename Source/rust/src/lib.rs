@@ -47,7 +47,13 @@ pub struct Timing {
 }
 
 #[derive(Deserialize)]
+pub struct Motion {
+    pub walk: f64,
+}
+
+#[derive(Deserialize)]
 pub struct Catalog {
+    pub motion: Motion,
     pub schema: u16,
     pub ids: std::collections::HashMap<String, u16>,
     pub items: Vec<Item>,
@@ -80,6 +86,9 @@ pub fn encode_blocks(blocks: &[u16]) -> Vec<u16> {
     runs
 }
 
+#[cfg(feature = "reference")]
+pub mod reference;
 pub mod simulation;
 pub mod storage;
 pub mod transport;
+pub mod world;

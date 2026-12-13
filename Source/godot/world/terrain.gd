@@ -48,6 +48,12 @@ func put(at: Vector2i, data: PackedByteArray, objects: Array = []) -> void:
 		_mark(at + n)
 
 
+func objects(at: Vector2i, items: Array) -> void:
+	if blocks.has(at):
+		_objects[at] = items
+		_mark(at)
+
+
 func edit(at: Vector2i, index: int, id: int) -> void:
 	if not blocks.has(at) or index < 0 or index >= blocks[at].size() or id > 255 or not Contract.blocks.has(id):
 		return

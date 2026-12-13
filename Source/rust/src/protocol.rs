@@ -164,3 +164,29 @@ pub fn reject(code: &str, reason: &str) -> serde_json::Value {
     serde_json::json!({"t":"reject","code":code,"reason":reason,
         "minimum":WIRE.minimum_client,"protocol":WIRE.protocol})
 }
+
+pub enum Packet {
+    Json(serde_json::Value),
+    Terrain {
+        at: [i32; 2],
+        rev: u64,
+        blocks: std::sync::Arc<[u16]>,
+    },
+}
+
+impl From<serde_json::Value> for Packet {
+    fn from(value: serde_json::Value) -> Self {
+        Self::Json(value)
+    }
+}
+
+impl Packet {
+    // Serialization and RLE run in the consumer, outside the fixed simulation step.
+    pub fn into_value(self) -> serde_json::Value {
+        match self {
+            Self::Json(value) => value,
+            Self::Terrain { at, rev, blocks } => serde_json::json!({"t":"chunk","at":at,"rev":rev,
+                "data":crate::encode_blocks(&blocks)}),
+        }
+    }
+}

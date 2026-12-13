@@ -30,16 +30,33 @@ async fn main() -> io::Result<()> {
     let listener = tokio::net::TcpListener::bind(bind).await?;
     let local = listener.local_addr()?;
     let origin = env::var("GAME_ORIGIN").unwrap_or_else(|_| format!("http://{local}"));
-    let stats = Arc::new(Stats::default());
+    let (world, accounts) = match env::var_os("R4_REFERENCE") {
+        None => (None, Default::default()),
+        #[cfg(feature = "reference")]
+        Some(folder) if origin == "https://127.0.0.1:18444" => {
+            let (world, accounts) = r4craft::reference::load(Path::new(&folder))?;
+            (Some(world), accounts)
+        }
+        _ => {
+            return Err(io::Error::other(
+                "Referenzwelt nur im lokalen Entwicklungsbetrieb verfügbar",
+            ));
+        }
+    };
+    let game = Game::new(world);
+    let stats = Arc::new(Stats {
+        world: game.world_id(),
+        ..Stats::default()
+    });
     let (pending, waiting) = mpsc::channel(32);
     let (shutdown, stop) = watch::channel(false);
-    let (app, connections) = transport::routes(stats.clone(), origin, pending, stop);
+    let (app, connections) = transport::routes(stats.clone(), origin, pending, stop, accounts);
     let clock = stats.clone();
     let (done, ended) = tokio::sync::oneshot::channel();
     let tick = thread::Builder::new()
         .name("simulation".into())
         .spawn(move || {
-            Game::default().run(waiting, &clock);
+            game.run(waiting, &clock);
             let _ = done.send(());
         })?;
     println!("R4Craft {VERSION} bereit http://{local}");

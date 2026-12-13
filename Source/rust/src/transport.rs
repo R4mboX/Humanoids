@@ -2,7 +2,7 @@
 use crate::{
     VERSION,
     protocol::{Client, WIRE, reject},
-    simulation::{Peer, Stats},
+    simulation::{Identity, Peer, Stats},
 };
 use axum::{
     Json, Router,
@@ -16,6 +16,7 @@ use axum::{
 };
 use serde_json::{Value, json};
 use std::{
+    collections::BTreeMap,
     sync::{Arc, atomic::Ordering::Relaxed},
     time::Duration,
 };
@@ -31,6 +32,7 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(30);
 
 #[derive(Clone)]
 struct Host {
+    accounts: Arc<BTreeMap<String, Identity>>,
     stats: Arc<Stats>,
     origin: String,
     waiting: mpsc::Sender<Peer>,
@@ -55,8 +57,10 @@ pub fn routes(
     origin: String,
     waiting: mpsc::Sender<Peer>,
     stop: watch::Receiver<bool>,
+    accounts: BTreeMap<String, Identity>,
 ) -> (Router, Connections) {
     let host = Host {
+        accounts: Arc::new(accounts),
         stats,
         origin,
         waiting,
@@ -75,7 +79,10 @@ pub fn routes(
                 )
             }),
         )
-        .route("/play", get(upgrade))
+        .route("/play", get(upgrade));
+    #[cfg(feature = "reference")]
+    let router = router.route("/api/reference", axum::routing::post(reference_login));
+    let router = router
         .layer(DefaultBodyLimit::max(WIRE.limits.client_bytes))
         .with_state(host);
     (router, connections)
@@ -85,12 +92,55 @@ async fn status(State(host): State<Host>) -> Json<Value> {
     let s = &host.stats;
     Json(json!({
         "version": VERSION, "protocol":WIRE.protocol, "catalog":WIRE.catalog,
-        "world":null, "maintenance":s.maintenance.load(Relaxed), "stopping":s.stopping.load(Relaxed),
+        "world":s.world, "maintenance":s.maintenance.load(Relaxed), "stopping":s.stopping.load(Relaxed),
         "tick":s.tick.load(Relaxed), "tick_us":s.last_us.load(Relaxed),
         "peak_us":s.peak_us.load(Relaxed), "dropped_steps":s.dropped_steps.load(Relaxed),
         "connections":s.connected.load(Relaxed), "players":s.players.load(Relaxed),
         "disconnects":s.disconnects.load(Relaxed), "overflows":s.overflow.load(Relaxed)
     }))
+}
+
+#[cfg(feature = "reference")]
+async fn reference_login(
+    State(host): State<Host>,
+    headers: HeaderMap,
+    Json(data): Json<Value>,
+) -> Response {
+    let code = data["key"].as_str().unwrap_or_default();
+    if headers
+        .get(header::ORIGIN)
+        .is_none_or(|v| v.as_bytes() != host.origin.as_bytes())
+        || !host.accounts.contains_key(code)
+        || !code.bytes().all(|c| c.is_ascii_hexdigit())
+    {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    (
+        StatusCode::NO_CONTENT,
+        [(
+            header::SET_COOKIE,
+            format!("r4dev={code}; Secure; HttpOnly; SameSite=Strict; Path=/play"),
+        )],
+    )
+        .into_response()
+}
+
+fn account(host: &Host, headers: &HeaderMap) -> Option<Identity> {
+    let key = if headers.contains_key(header::ORIGIN) {
+        headers
+            .get(header::COOKIE)?
+            .to_str()
+            .ok()?
+            .split(';')
+            .find_map(|s| s.trim().strip_prefix("r4dev="))?
+    } else {
+        headers
+            .get(header::AUTHORIZATION)?
+            .to_str()
+            .ok()?
+            .strip_prefix("Bearer ")?
+    };
+    host.accounts.get(key).cloned()
 }
 
 async fn upgrade(State(host): State<Host>, headers: HeaderMap, ws: WebSocketUpgrade) -> Response {
@@ -103,6 +153,7 @@ async fn upgrade(State(host): State<Host>, headers: HeaderMap, ws: WebSocketUpgr
     if host.stats.maintenance.load(Relaxed) || host.stats.stopping.load(Relaxed) {
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     }
+    let account = account(&host, &headers);
     let Ok(slot) = host.slots.clone().try_acquire_owned() else {
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     };
@@ -116,7 +167,7 @@ async fn upgrade(State(host): State<Host>, headers: HeaderMap, ws: WebSocketUpgr
             let mut stop = host.stop.clone();
             let reason = tokio::select! {
                 _ = stop.wait_for(|done| *done) => "shutdown",
-                reason = play(&mut ws, &host) => reason,
+                reason = play(&mut ws, &host,account) => reason,
             };
             let code = match reason {
                 "shutdown" => 1001,
@@ -153,7 +204,7 @@ async fn write(ws: &mut WebSocket, value: Value) -> bool {
         )
 }
 
-async fn play(ws: &mut WebSocket, host: &Host) -> &'static str {
+async fn play(ws: &mut WebSocket, host: &Host, account: Option<Identity>) -> &'static str {
     let Ok(Some(Ok(Message::Text(text)))) = timeout(JOIN_TIMEOUT, ws.recv()).await else {
         return "join_timeout";
     };
@@ -171,6 +222,7 @@ async fn play(ws: &mut WebSocket, host: &Host) -> &'static str {
     if host
         .waiting
         .try_send(Peer {
+            account,
             input,
             ordered,
             latest,
@@ -188,7 +240,7 @@ async fn play(ws: &mut WebSocket, host: &Host) -> &'static str {
             _ = tokio::time::sleep_until(last_input + IDLE_TIMEOUT) => return "timeout",
             msg = output.recv() => {
                 let Some(value) = msg else {return "server"};
-                if !write(ws,value).await {return "backpressure"}
+                if !write(ws,value.into_value()).await {return "backpressure"}
             }
             ok = frame.changed() => {
                 if ok.is_err() {continue}

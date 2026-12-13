@@ -38,7 +38,7 @@
     "ping": "seq:u53"
   },
   "server": {
-    "welcome": "version:semver protocol:u16 catalog:u16 world:id self:id tick:u53 p:xyz",
+    "welcome": "version:semver protocol:u16 catalog:u16 world:id self:id tick:u53 p:xyz initial_chunks:u16",
     "reject": "code:string reason:string minimum:semver protocol:u16",
     "frame": "tick:u53 seq:u53 players:player[]",
     "vitals": "hp:u8 air:u8 food:u8 death:string",

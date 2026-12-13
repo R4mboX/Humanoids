@@ -241,3 +241,49 @@ Der Caddy-Aufbau oben reicht `/api/*` und `/play` an `127.0.0.1:18471` weiter. B
 Die Simulation arbeitet mit einer monotonen Uhr in Schritten zu 50 ms auf einem eigenen Thread. Bei langer Unterbrechung begrenzt sie die nachzuholende Zeit auf 600 ms und zählt übersprungene Schritte. Dateizugriffe beim Start, JSON-Kodierung und Netzverkehr liegen außerhalb des Ticks. WebSocket erlaubt 64 gleichzeitige Verbindungen, je 64 wartende Eingaben, 16 geordnete Antworten und einen ersetzbaren Bewegungsstand. Fristen gelten für den Beitritt (8 Sekunden), das Senden (4 Sekunden) und ausbleibende Client-Nachrichten (30 Sekunden). Bei Stau wird die Verbindung beendet.
 
 Die Linux-Signale verarbeitet ausschließlich `service.rs`. SIGUSR1 aktiviert die Wartung, SIGUSR2 hebt sie wieder auf. SIGTERM und Strg+C beenden den Dienst geordnet. Während der Wartung nimmt der Dienst keine neuen Spieler auf. Die lokale Prüfung umfasst einen Beitritt per WSS über Caddy, einen Versionskonflikt, eine Unterbrechung der Uhr und den Abbruch mit offenem Socket.
+
+## Gemeinsame Referenzpartie ab 0.4.7
+
+Die Beispielwelt enthält 21 Chunks der vorhandenen Messroute um die Einstiegskamera. Eine Figur kann über freie, gleich hohe Blöcke gehen, mit der rechten Maustaste Lehm auf den Boden setzen und ihn mit der linken wieder entfernen. Der erste Klick fängt die Maus ein. Der Prototyp hat noch keine vertikale Bewegung, reguläre Gegenstandskosten oder dauerhafte Spielstände. Die Testkonten existieren ausschließlich in der lokalen Ablage. Das reguläre Serverprogramm ohne das Feature `reference` lehnt den Testmodus ab.
+
+Mit fertiger Referenzlandschaft, Godot-Vorlagen und Rust im Projektstamm ausführen. Die folgenden Befehle verwenden dieselben Verzeichnisse wie oben. Bei laufendem Testserver die Testkonten nicht neu erzeugen.
+
+~~~bash
+python3 Source/next/party.py
+python3 Source/next/export.py --party
+export CARGO_TARGET_DIR="$PWD/Temp/v04/target"
+(cd Source/rust && cargo build --release --locked --features reference)
+export R4_REFERENCE="$PWD/Temp/v04/party"
+export R4_DATA="$(mktemp -d "$PWD/Temp/v04/server-XXXXXXXX")"
+export R4_BIND=127.0.0.1:18471
+export GAME_ORIGIN=https://127.0.0.1:18444
+"$CARGO_TARGET_DIR/release/r4craft-server"
+~~~
+
+Lokalen Caddy wie oben mit `R4_WEB="$PWD/Temp/v04/build/party/web"` starten. Einmal das öffentliche Testzertifikat in den lokalen Testordner kopieren. Für den gemeinsamen Lauf der drei Programme einen Bildschirm, OpenGL und die Playwright-Installation aus dem Vergleich verwenden.
+
+~~~bash
+base="$PWD/Temp/v04"
+cp "$base/caddy/data/caddy/pki/authorities/local/root.crt" "$base/party/"
+export WINEPREFIX="$base/wine-r4craft"
+"$base/build/party/linux/R4Craft.x86_64" -- --folder="$base/party" --exercise &
+wine "$base/build/party/windows/R4Craft.exe" -- --folder="Z:$base/party" --exercise &
+node Source/next/party.mjs
+~~~
+
+Ohne `--exercise` lassen sich die Desktop-Figuren manuell steuern. Die Übung erwartet einen frischen Server. Sie bewegt jede Figur über denselben Eingabeweg, zielt von ihrer bestätigten Position auf den Boden und fordert je einen Block an. Linux trennt die Verbindung und tritt nach 3,5 Sekunden wieder bei. Die Bilder unter `Temp/v04/party/` entstehen, sobald wieder drei Figuren anwesend sind und alle drei bestätigten Lehmblöcke gerendert wurden. Die Desktop-Pakete anschließend schließen.
+
+### Ergebnis der gemeinsamen Partie
+
+Am 13. Dezember 2026 liefen alle drei Release-Exporte gleichzeitig auf dem Linux-Host mit Softwaregrafik. Die Zeiten beginnen beim Öffnen der WSS-Verbindung im Spiel und enden mit dem ersten Bewegungsstand. Die Bytezahl summiert empfangene JSON-Pakete bis dahin. Der Start der Anwendung, die Wine-Initialisierung und der Download der Web-Engine sind darin nicht enthalten.
+
+| Client | Anzeige | Beitritt in ms | Empfangene Byte |
+| --- | --- | ---: | ---: |
+| Linux | Xvfb und llvmpipe, 960 × 540 | 1125 | 98825 |
+| Windows | Wine 10, Xvfb und llvmpipe, 960 × 540 | 2270 | 98975 |
+| Web | Chromium 160 und SwiftShader, 1280 × 720 | 12719 | 99158 |
+| Linux beim Wiederbeitritt | gleiche Anzeige | 1884 | 99163 |
+
+Jede Figur bewegte sich von Z 46,5 auf 46,035. In Chunk (2, 2) erreichten alle drei Clients nacheinander Revision 2, 3 und 4. Nach dem Wiederbeitritt meldeten sie drei anwesende Spieler und Revision 4. Die Bilder zeigen die zusammenhängende Lehmreihe von X 34 bis 36 auf Y 46 und Z 43 jeweils aus der eigenen Perspektive. Im ersten Versuch hatte eine Figur durch eine kürzere bestätigte Bewegung auf eine benachbarte Zelle gezielt. Der gemeinsame Lauf richtet den Blick jetzt von der bestätigten Position auf das Ziel.
+
+Bis zum Wiederbeitritt gab es keine ausgelassenen Server-Schritte und keinen gemeldeten Sendestau. Der längste Schritt dauerte 7,744 ms. Der Browser trat als letzter bei und teilte sich die sechs Kerne mit beiden Desktop-Renderern. Seine 14,12 Sekunden ab Navigation zeigen die hohe Last dieser Konstellation. Der Webclient bleibt beim gemessenen Standard ohne Threads aus 0.4.5. Für die spätere Optimierung sind eigene Messungen auf einem Rechner mit Grafikkarte nötig.

@@ -47,7 +47,7 @@ def web_page(folder, command, presets, threads, version):
     (folder / "start.js").write_text("const variants = " + json.dumps(variants) + "\n" + (web / "start.js").read_text())
 
 
-def export(targets, reference=False, threads=False):
+def export(targets, reference=False, threads=False, party=False):
     if not set(targets) <= PRESETS.keys():
         raise SystemExit("Ziele: Web Linux Windows")
     engine = subprocess.check_output([ENGINE, "--version"], text=True).strip()
@@ -56,7 +56,7 @@ def export(targets, reference=False, threads=False):
     version = (SOURCE / "VERSION").read_text().strip()
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise SystemExit("Ungültige Spielversion")
-    build = BUILD / "reference" if reference else BUILD
+    build = BUILD / "reference" if reference else BUILD / "party" if party else BUILD
     build.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=build) as temp:
         project = Path(temp) / "client"
@@ -80,6 +80,15 @@ def export(targets, reference=False, threads=False):
                                .replace('export_filter="scenes"', 'export_filter="resources"')
                                .replace('"res://compare.tscn")', '"res://compare.tscn", "res://world/terrain.gd", "res://world/chunk_job.gd")')
                                .replace("contracts/*.json", "contracts/*.json,route.json"))
+        if party:
+            shutil.copyfile(SOURCE / "next/party.gd", project / "party.gd")
+            config.write_text(config.read_text().replace("res://main.tscn", "res://online.tscn"))
+            scene = project / "online.tscn"
+            scene.write_text(scene.read_text().replace("res://world/game.gd", "res://party.gd"))
+            scripts = sorted(p.relative_to(project).as_posix() for p in project.rglob("*.gd"))
+            files = ", ".join(f'"res://{name}"' for name in ["online.tscn", *scripts])
+            presets.write_text(presets.read_text().replace('"res://main.tscn"', files)
+                               .replace('export_filter="scenes"', 'export_filter="resources"'))
         command = [ENGINE, "--headless", "--path", str(project)]
         subprocess.run([*command, "--import"], check=True)
         for target in targets:
@@ -100,8 +109,10 @@ def export(targets, reference=False, threads=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--reference", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reference", action="store_true")
+    mode.add_argument("--party", action="store_true", help="Lokale gemeinsame Partie")
     parser.add_argument("--threads", action="store_true", help="Zusätzlich den parallelen Webexport bauen")
     parser.add_argument("targets", nargs="*")
     args = parser.parse_args()
-    export(args.targets or list(PRESETS), args.reference, args.threads)
+    export(args.targets or list(PRESETS), args.reference, args.threads, args.party)
