@@ -36,7 +36,7 @@ export function guide() {
       ['Rechtsklick', 'Platzieren / Buchecker pflanzen'],
       ['F', 'Aufheben'],
       ['M', 'Weltkarte öffnen / schließen'],
-      ['E / C', 'Inventar / Crafting'],
+      ['E / C / K', 'Inventar / Crafting / Fertigkeiten'],
       ['Linksklick im Inventar', 'Stapel nehmen oder ablegen'],
       ['Rechtsklick im Inventar', 'Halbieren oder einzeln ablegen'],
       ['Umschalt-Klick', 'Stapel schnell verschieben'],

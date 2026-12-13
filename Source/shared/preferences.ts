@@ -11,6 +11,7 @@ export const hotkeys: Record<string, string> = {
   run: 'ShiftLeft',
   sneak: 'ControlLeft',
   map: 'KeyM',
+  skills: 'KeyK',
 }
 const reserved = ['Tab', 'Enter', 'NumpadEnter', 'Escape', 'F3']
 export const allowedKey = (k: string) =>

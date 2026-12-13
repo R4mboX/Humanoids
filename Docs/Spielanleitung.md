@@ -91,3 +91,7 @@ Unter Wasser zeigt der zweite Balken deinen Atemvorrat. Tauche rechtzeitig auf. 
 Nach dem Tod bleiben deine Gegenstände erhalten. Bestätige den Wiedereinstieg, um geschützt zum Start zurückzukehren. Der Todesbildschirm nennt deine letzten X- und Z-Koordinaten. Beim normalen Verlassen speichert der Server Position, Inventar und den ausgewählten Platz in der Schnellleiste. Ist dein Platz beim Wiederkommen belegt oder gefährlich, sucht der Server eine freie Stelle am Einstieg. Ein zweiter Login mit deinem Konto beendet die vorige Sitzung.
 
 Dein persönliches Passwort änderst du am Titelbildschirm. Falls du es vergessen hast, bitte den Betreiber um einen Einmalcode und wähle nach der Zugangseingabe **Passwort vergessen?**.
+
+## Fertigkeiten
+
+**K** öffnet die Fertigkeiten. Für jeden erfolgreich zerlegten Stammabschnitt erhältst du 1 EP in Holzfällen. Fällen, Stumpf, Totholz und Aufheben zählen nicht. Bei 20 EP erreichst du Level 1 und damit vorerst das Maximum. Die Werkbankrezepte für Holzrüstung erfordern Level 10 und sind noch gesperrt.

@@ -1,5 +1,5 @@
 import { benchId } from '../shared/items.js'
-import { planBench, queue, type Queue } from '../shared/crafting.js'
+import { recipes, planBench, queue, type Queue } from '../shared/crafting.js'
 import { menuCursor } from './cursor.js'
 import { cell, Inventory } from './inventory.js'
 import type { Gesture } from './hands.js'
@@ -77,6 +77,7 @@ export function play() {
   let press: HeldAction | undefined
   let rotation = 0,
     playerId = ''
+  let logging = { xp: 0, level: 0 }
   let craftingQueue: Queue = queue()
   let painUntil = 0
   let swing: { start: number; contact: boolean; pain?: boolean; blood?: boolean } | undefined
@@ -390,6 +391,7 @@ export function play() {
       'Sprinten',
       'Schleichen',
       'Weltkarte',
+      'Fertigkeiten',
     ]
     modal(
       'keys',
@@ -436,6 +438,7 @@ export function play() {
       notify,
       playerId,
       now,
+      () => logging,
       () => (station ? world.stations.all.get(station) : craftingQueue),
       station,
     )
@@ -515,6 +518,7 @@ export function play() {
       epoch = m.epoch
       delta = m.now - performance.now()
       playerId = m.id
+      logging = m.state.logging ?? { xp: 0, level: 0 }
       craftingQueue = m.state.crafting ?? queue()
       p = m.state.p
       inv = m.state.inv
@@ -546,6 +550,19 @@ export function play() {
       }
     }
     if (m.t === 'inventory') {
+      const next = m.logging ?? { xp: 0, level: 0 }
+      if (next.level > logging.level) {
+        const names = recipes
+          .filter((r) => r.level > logging.level && r.level <= next.level)
+          .map((r) => items[r.out].name)
+        notify(
+          'Holzfällen – Level ' +
+            next.level +
+            ' erreicht' +
+            (names.length ? ' · Freigeschaltet – ' + names.join(', ') : ''),
+        )
+      }
+      logging = next
       craftingQueue = m.crafting ?? queue()
       inv = m.inv
       version = m.version
@@ -897,6 +914,11 @@ export function play() {
         pause()
         return
       }
+      if (mode === 'bag' && inventory && k === keys.skills) {
+        e.preventDefault()
+        inventory.switchTab(false, true)
+        return
+      }
       if (mode === 'bag' && inventory && k === keys.craft) {
         e.preventDefault()
         if (!e.repeat) inventory.switchTab()
@@ -932,6 +954,11 @@ export function play() {
     }
     held.add(k)
     if (movementKey(k)) sync()
+    if (k === keys.skills) {
+      openBag()
+      inventory?.switchTab(false, true)
+      return
+    }
     if (k === keys.inv || k === keys.craft) {
       openBag(k === keys.craft)
       return

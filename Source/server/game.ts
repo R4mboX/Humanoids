@@ -48,6 +48,7 @@ const HEAL_INTERVAL = 10000
 type State = {
   p: Body
   inv: Bag
+  logging?: { xp: number; level: number }
   crafting?: Queue
   selected?: number
   version: number
@@ -417,6 +418,7 @@ export class Game {
   inventory(a: Peer, uid?: string, applied = false) {
     send(a, {
       t: 'inventory',
+      logging: a.state.logging,
       crafting: a.state.crafting,
       inv: a.state.inv,
       version: a.state.version,
@@ -553,7 +555,16 @@ export class Game {
         ?.some((t) => t.x === h.x + 0.5 && t.y === h.y + 1 && t.z === h.z + 0.5 && (!t.fallen || t.stump))
     )
       return false
-    if (h.part !== undefined) return this.grove.cut(h, a.state.p, (p, s) => this.drop(p, s))
+    if (h.part !== undefined)
+      return this.grove.cut(
+        h,
+        a.state.p,
+        (p, s) => this.drop(p, s),
+        () => {
+          const skill = (a.state.logging ??= { xp: 0, level: 0 })
+          if (skill.level === 0 && ++skill.xp >= 20) skill.level = 1
+        },
+      )
     this.chunks.write(h, 0)
     this.drop({ x: h.x + 0.5, y: h.y + 0.45, z: h.z + 0.5 }, { id: items[h.n].drop ?? h.n, n: 1 })
     return true
@@ -796,7 +807,7 @@ export class Game {
           if (!stack || stack.id !== m.item || !give(st.inv, stack.id, stack.n)) return false
           q.output[m.take] = null
           changed = true
-        } else changed = enqueue(q, st.inv, m.code, a.u.id, m.uid, now)
+        } else changed = enqueue(q, st.inv, m.code, a.u.id, m.uid, now, st.logging?.level)
         if (changed && m.station) this.saveStation(b!)
         return changed
       })

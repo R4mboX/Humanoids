@@ -27,6 +27,7 @@ const slotTarget = (e: Event) => (e.target as HTMLElement).closest<HTMLButtonEle
 
 export class Inventory {
   private hand?: { from: number; stack: Stack }
+  private skills = false
   private pending?: string
   private x = 0
   private y = 0
@@ -40,6 +41,7 @@ export class Inventory {
     private notify: (text: string) => void,
     private player: string,
     private now: () => number,
+    private logging: () => { xp: number; level: number },
     private queue: () => Queue | undefined,
     public station?: string,
   ) {
@@ -83,7 +85,7 @@ export class Inventory {
         })
         return
       }
-      if (el.dataset.view) this.switchTab(el.dataset.view === 'craft')
+      if (el.dataset.view) this.switchTab(el.dataset.view === 'craft', el.dataset.view === 'skills')
     }
     this.render()
   }
@@ -102,7 +104,8 @@ export class Inventory {
   cancelDrag() {
     this.drag = undefined
   }
-  switchTab(crafting = !this.crafting) {
+  switchTab(crafting = !this.crafting, skills = false) {
+    this.skills = skills
     this.crafting = crafting
     this.render()
   }
@@ -167,8 +170,9 @@ export class Inventory {
       ? `${cursor.n} × ${items[cursor.id].name} · Linksklick legt den Stapel ab · Rechtsklick legt ein Stück ab`
       : 'Linksklick nimmt einen Stapel · Rechtsklick halbiert · Umschalt-Klick verschiebt schnell'
     const tabs = `<nav class="bag-tabs" aria-label="Rucksack">
-      <button data-view="inventory" aria-pressed="${!this.crafting}">Inventar</button>
+      <button data-view="inventory" aria-pressed="${!this.crafting && !this.skills}">Inventar</button>
       <button data-view="craft" aria-pressed="${this.crafting}">Crafting</button>
+      <button data-view="skills" aria-pressed="${this.skills}">Fertigkeiten</button>
       </nav>`
     const free = this.inv.filter((s) => !s).length
     const storage = `<div class="supplies">
@@ -178,9 +182,19 @@ export class Inventory {
       </div>
       <div class="small" id="info">${detail}</div>
       ${cursor ? `<div class="carried" aria-hidden="true">${stackArt(cursor)}</div>` : ''}`
+    const { xp, level } = this.logging()
+    if (this.skills) {
+      this.root.innerHTML =
+        tabs +
+        `<section class="craft">
+        <div class="spread"><h3>Holzfällen</h3><b>Level ${level}</b></div>
+        <progress value="${xp}" max="20"></progress>
+        <span>${xp}/20 EP ${level ? '· Vorläufiges Maximum' : ''}</span></section>`
+      return
+    }
     if (this.crafting) {
       const q = this.queue()
-      if (q) this.root.innerHTML = tabs + craftList(q, this.inv, this.player, this.now())
+      if (q) this.root.innerHTML = tabs + craftList(q, this.inv, this.player, this.now(), level)
       this.tick()
       return
     }

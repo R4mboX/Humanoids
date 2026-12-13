@@ -9,9 +9,11 @@ export type Recipe = {
   n: number
   cost: [number, number][]
   hand: number
-  bench: number
+  level: number
+  bench: number | null
 }
-const recipe = (out: number, wood: number, hand = 10, bench = 5): Recipe => ({
+const recipe = (out: number, wood: number, hand = 10, bench: number | null = 5, level = 0): Recipe => ({
+  level,
   code: out,
   out,
   n: 1,
@@ -25,6 +27,8 @@ export const recipes = [
   recipe(shovel, 2),
   recipe(pick, 3),
   recipe(sword, 2),
+  // Only the station is defined for armor. Duration follows when level 10 is playable.
+  ...[2, 4, 3, 2].map((cost, i) => recipe(88 + i, cost, 0, null, 10)),
 ]
 export const research: { id: number; name: string }[] = []
 export type Job = { uid: string; owner: string; out: number; cost: Recipe['cost']; ms: number; end: number }
@@ -34,10 +38,18 @@ export const queue = (station = false): Queue => ({ jobs: [], output: bag(statio
 export function enough(inv: Bag, r: Recipe) {
   return r.cost.every(([id, n]) => inv.reduce((sum, s) => sum + (s?.id === id ? s.n : 0), 0) >= n)
 }
-export function enqueue(q: Queue, inv: Bag, code: number, owner: string, uid: string, now: number) {
+export function enqueue(
+  q: Queue,
+  inv: Bag,
+  code: number,
+  owner: string,
+  uid: string,
+  now: number,
+  level = 0,
+) {
   const r = recipes.find((r) => r.code === code)
-  if (!r || q.jobs.length >= 5 || !enough(inv, r)) return false
-  const ms = (q.output.length ? r.bench : r.hand) * 1000
+  if (!r || level < r.level || q.jobs.length >= 5 || !enough(inv, r)) return false
+  const ms = (q.output.length ? (r.bench ?? 0) : r.hand) * 1000
   if (!ms) return false
   for (const [id, cost] of r.cost) {
     let left = cost

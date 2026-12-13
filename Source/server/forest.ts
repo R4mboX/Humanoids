@@ -128,7 +128,7 @@ export class Grove extends Forest {
     list.push(t)
     return this.changed(t)
   }
-  cut(h: Hit, p: Pos, drop: (at: Pos, s: Stack) => void) {
+  cut(h: Hit, p: Pos, drop: (at: Pos, s: Stack) => void, award: () => void) {
     const t = this.findPlant(h)
     if (!t) return false
     if (t.kind) {
@@ -170,6 +170,7 @@ export class Grove extends Forest {
       else if (h.part !== undefined && h.part >= 0 && h.part < 5 && !((t.cuts || 0) & (1 << h.part))) {
         t.cuts = (t.cuts || 0) | (1 << h.part)
         drop(logPoint(t, h.part), { id: logId, n: 1 })
+        award()
       } else return false
     }
     return this.changed(t, !t.stump && t.cuts === 31)

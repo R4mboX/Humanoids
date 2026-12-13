@@ -89,7 +89,12 @@ function equipment(id: number, name: string) {
     place: false,
     worldBlock: false,
     stack: 1,
-    info: id === benchId ? 'R dreht die Vorschau · Rechtsklick platziert oder öffnet' : 'Holzwerkzeug',
+    info:
+      id >= 88
+        ? 'Holzrüstung'
+        : id === benchId
+          ? 'R dreht die Vorschau · Rechtsklick platziert oder öffnet'
+          : 'Holzwerkzeug',
   })
 }
 equipment(83, 'Axt (Holz)')
@@ -97,3 +102,8 @@ equipment(84, 'Spitzhacke (Holz)')
 equipment(benchId, 'Werkbank')
 equipment(shovel, 'Schaufel (Holz)')
 equipment(sword, 'Schwert (Holz)')
+
+equipment(88, 'Helm (Holz)')
+equipment(89, 'Rüstung (Holz)')
+equipment(90, 'Beinschienen (Holz)')
+equipment(91, 'Stiefel (Holz)')

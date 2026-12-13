@@ -2,17 +2,17 @@ import { recipes, enough, type Queue } from '../shared/crafting.js'
 import { items, type Bag } from '../shared/items.js'
 import { glyph } from './glyph.js'
 
-export function craftList(q: Queue, inv: Bag, owner: string, now: number) {
+export function craftList(q: Queue, inv: Bag, owner: string, now: number, level: number) {
   const at = q.output.length ? 'bench' : 'hand'
   const full = q.jobs.length >= 5
   const list = recipes
-    .filter((r) => r[at])
+    .filter((r) => r[at] !== 0 && level >= r.level)
     .map((r) => {
-      const missing = !enough(inv, r)
+      const missing = !r[at] || !enough(inv, r)
       const cost = r.cost.map(([id, n]) => n + ' × ' + items[id].name).join(' · ')
       return `<button data-code="${r.code}" ${full || missing ? 'disabled' : ''}>
       ${glyph(r.out)}<b>${items[r.out].name}</b>
-      <small class="${missing ? 'missing' : ''}">${cost}</small><time>${r[at]} s</time></button>`
+      <small class="${missing ? 'missing' : ''}">${cost}</small><time>${r[at] ? r[at] + ' s' : '–'}</time></button>`
     })
     .join('')
   const jobs = Array.from({ length: 5 }, (_, i) => {

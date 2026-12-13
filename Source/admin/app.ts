@@ -81,6 +81,7 @@ function catalogs() {
         .filter(Boolean)
         .join(' / '),
     )
+    if (r.level) node(e, 'p', 'Werkbank · Holzfällen ab Level ' + r.level)
     node(e, 'b', r.n + ' × ' + items[r.out].name)
     node(e, 'p', r.cost.map(([id, n]) => n + ' × ' + items[id].name).join(' · '))
   })
