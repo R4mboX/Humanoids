@@ -83,7 +83,10 @@ uniform float showers,gustTime;
 vec2 cloudUV(vec3 d){
  vec2 p=d.xz/max(.09,d.y+.13);
  p+=cloudShear*p.yx;
- return mat2(.137,.049,-.038,.106)*p+vec2(.421,.424)+drift*wind;
+ // Three supplies the rendered eye position to both sky and reflected rays.
+ // Keep time-dependent shear local so distant coordinates do not amplify it.
+ p+=(cameraPosition.xz*.0015+drift*wind)/.128;
+ return mat2(.137,.049,-.038,.106)*p+vec2(.421,.424);
 }
 float cover(vec4 layer){
  return layer.r*.87+layer.g*.13-.56+.19*overcast+.10*rain;
@@ -149,7 +152,7 @@ export function skyShader(uniforms: ReturnType<typeof palette>) {
  float wall=dot(side*side,fronts);
  float curtain=exp(-abs(d.y-.13)*5.)*wall;
  if(curtain>.03&&quality>0.){
- float streak=texture2D(clouds,vec2(atan(d.x,d.z)*2.8+d.y*.12,tm*.016)+drift).g;
+ float streak=texture2D(clouds,vec2(atan(d.x,d.z)*2.8+d.y*.12,tm*.016)+drift*wind).g;
  curtain*=.69+.66*streak;
  }
  c=mix(c,vec3(.31,.38,.51)*(.43+.49*day),min(.81,curtain*.78));
@@ -159,7 +162,7 @@ export function skyShader(uniforms: ReturnType<typeof palette>) {
  float arch=day*damp*(1.-smoothstep(.03,.16,rain))*(1.-smoothstep(.01,.04,band))*(1.-smoothstep(.28,.65,dir.y));
  c+=arch*.26*(.5+.5*cos(vec3(0.,2.,4.)+110.*(dot(d,dir)+.74)));
  if(quality>0.&&overcast>.27&&overcast<.87){
- float beam=texture2D(clouds,vec2(atan(d.x-dir.x,d.z-dir.z)*.95,.36)+drift).r;
+ float beam=texture2D(clouds,vec2(atan(d.x-dir.x,d.z-dir.z)*.95,.36)+drift*wind).r;
  c+=vec3(.24,.18,.09)*day*smoothstep(.57,.84,beam)*exp(-s*2.7);
  }
  }

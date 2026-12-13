@@ -421,7 +421,7 @@ export class Stage {
     const sec = (weatherTime(this.control, now) - this.config.anchor) / 1000
     const driftX = 0.124 * sec + 165 * Math.sin(sec / 3400 + (this.config.seed % 12))
     const driftZ = 0.047 * sec + 296 * Math.sin(sec / 3800 + (this.config.seed % 12))
-    u.drift.value.set((p.x - driftX) * 0.0015, (p.z - driftZ) * 0.0015)
+    u.drift.value.set(-driftX * 0.0015, -driftZ * 0.0015)
     const horizon = this.region?.horizon || []
     for (let i = 0; i < 4; i++) {
       const j = i * 2
