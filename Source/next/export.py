@@ -85,10 +85,12 @@ def export(targets, reference=False, threads=False, party=False):
             config.write_text(config.read_text().replace("res://main.tscn", "res://online.tscn"))
             scene = project / "online.tscn"
             scene.write_text(scene.read_text().replace("res://world/game.gd", "res://party.gd"))
-            scripts = sorted(p.relative_to(project).as_posix() for p in project.rglob("*.gd"))
-            files = ", ".join(f'"res://{name}"' for name in ["online.tscn", *scripts])
-            presets.write_text(presets.read_text().replace('"res://main.tscn"', files)
-                               .replace('export_filter="scenes"', 'export_filter="resources"'))
+        if not reference:
+            # This isolated staging tree contains client data only. Include art
+            # loaded through GDScript preload() as well as scene dependencies.
+            presets.write_text(presets.read_text()
+                               .replace("contracts/*.json", "contracts/*.json,ui/art/*-license.txt")
+                               .replace('export_filter="scenes"', 'export_filter="all_resources"'))
         command = [ENGINE, "--headless", "--path", str(project)]
         subprocess.run([*command, "--import"], check=True)
         for target in targets:
@@ -100,6 +102,11 @@ def export(targets, reference=False, threads=False, party=False):
                 raise SystemExit(f"Unvollständiger Export für {target}")
             if target == "Web":
                 web_page(folder, command, presets, threads, version)
+            if target == "Windows" and not (party or reference):
+                compiler = os.environ.get("MINGW_CC", "x86_64-w64-mingw32-gcc")
+                subprocess.run([compiler, "-Wall", "-Werror", "-Os", "-s", "-Wl,--no-insert-timestamp",
+                                str(SOURCE / "native/vault.c"), "-o", str(folder / "R4Vault.exe"),
+                                "-ladvapi32"], check=True)
             dest = build / folder.name
             if dest.exists():
                 shutil.rmtree(dest)

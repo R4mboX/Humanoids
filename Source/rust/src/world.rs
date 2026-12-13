@@ -14,6 +14,7 @@ pub struct Chunk {
 }
 
 pub struct World {
+    pub name: String,
     pub id: String,
     pub chunks: BTreeMap<Key, Chunk>,
     pub spawn: Position,

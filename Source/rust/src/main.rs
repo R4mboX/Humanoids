@@ -56,8 +56,10 @@ async fn main() -> anyhow::Result<()> {
             anyhow::bail!("Referenzwelt nur im lokalen Entwicklungsbetrieb verfügbar");
         }
     };
+    let world_name = world.as_ref().map(|world| world.name.clone());
     let game = Game::new(world);
     let stats = Arc::new(Stats {
+        world_name,
         world: game.world_id(),
         ..Stats::default()
     });

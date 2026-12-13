@@ -263,6 +263,7 @@ impl WorldDb {
             }
         }
         Ok(crate::world::World {
+            name: self.info.name.clone(),
             id: self.info.id.clone(),
             spawn: self.info.spawn,
             chunks,

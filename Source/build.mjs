@@ -32,6 +32,9 @@ for (const src of ['shared', 'server', 'client', 'admin']) {
     }
   }
 }
+for (const asset of ['light.webp', 'night.webp', 'title.svg']) {
+  await copyFile('godot/ui/art/' + asset, 'dist/web/' + asset)
+}
 for (const name of ['manrope', 'space-grotesk']) {
   const dir = 'node_modules/@fontsource-variable/' + name
   const f = (await readdir(dir + '/files')).find((f) => f.includes('-latin-wght-normal.woff2'))

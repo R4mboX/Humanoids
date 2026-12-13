@@ -16,6 +16,7 @@ use tokio::sync::{mpsc, watch};
 
 #[derive(Default)]
 pub struct Stats {
+    pub world_name: Option<String>,
     pub world: Option<String>,
     pub maintenance: AtomicBool,
     pub stopping: AtomicBool,

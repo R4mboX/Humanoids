@@ -1,29 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1"]
-[ext_resource type="Script" path="res://world/meadow.gd" id="2"]
-[ext_resource type="Script" path="res://ui/overlay.gd" id="3"]
+[ext_resource type="Script" path="res://ui/title.gd" id="2"]
+[ext_resource type="Script" path="res://net/account.gd" id="3"]
 
-[node name="R4Craft" type="Node3D" unique_id=650268182]
+[node name="R4Craft" type="Node"]
 script = ExtResource("1")
 
-[node name="Meadow" type="Node3D" parent="." unique_id=1336614376]
-script = ExtResource("2")
-
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1115093330]
-transform = Transform3D(0.7880108, -0.42767444, 0.4428698, 0, 0.7193398, 0.6946584, -0.6156615, -0.5473983, 0.5668475, 0, 0, 0)
-light_color = Color(1, 0.93, 0.82, 1)
-light_energy = 0.71
-shadow_enabled = true
-directional_shadow_max_distance = 55.0
-
-[node name="Eyes" type="Camera3D" parent="." unique_id=544354274]
-current = true
-fov = 73.0
-near = 0.04
-far = 300.0
-
-[node name="Hud" type="CanvasLayer" parent="." unique_id=765817882]
+[node name="Account" type="HTTPRequest" parent="."]
 script = ExtResource("3")
 
-[node name="Chime" type="AudioStreamPlayer" parent="." unique_id=1237812103]
+[node name="Title" type="CanvasLayer" parent="."]
+script = ExtResource("2")
+layer = 5
+
+[node name="Chime" type="AudioStreamPlayer" parent="."]

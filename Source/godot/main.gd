@@ -1,17 +1,224 @@
-extends Node3D
+extends Node
 
-@onready var eyes: Camera3D = $Eyes
-@onready var meadow := $Meadow
-var velocity_y := 0.0
-var started := false
+const Account = preload("res://net/account.gd")
+const Title = preload("res://ui/title.gd")
+const Game = preload("res://world/game.gd")
+const Scene = preload("res://online.tscn")
+@onready var account: Account = $Account
+@onready var menu: Title = $Title
+var game: Game
+var page := ""
+var username := ""
+var progress: Label
 
 
 func _ready() -> void:
-	eyes.position = Vector3(0.0, meadow.level(0, 7) + float(Contract.catalog.shapes.player.eye), 7.0)
-	eyes.rotation.x = -0.12
 	$Chime.stream = _make_chime()
-	print("R4Craft ", Contract.version, " · ",
-			RenderingServer.get_current_rendering_method(), " · ", OS.get_name())
+	AudioServer.set_bus_mute(0, true)
+	menu.sound_changed.connect(func(on: bool):
+		AudioServer.set_bus_mute(0, not on)
+		if on:
+			$Chime.play())
+	await account.start()
+	_request("status")
+
+
+func _form(where: String, message := "") -> void:
+	if menu.fields.has("name"):
+		username = menu.fields.name.text
+	page = where
+	menu.begin_form({"entry":"Willkommen im Tal", "login":"Anmelden", "register":"Konto erstellen",
+			"reset":"Passwort zurücksetzen", "password":"Passwort ändern"}[where])
+	if where == "entry":
+		menu.note(account.notice)
+		menu.field("password", "Zugangspasswort")
+		menu.action("Weiter", _submit, true)
+	else:
+		if where == "password":
+			menu.field("old", "Bisheriges Passwort")
+		else:
+			if where == "reset":
+				menu.note("Den Einmalcode erhältst du vom Serverteam. Er gilt zehn Minuten.")
+			menu.field("name", "Spielername", false, username)
+			if where == "reset":
+				menu.field("code", "Einmalcode")
+		menu.field("password", "Passwort" if where == "login" else "Neues Passwort · mindestens 4 Zeichen")
+		if where != "login":
+			menu.field("confirm", "Passwort wiederholen")
+		if not account.web and where != "password":
+			_remember()
+		menu.action({"login":"Anmelden", "register":"Konto erstellen", "reset":"Passwort setzen",
+				"password":"Änderung speichern"}[where], _submit, true)
+		if where == "login":
+			var row := menu.pair()
+			menu.action("Neues Konto", _form.bind("register"), false, row)
+			menu.action("Passwort vergessen", _form.bind("reset"), false, row)
+			menu.back = _request.bind("logout")
+		elif where == "password":
+			menu.back = _home
+		else:
+			menu.back = _form.bind("login")
+		menu.action("Zurück", menu.back)
+	menu.finish(message)
+
+
+func _remember() -> void:
+	if not account.vault.available:
+		menu.note("Kein Systemschlüsselspeicher verfügbar. Du bleibst nur bis zum Beenden angemeldet.")
+		return
+	var check := CheckBox.new()
+	check.text = "Angemeldet bleiben"
+	check.button_pressed = account.remember
+	check.add_theme_font_override("font", menu.bold)
+	check.toggled.connect(func(on: bool): account.remember = on)
+	menu.form.add_child(check)
+	menu.buttons.append(check)
+
+
+func _submit() -> void:
+	var data := {}
+	for key in menu.fields:
+		var field: LineEdit = menu.fields[key]
+		if field.text.is_empty():
+			menu.failure("Bitte fülle alle Felder aus.")
+			field.grab_focus()
+			return
+		data[key] = field.text
+	if data.has("confirm"):
+		if data.confirm != data.password:
+			menu.fields.confirm.clear()
+			menu.failure("Die Passwörter stimmen nicht überein.")
+			return
+		data.erase("confirm")
+	_request(page, data)
+
+
+func _request(op: String, data := {}, join := false) -> void:
+	if menu.busy:
+		return
+	menu.lock(true)
+	var answer := await account.call_api(op, data)
+	menu.lock(false)
+	if answer.has("error"):
+		var message: String = answer.error
+		if answer.get("wait", 0) > 0:
+			message += " Bitte %d Min. warten." % ceili(answer.wait / 60000.0)
+		if answer.get("http") == 409:
+			_problem("version", message)
+		elif answer.get("maintenance", false):
+			_problem("maintenance", message)
+		elif answer.get("http") == 401:
+			_form("entry", message)
+		elif op in ["status", "logout"] or answer.has("offline"):
+			_problem("offline", message)
+		else:
+			menu.failure(message)
+		return
+	menu.server("Server online", Color("91efa1"))
+	if not account.profile.is_empty():
+		username = account.profile.name
+		if join and account.profile.world:
+			_join()
+		else:
+			_home("Passwort geändert." if op == "password" else "")
+	elif answer.access:
+		_form("login")
+	else:
+		_form("entry")
+
+
+func _home(message := "") -> void:
+	page = "home"
+	var profile := account.profile
+	menu.begin_form("Hallo, " + profile.name)
+	if not profile.motd.is_empty():
+		var motd := menu.note(profile.motd, Color("fff7e2"), 18)
+		motd.max_lines_visible = 5
+		motd.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		motd.tooltip_text = profile.motd
+	if not account.web and account.remember and not account.vault.stored:
+		menu.note("Die Anmeldung konnte nicht gespeichert werden. Sie gilt nur bis zum Beenden.")
+	if profile.world:
+		menu.action(profile.world_name + " betreten", _request.bind("status", {}, true), true)
+	else:
+		menu.note("Momentan ist keine Spielwelt aktiv.")
+		menu.action("Aktualisieren", _request.bind("status"), true)
+	var row := menu.pair()
+	menu.action("Passwort ändern", _form.bind("password"), false, row)
+	menu.action("Abmelden", _request.bind("logout"), false, row)
+	menu.finish(message)
+
+
+func _problem(code: String, text: String) -> void:
+	page = "problem"
+	menu.show()
+	menu.server({"maintenance":"Wartung", "offline":"Server offline"}.get(code, "Getrennt"), Color("ffac8c"))
+	menu.begin_form({"maintenance":"Wartungsarbeiten", "offline":"Server nicht erreichbar",
+			"version":"Update erforderlich", "replaced":"Sitzung beendet", "login":"Bitte anmelden"}.get(code, "Verbindung getrennt"))
+	menu.note(text)
+	if code == "version":
+		if account.web:
+			menu.action("Spiel neu laden", func(): JavaScriptBridge.get_interface("location").reload(), true)
+		else:
+			menu.note("Aktualisiere R4Craft vor dem nächsten Start.")
+			menu.action("Spiel beenden", get_tree().quit, true)
+	elif code in ["login", "replaced"]:
+		menu.action("Erneut anmelden", _request.bind("status"), true)
+	elif code in ["maintenance", "offline", "no_world"]:
+		menu.action("Status prüfen", _request.bind("status"), true)
+	else:
+		menu.action("Erneut verbinden", _request.bind("status", {}, true), true)
+		menu.back = _request.bind("status")
+		menu.action("Zum Titel", menu.back)
+	menu.finish()
+
+
+func _join() -> void:
+	page = "joining"
+	menu.begin_form(account.profile.world_name)
+	progress = menu.note("Verbinde …")
+	menu.back = _leave
+	menu.action("Abbrechen", _leave)
+	menu.finish()
+	if menu.sound:
+		$Chime.play()
+	game = Scene.instantiate()
+	game.profile = account.profile
+	add_child(game)
+	game.progress.connect(func(text: String):
+		if page == "joining":
+			progress.text = text)
+	game.entered.connect(func():
+		page = "play"
+		menu.hide())
+	game.ended.connect(_ended, CONNECT_DEFERRED)
+	game.begin(account.origin.replace("https://", "wss://") + "/play", account.session, account.trust)
+
+
+func _leave() -> void:
+	if game:
+		game.ended.disconnect(_ended)
+		game.connection.close()
+		game.queue_free()
+		game = null
+	menu.show()
+	_home()
+
+
+func _ended(code: String, reason: String) -> void:
+	if not game:
+		return
+	game.queue_free()
+	game = null
+	if code in ["replaced", "login"]:
+		await account.clear()
+	_problem(code, reason)
+
+
+func _input(event: InputEvent) -> void:
+	if page == "play" and event.is_action_pressed("ui_cancel") and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		get_viewport().set_input_as_handled()
+		_leave()
 
 
 func _make_chime() -> AudioStreamWAV:
@@ -27,40 +234,3 @@ func _make_chime() -> AudioStreamWAV:
 		samples.encode_s16(i * 2, roundi(note * gain * 5200))
 	wave.data = samples
 	return wave
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		for action in ["forward", "back", "left", "right", "jump"]:
-			Input.action_release(action)
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		if not started:
-			started = true
-			$Hud.hide_hint()
-			$Chime.play()
-	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		eyes.rotation.y -= event.screen_relative.x * 0.002
-		eyes.rotation.x = clampf(eyes.rotation.x - event.screen_relative.y * 0.002, -1.5, 1.5)
-
-
-func _physics_process(delta: float) -> void:
-	var direction := Input.get_vector("left", "right", "forward", "back")
-	var move := Vector3(direction.x, 0, direction.y).rotated(Vector3.UP, eyes.rotation.y)
-	var p := eyes.position + move * delta * float(Contract.catalog.motion.walk)
-	p.x = clampf(p.x, -35, 35)
-	p.z = clampf(p.z, -35, 35)
-	var ground: float = meadow.level(p.x, p.z) + float(Contract.catalog.shapes.player.eye)
-	if p.y <= ground and Input.is_action_just_pressed("jump"):
-		velocity_y = 6.7
-	velocity_y -= 18.0 * delta
-	p.y = maxf(ground, p.y + velocity_y * delta)
-	if p.y <= ground:
-		velocity_y = 0.0
-	eyes.position = p

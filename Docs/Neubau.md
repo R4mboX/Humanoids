@@ -83,9 +83,9 @@ Der Einstieg dauerte 2484 ms. Innerhalb von 7484 ms kamen 69 Chunks und insgesam
 
 ## Drei Godot-Exporte ab 0.4.2
 
-Alle drei Pakete verwenden dasselbe Projekt in `Source/godot/`. Die gemeinsame Szene in `main.tscn` startet zunächst offline. Die Kamera blickt auf eine kleine Wiese mit Fluss. W, A, S und D bewegen sie, die Leertaste springt, der erste Linksklick fängt die Maus ein und spielt einen kurzen Zweiklang. Escape gibt die Maus frei. Ein Block entspricht einer Godot-Einheit, Y ist oben, der Blick ohne Drehung zeigt nach −Z. Produktionsdaten oder Konten benötigt die Szene nicht.
+Alle drei Pakete verwenden dasselbe Projekt in `Source/godot/`. Die gemeinsame Szene in `main.tscn` zeigt den Titel auch ohne Server. Die erste Offline-Wiese aus 0.4.2 wurde in 0.4.11 durch die reguläre Anmeldung und den Einstieg in die aktive Welt ersetzt.
 
-Verwendet wird [Godot 4.8 stable](https://github.com/godotengine/godot/releases/tag/4.8-stable) in der Standardausgabe mit GDScript und dem Compatibility-Renderer. Der Linux-Buildhost braucht Python ab 3.11 und curl. Die folgenden Befehle im Projektstamm laden den offiziellen Editor und das Vorlagenarchiv mit SHA-256-Prüfung in `Temp/v04/`. Ein System mit einer passenden Godot-Installation kann den ersten Befehl und die beiden Variablen weglassen.
+Verwendet wird [Godot 4.8 stable](https://github.com/godotengine/godot/releases/tag/4.8-stable) in der Standardausgabe mit GDScript und dem Compatibility-Renderer. Der Linux-Buildhost braucht Python ab 3.11 und curl. Für den Windows-Export kommt der C-Compiler von MinGW-w64 hinzu. `MINGW_CC` überschreibt den Namen `x86_64-w64-mingw32-gcc`. Die folgenden Befehle im Projektstamm laden den offiziellen Editor und das Vorlagenarchiv mit SHA-256-Prüfung in `Temp/v04/`. Ein System mit einer passenden Godot-Installation kann den ersten Befehl und die beiden Variablen weglassen.
 
 ~~~bash
 python3 Source/next/godot_tools.py
@@ -100,7 +100,7 @@ HOME="$PWD/Temp/v04/home" GODOT="$PWD/Temp/v04/tools/godot" python3 Source/next/
 | Linux x86_64 | `linux/R4Craft.x86_64` | OpenGL |
 | Windows x86_64 | `windows/R4Craft.exe` | OpenGL |
 
-Das gesamte Webverzeichnis per HTTP auf Loopback bereitstellen. Auf dem Desktop müssen die ausführbare Datei und die gleichnamige PCK-Datei im selben Ordner bleiben. Die visuelle Prüfung erfordert ein Fenster oder einen virtuellen Bildschirm.
+Das gesamte Webverzeichnis über den lokalen HTTPS-Testhost bereitstellen. Auf dem Desktop müssen die ausführbare Datei und die gleichnamige PCK-Datei im selben Ordner bleiben. Zu Windows gehört außerdem `R4Vault.exe`. Die visuelle Prüfung erfordert ein Fenster oder einen virtuellen Bildschirm.
 
 ### Windows-Paket unter Wine
 
@@ -342,3 +342,13 @@ In 1.681 Chunks mit Seed 13 wurden 430.336 Spalten geprüft. An 349 Stellen lage
 Der Server muss für die folgenden Kontobefehle beendet sein. `reset NAME` gibt einen einmal gültigen Code aus, der nach zehn Minuten verfällt. Den Code vertraulich an die betroffene Person weitergeben. `logout NAME` beendet die Sitzung. `ban NAME STUNDEN GRUND` sperrt das Konto und beendet die Sitzung. `unban NAME` hebt die Sperre auf.
 
 Geprüft mit künstlichen Altdaten, eigenem Zugang und neuer Welt unter Temp. Chromium konnte sich mit dem alten Argon2id-Prüfwert anmelden und die bisherigen Einstellungen abrufen. Eine Desktop-Anmeldung beendete die Webpartie. Die erfolgreiche Rücksetzung im Browser trennte anschließend den Desktop. Passwortwechsel, Abmeldung, Neuregistrierung, aktive Sperre und lokale Kontopflege wurden ebenfalls geprüft. Bei der Umstellung muss sich jeder einmal neu anmelden. Die neue Welt beginnt mit leeren Inventaren.
+
+## Einstieg ab 0.4.11
+
+Die Titelansicht verwendet die bisherigen Motive für Tag und Nacht, den Schriftzug und die variablen Schriften Manrope und Space Grotesk. Die Dateien unter `godot/ui/art` sind auch die Bildquelle des alten Browser-Builds. Die beiden Schriften stammen aus den vorhandenen Fontsource-Paketen in der lateinischen Fassung. Die Lizenztexte liegen den Exporten bei.
+
+Der Desktop verbindet sich mit `https://r4craft.r4server.eu`. Für den isolierten Test ausschließlich `-- --local-ca=<absoluter Pfad zur Test-CA>` verwenden. Das legt das Ziel auf `https://127.0.0.1:18444` fest. Unter Wine den Pfad mit `Z:/` beginnen. Lokale Sitzungen haben einen eigenen Eintrag im Schlüsselspeicher.
+
+„Angemeldet bleiben“ speichert auf Wunsch nur den widerrufbaren Sitzungsschlüssel. Windows verwendet [Credential Manager](https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credwritew), Linux [secret-tool](https://manpages.debian.org/trixie/libsecret-tools/secret-tool.1.en.html) mit dem Secret Service der Desktopsitzung. [Godot übergibt den Schlüssel über eine Pipe](https://docs.godotengine.org/en/stable/classes/class_os.html#class-os-method-execute-with-pipe). Fehlt der Dienst oder scheitert die Speicherung, bleibt die Anmeldung auf den laufenden Prozess beschränkt. Abmelden widerruft die Sitzung auf dem Server und entfernt den gespeicherten Eintrag.
+
+Eingabe führt zum nächsten Feld oder sendet die Angaben. Tab wechselt das Bedienelement. Esc führt aus Formularen zurück. Im Spiel löst Esc die Maus und mit freiem Mauszeiger führt Esc zum Titel. Erst nach Bestätigung von Welt und eigener Figur verschwindet die Ladeansicht.

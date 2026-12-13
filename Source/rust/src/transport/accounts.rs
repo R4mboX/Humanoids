@@ -100,6 +100,7 @@ fn reply(host: &Host, native: bool, mut answer: Reply) -> Response {
     answer.info["version"] = VERSION.into();
     answer.info["protocol"] = WIRE.protocol.into();
     answer.info["world"] = json!(host.stats.world);
+    answer.info["world_name"] = json!(host.stats.world_name);
     (headers, Json(answer.info)).into_response()
 }
 
@@ -115,7 +116,11 @@ pub async fn handle(
     };
     let native = visitor.native;
     if host.stats.maintenance.load(Relaxed) && action != "logout" {
-        return error(&Denied(503, "Der Server ist in Wartung.", 0));
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(json!({"error":"Der Server ist in Wartung.","maintenance":true})),
+        )
+            .into_response();
     }
     let Ok(data) = serde_json::from_slice(&body) else {
         return error(&Denied(400, "Unvollständige Anfrage.", 0));

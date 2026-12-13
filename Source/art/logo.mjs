@@ -42,6 +42,6 @@ for (const [k, glyph] of chars.entries()) {
   x += glyph[0].length * 2 + 2
 }
 writeFileSync(
-  'client/title.svg',
+  'godot/ui/art/title.svg',
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + x + ' 19">' + body + '</svg>',
 )

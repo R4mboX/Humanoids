@@ -6,6 +6,12 @@ const Terrain = preload("res://world/terrain.gd")
 const Figure = preload("res://world/figure.gd")
 
 @onready var eyes: Camera3D = $Eyes
+signal ended(code: String, reason: String)
+signal entered
+signal progress(text: String)
+
+var profile := {}
+var failure_code := "network"
 var connection: Link
 var terrain: Terrain
 var world := ""
@@ -41,6 +47,7 @@ func _ready() -> void:
 
 
 func notice(text: String) -> void:
+	progress.emit(text)
 	status.text = text
 	status.reset_size()
 	status.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -58,6 +65,7 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	players.clear()
 	revisions.clear()
 	pending.clear()
+	failure_code = "network"
 	world = ""
 	player_id = ""
 	seq = 0
@@ -82,6 +90,7 @@ func _disconnected(reason: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	notice(reason + "   ·   Eingabetaste zum Verbinden")
 	print("R4_DISCONNECT ", reason)
+	ended.emit(failure_code, reason)
 
 
 func _process(delta: float) -> void:
@@ -96,7 +105,7 @@ func _process(delta: float) -> void:
 	if not ready_sent and revisions.size() >= initial and not terrain.busy():
 		ready_sent = true
 		connection.send({"t":"ready", "world":world})
-		notice("Warte auf die anderen Figuren …")
+		notice("Warte auf deine Figur …")
 	if playing:
 		elapsed += delta
 		if elapsed >= 0.05:
@@ -113,11 +122,16 @@ func _motion(x: int, z: int, ms: int) -> void:
 
 func _message(m: Dictionary) -> void:
 	if m.t == "reject":
+		failure_code = m.code
 		connection.close(m.reason)
 		return
 	if m.t == "welcome":
 		if not world.is_empty() or not Contract.compatible(m):
+			failure_code = "version"
 			connection.close("Die Spielversion passt nicht.")
+			return
+		if not profile.is_empty() and (profile.id != m.self or profile.world != m.world):
+			connection.close("Das Konto oder die Welt hat sich geändert. Bitte erneut verbinden.")
 			return
 		world = m.world
 		player_id = m.self
@@ -196,6 +210,7 @@ func _frame(m: Dictionary) -> void:
 			eyes.position = point
 			if not playing:
 				playing = true
+				entered.emit()
 				notice("WASD zum Gehen   ·   Rechts bauen   ·   Links abbauen   ·   Esc für den Mauszeiger")
 				print("R4_PLAY ", player_id, " ", Time.get_ticks_msec() - connection.started, " ms ", connection.bytes, " Byte")
 		else:
