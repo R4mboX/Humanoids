@@ -80,3 +80,46 @@ Der Einstieg dauerte 2484 ms. Innerhalb von 7484 ms kamen 69 Chunks und insgesam
 | 6 | Fernblick | 586 | 266,7 | 333,3 | 6,4 | 110,6 | 107 |
 | 6 | Wald | 531 | 333,3 | 383,4 | 6,4 | 92,9 | 126 |
 | 6 | Höhle | 691 | 183,3 | 200,1 | 6,4 | 110,6 | 130 |
+
+## Drei Godot-Exporte ab 0.4.2
+
+Alle drei Pakete verwenden dasselbe Projekt in `Source/godot/`. Die gemeinsame Szene in `main.tscn` startet zunächst offline. Die Kamera blickt auf eine kleine Wiese mit Fluss. W, A, S und D bewegen sie, die Leertaste springt, der erste Linksklick fängt die Maus ein und spielt einen kurzen Zweiklang. Escape gibt die Maus frei. Ein Block entspricht einer Godot-Einheit, Y ist oben, der Blick ohne Drehung zeigt nach −Z. Produktionsdaten oder Konten benötigt die Szene nicht.
+
+Verwendet wird [Godot 4.8 stable](https://github.com/godotengine/godot/releases/tag/4.8-stable) in der Standardausgabe mit GDScript und dem Compatibility-Renderer. Der Linux-Buildhost braucht Python ab 3.11 und curl. Die folgenden Befehle im Projektstamm laden den offiziellen Editor und das Vorlagenarchiv mit SHA-256-Prüfung in `Temp/v04/`. Ein System mit einer passenden Godot-Installation kann den ersten Befehl und die beiden Variablen weglassen.
+
+~~~bash
+python3 Source/next/godot_tools.py
+HOME="$PWD/Temp/v04/home" GODOT="$PWD/Temp/v04/tools/godot" python3 Source/next/export.py
+~~~
+
+`export.py` akzeptiert auch einzelne Ziele wie `Web`, `Linux` und `Windows`. Es kopiert das Projekt in ein temporäres Verzeichnis, setzt dort die Spielversion aus `Source/VERSION`, importiert die Ressourcen und baut mit `--headless --export-release`. Bei der Arbeit im Editor steht anstelle einer freigegebenen Versionsnummer „Entwicklung“. Die drei Profile schließen nur die Startszene und ihre benötigten Ressourcen ein. Ausgabepfade unter `Temp/v04/build/` enthalten pro Ziel das vollständige Paket.
+
+| Ziel | Einstieg | Darstellung |
+| --- | --- | --- |
+| Web | `web/index.html` | WebGL 2 und WebAssembly, zunächst ohne Threads |
+| Linux x86_64 | `linux/R4Craft.x86_64` | OpenGL |
+| Windows x86_64 | `windows/R4Craft.exe` | OpenGL |
+
+Das gesamte Webverzeichnis per HTTP auf Loopback bereitstellen. Auf dem Desktop müssen die ausführbare Datei und die gleichnamige PCK-Datei im selben Ordner bleiben. Die visuelle Prüfung erfordert ein Fenster oder einen virtuellen Bildschirm.
+
+### Windows-Paket unter Wine
+
+Das Windows-Paket wird dauerhaft mit Wine auf Linux geprüft. Die unmodifizierte x86_64-EXE läuft mit der PCK-Datei aus dem Export. Sie verwendet denselben Gamecode wie das Web- und Linux-Paket. Wine bildet die Windows-Schnittstellen nach. Aussagen zu tatsächlichen Windows-Treibern, Signaturdialogen und Systemdiensten lassen sich daraus nur eingeschränkt ableiten.
+
+Beispiel für eine lokale Wine-Installation mit x86_64-Unterstützung, grafischer Sitzung und OpenGL ab 3.3. Das Präfix unter `Temp/` bleibt von persönlichen Anwendungen getrennt.
+
+~~~bash
+export WINEPREFIX="$PWD/Temp/v04/wine-r4craft"
+wine Temp/v04/build/windows/R4Craft.exe
+~~~
+
+Auf einem Host ohne Desktop stellt Xvfb ein Bild bereit. Beispiele für die Sichtprüfung mit Software-OpenGL und vier gerenderten Bildern pro Desktop-Paket folgen unten. Der Dummy-Audiotreiber gilt nur für diese stummen Aufnahmen.
+
+~~~bash
+export LIBGL_ALWAYS_SOFTWARE=1
+cd Temp/v04
+xvfb-run -a -s '-screen 0 1280x720x24' build/linux/R4Craft.x86_64 --audio-driver Dummy --write-movie linux.png --quit-after 4
+xvfb-run -a -s '-screen 0 1280x720x24' wine build/windows/R4Craft.exe --audio-driver Dummy --write-movie windows.png --quit-after 4
+~~~
+
+Unter Wine 10 kann Godot beim Erstellen der Windows-Dispatcherwarteschlange den Fehler `0x80004001` melden. Beim ersten Durchlauf erschienen trotzdem Szene, deutsche Beschriftung und Version. Die Bilder und das Startprotokoll gehören zur Beurteilung.

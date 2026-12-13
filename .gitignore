@@ -8,3 +8,9 @@
 
 /Source/node_modules/
 /Source/dist/
+
+# Godot imports, local editor layout and export credentials
+/Source/godot/.godot/
+/Source/godot/.editorconfig.local
+/Source/godot/export_credentials.cfg
+/Source/godot/*.tmp
