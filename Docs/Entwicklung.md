@@ -33,7 +33,9 @@ Im Browser http://127.0.0.1:4071 öffnen. Der Entwicklungsserver bindet sich nur
 
 ## Spielversion
 
-Die Spielversion entspricht der letzten abgeschlossenen Unterversion der Roadmap, die im Spiel enthalten ist. Vor der Veröffentlichung in `Source/` mit `npm version <Unterversion> --no-git-tag-version --ignore-scripts` die Versionsnummer in `package.json` und `package-lock.json` aktualisieren. Beim Build übernimmt der Startbildschirm die Nummer aus `package.json`.
+Die Spielversion entspricht der zuletzt abgeschlossenen Unterversion. In `Source/` setzt `node next/set-version.mjs <Unterversion>` die gemeinsame Quelle `VERSION` und aktualisiert beide npm-Paketdateien. Der Build übernimmt sie in die Titelseite und nach `dist/VERSION`. Auch Godot-Exporte, Rust-Binärdatei, Panel und Release-Metadaten beziehen die Nummer aus `Source/VERSION`. Protokoll, Datenformate und Launcher besitzen eigene Versionsstände.
+
+Die Funktionsübersicht, den isolierten Einstieg und die Messroute für den [Neubau ab 0.4.1](Neubau.md) gibt es separat.
 
 ## Aufbau
 

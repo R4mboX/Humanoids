@@ -1,8 +1,9 @@
 import { build } from 'esbuild'
 import { mkdir, copyFile, readFile, readdir, rm, writeFile } from 'node:fs/promises'
-import pkg from './package.json' with { type: 'json' }
+const gameVersion = (await readFile('VERSION', 'utf8')).trim()
 await rm('dist', { recursive: true, force: true })
 await mkdir('dist/web', { recursive: true })
+await copyFile('VERSION', 'dist/VERSION')
 for (const src of ['shared', 'server', 'client', 'admin']) {
   const browser = src === 'client' || src === 'admin'
   const outdir = 'dist/' + (src === 'client' ? 'web' : src)
@@ -26,7 +27,7 @@ for (const src of ['shared', 'server', 'client', 'admin']) {
     for (const f of await readdir(src)) {
       if (f.endsWith('.html')) {
         const html = await readFile(src + '/' + f, 'utf8')
-        await writeFile(outdir + '/' + f, html.replaceAll('{{GAME_VERSION}}', pkg.version))
+        await writeFile(outdir + '/' + f, html.replaceAll('{{GAME_VERSION}}', gameVersion))
       } else if (/\.(css|svg|webp|wav)$/.test(f)) await copyFile(src + '/' + f, outdir + '/' + f)
     }
   }
