@@ -53,22 +53,22 @@ func decode(data: PackedByteArray) -> Dictionary:
 	return {}
 
 
-func decode_chunk(runs: Array) -> PackedInt32Array:
+func decode_chunk(runs: Array) -> PackedByteArray:
 	var size := int(catalog.world.width)
 	var volume := size * size * int(catalog.world.height)
-	var data := PackedInt32Array()
+	var data := PackedByteArray()
 	if runs.size() % 2 or runs.size() > 2 * volume:
 		return data
 	data.resize(volume)
 	var offset := 0
 	for i in range(0, runs.size(), 2):
 		if not (typeof(runs[i]) in [TYPE_INT, TYPE_FLOAT] and typeof(runs[i+1]) in [TYPE_INT, TYPE_FLOAT]):
-			return PackedInt32Array()
+			return PackedByteArray()
 		var id := int(runs[i])
 		var length := int(runs[i + 1])
-		if id != runs[i] or length != runs[i + 1] or not blocks.has(id) or length <= 0 or length > volume - offset:
-			return PackedInt32Array()
+		if id != runs[i] or length != runs[i + 1] or id > 255 or not blocks.has(id) or length <= 0 or length > volume - offset:
+			return PackedByteArray()
 		for j in range(offset, offset + length):
 			data[j] = id
 		offset += length
-	return data if offset == volume else PackedInt32Array()
+	return data if offset == volume else PackedByteArray()

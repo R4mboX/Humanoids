@@ -1,0 +1,143 @@
+extends Node3D
+## Versioned rebuilds. Only this node and the main thread touch rendering resources.
+
+const Job = preload("res://world/chunk_job.gd")
+const NEIGHBORS := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+var blocks := {}
+var _objects := {}
+var _visible := {}
+var _revisions := {}
+var _dirty := {}
+var _generation := 0
+var _job: Job
+var _palette := {}
+var _solid := StandardMaterial3D.new()
+var _liquid := StandardMaterial3D.new()
+var _cube := BoxMesh.new()
+var last_uploads := 0
+
+
+func _ready() -> void:
+	for id in Contract.blocks:
+		var color := Color(Contract.blocks[id].color)
+		if id == 5:
+			color.a = 0.78
+		_palette[id] = color
+	for mat in [_solid, _liquid]:
+		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
+	_cube.material = _solid
+	_liquid.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_liquid.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+
+func _mark(at: Vector2i) -> void:
+	if blocks.has(at):
+		_generation += 1
+		_revisions[at] = _generation
+		_dirty[at] = true
+
+
+func put(at: Vector2i, data: PackedByteArray, objects: Array = []) -> void:
+	blocks[at] = data
+	_objects[at] = objects
+	_mark(at)
+	for n in NEIGHBORS:
+		_mark(at + n)
+
+
+func edit(at: Vector2i, index: int, id: int) -> void:
+	if not blocks.has(at) or index < 0 or index >= blocks[at].size() or id > 255 or not Contract.blocks.has(id):
+		return
+	# Packed arrays are shared. Never change a neighbor being read by a job.
+	var data: PackedByteArray = blocks[at].duplicate()
+	data[index] = id
+	blocks[at] = data
+	_mark(at)
+	for n: Vector2i in NEIGHBORS:
+		if ((index & 15) + n.x) >> 4 or (((index >> 4) & 15) + n.y) >> 4:
+			_mark(at + n)
+
+
+func forget(at: Vector2i) -> void:
+	blocks.erase(at)
+	_objects.erase(at)
+	_revisions.erase(at)
+	_dirty.erase(at)
+	if _visible.has(at):
+		_visible[at].queue_free()
+		_visible.erase(at)
+	for n in NEIGHBORS:
+		_mark(at + n)
+
+
+func loaded(at: Vector2i) -> bool:
+	return _visible.has(at)
+
+
+func busy() -> bool:
+	return _job != null or not _dirty.is_empty()
+
+
+func build(budget_us := 0) -> void:
+	# Roughly one quarter of a frame, bounded even when the browser is suspended.
+	if budget_us <= 0:
+		budget_us = clampi(int(get_process_delta_time() * 250000), 3500, 25000)
+	var until := Time.get_ticks_usec() + budget_us
+	last_uploads = 0
+	while busy() and Time.get_ticks_usec() < until and last_uploads < 4:
+		if _job == null:
+			var at: Vector2i = _dirty.keys()[0]
+			_dirty.erase(at)
+			_job = Job.new(at, _revisions[at], blocks, _palette)
+		if _revisions.get(_job.at) != _job.revision:
+			_job = null
+		elif _job.advance(4):
+			_upload(_job)
+			_job = null
+			last_uploads += 1
+
+
+func _upload(job: Job) -> void:
+	var key := job.at
+	if _visible.has(key):
+		_visible[key].queue_free()
+	var node := MeshInstance3D.new()
+	var mesh := ArrayMesh.new()
+	for part in [job.land, job.water]:
+		if part.indices.is_empty():
+			continue
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part.arrays())
+		mesh.surface_set_material(mesh.get_surface_count()-1, _solid if part == job.land else _liquid)
+	node.mesh = mesh
+	node.position = Vector3(key.x * 16, 0, key.y * 16)
+	_visible[key] = node
+	add_child(node)
+	_vegetation(node, _objects[key])
+
+
+func _vegetation(parent: Node3D, trees: Array) -> void:
+	if trees.is_empty():
+		return
+	var instances := MultiMesh.new()
+	instances.transform_format = MultiMesh.TRANSFORM_3D
+	instances.use_colors = true
+	instances.mesh = _cube
+	instances.instance_count = 2 * trees.size()
+	var index := 0
+	for t in trees:
+		var pos := Vector3(t.x, t.y, t.z) - parent.position
+		var size := float(t.get("size", 1.0))
+		var tall: bool = t.kind == 0
+		var stem := Vector3(0.84, 5, 0.84) if tall else Vector3(0.66, 0.35, 0.62)
+		instances.set_instance_transform(index, Transform3D(Basis.from_scale(stem * size), pos + Vector3.UP * stem.y * size / 2))
+		instances.set_instance_color(index, Color("805333") if t.kind < 4 else Color("67883e"))
+		index += 1
+		if tall:
+			instances.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3(5, 5, 5) * size), pos + Vector3.UP * 6 * size))
+			instances.set_instance_color(index, Color("52973e"))
+			index += 1
+	instances.visible_instance_count = index
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = instances
+	parent.add_child(node)

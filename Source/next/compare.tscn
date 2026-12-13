@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://compare.gd" id="1"]
+
+[node name="Vergleich" type="Node3D" unique_id=1357]
+script = ExtResource("1")
+
+[node name="Eyes" type="Camera3D" parent="." unique_id=1358]
+current = true
+fov = 73.0
+near = 0.04
+far = 380.0
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1359]
+rotation_degrees = Vector3(-48, 34, 0)
+light_energy = 0.68
+light_color = Color(1, 0.96, 0.85, 1)

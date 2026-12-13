@@ -135,3 +135,47 @@ cargo build --locked
 ~~~
 
 `Source/contracts/` enthält die neuen, sprachunabhängigen Daten. Beim Umstieg stimmen alle 27 Gegenstände und zehn Rezepte einschließlich Zeitumrechnung mit 0.3.29 überein. Außerhalb der zehn Blöcke bleiben die Nummern 8–16 und 19–79 reserviert. Die Nummern 80–96 gehören den vorhandenen Ressourcen, Werkzeugen, Stationen und Ausrüstungsteilen.
+
+## Geländeaufbau ab 0.4.4
+
+Die Messszene wird nur mit `--reference` exportiert. Sie liest die vorbereitete Landschaft aus dem Paket. Nach dem Erzeugen von `route.json` im Projektstamm ausführen.
+
+~~~bash
+python3 Source/next/export.py --reference Web Linux
+node Source/next/compare.mjs
+node Source/next/measure.mjs --stream
+~~~
+
+`compare.mjs` startet einen lokalen HTTP-Server und schreibt `Temp/v04/reference/reference-chromium.json`. Die erste Spalte mit Zeiten misst vom Szenenbeginn bis zu neun fertigen Chunks um die Kamera. Dort bewegt sie sich um 0,05 Blöcke. Der vollständige Aufbau umfasst 21, 69 oder 137 Chunks und die gleichzeitig gezeichneten Bilder. Die Spitze bezeichnet das längste Bildintervall während des Ladens. Median und P95 folgen nach dem Aufbau, wie oben mit 10 Aufwärmbildern und 25 Messwerten. Alle Zeiten sind Millisekunden.
+
+Auf demselben Linux-Host mit Chromium 160.0.8195.19 und SwiftShader brauchte der Webexport ohne Threads einschließlich Download und Start bis zur ersten Kamerabewegung 2712 ms. Der Spitzenwert eines Chromium-Rendererprozesses (VmHWM, einschließlich WebAssembly, ohne separaten GPU-Prozess) lag bei 376,6 MiB. Der größte gemeldete Wert für Godots Renderpuffer betrug 27,8 MiB. Ein Byte je Block halbiert die reinen Blockdaten gegenüber 0.3.29.
+
+| Radius | Kamera | Erste Bewegung | Aufbau | Spitze | Median | P95 | Blockfelder in MiB | Zeichenaufrufe |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | Einstieg | 1888 | 2687 | 635,5 | 98,6 | 113,0 | 0,5 | 24 |
+| 2 | Flussufer | 1306 | 2132 | 193,7 | 147,6 | 155,3 | 0,5 | 28 |
+| 2 | Fernblick | 919 | 1724 | 148,5 | 86,1 | 92,5 | 0,5 | 21 |
+| 2 | Wald | 734 | 1452 | 151,1 | 101,6 | 116,7 | 0,5 | 20 |
+| 2 | Höhle | 1250 | 2076 | 177,6 | 147,7 | 173,4 | 0,5 | 18 |
+| 4 | Einstieg | 1007 | 8067 | 262,0 | 226,4 | 260,3 | 1,6 | 66 |
+| 4 | Flussufer | 1032 | 10257 | 329,7 | 297,7 | 306,7 | 1,6 | 64 |
+| 4 | Fernblick | 934 | 7184 | 233,0 | 204,1 | 214,2 | 1,6 | 48 |
+| 4 | Wald | 706 | 7276 | 269,6 | 232,0 | 257,6 | 1,6 | 55 |
+| 4 | Höhle | 1069 | 10956 | 348,1 | 292,1 | 308,7 | 1,6 | 58 |
+| 6 | Einstieg | 1046 | 18216 | 330,6 | 295,4 | 324,2 | 3,2 | 117 |
+| 6 | Flussufer | 1284 | 23484 | 395,7 | 361,8 | 381,4 | 3,2 | 110 |
+| 6 | Fernblick | 989 | 17070 | 323,2 | 289,0 | 323,0 | 3,2 | 95 |
+| 6 | Wald | 799 | 20743 | 411,6 | 299,8 | 325,9 | 3,2 | 103 |
+| 6 | Höhle | 1223 | 26076 | 430,3 | 368,7 | 381,6 | 3,2 | 108 |
+
+Der Modus `--stream` wiederholt den Einstieg mit dem bisherigen Three.js-Client und zeichnet bereits während des Aufbaus. Er verwendet dieselbe Neunergruppe zur Freigabe der Kamera. Die Werte oben für 0.3.29 bei ruhendem Bild bleiben davon getrennt. Der damalige Beitritt über den Server enthielt zusätzlich den Netzverkehr. Die Godot-Kamera arbeitet hier noch lokal.
+
+| Radius | Erste Bewegung alt / Godot | Vollständig alt / Godot | Spitze alt / Godot | Renderer alt in MiB |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 1394 / 1888 | 1989 / 2687 | 225,4 / 635,5 | 281,8 |
+| 4 | 2457 / 1007 | 10444 / 8067 | 362,4 / 262,0 | 364,1 |
+| 6 | 2272 / 1046 | 21079 / 18216 | 437,5 / 330,6 | 444,7 |
+
+Die erste Godot-Ansicht enthält einmalige Startkosten. Die folgenden Ansichten verwenden dieselbe Instanz, der alte Client erzeugt je Ansicht einen neuen Tab. Der alte Renderer zeigt schon detailliertere Vegetation, Himmel und Wetter und blendet in Höhlen entfernte Flächen aus. Der neue verwendet einfache Instanzen und getrennte Oberflächen für Land und Wasser. Insbesondere Höhlen, Ufer und der vollständige Aufbau großer Sichtweiten bleiben auf diesem Gerät teuer. Die Messung erlaubt noch keine Empfehlung für die maximale Sichtweite auf einem PC mit Grafikkarte.
+
+`world/terrain.gd` hält je Chunk eine unveränderliche Kopie der Blockdaten und eine laufende Revision. Ein Job liest die vier Nachbarn, verarbeitet schichtweise und bündelt sichtbare Flächen mit gleicher Richtung, Höhe und Farbe. Die Hauptschleife übergibt höchstens vier fertige Chunks je Bild. Änderungen am Rand aktualisieren beide Seiten. Auch beim Entladen verwirft der Client überholte Ergebnisse. Ein zusätzlicher Test nach dem Messlauf prüfte den schmalen Wasserstreifen zwischen unterschiedlich hohen Wassersäulen an einer Chunkgrenze.
