@@ -13,7 +13,7 @@ Die **Gras-Sichtweite** lässt sich zwischen 5 und 40 Blöcken einstellen. Ganz 
 
 ## Aufheben und Inventar
 
-Halte die **linke Maustaste** auf einen Block gerichtet, bis er zerbricht. Die rechte Hand holt aus und schlägt von oben zu. Bei jedem Treffer wachsen die Risse. Loslassen oder Wegschauen bricht den Abbau ab. Fels erfordert eine Spitzhacke. Die Beute fällt zu Boden. Kurz nach der Landung kannst du sie mit **F** aufheben oder einfach darüberlaufen. Ein leises Plopp bestätigt die Aufnahme. Ist dein Inventar voll, bleibt der Stapel liegen. Lose Gegenstände verschwinden nach zehn Minuten.
+Ein kurzer Linksklick spielt einen vollständigen Schlag, auch in die Luft. In der Ego-Perspektive siehst du nur die rechte Hand. Halte die **linke Maustaste** auf einen Block gerichtet, bis er zerbricht. Die rechte Hand holt aus und schlägt von oben zu. Bei jedem Treffer wachsen die Risse. Loslassen oder Wegschauen bricht den Abbau ab. Fels erfordert eine Spitzhacke. Die Beute fällt zu Boden. Kurz nach der Landung kannst du sie mit **F** aufheben oder einfach darüberlaufen. Ein leises Plopp bestätigt die Aufnahme. Ist dein Inventar voll, bleibt der Stapel liegen. Lose Gegenstände verschwinden nach zehn Minuten.
 
 **E** öffnet den Rucksack im Reiter **Inventar**. Du hast fünf Reihen mit je neun Plätzen. Die erste Reihe belegt die Plätze **1–9** der Schnellleiste. **0** ganz rechts wählt die leeren Hände. Das ist kein zusätzlicher Lagerplatz.
 
@@ -37,9 +37,9 @@ Im Laubwald stehen besonders viele Rotbuchen. Im Herbst verfärben sich ihre Kro
 
 Wähle **0** und halte die linke Maustaste auf eine Astgabel, einen Moosstamm oder einen Reisighaufen. Nach wenigen Schlägen fällt Holz zu Boden. Holz und Baumstämme lassen sich stapeln, aber nicht platzieren.
 
-**Mit der Axt** fällst du Bäume und zerlegst Stämme. Für Fels brauchst du die **Spitzhacke**. Ein Schlag mit der bloßen Hand gegen einen Baum oder Fels tut weh und sperrt die Hand fünf Sekunden lang. Bei einem stehenden Stamm siehst du auch bei einem kurzen Klick einen einzelnen Schlag. Gedrückthalten verlängert die Sperre nicht. Du kannst weiterlaufen. Die Verarbeitung von Baumstämmen kommt mit einem späteren Update.
+**Mit der Axt** fällst du Bäume und zerlegst Stämme. Für Fels brauchst du die **Spitzhacke**. Ein Schlag mit der bloßen Hand gegen einen Baum oder Fels tut weh und sperrt die Hand fünf Sekunden lang. Das rote Handsymbol auf Platz 0 wird von oben nach unten wieder frei. Bei einem Stumpf oder Fels siehst du kurz rote Pixelspritzer an den Knöcheln. Gedrückthalten verlängert die Sperre nicht. Du kannst weiterlaufen. Die Verarbeitung von Baumstämmen kommt mit einem späteren Update.
 
-Sobald Äxte verfügbar sind, kannst du Bäume fällen, den liegenden Stamm abschnittsweise zerlegen und den Stumpf separat entfernen. Beim Fällen fällt mit 25 % Wahrscheinlichkeit eine Buchecker zu Boden. Pflanze sie mit Rechtsklick auf einem freien Grass-Block. Der Setzling wird nach 30 Minuten zum Jungbaum und nach insgesamt 60 Minuten zur ausgewachsenen Rotbuche. Zeit zählt nur, solange mindestens ein Spieler das Gebiet geladen hat.
+Du kannst den liegenden Stamm abschnittsweise zerlegen und den Stumpf separat entfernen. Beim Fällen fällt mit 25 % Wahrscheinlichkeit eine Buchecker zu Boden. Pflanze sie mit Rechtsklick auf einem freien Grass-Block. Der Setzling wird nach 30 Minuten zum Jungbaum und nach insgesamt 60 Minuten zur ausgewachsenen Rotbuche. Zeit zählt nur, solange mindestens ein Spieler das Gebiet geladen hat.
 
 ## Weltkarte
 
@@ -62,9 +62,10 @@ Die Karte gehört zu deiner Figur in dieser Welt. Tod und Browserwechsel erhalte
 | Linke Umschalttaste, linke Strg-Taste | Sprinten, an Kanten schleichen |
 | 1–9, 0, Mausrad | Gegenstand oder leere Hände wählen |
 | Linksklick halten | Block abbauen |
-| Rechtsklick | Platzieren |
-| F | Gegenstand aufheben |
-| E, C | Rucksack öffnen oder schließen, Crafting öffnen oder Reiter wechseln |
+| Rechtsklick | Platzieren, Werkbank öffnen, Samen pflanzen oder Beere essen |
+| R | Werkbank vor dem Platzieren drehen |
+| F | Aufheben, Bruchstein einsammeln oder Beeren ernten |
+| E, C, K | Inventar, Crafting oder Fertigkeiten öffnen |
 | M | Weltkarte öffnen oder schließen |
 | Q | Ein Stück ablegen |
 | Enter, auch am Ziffernblock | Weltchat öffnen, Nachricht senden |
@@ -75,6 +76,8 @@ Die Karte gehört zu deiner Figur in dieser Welt. Tod und Browserwechsel erhalte
 Nach **Esc** bleibt die Spielwelt sichtbar. Der erste Klick ins Spiel fängt die Maus wieder ein. **Alt+Tab** wechselt das Fenster. Bei geöffnetem Spielmenü bedienst du die Oberfläche mit dem goldenen Spielzeiger. **Tab** kehrt ins Spiel zurück. Bei normalen Menüwechseln bleibt die Maus gefangen. Nach einer tatsächlichen Freigabe kannst du die Menüs mit dem Systemzeiger bedienen.
 
 ## Weltchat
+
+In deiner Nähe siehst du andere Spieler mit ihrer angelegten Rüstung und dem ausgewählten Gegenstand. Namen erscheinen über dem Kopf, solange die Sicht frei ist.
 
 Drücke **Enter**, tippe deine Nachricht und bestätige mit **Enter**. Alle Spieler in der Welt sehen deinen Namen und den Text unten links. Der Weltchat meldet auch, wer beitritt oder die Welt verlässt. Servermeldungen sind farblich hervorgehoben. Im offenen Chat kannst du die letzten 60 Nachrichten deiner Sitzung nachlesen. Pro Nachricht sind bis zu 240 Zeichen möglich, pro fünf Sekunden bis zu vier Nachrichten.
 

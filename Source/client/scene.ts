@@ -67,7 +67,12 @@ function dispose(g: T.Group) {
 export class Stage {
   hands = new Hands()
   scene = new T.Scene()
-  stations=new Workbenches(this.scene)
+  // Terrain has its own shader. Standard materials on characters and props
+  // need the equivalent daylight, skylight and atmospheric range.
+  private keyLight = new T.DirectionalLight(0xffedcd)
+  private skyLight = new T.HemisphereLight(0xe4eeff, 0xd4bbb4)
+  private modelFog = new T.Fog(0xffffff, 20, 60)
+  stations = new Workbenches(this.scene)
   forest = new Woods(this.scene)
   camera = new T.PerspectiveCamera(73, 1, 0.04, 380)
   renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
@@ -122,6 +127,8 @@ export class Stage {
     public send: (t: string, v?: object) => void,
   ) {
     const scene = this.scene
+    scene.add(this.keyLight, this.skyLight)
+    scene.fog = this.modelFog
     this.get.loaded = (x, z) => this.cache.has(key(x, z))
     this.forest.attach(this.get)
     this.figures = new Figures(scene, parent)
@@ -158,7 +165,7 @@ export class Stage {
   get: Read = (x: number, y: number, z: number) => {
     if (y >= H) return 0
     if (y < 0) return 18
-    if(this.stations.at(x,y,z))return benchId
+    if (this.stations.at(x, y, z)) return benchId
     return this.cache.get(key(x, z))?.a[index(x, y, z)] ?? 18
   }
   dirty(k: string) {
@@ -463,6 +470,14 @@ export class Stage {
     u.fogRange.value = dive
       ? 13
       : this.opt.radius * 16 * (1 - 0.1 * night - 0.2 * this.wetAmount - 0.42 * w.fog)
+    this.modelFog.color.copy(u.fogTint.value)
+    this.modelFog.near = u.fogRange.value * 0.43
+    this.modelFog.far = u.fogRange.value
+    this.skyLight.color.setRGB(0.51 + 0.49 * s.day, 0.66 + 0.34 * s.day, 1)
+    this.skyLight.intensity = (1.03 + 1.02 * s.day) * this.opt.brightness
+    this.keyLight.position.copy(u.sun.value)
+    this.keyLight.position.y = Math.max(0.5, Math.abs(s.sun))
+    this.keyLight.intensity = (0.72 + 1.62 * s.day) * (1 - 0.37 * w.cloud) * this.opt.brightness
     this.sky.position.copy(this.camera.position)
     this.sky.visible = !dive
     this.scene.background = dive ? u.fogTint.value : null
@@ -624,7 +639,7 @@ export class Stage {
       this.skyParams.snow.value,
       0.37 + 0.63 * this.skyClock.day + 0.13 * this.skyParams.pulse.value,
     )
-    this.figures.draw(this.camera, performance.now() / 1000, dt)
+    this.figures.draw(this.camera, performance.now() / 1000, dt, this.get)
     this.aim.visible = !!hit
     this.ghost.visible = false
     this.damage(hit, gesture?.damage ?? 0)

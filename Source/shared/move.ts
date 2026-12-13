@@ -147,11 +147,11 @@ export const reach = 5.8
 export function ray(p: Body, get: Read, limit = reach): Hit | null {
   return trace(eye(p), look(p), get, limit)
 }
-function trace(o: Pos, v: Pos, get: Read, limit: number): Hit | null {
+export function trace(o: Pos, v: Pos, get: Read, limit: number): Hit | null {
   let prev = { x: Math.floor(o.x), y: Math.floor(o.y), z: Math.floor(o.z) }
   // Exact voxel boundary crossings keep placement stable at edges.
   let t = 0
-  for (let j = 0; j < 20 && t < limit; j++) {
+  for (let j = 0; j < 3 * limit + 3 && t < limit; j++) {
     const x = Math.floor(o.x + t * v.x),
       y = Math.floor(o.y + t * v.y),
       z = Math.floor(o.z + t * v.z)

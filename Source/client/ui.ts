@@ -7,6 +7,9 @@ export const escape = (s: string) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
 const icons = {
+  heart: 'M12 21 3 12C-2 5 7 0 12 6C17 0 26 5 21 12Z',
+  food: 'M12 8C5 3 1 11 6 19Q8 23 12 20Q16 23 18 19C23 11 19 3 12 8ZM12 8Q11 2 18 2Q17 7 12 8Z',
+  air: 'M13 15a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM21 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
   moon: 'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
   sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
   mute: 'M3 9h4l5-4v14l-5-4H3ZM17 10l5 5m-5 0 5-5',
@@ -33,8 +36,9 @@ export function guide() {
       ['Leertaste', 'Springen / auftauchen'],
       ['Umschalt / Strg', 'Sprinten / schleichen'],
       ['Linksklick halten', 'Abbauen'],
-      ['Rechtsklick', 'Platzieren / Buchecker pflanzen'],
-      ['F', 'Aufheben'],
+      ['Rechtsklick', 'Bauen / Werkbank öffnen / pflanzen / essen'],
+      ['R', 'Werkbank drehen'],
+      ['F', 'Aufheben / ernten'],
       ['M', 'Weltkarte öffnen / schließen'],
       ['E / C / K', 'Inventar / Crafting / Fertigkeiten'],
       ['Linksklick im Inventar', 'Stapel nehmen oder ablegen'],

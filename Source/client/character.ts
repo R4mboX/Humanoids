@@ -21,6 +21,7 @@ export function character() {
     shoeB,
     cuffA,
     shoeA,
+    face,
   ] = group.children
   group.add(helmet)
   const [chest, shoulderB, shoulderA] = body.children
@@ -36,6 +37,7 @@ export function character() {
     }
     return pivot
   }
+  const neck = joint(0, 1.3, head, eyeA, eyeB, face, helmet)
   const feet = [
     joint(-0.146, 0.61, legA, shoeA, pieces[2][1], pieces[3][1]),
     joint(-0.37, 1.18, armA, handA, cuffA, shoulderA),
@@ -46,5 +48,5 @@ export function character() {
   label.className = 'nametag'
   const dress = (gear: Bag) => pieces.forEach((list, i) => list.forEach((o) => (o.visible = !!gear[i])))
   dress([])
-  return { group, feet, label, dress, torso, head, scarf, eyeA, eyeB, details }
+  return { group, feet, label, dress, neck, torso, scarf, details }
 }

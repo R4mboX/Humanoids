@@ -92,6 +92,7 @@ type Peer = {
   wanted: Set<string>
   radius: number
   weatherAt?: number
+  swingAt?: number
   painUntil?: number
   foodTick?: number
   healSince?: number
@@ -812,12 +813,16 @@ export class Game {
     const now = Date.now()
     if (
       (a.painUntil ?? 0) > now &&
-      ['mine', 'place', 'pickup', 'drop', 'eat', 'harvest', 'collect'].includes(m.t)
+      ['mine', 'place', 'pickup', 'drop', 'eat', 'harvest', 'collect', 'swing'].includes(m.t)
     ) {
       send(a, { t: 'progress' })
       return
     }
     const h = this.grove.target(p, ray(p, this.chunks.get))
+    if (m.t === 'swing') {
+      if (a.active && !h && now - (a.swingAt ?? 0) >= 300) a.swingAt = now
+      return
+    }
     if (m.t === 'craft') {
       this.change(a, m.uid, () => {
         const b = h?.n === benchId ? this.chunks.stations.at(h.x, h.y, h.z) : undefined
@@ -903,6 +908,7 @@ export class Game {
       return
     }
     if (m.t === 'mine') {
+      if (now - (a.swingAt ?? 0) >= 300) a.swingAt = now
       if (!this.allowed(a, h, true)) return send(a, { t: 'progress' })
       const t = h.part !== undefined && h.part !== -1 ? 1 : breakTime(h.n)
       if (t) this.begin(a, 'break', t * 1000, h, m.uid)
@@ -1107,11 +1113,28 @@ export class Game {
           players: compact
             ? undefined
             : [...this.peers.values()]
-                .filter((b) => b !== a && b.ready && !b.state.death && visible(b.state.p))
+                .filter(
+                  (b) =>
+                    b !== a &&
+                    b.ready &&
+                    !b.state.death &&
+                    visible(b.state.p) &&
+                    a.loaded.has(key(b.state.p.x, b.state.p.z)),
+                )
                 .map((b) => ({
                   ...b.state.p,
                   ...b.u,
                   gear: b.state.gear,
+                  swingAt: b.swingAt,
+                  mining: !!b.task,
+                  slow: b.active && b.input.slow,
+                  swimming: wet(
+                    this.chunks.get(
+                      Math.floor(b.state.p.x),
+                      Math.floor(b.state.p.y) + 1,
+                      Math.floor(b.state.p.z),
+                    ),
+                  ),
                   slot: b.slot === 9 ? 0 : b.state.inv[b.slot]?.id,
                 })),
           drops: compact ? undefined : this.nearbyDrops(a, now),

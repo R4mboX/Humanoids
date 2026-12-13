@@ -1,3 +1,7 @@
+import { props } from './stations.js'
+import { trace, type Body } from '../shared/move.js'
+import type { Read } from '../shared/world.js'
+import type { Bag } from '../shared/items.js'
 import { character } from './character.js'
 import * as T from 'three'
 import { items } from '../shared/items.js'
@@ -18,8 +22,109 @@ function miniatures() {
   mesh.count = 0
   return mesh
 }
+type Player = Body & {
+  id: string
+  name: string
+  gear?: Bag
+  slot?: number
+  slow: boolean
+  swimming: boolean
+  swingAt?: number
+  mining: boolean
+}
+const cube = new T.BoxGeometry(0.23, 0.23, 0.23)
+const blocks = new Map<number, T.Mesh>()
+function heldItem(id: number) {
+  const prop = props.get(id)?.clone()
+  if (prop) {
+    prop.scale.setScalar(id === 85 ? 0.21 : 0.73)
+    prop.position.y = id === 85 ? 0 : -0.16
+    prop.rotation.y = Math.PI / 2
+    return prop
+  }
+  if (!blocks.has(id)) blocks.set(id, new T.Mesh(cube, new T.MeshLambertMaterial({ color: items[id].color })))
+  return blocks.get(id)!.clone()
+}
+function avatar(obj: Player) {
+  const rig = character()
+  const grip = new T.Group()
+  grip.position.set(0, -0.55, -0.16)
+  rig.feet[3].add(grip)
+  rig.group.rotation.y = obj.yaw
+  rig.group.position.set(obj.x, obj.y, obj.z)
+  const target = rig.group.position.clone()
+  return {
+    ...rig,
+    grip,
+    target,
+    obj,
+    slot: 0,
+    stamp: 0,
+    phase: 0,
+    pace: 0,
+    side: 0,
+    forward: 0,
+    land: 0,
+    swim: 0,
+    air: 0,
+    strike: 1,
+    stride: 0,
+    crouch: 0,
+  }
+}
+type Avatar = ReturnType<typeof avatar>
+function pose(a: Avatar, dt: number) {
+  const {
+    group: g,
+    feet: [left, arm, right, hand],
+    obj: o,
+  } = a
+  const blend = 1 - Math.exp(-dt * 13)
+  const turn = o.yaw - g.rotation.y
+  g.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend
+  a.neck.rotation.x += (o.pitch * 0.64 - a.neck.rotation.x) * blend
+  const dx = a.target.x - g.position.x,
+    dz = a.target.z - g.position.z
+  g.position.lerp(a.target, blend)
+  const c = Math.cos(g.rotation.y),
+    s = Math.sin(g.rotation.y)
+  const step = Math.hypot(dx, dz) * blend
+  const pace = Math.min(7, step / Math.max(0.001, dt))
+  a.pace += (pace - a.pace) * blend
+  const scale = (blend / Math.max(0.001, dt)) * 0.13
+  a.side += ((dx * c - dz * s) * scale - a.side) * blend
+  a.forward += ((-dx * s - dz * c) * scale - a.forward) * blend
+  a.crouch += (Number(o.slow) - a.crouch) * blend
+  a.swim += (Number(o.swimming) - a.swim) * blend
+  a.air += (Number(!o.ground && !o.swimming) - a.air) * blend
+  a.land *= Math.exp(-dt * 9)
+  a.stride = (a.stride + step * (o.slow ? 3.5 : 2.55)) % (Math.PI * 2)
+  a.phase += dt * (2 + a.pace * 1.1)
+  const swing = Math.sin(a.stride) * (1 - a.air) * (1 - a.swim)
+  const kick = Math.sin(a.phase) * a.swim
+  const jump = a.air * T.MathUtils.clamp(o.vy * 0.08, -0.42, 0.58)
+  const leg = a.forward * swing + jump + kick * 0.41
+  const side = a.side * swing * 0.47
+  left.rotation.set(leg + 0.21 * a.air, 0, side)
+  right.rotation.set(-leg - 0.12 * a.air, 0, -side)
+  arm.rotation.set(-leg * 0.81 + 0.8 * a.swim + 0.32 * a.air, 0, -side - 0.48 * a.air - 0.23 * a.swim)
+  hand.rotation.set(
+    leg * 0.81 + 0.8 * a.swim + 0.32 * a.air + (a.slot ? 0.24 : 0),
+    0,
+    side + 0.48 * a.air + 0.23 * a.swim,
+  )
+  if (a.strike < 1 || o.mining) {
+    if (a.strike >= 1) a.strike = 0
+    a.strike = Math.min(1, a.strike + dt / 0.33)
+    const arc = Math.sin(a.strike * Math.PI)
+    hand.rotation.x += arc * (1.72 + o.pitch * 0.45)
+    hand.rotation.z -= arc * 0.28
+  }
+  g.rotation.x = -a.swim * 0.77 - a.crouch * 0.1
+  g.scale.y = 1 - 0.12 * a.crouch - 0.1 * a.land
+}
 export class Figures {
-  map = new Map<string, ReturnType<typeof character> & { target: T.Vector3; angle: number }>()
+  map = new Map<string, Avatar>()
   private blocks = miniatures()
   private motion = new Map<
     string,
@@ -50,22 +155,35 @@ export class Figures {
     for (const block of this.motion.values())
       this.blocks.setColorAt(i++, this.color.set(items[block.material].color))
     if (this.blocks.instanceColor) this.blocks.instanceColor.needsUpdate = true
-    for (const obj of m.players) {
-      const key = obj.id
-      seen.add(key)
-      const target = new T.Vector3(obj.x, obj.y, obj.z)
-      let a = this.map.get(key)
+    seen.clear()
+    for (const obj of m.players as Player[]) {
+      seen.add(obj.id)
+      let a = this.map.get(obj.id)
       if (!a) {
-        a = { ...character(), target, angle: 0 }
-        a.group.position.copy(target)
+        a = avatar(obj)
+        this.map.set(obj.id, a)
         this.scene.add(a.group)
         this.parent.append(a.label)
-        this.map.set(key, a)
+        a.label.textContent = obj.name
+      }
+      a.target.set(obj.x, obj.y, obj.z)
+      if (a.group.position.distanceToSquared(a.target) > 16) {
+        a.group.position.copy(a.target)
+        a.group.rotation.y = obj.yaw
+        a.side = a.forward = a.pace = 0
+      }
+      if (!a.obj.ground && obj.ground && a.obj.vy < -1) a.land = 1
+      a.obj = obj
+      if (obj.swingAt && obj.swingAt !== a.stamp) {
+        a.stamp = obj.swingAt
+        if (m.now - obj.swingAt < 330) a.strike = 0
+      }
+      if (a.slot !== (obj.slot ?? 0)) {
+        a.slot = obj.slot ?? 0
+        a.grip.clear()
+        if (a.slot) a.grip.add(heldItem(a.slot))
       }
       a.dress(obj.gear ?? [])
-      a.target = target
-      a.angle = obj.yaw || 0
-      a.label.textContent = obj.name
     }
     for (const [k, a] of this.map)
       if (!seen.has(k)) {
@@ -74,7 +192,7 @@ export class Figures {
         this.map.delete(k)
       }
   }
-  draw(cam: T.Camera, t: number, dt: number) {
+  draw(cam: T.Camera, t: number, dt: number, get: Read) {
     let i = 0
     for (const d of this.motion.values()) {
       d.position.lerp(d.target, 1 - Math.exp(-dt * 20))
@@ -86,26 +204,34 @@ export class Figures {
     }
     this.blocks.count = i
     if (i) this.blocks.instanceMatrix.needsUpdate = true
-    for (const { group: g, feet, target, angle, label } of this.map.values()) {
-      const moving = g.position.distanceToSquared(target) > 0.002
-      g.position.lerp(target, 1 - Math.exp(-dt * 17))
-      if (feet.length) {
-        g.rotation.y += Math.sin(angle - g.rotation.y) * Math.min(1, dt * 18)
-        feet.forEach(
-          (f, i) =>
-            (f.rotation.x = (i === 1 || i === 2 ? -1 : 1) * Math.sin(t * 11) * (moving ? 0.56 : 0.03)),
-        )
+    for (const a of this.map.values()) {
+      pose(a, dt)
+      const { label } = a
+      const p = a.group.position.clone()
+      p.y += 2.16 * a.group.scale.y
+      // A label can project above a wall that still hides the player's face.
+      const blocked = (offset: number) => {
+        const direction = p.clone().sub(cam.position)
+        direction.y -= offset
+        const distance = direction.length()
+        return !!trace(cam.position, direction.normalize(), get, distance)
       }
-      const p = g.position.clone()
-      p.y += 2
-      p.project(cam)
-      label.hidden = !label.textContent || p.z < 0 || p.z > 1 || cam.position.distanceTo(target) > 23
+      const distance = p.distanceTo(cam.position)
+      const visible = p.clone().project(cam)
+      label.hidden =
+        distance > 23 ||
+        visible.z < 0 ||
+        visible.z > 1 ||
+        Math.abs(visible.x) > 1 ||
+        Math.abs(visible.y) > 1 ||
+        blocked(0) ||
+        blocked(0.62 * a.group.scale.y)
       if (!label.hidden)
         label.style.transform =
           'translate(' +
-          ((p.x + 1) * innerWidth) / 2 +
+          ((visible.x + 1) * innerWidth) / 2 +
           'px,' +
-          ((1 - p.y) * innerHeight) / 2 +
+          ((1 - visible.y) * innerHeight) / 2 +
           'px) translateX(-50%)'
     }
   }

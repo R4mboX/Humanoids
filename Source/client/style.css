@@ -404,11 +404,36 @@ dialog::backdrop {
   position: absolute;
 }
 #sky {
-  top:22px;right:24px;width:120px;filter:drop-shadow(0 3px 4px #15163045);
-  transform-origin:top right;transform:scale(var(--scale))
+  top: 22px;
+  right: 24px;
+  width: 120px;
+  filter: drop-shadow(0 3px 4px #15163045);
+  transform-origin: top right;
+  transform: scale(var(--scale));
 }
-#sky svg{width:100%;height:auto;display:block;overflow:visible}
-#sky text{text-anchor:middle;font-family:Space,sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+#sky svg {
+  stroke: none;
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+#sky text {
+  text-anchor: middle;
+  font-family: Space, sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#bar .hand-icon {
+  width: 55%;
+  height: 55%;
+  stroke: none;
+  fill: url(#handFill);
+}
+.vital svg {
+  width: 15px;
+  height: 15px;
+}
 #vitals {
   top: 22px;
   left: 24px;
@@ -428,7 +453,9 @@ dialog::backdrop {
   padding: 6px 12px;
   color: #ff817a;
 }
-.vital:nth-child(2) {color:#ffd37a}
+.vital:nth-child(2) {
+  color: #ffd37a;
+}
 .vital:nth-child(3) {
   color: #7bdfed;
 }

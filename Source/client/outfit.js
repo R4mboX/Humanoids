@@ -162,12 +162,13 @@ export function outfit() {
     )
   }
   box(0x9b5146, 0, 1.392, 0.252, 0.061, 0.014, 0.006)
+  const face = pack('Haare und Gesicht')
   box(0xe09139, 0.11, 1.132, 0.189, 0.132, 0.169, 0.034, 0.17)
   band(ink, 0, 0.687, 0, 0.566, 0.078, 0.379)
   box(pale, 0, 0.688, 0.199, 0.102, 0.069, 0.023)
   box(leather, 0, 0.688, 0.213, 0.063, 0.036, 0.009)
-  const details = pack('Kleidung und Gesicht')
-  player.add(details, ...extras)
+  const details = pack('Kleidung')
+  player.add(details, ...extras, face)
   player.remove(player.children[2])
 
   // Helmet, with layered wooden lames, bound rim, cheek pieces and two leaves.
