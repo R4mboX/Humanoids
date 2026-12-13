@@ -19,6 +19,8 @@ var player_id := ""
 var players := {}
 var figures := {}
 var revisions := {}
+var fragments := {}
+var requested := {}
 var pending := {}
 var seq := 0
 var action_id := 0
@@ -64,6 +66,8 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	figures.clear()
 	players.clear()
 	revisions.clear()
+	fragments.clear()
+	requested.clear()
 	pending.clear()
 	failure_code = "network"
 	world = ""
@@ -102,7 +106,7 @@ func _process(delta: float) -> void:
 	terrain.build()
 	if world.is_empty():
 		return
-	if not ready_sent and revisions.size() >= initial and not terrain.busy():
+	if not ready_sent and _ground_ready():
 		ready_sent = true
 		connection.send({"t":"ready", "world":world})
 		notice("Warte auf deine Figur …")
@@ -152,45 +156,92 @@ func _message(m: Dictionary) -> void:
 				notice(m.reason)
 
 
+func _request_chunk(at: Vector2i) -> void:
+	fragments.erase(at)
+	if not requested.has(at):
+		requested[at] = true
+		connection.send({"t":"sync", "world":world, "at":[at.x,at.y]})
+
+
 func _landscape(m: Dictionary) -> void:
+	if m.get("world") != world:
+		return
 	var at := Vector2i(int(m.at[0]), int(m.at[1]))
 	if m.t == "forget":
 		terrain.forget(at)
+		fragments.erase(at)
+		requested.erase(at)
 		revisions.erase(at)
 		return
 	var current := int(revisions.get(at, -1))
 	var rev := int(m.rev)
 	if rev < current:
 		return
-	match m.t:
-		"chunk":
-			var data := Contract.decode_chunk(m.data)
-			if data.is_empty():
-				connection.close("Unvollständige Landschaft.")
-				return
-			revisions[at] = rev
-			terrain.put(at, data)
-			if not ready_sent:
-				notice("Lade Landschaft   ·   %d / %d" % [revisions.size(), initial])
-		"objects":
-			if current != rev:
-				return
-			var trees := []
-			for obj in m.objects:
-				var tree := {"x":obj.p[0], "y":obj.p[1], "z":obj.p[2], "kind":obj.kind}
-				tree.merge(obj.state)
-				trees.append(tree)
-			terrain.objects(at, trees)
-		"block":
-			if rev == current:
-				return
-			if current < 0 or current + 1 != rev:
-				connection.send({"t":"sync", "at":m.at})
-				return
-			for c in m.changes:
-				terrain.edit(at, int(c.index), int(c.block))
-			revisions[at] = rev
-			print("R4_BLOCK ", at, " ", rev)
+	if m.t == "block":
+		if rev == current:
+			return
+		if current < 0 or current + 1 != rev or fragments.has(at):
+			_request_chunk(at)
+			return
+		for c in m.changes:
+			terrain.edit(at, int(c.index), int(c.block))
+		revisions[at] = rev
+		return
+
+	# Expose the new revision atomically, once both streams have been assembled.
+	var part := int(m.part)
+	var count := int(m.parts)
+	if count < 1 or count > 256 or part < 0 or part >= count:
+		connection.close("Ungültige Geländeteile.")
+		return
+	if m.t == "chunk" and part == 0:
+		requested.erase(at)
+		fragments[at] = {"rev":rev, "part":0, "parts":count, "type":"chunk", "runs":[], "objects":[]}
+	var batch: Dictionary = fragments.get(at, {})
+	if batch.is_empty() or batch.rev != rev or batch.type != m.t or batch.part != part:
+		_request_chunk(at)
+		return
+	if batch.part == 0:
+		batch.parts = count
+	if batch.parts != count:
+		_request_chunk(at)
+		return
+	batch.part += 1
+	if m.t == "chunk":
+		batch.runs.append_array(m.data)
+		if batch.runs.size() > 2 * 16 * 16 * 96:
+			connection.close("Zu viele Geländedaten.")
+			return
+		if batch.part == count:
+			batch.type = "objects"
+			batch.part = 0
+		return
+	for obj in m.objects:
+		var tree := {"id":obj.id, "x":obj.p[0], "y":obj.p[1], "z":obj.p[2], "kind":obj.kind}
+		tree.merge(obj.state)
+		batch.objects.append(tree)
+	if batch.part != count:
+		return
+	fragments.erase(at)
+	var data := Contract.decode_chunk(batch.runs)
+	if data.is_empty():
+		_request_chunk(at)
+		return
+	terrain.put(at, data, batch.objects)
+	revisions[at] = rev
+	if not ready_sent:
+		notice("Lade Landschaft   ·   %d / %d" % [revisions.size(), initial])
+
+
+func _ground_ready() -> bool:
+	if revisions.size() < initial or terrain.busy():
+		return false
+	var center := Vector2i(floori(eyes.position.x / 16.0), floori(eyes.position.z / 16.0))
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			if not terrain.loaded(center + Vector2i(dx, dz)):
+				return false
+	return true
 
 
 func _eye(pos: Array) -> Vector3:

@@ -1,4 +1,5 @@
 //! Fixed time steps on a dedicated thread. No sockets, file handles or platform signals.
+mod terrain;
 use crate::{
     CATALOG, VERSION,
     protocol::{Client, Delivery, Packet, WIRE, reject},
@@ -28,6 +29,10 @@ pub struct Stats {
     pub players: AtomicU64,
     pub disconnects: AtomicU64,
     pub overflow: AtomicU64,
+    pub chunks: AtomicU64,
+    pub jobs: AtomicU64,
+    pub deferred: AtomicU64,
+    pub queue_max: AtomicU64,
 }
 
 /// Complete movement frames can replace pending frames. Other messages are ordered.
@@ -35,7 +40,8 @@ pub struct Stats {
 pub struct Peer {
     pub account: Option<Identity>,
     pub input: mpsc::Receiver<Client>,
-    pub ordered: mpsc::Sender<Packet>,
+    pub ordered: mpsc::Sender<Value>,
+    pub bulk: mpsc::Sender<Packet>,
     pub latest: watch::Sender<Option<Value>>,
     pub stalled: bool,
 }
@@ -46,7 +52,7 @@ impl Peer {
             return;
         }
         match WIRE.delivery(message["t"].as_str().expect("Nachrichtentyp")) {
-            Delivery::Ordered => self.stalled = self.ordered.try_send(message.into()).is_err(),
+            Delivery::Ordered => self.stalled = self.ordered.try_send(message).is_err(),
             Delivery::Latest => self.stalled = self.latest.send(Some(message)).is_err(),
         }
     }
@@ -69,39 +75,17 @@ struct Player {
     yaw: f64,
     pitch: f64,
     ready: bool,
-    pending: VecDeque<Key>,
+    radius: u8,
+    view: Vec<Key>,
+    known: BTreeMap<Key, u64>,
+    plan: Option<(Key, u8, usize, i32)>,
     seq: u64,
     available_ms: u64,
     results: VecDeque<(String, Value)>,
 }
 
 impl Player {
-    fn send_part(&mut self, world: &World) {
-        for _ in 0..2 {
-            if self.peer.ordered.capacity() < 4 {
-                break;
-            }
-            let Some(at) = self.pending.pop_front() else {
-                break;
-            };
-            let Some(c) = world.chunks.get(&at) else {
-                continue;
-            };
-            let packet = Packet::Terrain {
-                at,
-                rev: c.rev,
-                blocks: c.blocks.clone(),
-            };
-            if self.peer.ordered.try_send(packet).is_err() {
-                self.peer.stalled = true;
-                break;
-            }
-            self.peer
-                .send(json!({"t":"objects","at":at,"rev":c.rev,"objects":c.objects}));
-        }
-    }
-
-    fn input(&mut self, world: &mut World, changes: &mut Vec<Value>) {
+    fn input(&mut self, world: &mut World, changes: &mut Vec<(Key, Value)>) {
         self.available_ms =
             (self.available_ms + CATALOG.timing.step_ms).min(u64::from(WIRE.limits.input_ms));
         for _ in 0..8 {
@@ -109,14 +93,15 @@ impl Player {
                 break;
             };
             match command {
-                Client::Ready { world: id } if id == world.id && self.pending.is_empty() => {
+                Client::Ready { world: id } if id == world.id && terrain::entry_loaded(self) => {
                     self.ready = true
                 }
                 Client::Ping { seq } => self.peer.send(json!({"t":"pong","seq":seq})),
-                Client::Sync { at }
-                    if world.chunks.contains_key(&at) && !self.pending.contains(&at) =>
-                {
-                    self.pending.push_front(at)
+                Client::View { radius } => self.radius = radius,
+                Client::Sync { world: id, at } if id == world.id => {
+                    if let Some(rev) = self.known.get_mut(&at) {
+                        *rev = 0;
+                    }
                 }
                 Client::Input(mut i) if self.ready && i.seq > self.seq => {
                     i.span_ms = i.span_ms.min(self.available_ms as u16);
@@ -146,10 +131,9 @@ impl Player {
                 _ => {}
             }
         }
-        self.send_part(world);
     }
 
-    fn change(&self, world: &mut World, kind: &str, args: Value) -> Option<Value> {
+    fn change(&self, world: &mut World, kind: &str, args: Value) -> Option<(Key, Value)> {
         let cell: Cell = serde_json::from_value(args.get("cell")?.clone()).ok()?;
         let [x, y, z] = cell.map(|v| f64::from(v) + 0.5);
         let [px, py, pz] = self.p;
@@ -169,7 +153,10 @@ impl Player {
             _ => return None,
         };
         let (at, index, rev) = world.edit(cell, block)?;
-        Some(json!({"t":"block","at":at,"rev":rev,"changes":[{"index":index,"block":block}]}))
+        Some((
+            at,
+            json!({"t":"block","world":world.id,"at":at,"rev":rev,"changes":[{"index":index,"block":block}]}),
+        ))
     }
 }
 
@@ -206,16 +193,12 @@ impl Game {
         let mut spawn = identity.spawn.unwrap_or(world.spawn);
         spawn[0] += f64::from(identity.offset);
         let p = self.positions.get(&id).copied().unwrap_or(spawn);
-        let mut pending: Vec<_> = world.chunks.keys().copied().collect();
-        pending.sort_by_key(|[x, z]| {
-            (x - (p[0] / 16.).floor() as i32).pow(2) + (z - (p[2] / 16.).floor() as i32).pow(2)
-        });
         if let Some(mut old) = self.players.remove(&id) {
             old.peer
                 .send(reject("replaced", "An einem anderen Gerät angemeldet."));
         }
         peer.send(
-            json!({"t":"welcome","initial_chunks":pending.len(),"world":world.id,"self":id,"p":p,"tick":self.tick,
+            json!({"t":"welcome","initial_chunks":crate::world::stream::FIRST,"world":world.id,"self":id,"p":p,"tick":self.tick,
             "version":VERSION,"protocol":WIRE.protocol,"catalog":WIRE.catalog}),
         );
         self.players.insert(
@@ -227,7 +210,10 @@ impl Game {
                 yaw: 0.,
                 pitch: -0.6,
                 ready: false,
-                pending: pending.into(),
+                radius: 3,
+                known: Default::default(),
+                view: Vec::new(),
+                plan: None,
                 seq: 0,
                 available_ms: 100,
                 results: VecDeque::new(),
@@ -271,11 +257,12 @@ impl Game {
         for player in self.players.values_mut() {
             player.input(world, &mut changes);
         }
-        for change in changes {
+        for (at, change) in changes {
             for player in self.players.values_mut() {
-                player.peer.send(change.clone());
+                player.delta(at, &change, stats);
             }
         }
+        self.landscape(stats);
         if !(self.tick * CATALOG.timing.step_ms).is_multiple_of(CATALOG.timing.snapshot_ms) {
             return;
         }

@@ -71,6 +71,7 @@ pub fn load(folder: &Path) -> io::Result<(World, BTreeMap<String, Identity>)> {
             name: "Referenz".into(),
             id: "referenz".into(),
             chunks,
+            stream: None,
             spawn: [35.5, 46., 46.5],
         },
         accounts,

@@ -126,7 +126,7 @@ Unter Wine 10 kann Godot beim Erstellen der Windows-Dispatcherwarteschlange den 
 
 ## Gemeinsame Definitionen ab 0.4.3
 
-Die [Beschreibung von Protokoll 7](Protokoll.md) führt Beitritt, Datentypen und Zuständigkeiten auf. Der Rust-Kern in `Source/rust/` verwendet Rust 1.100.1, Edition 2024 und eine feste Cargo.lock. Mit einem Linux-C-Linker und Rustup im Projektstamm bauen.
+Die [Protokollbeschreibung](Protokoll.md) führt Beitritt, Datentypen und Zuständigkeiten auf. Der Rust-Kern in `Source/rust/` verwendet Rust 1.100.1, Edition 2024 und eine feste Cargo.lock. Mit einem Linux-C-Linker und Rustup im Projektstamm bauen.
 
 ~~~bash
 export CARGO_TARGET_DIR="$PWD/Temp/v04/target"
@@ -352,3 +352,7 @@ Der Desktop verbindet sich mit `https://r4craft.r4server.eu`. Für den isolierte
 „Angemeldet bleiben“ speichert auf Wunsch nur den widerrufbaren Sitzungsschlüssel. Windows verwendet [Credential Manager](https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credwritew), Linux [secret-tool](https://manpages.debian.org/trixie/libsecret-tools/secret-tool.1.en.html) mit dem Secret Service der Desktopsitzung. [Godot übergibt den Schlüssel über eine Pipe](https://docs.godotengine.org/en/stable/classes/class_os.html#class-os-method-execute-with-pipe). Fehlt der Dienst oder scheitert die Speicherung, bleibt die Anmeldung auf den laufenden Prozess beschränkt. Abmelden widerruft die Sitzung auf dem Server und entfernt den gespeicherten Eintrag.
 
 Eingabe führt zum nächsten Feld oder sendet die Angaben. Tab wechselt das Bedienelement. Esc führt aus Formularen zurück. Im Spiel löst Esc die Maus und mit freiem Mauszeiger führt Esc zum Titel. Erst nach Bestätigung von Welt und eigener Figur verschwindet die Ladeansicht.
+
+## Streaming im lokalen Test
+
+Mit 0.4.12, Seed 13 und einer Verbindung wurden bei Radius 6 insgesamt 137 Chunks geladen. Währenddessen trafen 33 Bewegungsstände ein. Die größte Nachricht des Ausschnitts umfasste 5.749 Byte. Beim Wechsel zu Radius 1 kamen 128 Freigaben an. Der Server behielt nach der Nachlaufzeit neun Chunks und nach dem Trennen keinen. Ein künstlicher Abschnitt mit 24.576 wechselnden Blockwerten wurde in zwölf Blockteilen und einem leeren Objektteil von Rust an Godot übergeben. Godot hat die Revision erst im letzten Schritt übernommen und eine Freigabe mit fremder Welt-ID ignoriert. In Chromium benötigte die erste Freigabe der eigenen Figur nach dem Verbindungsstart 3,04 Sekunden und 30.806 Byte im WebSocket. Das ist eine einzelne Messung mit Softwaregrafik auf dem Testhost.

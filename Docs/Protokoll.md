@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Der in Betrieb befindliche 0.3-Client und sein Node-Server verwenden Protokoll 6. Für Godot und Rust beginnt mit 0.4.3 Protokoll 7. Geändert haben sich Beitritt, Nachrichtengruppen und die Zuordnung der Welt zu genau einer Verbindung. Der Server bleibt für Regeln, Zeit, Kollision, Gegenstände und Speicherstand verantwortlich.
+Der in Betrieb befindliche 0.3-Client und sein Node-Server verwenden Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Ab 0.4.12 gilt Protokoll 8 mit Weltbindung und Teilnachrichten für Gelände. Geändert haben sich Beitritt, Nachrichtengruppen und die Zuordnung der Welt zu genau einer Verbindung. Der Server bleibt für Regeln, Zeit, Kollision, Gegenstände und Speicherstand verantwortlich.
 
 Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [protocol.json](../Source/contracts/protocol.json). Godot liest im Editor die Originale und bekommt für jeden Export Kopien. Rust bindet dieselben Dateien beim Kompilieren ein. Der [Verwaltungskatalog](../Source/panel/catalog.py) liest die installierte Fassung. Die TypeScript-Definitionen sind der Vergleichsstand für den bisherigen Dienst.
 
@@ -11,7 +11,7 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.4.3","protocols":[7],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.4.12","protocols":[8],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
@@ -55,3 +55,11 @@ Der lokale Testzugang ist nur im Entwicklungsbuild mit `reference` enthalten. Da
 Alle Kontoaufrufe verwenden HTTPS mit `POST /api/<Aktion>`, JSON und dem Feld `protocol`. `status` meldet die Zugangsfreigabe und bei gültiger Sitzung das Profil mit Einstellungen, Tagesmeldung und Hinweis zum Weltwechsel. `entry` prüft das gemeinsame `password`. Die Freigabe gilt zehn Minuten für diese Adresse. Danach verwenden `login` und `register` die Felder `name` und `password`. `reset` erwartet zusätzlich `code`. Bei aktiver Sitzung ändert `password` das eigene Passwort mit `old` und `password`. `logout` meldet ab. Fehler enthalten `error` und gegebenenfalls eine Wartezeit in `wait`.
 
 Browser bleiben auf demselben Ursprung. Der Server prüft Host und Origin und setzt die geschützten Cookies `__Host-entry` und `__Host-sid` mit Secure, HttpOnly und SameSite Strict. Desktopprogramme senden bei Kontoaufrufen `X-R4-Client: desktop`. Sie erhalten die Freigabe in `permit` und nach der Anmeldung den Sitzungsschlüssel in `session`. Das jeweils gültige Geheimnis wird als Bearer im Authorization-Header übertragen. Beim WSS-Verbindungsaufbau verwendet der Desktop diesen Header mit der Sitzung, der Browser sein Sitzungscookie. Eine erneute Anmeldung widerruft die bisherige Sitzung des Kontos auf allen Plattformen. Geheimnisse gehören weder in URLs noch in Spielnachrichten oder Protokolldateien.
+
+## Laufendes Gelände ab 0.4.12
+
+Der Einstieg umfasst die neun Chunks um den Fußpunkt. Die vollständige Umgebung dieses 3 × 3-Felds muss gezeichnet sein, bevor Godot `ready` sendet. Danach gilt die gewählte Sichtweite. Die Sortierung bevorzugt geringe quadratische Entfernung und bei gleichem Abstand die Blickrichtung. Pro Spieler stehen höchstens vier Geländepakete zur Übertragung bereit. Rust wertet den Rückstau je Verbindung aus und verschiebt weitere Grundstände. Die Statuswerte `terrain_queue_max` und `terrain_deferred` zeigen die höchste Belegung und die Gesamtzahl der Verschiebungen an.
+
+Jede Nachricht für `chunk`, `objects`, `block`, `forget` und `sync` enthält `world`. Zu einem Grundstand gehören zuerst die nummerierten Blockteile, dann die Objektteile. `part` beginnt jeweils bei 0 und `parts` zählt die Teile des jeweiligen Typs. Pro Teil werden höchstens 2.048 Lauflängenpaare versandt. Auch ein leerer Objektsatz hat einen Teil. Erst mit dem letzten Objektteil werden Daten und Revision gemeinsam sichtbar. Bei Lücken fordert der Client den vollständigen Stand an. Die geordnete Geländeübertragung läuft separat von Aktionsergebnissen und der jeweils neuesten Bewegungsbestätigung, die zwischen zwei Teilen Vorrang haben.
+
+Ein Dienst je aktiver Welt lädt höchstens 24 ausstehende Aufträge. Die Simulation behält bis zu 1.600 Abschnitte mit je 48 KiB Blockdaten zuzüglich Objekten, Verwaltungsdaten und Übertragungspuffern. Der verfügbare Platz wird bei vielen Spielern aufgeteilt. Die letzten drei Sekunden bleiben bei ausreichendem Platz zum Zurücklaufen im Cache. Ein Wechsel der Welt trennt die Warteschlangen. Ein erneuter Beitritt startet mit leerem Clientbestand.

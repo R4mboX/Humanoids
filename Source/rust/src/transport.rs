@@ -105,6 +105,8 @@ async fn status(State(host): State<Host>) -> Json<Value> {
         "tick":s.tick.load(Relaxed), "tick_us":s.last_us.load(Relaxed),
         "peak_us":s.peak_us.load(Relaxed), "dropped_steps":s.dropped_steps.load(Relaxed),
         "connections":s.connected.load(Relaxed), "players":s.players.load(Relaxed),
+        "chunks":s.chunks.load(Relaxed),"terrain_jobs":s.jobs.load(Relaxed),
+        "terrain_queue_max":s.queue_max.load(Relaxed),"terrain_deferred":s.deferred.load(Relaxed),
         "disconnects":s.disconnects.load(Relaxed), "overflows":s.overflow.load(Relaxed)
     }))
 }
@@ -271,6 +273,8 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
     }
     let (incoming, input) = mpsc::channel(WIRE.limits.input_window);
     let (ordered, mut output) = mpsc::channel(16);
+    let (bulk, mut landscape) = mpsc::channel(4);
+    let mut parts = std::collections::VecDeque::new();
     let (latest, mut frame) = watch::channel(None);
     if host
         .waiting
@@ -278,6 +282,7 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
             account: Some(account),
             input,
             ordered,
+            bulk,
             latest,
             stalled: false,
         })
@@ -293,7 +298,7 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
             _ = tokio::time::sleep_until(last_input + IDLE_TIMEOUT) => return "timeout",
             msg = output.recv() => {
                 let Some(value) = msg else {return "server"};
-                if !write(ws,value.into_value()).await {return "backpressure"}
+                if !write(ws,value).await {return "backpressure"}
             }
             ok = frame.changed() => {
                 if ok.is_err() {continue}
@@ -312,6 +317,13 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
                     Some(Ok(Message::Binary(_))) => return "binary",
                     _ => return "client",
                 }
+            }
+            _ = std::future::ready(()), if !parts.is_empty() => {
+                if !write(ws,parts.pop_front().unwrap()).await {return "backpressure"}
+            }
+            packet = landscape.recv(), if parts.is_empty() => {
+                let Some(packet) = packet else {return "server"};
+                parts = packet.split();
             }
         }
     }

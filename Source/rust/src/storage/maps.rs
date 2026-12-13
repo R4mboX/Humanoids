@@ -250,23 +250,13 @@ impl WorldDb {
         self.overlay(key, generator.chunk(key))
     }
 
-    pub fn start(&self) -> Result<crate::world::World> {
-        let [x, _, z] = self.info.spawn;
-        let mut chunks = std::collections::BTreeMap::new();
-        for dx in -2..=2 {
-            for dz in -2..=2 {
-                if dx * dx + dz * dz > 7 {
-                    continue;
-                }
-                let key = [(x / 16.).floor() as i32 + dx, (z / 16.).floor() as i32 + dz];
-                chunks.insert(key, self.chunk(key)?);
-            }
-        }
+    pub fn start(self) -> Result<crate::world::World> {
         Ok(crate::world::World {
             name: self.info.name.clone(),
             id: self.info.id.clone(),
             spawn: self.info.spawn,
-            chunks,
+            chunks: Default::default(),
+            stream: Some(crate::world::stream::Stream::new(self)?),
         })
     }
 }

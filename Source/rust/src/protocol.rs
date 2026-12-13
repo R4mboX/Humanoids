@@ -105,6 +105,7 @@ pub enum Client {
         radius: u8,
     },
     Sync {
+        world: String,
         at: [i32; 2],
     },
     Input(Input),
@@ -141,9 +142,13 @@ impl Client {
             Self::Ready { world } => identifier(world),
             Self::Ping { seq } => *seq <= MAX_INT,
             Self::View { radius } => (1..=limits.view_chunks).contains(radius),
-            Self::Sync { at } => at.iter().all(|n| {
-                n.unsigned_abs() <= limits.max_world_axis as u32 / CATALOG.world.width as u32
-            }),
+            Self::Sync { at, world } => {
+                identifier(world)
+                    && at.iter().all(|n| {
+                        n.unsigned_abs()
+                            <= limits.max_world_axis as u32 / CATALOG.world.width as u32
+                    })
+            }
             Self::Input(i) => {
                 i.seq <= MAX_INT
                     && i.span_ms <= limits.input_ms
@@ -165,28 +170,57 @@ pub fn reject(code: &str, reason: &str) -> serde_json::Value {
         "minimum":WIRE.minimum_client,"protocol":WIRE.protocol})
 }
 
+/// Bulk traffic is FIFO, independent from action results and movement.
 pub enum Packet {
     Json(serde_json::Value),
     Terrain {
+        world: String,
         at: [i32; 2],
         rev: u64,
         blocks: std::sync::Arc<[u16]>,
+        objects: Vec<serde_json::Value>,
     },
-}
-
-impl From<serde_json::Value> for Packet {
-    fn from(value: serde_json::Value) -> Self {
-        Self::Json(value)
-    }
 }
 
 impl Packet {
     // Serialization and RLE run in the consumer, outside the fixed simulation step.
-    pub fn into_value(self) -> serde_json::Value {
+    pub fn split(self) -> std::collections::VecDeque<serde_json::Value> {
+        use serde_json::json;
+        let mut parts = std::collections::VecDeque::new();
         match self {
-            Self::Json(value) => value,
-            Self::Terrain { at, rev, blocks } => serde_json::json!({"t":"chunk","at":at,"rev":rev,
-                "data":crate::encode_blocks(&blocks)}),
+            Self::Json(value) => parts.push_back(value),
+            Self::Terrain {
+                world,
+                at,
+                rev,
+                blocks,
+                objects,
+            } => {
+                let runs = crate::encode_blocks(&blocks);
+                let groups = runs.chunks(4096);
+                let count = groups.len();
+                for (i, data) in groups.enumerate() {
+                    parts.push_back(json!({"t":"chunk","world":world,"at":at,"rev":rev,
+                        "part":i,"parts":count,"data":data}));
+                }
+                let mut batches = vec![Vec::new()];
+                let mut bytes = 0;
+                for object in objects {
+                    let len = object.to_string().len() + 1;
+                    if bytes > 0 && bytes + len > 24576 {
+                        batches.push(Vec::new());
+                        bytes = 0;
+                    }
+                    bytes += len;
+                    batches.last_mut().unwrap().push(object);
+                }
+                let count = batches.len();
+                for (i, items) in batches.into_iter().enumerate() {
+                    parts.push_back(json!({"t":"objects","world":world,"at":at,"rev":rev,
+                        "part":i,"parts":count,"objects":items}));
+                }
+            }
         }
+        parts
     }
 }

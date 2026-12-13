@@ -1,4 +1,5 @@
 //! Coordinate conventions shared by the live simulation and the development world.
+pub mod stream;
 use crate::{CATALOG, protocol::Input};
 use serde_json::Value;
 use std::{collections::BTreeMap, sync::Arc};
@@ -18,6 +19,7 @@ pub struct World {
     pub id: String,
     pub chunks: BTreeMap<Key, Chunk>,
     pub spawn: Position,
+    pub stream: Option<stream::Stream>,
 }
 
 pub fn address([x, y, z]: Cell) -> Option<(Key, usize)> {
@@ -41,6 +43,11 @@ impl World {
         let (key, index) = address(cell)?;
         let chunk = self.chunks.get_mut(&key)?;
         if chunk.blocks[index] == id {
+            return None;
+        }
+        if let Some(stream) = &self.stream
+            && !stream.record(key, index, id, chunk.rev + 1)
+        {
             return None;
         }
         Arc::make_mut(&mut chunk.blocks)[index] = id;
