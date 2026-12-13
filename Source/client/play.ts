@@ -32,7 +32,6 @@ type HeldAction = {
   target?: Hit
   start: number
   duration: number
-  strikes: number
 }
 
 export function play() {
@@ -74,7 +73,7 @@ export function play() {
     | undefined
   let prediction: Prediction
   let press: HeldAction | undefined
-  let trunkStrike: { start: number; strikes: number } | undefined
+  let swing: { start: number; contact: boolean; pain?: boolean } | undefined
   let mode = 'loading',
     ready = false,
     world: Stage,
@@ -162,6 +161,7 @@ export function play() {
   }
   function startAction(source: string) {
     if (press) return
+    if (!swing) swing = { start: performance.now(), contact: false }
     if (!hit) return
     const uid = crypto.randomUUID()
     press = {
@@ -171,7 +171,6 @@ export function play() {
       target: hit,
       start: 0,
       duration: 0,
-      strikes: 0,
     }
     send('mine', { uid, ...aim() })
   }
@@ -560,7 +559,7 @@ export function play() {
       hud()
     }
     if (m.t === 'teleport') {
-      trunkStrike = undefined
+      swing = undefined
       if (inventory || atlas) pause()
       if (m.reset) {
         slot = 0
@@ -599,7 +598,7 @@ export function play() {
       world.last = 0
     }
     if (m.t === 'hurtHand') {
-      if (m.trunk) trunkStrike = { start: performance.now(), strikes: 0 }
+      if (m.trunk && swing && !swing.contact) swing.pain = true
       else effect('tss')
       stopAction()
     }
@@ -626,17 +625,16 @@ export function play() {
       bob: settings.motion && p.ground ? Math.max(0, 0.012 - (t - walk) * 0.00008) : 0,
       damage: 0,
     }
-    // The server confirms a single impact even if the click has already ended.
-    const action = trunkStrike ?? press
-    const duration = trunkStrike ? 330 : press?.duration
-    if (!action || !duration) return g
-    const elapsed = clamp((t - action.start) / duration)
-    const count = Math.max(1, Math.round(duration / 310))
-    const cycle = elapsed * count
+    // Mining ends on release. The current visible stroke always follows through.
+    if (press?.duration) {
+      g.damage = 0.035 + 0.965 * clamp((t - press.start) / press.duration)
+      if (!swing) swing = { start: t, contact: false }
+    }
+    if (!swing) return g
+    const elapsed = clamp((t - swing.start) / 330)
     const contactPhase = 0.56
-    const strikes = Math.min(count, Math.floor(cycle + 1 - contactPhase))
-    // Pin contact for the first rendered frame that includes a strike.
-    const phase = strikes > action.strikes ? contactPhase : cycle % 1
+    const impact = !swing.contact && elapsed >= contactPhase
+    const phase = impact ? contactPhase : elapsed
     const ease = (a: number, b: number) => {
       const x = clamp((phase - a) / (b - a))
       return x * x * (3 - 2 * x)
@@ -645,17 +643,10 @@ export function play() {
     const down = ease(0.3, contactPhase)
     g.lift = force * (ease(0, 0.3) - down + 0.17 * (ease(contactPhase, 0.68) - ease(0.68, 0.94)))
     g.swing = force * (down - ease(contactPhase, 1))
-    if (trunkStrike) {
-      if (strikes > action.strikes) {
-        action.strikes = strikes
-        effect('tss')
-      } else if (elapsed === 1) trunkStrike = undefined
-      return g
-    }
-    g.damage = 0.035 + (0.965 * strikes) / count
-    if (strikes > action.strikes) {
-      action.strikes = strikes
-      if (hit) {
+    if (impact) {
+      swing.contact = true
+      if (swing.pain) effect('tss')
+      else if (press?.duration && hit) {
         const o = eye(p),
           d = look(p),
           r = hit.d - 0.08,
@@ -663,7 +654,7 @@ export function play() {
         world.particles({ x: o.x + d.x * r, y: o.y + d.y * r, z: o.z + d.z * r }, hit.n, true)
         contact([1, 6].includes(b) ? 'stone' : 'earth')
       }
-    }
+    } else if (elapsed === 1) swing = undefined
     return g
   }
   function draw(t: number) {
