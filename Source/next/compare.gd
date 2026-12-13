@@ -18,7 +18,13 @@ func _ready() -> void:
 	env.fog_enabled = true
 	env.fog_light_color = env.background_color
 	get_viewport().world_3d.environment = env
-	for radius in [2, 4, 6]:
+	var radii := [2, 4, 6]
+	if OS.has_feature("web"):
+		var query: String = JavaScriptBridge.get_interface("location").search
+		if query in ["?radius=2", "?radius=4", "?radius=6"]:
+			radii = [int(query.right(1))]
+	print("R4_THREADS ", OS.has_feature("threads"))
+	for radius in radii:
 		for shot in route.shots:
 			await _sample(shot, radius, start)
 			start = Time.get_ticks_msec()
@@ -78,7 +84,7 @@ func _sample(shot: Dictionary, radius: int, start: int) -> void:
 						near_count += 1
 			if near_count == 9:
 				first = Time.get_ticks_msec() - start
-				if shot.name == "Einstieg" and radius == 2:
+				if shot.name == "Einstieg":
 					print("R4_READY")
 				$Eyes.position.x += 0.05
 	$Eyes.position = eye

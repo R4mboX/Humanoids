@@ -29,6 +29,13 @@ func _make_chime() -> AudioStreamWAV:
 	return wave
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		for action in ["forward", "back", "left", "right", "jump"]:
+			Input.action_release(action)
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

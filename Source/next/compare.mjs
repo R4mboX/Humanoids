@@ -1,4 +1,4 @@
-import { rendererPeakKiB } from './memory.mjs'
+import { firefoxPeakKiB, rendererPeakKiB } from './memory.mjs'
 import { once } from 'node:events'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
@@ -11,6 +11,7 @@ const tag = process.argv[3] || 'reference'
 const endpoint = process.argv[4]
 const output = join(sandbox, 'reference', tag + '-' + engine + '.json')
 const mime = {
+  '.css': 'text/css',
   '.js': 'text/javascript',
   '.html': 'text/html',
   '.png': 'image/png',
@@ -39,17 +40,26 @@ try {
   const cdp = engine === 'chromium' ? await browser.newBrowserCDPSession() : null
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, ignoreHTTPSErrors: true })
   const results = { browser: browser.version(), tag, shots: [] }
+  const source = new URL(target)
+  const expected = source.searchParams.has('radius') ? 5 : 15
   const done = Promise.withResolvers()
   const timeout = setTimeout(() => done.reject(Error('Unvollständige Messroute')), 1800000)
   timeout.unref()
   const started = performance.now()
   page.on('pageerror', done.reject)
+  page.on('response', (res) => {
+    const url = new URL(res.url())
+    if (url.protocol === 'blob:') return
+    if (url.origin !== source.origin || res.status() >= 400) done.reject(Error('Ressource ' + url.pathname))
+    if (url.pathname.endsWith('.wasm')) results.engine = url.pathname
+  })
   page.on('console', (m) => {
     const line = m.text()
     console.log(line.slice(0, 320))
     if (line.includes('OpenGL API')) results.gl = line
     if (line.includes('Build configuration')) results.mode = line
-    if (line.includes('R4_READY')) results.startupMs = Math.round(performance.now() - started)
+    if (line.includes('R4_THREADS')) results.threads = line.includes('true')
+    if (!results.startupMs && line.includes('R4_READY')) results.startupMs = Math.round(performance.now() - started)
     if (line.includes('R4_SHOT ')) {
       const sample = JSON.parse(line.split('R4_SHOT ')[1])
       if (!results.shots.length) results.untilFirstShotMs = Math.round(performance.now() - started)
@@ -59,9 +69,14 @@ try {
     if (line.includes('SCRIPT ERROR')) done.reject(Error(line))
   })
   await page.goto(target)
+  results.capabilities = await page.evaluate(() => ({
+    isolated: window.crossOriginIsolated,
+    shared: typeof SharedArrayBuffer !== 'undefined',
+  }))
+  console.log(results.capabilities)
   await done.promise
-  if (cdp) results.rendererPeakKiB = await rendererPeakKiB(cdp)
-  if (results.shots.length !== 15 || results.shots.some((s) => s.first < 0)) throw Error('Fehlende Aufnahme')
+  results.rendererPeakKiB = cdp ? await rendererPeakKiB(cdp) : await firefoxPeakKiB()
+  if (results.shots.length !== expected || results.shots.some((s) => s.first < 0)) throw Error('Fehlende Aufnahme')
   await writeFile(output, JSON.stringify(results, null, 2))
 } finally {
   await browser.close()

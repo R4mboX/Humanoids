@@ -10,6 +10,8 @@ var _revisions := {}
 var _dirty := {}
 var _generation := 0
 var _job: Job
+var _workers := {}
+var parallel := OS.has_feature("threads")
 var _palette := {}
 var _solid := StandardMaterial3D.new()
 var _liquid := StandardMaterial3D.new()
@@ -76,7 +78,7 @@ func loaded(at: Vector2i) -> bool:
 
 
 func busy() -> bool:
-	return _job != null or not _dirty.is_empty()
+	return _job != null or not _dirty.is_empty() or not _workers.is_empty()
 
 
 func build(budget_us := 0) -> void:
@@ -85,6 +87,9 @@ func build(budget_us := 0) -> void:
 		budget_us = clampi(int(get_process_delta_time() * 250000), 3500, 25000)
 	var until := Time.get_ticks_usec() + budget_us
 	last_uploads = 0
+	if parallel:
+		_parallel_build(until)
+		return
 	while busy() and Time.get_ticks_usec() < until and last_uploads < 4:
 		if _job == null:
 			var at: Vector2i = _dirty.keys()[0]
@@ -96,6 +101,33 @@ func build(budget_us := 0) -> void:
 			_upload(_job)
 			_job = null
 			last_uploads += 1
+
+
+func _parallel_build(until: int) -> void:
+	# Two batches at most. Only immutable chunk snapshots are shared with workers.
+	for task: int in _workers.keys():
+		if Time.get_ticks_usec() >= until:
+			return
+		if not WorkerThreadPool.is_task_completed(task):
+			continue
+		WorkerThreadPool.wait_for_task_completion(task)
+		var job: Job = _workers[task]
+		_workers.erase(task)
+		if _revisions.get(job.at) == job.revision:
+			_upload(job)
+			last_uploads += 1
+	while _workers.size() < 2 and not _dirty.is_empty() and Time.get_ticks_usec() < until:
+		var at: Vector2i = _dirty.keys()[0]
+		_dirty.erase(at)
+		var job := Job.new(at, _revisions[at], blocks, _palette)
+		var task := WorkerThreadPool.add_task(job.advance.bind(int(Contract.catalog.world.height)), false, "R4Craft terrain")
+		_workers[task] = job
+
+
+func _exit_tree() -> void:
+	for task: int in _workers:
+		WorkerThreadPool.wait_for_task_completion(task)
+	_workers.clear()
 
 
 func _upload(job: Job) -> void:

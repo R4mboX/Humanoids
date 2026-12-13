@@ -1,6 +1,8 @@
 """Export only the client project into the local build directory."""
 
 import argparse
+import filecmp
+import json
 import os
 from pathlib import Path
 import re
@@ -14,7 +16,38 @@ ENGINE = os.environ.get("GODOT", "godot")
 PRESETS = {"Web": "index.html", "Linux": "R4Craft.x86_64", "Windows": "R4Craft.exe"}
 
 
-def export(targets, reference=False):
+def web_page(folder, command, presets, threads, version):
+    # Keep the engine settings produced by the pinned exporter. No inline scripts
+    # or second copy of the game data are needed on the web server.
+    variants = {}
+    if threads:
+        original = presets.read_text()
+        try:
+            presets.write_text(original.replace("variant/thread_support=false", "variant/thread_support=true"))
+            subprocess.run([*command, "--export-release", "Web", str(folder / "parallel.html")], check=True)
+        finally:
+            presets.write_text(original)
+        if not filecmp.cmp(folder / "parallel.pck", folder / "index.pck", shallow=False):
+            raise SystemExit("Die Webvarianten enthalten unterschiedliche Spieldaten.")
+        (folder / "parallel.pck").unlink()
+    for name in (["index", "parallel"] if threads else ["index"]):
+        html = folder / f"{name}.html"
+        settings = re.search(r"^const GODOT_CONFIG = (.+);$", html.read_text(), re.MULTILINE)
+        if not settings:
+            raise SystemExit("Unerwartete Godot-Webvorlage")
+        config = json.loads(settings[1])
+        config["mainPack"] = "index.pck"
+        config["fileSizes"]["index.pck"] = config["fileSizes"].pop(f"{name}.pck")
+        variants[name] = config
+        html.unlink()
+    web = SOURCE / "next/web"
+    for asset in ("start.css", "manrope.woff2", "manrope-license.txt"):
+        shutil.copyfile(web / asset, folder / asset)
+    (folder / "index.html").write_text((web / "index.html").read_text().replace("@VERSION@", version))
+    (folder / "start.js").write_text("const variants = " + json.dumps(variants) + "\n" + (web / "start.js").read_text())
+
+
+def export(targets, reference=False, threads=False):
     if not set(targets) <= PRESETS.keys():
         raise SystemExit("Ziele: Web Linux Windows")
     engine = subprocess.check_output([ENGINE, "--version"], text=True).strip()
@@ -37,12 +70,12 @@ def export(targets, reference=False):
             shutil.copyfile(SOURCE / "contracts" / name, definitions / name)
         config = project / "project.godot"
         config.write_text(config.read_text().replace('config/version="Entwicklung"', f'config/version="{version}"'))
+        presets = project / "export_presets.cfg"
         if reference:
             for name in ("compare.gd", "compare.tscn"):
                 shutil.copyfile(SOURCE / "next" / name, project / name)
             shutil.copyfile(BUILD.parent / "reference/route.json", project / "route.json")
             config.write_text(config.read_text().replace("res://main.tscn", "res://compare.tscn"))
-            presets = project / "export_presets.cfg"
             presets.write_text(presets.read_text().replace("res://main.tscn", "res://compare.tscn")
                                .replace('export_filter="scenes"', 'export_filter="resources"')
                                .replace('"res://compare.tscn")', '"res://compare.tscn", "res://world/terrain.gd", "res://world/chunk_job.gd")')
@@ -56,6 +89,8 @@ def export(targets, reference=False):
             subprocess.run([*command, "--export-release", target, str(out)], check=True)
             if not out.is_file() or not out.with_suffix(".pck").is_file():
                 raise SystemExit(f"Unvollständiger Export für {target}")
+            if target == "Web":
+                web_page(folder, command, presets, threads, version)
             dest = build / folder.name
             if dest.exists():
                 shutil.rmtree(dest)
@@ -66,6 +101,7 @@ def export(targets, reference=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--reference", action="store_true")
+    parser.add_argument("--threads", action="store_true", help="Zusätzlich den parallelen Webexport bauen")
     parser.add_argument("targets", nargs="*")
     args = parser.parse_args()
-    export(args.targets or list(PRESETS), args.reference)
+    export(args.targets or list(PRESETS), args.reference, args.threads)

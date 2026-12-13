@@ -179,3 +179,44 @@ Der Modus `--stream` wiederholt den Einstieg mit dem bisherigen Three.js-Client 
 Die erste Godot-Ansicht enthält einmalige Startkosten. Die folgenden Ansichten verwenden dieselbe Instanz, der alte Client erzeugt je Ansicht einen neuen Tab. Der alte Renderer zeigt schon detailliertere Vegetation, Himmel und Wetter und blendet in Höhlen entfernte Flächen aus. Der neue verwendet einfache Instanzen und getrennte Oberflächen für Land und Wasser. Insbesondere Höhlen, Ufer und der vollständige Aufbau großer Sichtweiten bleiben auf diesem Gerät teuer. Die Messung erlaubt noch keine Empfehlung für die maximale Sichtweite auf einem PC mit Grafikkarte.
 
 `world/terrain.gd` hält je Chunk eine unveränderliche Kopie der Blockdaten und eine laufende Revision. Ein Job liest die vier Nachbarn, verarbeitet schichtweise und bündelt sichtbare Flächen mit gleicher Richtung, Höhe und Farbe. Die Hauptschleife übergibt höchstens vier fertige Chunks je Bild. Änderungen am Rand aktualisieren beide Seiten. Auch beim Entladen verwirft der Client überholte Ergebnisse. Ein zusätzlicher Test nach dem Messlauf prüfte den schmalen Wasserstreifen zwischen unterschiedlich hohen Wassersäulen an einer Chunkgrenze.
+
+## Webauslieferung und Threads ab 0.4.5
+
+Die [Godot-Webausgabe](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html) läuft über HTTPS. Die lokale Konfiguration `Source/next/Caddyfile` verwendet ausschließlich Loopback, legt ihre eigene Zertifizierungsstelle an und installiert sie nicht im Betriebssystem. Der lokale Testbrowser akzeptiert das Testzertifikat nur in seinem separaten Kontext. Für die Spielpakete die Variable `R4_WEB` weglassen. Für die Messung im Projektstamm mit angelegter Referenz und installiertem Playwright ausführen.
+
+~~~bash
+python3 Source/next/export.py --reference --threads Web
+export XDG_DATA_HOME="$PWD/Temp/v04/caddy/data"
+export XDG_CONFIG_HOME="$PWD/Temp/v04/caddy/config"
+export R4_WEB="$PWD/Temp/v04/build/reference/web"
+caddy run --config Source/next/Caddyfile --adapter caddyfile
+~~~
+
+In einem zweiten Terminal mit denselben Browserpfaden messen. Firefox braucht einen Bildschirm, zum Beispiel Xvfb. Ohne den URL-Parameter läuft die gesamte Reihe mit allen drei Sichtweiten.
+
+~~~bash
+for browser in chromium firefox
+do
+  node Source/next/compare.mjs "$browser" single-2 'https://127.0.0.1:18444/?radius=2'
+  node Source/next/compare.mjs "$browser" parallel-2 'https://127.0.0.1:18443/?radius=2'
+done
+~~~
+
+Beide Adressen liefern denselben Ordner. Port 18443 setzt COOP auf `same-origin` und COEP auf `require-corp`. Auf 18444 fehlen die beiden Header absichtlich. Beide Ports bleiben lokal. Caddy liefert WASM als `application/wasm`, PCK als `application/octet-stream` und Skripte als `text/javascript` mit Zstandard oder gzip. Die CSP erlaubt Skripte vom eigenen Ursprung und die Ausführung von WebAssembly. Bilder, Worker und Ton können lokal erzeugte Blob-URLs verwenden. Alle heruntergeladenen Ressourcen kommen vom eigenen Ursprung. Die Startseite lädt Manrope mit beiliegender OFL-Lizenz, das Spiel seine mitgelieferte Schrift und lokale Audiodaten.
+
+`--threads` erzeugt zusätzlich das parallele Webprogramm. Der Export vergleicht beide PCK-Dateien byteweise und legt nur eine ab. Vor dem Download von Engine und Spieldaten prüft die Startseite zuerst WebGL 2 und WebAssembly. Bei fehlender Unterstützung zeigt sie die Desktop-Downloads an. Für parallelen Aufbau sind zusätzlich ein isolierter Tab, ein Worker und gemeinsamer WebAssembly-Speicher nötig. Andernfalls lädt direkt die Ausgabe ohne Threads. Beide Ausgaben verwenden dieselbe Szene und dieselben Materialien. Zwei [Godot-Worker](https://docs.godotengine.org/en/stable/classes/class_workerthreadpool.html) können Geometrie aus unveränderlichen Blockdaten berechnen. Nur der Hauptthread erstellt die Renderobjekte.
+
+### Fünf Ansichten mit Radius 2
+
+Linux mit sechs virtuellen Kernen, 1280 × 720, intern 85 Prozent. Chromium verwendet SwiftShader und Firefox llvmpipe. Die Spalte Start misst ab Navigation inklusive HTTPS-Download bis zur ersten Bewegung. Aufbau, längstes Ladebild, Bildmedian und P95 sind jeweils die Mediane der fünf Kamerawerte in Millisekunden. Der Speicher ist der größte gemessene Höchststand eines einzelnen Inhaltsprozesses in MiB. Browser und Grafiktreiber getrennt vergleichen.
+
+| Browser | Threads | Start | Aufbau | Längstes Ladebild | Bildmedian | P95 | Speicher |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Chromium 160 | aus | 3294 | 2152 | 173,5 | 100,6 | 108,0 | 385,8 |
+| Chromium 160 | an | 3370 | 1713 | 152,8 | 100,1 | 111,8 | 414,8 |
+| Firefox 162 | aus | 2284 | 1418 | 208,0 | 22,0 | 25,0 | 409,5 |
+| Firefox 162 | an | 2531 | 791 | 166,5 | 22,2 | 25,3 | 500,2 |
+
+**Standard ist vorerst der Webexport ohne Threads.** Der parallele Aufbau verkürzt die vollständige Ladephase dieser Route um rund 20 bzw. 44 Prozent. Er kostet dabei rund 29 bzw. 91 MiB zusätzlich, der Start dauert länger und die Bildzeiten nach dem Aufbau bleiben nahezu gleich. Mit der späteren laufenden Welt und echten Grafikkarten lohnt sich ein erneuter Vergleich. Die Desktop-Pakete können bereits parallel arbeiten.
+
+Wenn das Fenster den Fokus verliert, gibt das Spiel die Bewegungstasten und die Maus frei. Beim Wechsel zurück erhält das sichtbare Spielfeld wieder den Fokus. Godot passt die Zeichenfläche an die aktuelle Fenstergröße an. Nach Verlust des WebGL-Kontexts bietet die Startseite ein bewusstes Neuladen an.

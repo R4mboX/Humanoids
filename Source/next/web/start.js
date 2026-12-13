@@ -1,0 +1,76 @@
+// The exporter prepends the engine configurations. Load only one JS/WASM pair.
+const canvas = document.querySelector('canvas')
+const overlay = document.querySelector('main')
+const progress = document.querySelector('progress')
+const retry = document.querySelector('button')
+const message = document.querySelector('#message')
+let lost = false
+
+function notice(text, desktop = false) {
+  overlay.hidden = false
+  message.textContent = text
+  progress.hidden = true
+  retry.hidden = false
+  document.querySelector('a').hidden = !desktop
+}
+retry.addEventListener('click', () => location.reload())
+canvas.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault()
+  lost = true
+  if (document.pointerLockElement) document.exitPointerLock()
+  notice('Die Grafikverbindung ist verloren gegangen. Lade das Spiel neu, um wieder einzusteigen.')
+})
+canvas.addEventListener('webglcontextrestored', () => {
+  notice('Die Grafik ist wieder verfügbar. Lade das Spiel neu, um die Welt erneut zu betreten.')
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && document.pointerLockElement) document.exitPointerLock()
+  if (!document.hidden && !lost && overlay.hidden) {
+    canvas.focus()
+    window.dispatchEvent(new Event('resize'))
+  }
+})
+
+function canUseThreads() {
+  if (!window.crossOriginIsolated || typeof SharedArrayBuffer !== 'function' || typeof Worker !== 'function') return false
+  try {
+    return new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true }).buffer instanceof SharedArrayBuffer
+  } catch {
+    return false
+  }
+}
+
+async function start() {
+  if (typeof WebAssembly !== 'object' || !document.createElement('canvas').getContext('webgl2')) {
+    notice('Der Browser braucht WebGL 2 und WebAssembly. Prüfe die Grafikbeschleunigung oder nutze die Desktop-Version.', true)
+    return
+  }
+  const config = variants.parallel && canUseThreads() ? variants.parallel : variants.index
+  const script = document.createElement('script')
+  script.src = config.executable + '.js'
+  await new Promise((resolve, reject) => {
+    script.onload = resolve
+    script.onerror = reject
+    document.head.appendChild(script)
+  })
+  const missing = Engine.getMissingFeatures({ threads: config === variants.parallel })
+  if (missing.length) {
+    notice('Diesem Browser fehlt die Unterstützung für ' + missing.join(', ') + '. Versuche die Desktop-Version.', true)
+    return
+  }
+  const engine = new Engine(config)
+  await engine.startGame({
+    canvas,
+    onProgress(current, total) {
+      if (total > 0) {
+        progress.max = total
+        progress.value = current
+      }
+    },
+  })
+  if (!lost) overlay.hidden = true
+}
+start().catch((error) => {
+  console.error(error)
+  if (!lost) notice('R4Craft konnte nicht starten. Prüfe deine Verbindung und versuche es erneut.', true)
+})

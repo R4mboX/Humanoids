@@ -1,0 +1,39 @@
+@font-face {
+  font-family: Manrope;
+  src: url("manrope.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  font: 1rem/1.5 Manrope, system-ui, sans-serif;
+  color: #fff6dd;
+  background: #10262e;
+}
+body { margin: 0; overflow: hidden }
+canvas { display: block; width: 100vw; height: 100dvh; outline: 0 }
+main:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: safe center;
+  justify-items: center;
+  text-align: center;
+  padding: 1.5rem;
+  overflow: auto;
+  background: radial-gradient(ellipse at 50% 140%, #87637e, #234955 55%, #10262e);
+}
+h1 { margin: .4em 0 0; font-size: clamp(2.4rem, 7vw, 4rem); letter-spacing: -.05em }
+p { max-width: 35em; margin: .4rem 0 1.4rem }
+progress { width: min(80vw, 20rem); accent-color: #ffce90 }
+button {
+  background: #ffda9d;
+  color: #182d32;
+  padding: .6rem 1.2rem;
+  font: inherit;
+  font-weight: bold;
+  border: none;
+  border-radius: .45rem;
+  cursor: pointer;
+}
+a, small { color: #bce3e1; margin-top: 1rem }

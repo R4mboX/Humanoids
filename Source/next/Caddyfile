@@ -1,0 +1,42 @@
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+	servers {
+		protocols h1 h2
+	}
+}
+
+(web) {
+	bind 127.0.0.1
+	tls internal
+	root * {$R4_WEB:Temp/v04/build/web}
+	encode zstd gzip {
+		match {
+			header Content-Type *
+		}
+	}
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' wss://{http.request.hostport}; base-uri 'none'; object-src 'none'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Cache-Control no-cache
+	}
+	@wasm path *.wasm
+	header @wasm Content-Type application/wasm
+	@pack path *.pck
+	header @pack Content-Type application/octet-stream
+	@js path *.js
+	header @js Content-Type text/javascript
+	file_server
+}
+
+https://127.0.0.1:18443 {
+	import web
+	header Cross-Origin-Opener-Policy same-origin
+	header Cross-Origin-Embedder-Policy require-corp
+}
+
+https://127.0.0.1:18444 {
+	import web
+}
