@@ -37,7 +37,7 @@ Im Laubwald stehen besonders viele Rotbuchen. Im Herbst verfärben sich ihre Kro
 
 Wähle **0** und halte die linke Maustaste auf eine Astgabel, einen Moosstamm oder einen Reisighaufen. Nach wenigen Schlägen fällt Holz zu Boden. Holz und Baumstämme lassen sich stapeln, aber nicht platzieren.
 
-**Mit der Axt** fällst du Bäume und zerlegst Stämme. Für Fels brauchst du die **Spitzhacke**. Ein Schlag mit der bloßen Hand gegen einen Baum oder Fels tut weh und sperrt die Hand fünf Sekunden lang. Das rote Handsymbol auf Platz 0 wird von oben nach unten wieder frei. Bei einem Stumpf oder Fels siehst du kurz rote Pixelspritzer an den Knöcheln. Gedrückthalten verlängert die Sperre nicht. Du kannst weiterlaufen. Die Verarbeitung von Baumstämmen kommt mit einem späteren Update.
+**Mit der Axt** fällst du Bäume und zerlegst Stämme. Für Fels brauchst du die **Spitzhacke**. Ein Schlag mit der bloßen Hand gegen einen Baum oder Fels tut weh und sperrt die Hand fünf Sekunden lang. Das rote Handsymbol auf Platz 0 wird von oben nach unten wieder frei. Beim Aufprall auf einen stehenden oder liegenden Stamm, Stumpf oder Fels siehst du einmal kurz rote Pixelspritzer an den Knöcheln. Gedrückthalten verlängert die Sperre nicht. Du kannst weiterlaufen. Die Verarbeitung von Baumstämmen kommt mit einem späteren Update.
 
 Du kannst den liegenden Stamm abschnittsweise zerlegen und den Stumpf separat entfernen. Beim Fällen fällt mit 25 % Wahrscheinlichkeit eine Buchecker zu Boden. Pflanze sie mit Rechtsklick auf einem freien Grass-Block. Der Setzling wird nach 30 Minuten zum Jungbaum und nach insgesamt 60 Minuten zur ausgewachsenen Rotbuche. Zeit zählt nur, solange mindestens ein Spieler das Gebiet geladen hat.
 

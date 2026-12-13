@@ -546,7 +546,7 @@ export class Game {
     if (required && tool !== required) {
       if (!tool && pain && (a.painUntil ?? 0) <= Date.now()) {
         a.painUntil = Date.now() + 5000
-        send(a, { t: 'hurtHand', until: a.painUntil, blood: h.n === 1 || h.part === -3 })
+        send(a, { t: 'hurtHand', until: a.painUntil, blood: h.n === 1 || h.n === logId })
       }
       return false
     }
