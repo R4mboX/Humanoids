@@ -435,7 +435,8 @@ dialog::backdrop {
   padding: 6px 12px;
   color: #ff817a;
 }
-.vital:nth-child(2) {
+.vital:nth-child(2) {color:#ffd37a}
+.vital:nth-child(3) {
   color: #7bdfed;
 }
 .vital b {

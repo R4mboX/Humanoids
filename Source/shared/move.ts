@@ -5,6 +5,7 @@ export type Body = Pos & {
   yaw: number
   pitch: number
   vy: number
+  starving?: boolean
   ground: boolean
   shore?: number
   landed?: boolean
@@ -93,7 +94,9 @@ export function move(p: Body, i: Input, get: Read, dt = tick) {
     s = Math.sin(i.yaw),
     x = i.x,
     z = i.z,
-    speed = ((dive ? 3.5 : i.slow ? 1.8 : i.run ? 6.6 : 4.65) * dt) / Math.max(1, Math.hypot(x, z))
+    speed =
+      ((p.starving ? 0.5 : 1) * ((dive ? 3.5 : i.slow ? 1.8 : i.run ? 6.6 : 4.65) * dt)) /
+      Math.max(1, Math.hypot(x, z))
   for (const a of ['x', 'z'] as const) {
     const old = p[a]
     p[a] += speed * (a === 'x' ? x * c - z * s : -z * c - x * s)

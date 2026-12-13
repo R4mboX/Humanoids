@@ -54,6 +54,8 @@ type State = {
   crafting?: Queue
   selected?: number
   version: number
+  food?: number
+  foodMs?: number
   hp: number
   air: number
   death: string
@@ -89,6 +91,7 @@ type Peer = {
   radius: number
   weatherAt?: number
   painUntil?: number
+  foodTick?: number
   healSince?: number
   pickupAfter?: number
   task?: Timed
@@ -310,6 +313,8 @@ export class Game {
         state = { p, inv: bag(), version: 0, hp: 100, air: 100, death: '' }
       }
     }
+    state.food ??= 100
+    state.p.starving = state.food === 0
     while (state.inv.length < inventorySize) state.inv.push(null)
     const time = Date.now()
     const a: Peer = {
@@ -395,6 +400,7 @@ export class Game {
   }
   leave(a: Peer) {
     if (this.peers.get(a.u.id) !== a) return
+    this.hunger(a, Date.now())
     this.peers.delete(a.u.id)
     if (a.ready) this.presence(a, false)
     if (!this.maintenance)
@@ -687,6 +693,7 @@ export class Game {
           }
         }
         a.ready = true
+        a.foodTick = Date.now()
         this.presence(a, true)
         a.atlas.visit(st.p)
         a.protect = Date.now() + 9500
@@ -719,6 +726,9 @@ export class Game {
         st.p = point
         a.motion?.reset(a.seq)
         a.input = still
+        st.food = 100
+        st.foodMs = 0
+        a.foodTick = Date.now()
         st.hp = 100
         st.air = 100
         st.death = ''
@@ -743,6 +753,7 @@ export class Game {
         p: point,
         inv: bag(),
         selected: 0,
+        food: 100,
         hp: 100,
         air: 100,
         death: '',
@@ -772,6 +783,7 @@ export class Game {
       if (!saved) return
       a.atlas = new Atlas(this.db, a.u.id)
       a.state = next
+      a.foodTick = Date.now()
       a.motion?.reset(a.seq)
       a.input = still
       a.slot = 0
@@ -918,7 +930,18 @@ export class Game {
       this.persist(a)
     }
   }
+  private hunger(a: Peer, now: number) {
+    const st = a.state
+    if (!a.ready || st.death) return
+    const elapsed = Math.max(0, now - (a.foodTick ?? now))
+    a.foodTick = now
+    const total = (st.foodMs ?? 0) + elapsed
+    st.food = Math.max(0, (st.food ?? 100) - Math.floor(total / 15000))
+    st.foodMs = st.food ? total % 15000 : 0
+    st.p.starving = !st.food
+  }
   stepPlayer(a: Peer, now: number) {
+    this.hunger(a, now)
     const st = a.state,
       p = st.p,
       g = this.chunks.get
@@ -934,7 +957,7 @@ export class Game {
     const speed = a.motion ? a.motion.step(p, terrain, now) : move(p, input, terrain)
     if (speed > 13.7) this.damage(a, Math.round((speed - 13) * 4), 'Sturz')
     this.finish(a, now)
-    if (st.death || st.air <= 0 || st.hp >= 100 || now < a.protect) a.healSince = undefined
+    if (st.death || !st.food || st.air <= 0 || st.hp >= 100 || now < a.protect) a.healSince = undefined
     else {
       a.healSince ??= now
       const amount = Math.floor((now - a.healSince) / HEAL_INTERVAL)
@@ -1046,6 +1069,7 @@ export class Game {
                   busy: Math.round(a.pingOverlap),
                 }
               : undefined,
+          food: s.food ?? 100,
           hp: s.hp,
           air: s.air,
           death: s.death,

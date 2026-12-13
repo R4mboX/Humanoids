@@ -86,7 +86,7 @@ Die Uhr folgt der Berliner Ortszeit mit dem in der Verwaltung eingestellten Vers
 
 Die Musik passt sich unter anderem der Tageszeit, der Jahreszeit, dem örtlichen Wetter und Höhlen an. Zwischen den Stücken bleiben fünf bis fünfzehn Minuten für Umgebungsgeräusche.
 
-Unter Wasser zeigt der zweite Balken deinen Atemvorrat. Tauche rechtzeitig auf. Nach Ende der Schutzzeit regenerierst du mit ausreichend Luft alle zehn Sekunden einen Lebenspunkt. Bei voller Gesundheit sammelst du keine Heilung an. Nach einem erfolgreichen Charakter-Reset schließt sich das Menü automatisch.
+Der zweite Balken zeigt die Nahrung. Du startest mit 100 Punkten und verlierst im Spiel alle 15 Sekunden einen Punkt. Offline und auf dem Todesbildschirm pausiert der Verbrauch. Bei 0 Nahrung halbiert sich dein Tempo und die Heilung pausiert. Hunger allein kostet keine Lebenspunkte. Beim Wiedereinstieg nach dem Tod ist der Balken wieder voll. Unter Wasser zeigt der dritte Balken deinen Atemvorrat. Tauche rechtzeitig auf. Nach Ende der Schutzzeit regenerierst du mit Nahrung und ausreichend Luft alle zehn Sekunden einen Lebenspunkt. Bei voller Gesundheit sammelst du keine Heilung an. Nach einem erfolgreichen Charakter-Reset schließt sich das Menü automatisch.
 
 Nach dem Tod bleiben deine Gegenstände erhalten. Bestätige den Wiedereinstieg, um geschützt zum Start zurückzukehren. Der Todesbildschirm nennt deine letzten X- und Z-Koordinaten. Beim normalen Verlassen speichert der Server Position, Inventar und den ausgewählten Platz in der Schnellleiste. Ist dein Platz beim Wiederkommen belegt oder gefährlich, sucht der Server eine freie Stelle am Einstieg. Ein zweiter Login mit deinem Konto beendet die vorige Sitzung.
 

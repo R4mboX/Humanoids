@@ -41,11 +41,11 @@ export function play() {
   area.hidden = false
   area.innerHTML =
     '<div id="hud"><div id="vitals">' +
-    ['♥', '◉']
+    ['♥', '◒', '◉']
       .map(
         (shape, j) =>
           '<div class="vital" title="' +
-          ['Leben', 'Atem'][j] +
+          ['Leben', 'Nahrung', 'Atem'][j] +
           '">' +
           shape +
           '<div class="track"><i></i></div><b></b></div>',
@@ -504,12 +504,19 @@ export function play() {
       ' h'
     if ($('#sky').innerHTML !== sky) $('#sky').innerHTML = sky
     document.querySelectorAll<HTMLElement>('.vital').forEach((el, i) => {
-      const v = [frame.hp, frame.air][i]
-      el.hidden = i === 1 && v === 100
+      const v = [frame.hp, frame.food, frame.air][i]
+      el.hidden = i === 2 && v === 100
       el.querySelector('b')!.textContent = String(Math.ceil(v))
       el.querySelector('i')!.style.width = v + '%'
     })
-    const warnings = frame.air < 20 ? 'Auftauchen!' : frame.hp < 25 ? 'Wenig Leben · Ausruhen' : ''
+    const warnings =
+      frame.air < 20
+        ? 'Auftauchen!'
+        : !frame.food
+          ? 'Hunger · Halbes Tempo und keine Heilung'
+          : frame.hp < 25
+            ? 'Wenig Leben · Ausruhen'
+            : ''
     hint.textContent =
       warnings ||
       (hints && inv.filter(Boolean).length < 4
