@@ -334,3 +334,11 @@ Die Zahlen nach dem Namen sind Seed, Maßstab (0,7 bis 2) und Meeresspiegel (21 
 Beim Laden legt Rust einzelne Block- und Objektänderungen über die erzeugten Daten. Ein Eintrag für Luft erhält den Abbau. Erst das Entfernen der Änderung stellt den natürlichen Zustand her. Eine unbekannte Generatorversion verhindert das Laden.
 
 In 1.681 Chunks mit Seed 13 wurden 430.336 Spalten geprüft. An 349 Stellen lagen mindestens zwei übereinanderliegende Luftblöcke seitlich zum offenen Gelände. Mehrere solcher Stellen können zum selben Höhleneingang gehören. Der Fluss blieb im geprüften Ausschnitt über 513 Reihen bei Maßstab 0,7, 1 und 2 verbunden. Acht Chunks wurden in umgekehrter Reihenfolge parallel erzeugt und einschließlich Objekten verglichen. Weitere 384 Einstiege verteilten sich auf 64 Seeds und drei Kombinationen aus Maßstab und Meeresspiegel.
+
+## Konten auf dem Testserver
+
+`GAME_ORIGIN=https://127.0.0.1:18444` muss exakt zum Test-Caddy passen. Bei `TRUST_LOCAL_PROXY=1` liefert dieser die Verbindungsadresse über das von ihm überschriebene Feld `X-Real-IP`. Rust bindet ausschließlich an Loopback. Das Zugangspasswort für den lokalen Versuch über die Standardeingabe an `r4craft-server access` übergeben. Der Prüfwert liegt in `R4_DATA/access.argon2` oder in der durch `PASS_FILE` festgelegten Datei. Drei Fehlversuche sperren den Zugang für eine Stunde. Die aufwendige Passwortprüfung läuft außerhalb der Simulation.
+
+Der Server muss für die folgenden Kontobefehle beendet sein. `reset NAME` gibt einen einmal gültigen Code aus, der nach zehn Minuten verfällt. Den Code vertraulich an die betroffene Person weitergeben. `logout NAME` beendet die Sitzung. `ban NAME STUNDEN GRUND` sperrt das Konto und beendet die Sitzung. `unban NAME` hebt die Sperre auf.
+
+Geprüft mit künstlichen Altdaten, eigenem Zugang und neuer Welt unter Temp. Chromium konnte sich mit dem alten Argon2id-Prüfwert anmelden und die bisherigen Einstellungen abrufen. Eine Desktop-Anmeldung beendete die Webpartie. Die erfolgreiche Rücksetzung im Browser trennte anschließend den Desktop. Passwortwechsel, Abmeldung, Neuregistrierung, aktive Sperre und lokale Kontopflege wurden ebenfalls geprüft. Bei der Umstellung muss sich jeder einmal neu anmelden. Die neue Welt beginnt mit leeren Inventaren.

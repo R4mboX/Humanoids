@@ -1,0 +1,141 @@
+use super::Host;
+use crate::{
+    VERSION,
+    auth::{Denied, Reply, Visitor},
+    protocol::WIRE,
+};
+use axum::{
+    Json,
+    body::Bytes,
+    extract::{Path, State},
+    http::{HeaderMap, StatusCode, header},
+    response::{IntoResponse, Response},
+};
+use serde_json::json;
+use std::sync::atomic::Ordering::Relaxed;
+
+pub fn visitor(host: &Host, headers: &HeaderMap, websocket: bool) -> Result<Visitor, Denied> {
+    let forbidden = Denied(403, "Unzulässige Herkunft.", 0);
+    let get = |key: &str| {
+        headers
+            .get(key)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or_default()
+    };
+    if host
+        .origin
+        .split_once("://")
+        .map(|(_, authority)| authority)
+        != Some(get("host"))
+    {
+        return Err(forbidden);
+    }
+    let ip = if host.proxy {
+        get("x-real-ip")
+            .parse::<std::net::IpAddr>()
+            .map_err(|_| Denied(403, "Unbekannte Adresse.", 0))?
+            .to_canonical()
+            .to_string()
+    } else {
+        "127.0.0.1".to_string()
+    };
+    let native = !headers.contains_key(header::ORIGIN);
+    let (session, permit) = if native {
+        if !websocket && get("x-r4-client") != "desktop" {
+            return Err(forbidden);
+        }
+        let token = get("authorization")
+            .strip_prefix("Bearer ")
+            .unwrap_or_default();
+        (token, token)
+    } else {
+        if get("origin") != host.origin || headers.contains_key(header::AUTHORIZATION) {
+            return Err(forbidden);
+        }
+        let cookie = |key: &str| {
+            get("cookie")
+                .split(';')
+                .find_map(|s| s.trim().strip_prefix(key))
+                .unwrap_or_default()
+        };
+        (cookie("__Host-sid="), cookie("__Host-entry="))
+    };
+    Ok(Visitor {
+        native,
+        ip,
+        session: session.into(),
+        permit: permit.into(),
+    })
+}
+
+pub fn error(reason: &Denied) -> Response {
+    let code = StatusCode::from_u16(reason.0).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+    (code, Json(json!({"error":reason.1,"wait":reason.2}))).into_response()
+}
+
+fn reply(host: &Host, native: bool, mut answer: Reply) -> Response {
+    let mut headers = HeaderMap::new();
+    headers.insert(
+        header::CACHE_CONTROL,
+        header::HeaderValue::from_static("no-store"),
+    );
+    for (name, field, age, value) in [
+        ("sid", "session", 400 * 24 * 3600, answer.session),
+        ("entry", "permit", 600, answer.permit),
+    ] {
+        if let Some(value) = value {
+            if native {
+                answer.info[field] = value.into();
+            } else {
+                let seconds = if value.is_empty() { 0 } else { age };
+                let cookie = format!(
+                    "__Host-{name}={value}; Path=/; Max-Age={seconds}; HttpOnly; SameSite=Strict; Secure"
+                );
+                if let Ok(cookie) = header::HeaderValue::from_str(&cookie) {
+                    headers.append(header::SET_COOKIE, cookie);
+                }
+            }
+        }
+    }
+    answer.info["version"] = VERSION.into();
+    answer.info["protocol"] = WIRE.protocol.into();
+    answer.info["world"] = json!(host.stats.world);
+    (headers, Json(answer.info)).into_response()
+}
+
+pub async fn handle(
+    State(host): State<Host>,
+    Path(action): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let visitor = match visitor(&host, &headers, false) {
+        Ok(v) => v,
+        Err(e) => return error(&e),
+    };
+    let native = visitor.native;
+    if host.stats.maintenance.load(Relaxed) && action != "logout" {
+        return error(&Denied(503, "Der Server ist in Wartung.", 0));
+    }
+    let Ok(data) = serde_json::from_slice(&body) else {
+        return error(&Denied(400, "Unvollständige Anfrage.", 0));
+    };
+    let auth = host.auth.clone();
+    let Ok(permit) = auth.tasks.clone().try_acquire_owned() else {
+        return error(&Denied(
+            503,
+            "Server ausgelastet. Bitte erneut versuchen.",
+            0,
+        ));
+    };
+    match tokio::task::spawn_blocking(move || {
+        let _task = permit;
+        auth.execute(visitor, &action, data)
+    })
+    .await
+    {
+        Ok(Ok(answer)) => reply(&host, native, answer),
+        Ok(Err(e)) if e.is::<Denied>() => error(e.downcast_ref().unwrap()),
+        _ => error(&Denied(503, "Kontodienst nicht verfügbar.", 0)),
+    }
+}

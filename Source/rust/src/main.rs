@@ -63,7 +63,31 @@ async fn main() -> anyhow::Result<()> {
     });
     let (pending, waiting) = mpsc::channel(32);
     let (shutdown, stop) = watch::channel(false);
-    let (app, connections) = transport::routes(stats.clone(), origin, pending, stop, accounts);
+    let uri: axum::http::Uri = origin.parse()?;
+    anyhow::ensure!(
+        uri.authority().is_some()
+            && uri.path() == "/"
+            && uri.query().is_none()
+            && !origin.ends_with('/')
+            && (uri.scheme_str() == Some("https")
+                || (uri.scheme_str() == Some("http")
+                    && matches!(uri.host(), Some("localhost" | "127.0.0.1" | "[::1]")))),
+        "GAME_ORIGIN muss ein HTTPS-Ursprung sein"
+    );
+    let file = r4craft::auth::offline::access_file(&store);
+    let auth = r4craft::auth::Auth::new(store, file);
+    let cleanup = auth.clone();
+    let expiry = tokio::spawn(async move {
+        loop {
+            let auth = cleanup.clone();
+            let _ =
+                tokio::task::spawn_blocking(move || r4craft::auth::expire(&auth.store()?.server))
+                    .await;
+            tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+        }
+    });
+    let (app, connections) =
+        transport::routes(stats.clone(), origin, pending, stop, accounts, auth);
     let clock = stats.clone();
     let (done, ended) = tokio::sync::oneshot::channel();
     let tick = thread::Builder::new()
@@ -85,6 +109,7 @@ async fn main() -> anyhow::Result<()> {
         })
         .await;
     stats.stopping.store(true, Relaxed);
+    expiry.abort();
     connections.drain().await;
     tick.join()
         .map_err(|_| io::Error::other("Fehler in der Spielschleife"))?;

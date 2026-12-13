@@ -1,6 +1,8 @@
 //! HTTP and WebSocket adapter. Only typed input reaches the simulation.
+mod accounts;
 use crate::{
     VERSION,
+    auth::{Auth, lookup},
     protocol::{Client, WIRE, reject},
     simulation::{Identity, Peer, Stats},
 };
@@ -32,6 +34,8 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(30);
 
 #[derive(Clone)]
 struct Host {
+    auth: Auth,
+    proxy: bool,
     accounts: Arc<BTreeMap<String, Identity>>,
     stats: Arc<Stats>,
     origin: String,
@@ -58,8 +62,11 @@ pub fn routes(
     waiting: mpsc::Sender<Peer>,
     stop: watch::Receiver<bool>,
     accounts: BTreeMap<String, Identity>,
+    auth: Auth,
 ) -> (Router, Connections) {
     let host = Host {
+        auth,
+        proxy: std::env::var("TRUST_LOCAL_PROXY").as_deref() == Ok("1"),
         accounts: Arc::new(accounts),
         stats,
         origin,
@@ -69,16 +76,8 @@ pub fn routes(
     };
     let connections = Connections(host.slots.clone());
     let router = Router::new()
-        .route("/api/status", get(status))
-        .route(
-            "/api/{*path}",
-            axum::routing::any(|| async {
-                (
-                    StatusCode::NOT_FOUND,
-                    Json(json!({"error":"Unbekannte API-Anfrage."})),
-                )
-            }),
-        )
+        .route("/api/status", get(status).post(post_status))
+        .route("/api/{action}", axum::routing::post(accounts::handle))
         .route("/play", get(upgrade));
     #[cfg(feature = "reference")]
     let router = router.route("/api/reference", axum::routing::post(reference_login));
@@ -86,6 +85,16 @@ pub fn routes(
         .layer(DefaultBodyLimit::max(WIRE.limits.client_bytes))
         .with_state(host);
     (router, connections)
+}
+
+async fn post_status(host: State<Host>, headers: HeaderMap, body: axum::body::Bytes) -> Response {
+    accounts::handle(
+        host,
+        axum::extract::Path("status".to_owned()),
+        headers,
+        body,
+    )
+    .await
 }
 
 async fn status(State(host): State<Host>) -> Json<Value> {
@@ -153,7 +162,30 @@ async fn upgrade(State(host): State<Host>, headers: HeaderMap, ws: WebSocketUpgr
     if host.stats.maintenance.load(Relaxed) || host.stats.stopping.load(Relaxed) {
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     }
-    let account = account(&host, &headers);
+    let Ok(visitor) = accounts::visitor(&host, &headers, true) else {
+        return StatusCode::FORBIDDEN.into_response();
+    };
+    let sid = visitor.key(&visitor.session);
+    let mut revoked = host.auth.revoked.subscribe();
+    if host.auth.limit(&visitor.ip, "ws", 25).is_err() {
+        return StatusCode::TOO_MANY_REQUESTS.into_response();
+    }
+    let account = if host.accounts.is_empty() {
+        let auth = host.auth.clone();
+        let token = sid.clone();
+        let Ok(_task) = auth.tasks.clone().try_acquire_owned() else {
+            return StatusCode::SERVICE_UNAVAILABLE.into_response();
+        };
+        match tokio::task::spawn_blocking(move || lookup(&auth.store()?.server, &token)).await {
+            Ok(Ok(account)) => account,
+            _ => return StatusCode::SERVICE_UNAVAILABLE.into_response(),
+        }
+    } else {
+        account(&host, &headers)
+    };
+    let Some(account) = account else {
+        return StatusCode::UNAUTHORIZED.into_response();
+    };
     let Ok(slot) = host.slots.clone().try_acquire_owned() else {
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     };
@@ -167,8 +199,12 @@ async fn upgrade(State(host): State<Host>, headers: HeaderMap, ws: WebSocketUpgr
             let mut stop = host.stop.clone();
             let reason = tokio::select! {
                 _ = stop.wait_for(|done| *done) => "shutdown",
+                _ = async {while let Ok(old)=revoked.recv().await {if old==sid {break}}} => "revoked",
                 reason = play(&mut ws, &host,account) => reason,
             };
+            if reason=="revoked" {
+                write(&mut ws,reject("replaced","Die Sitzung wurde beendet. Bitte erneut anmelden.")).await;
+            }
             let code = match reason {
                 "shutdown" => 1001,
                 "server" | "client" => 1000,
@@ -204,7 +240,7 @@ async fn write(ws: &mut WebSocket, value: Value) -> bool {
         )
 }
 
-async fn play(ws: &mut WebSocket, host: &Host, account: Option<Identity>) -> &'static str {
+async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'static str {
     let Ok(Some(Ok(Message::Text(text)))) = timeout(JOIN_TIMEOUT, ws.recv()).await else {
         return "join_timeout";
     };
@@ -216,13 +252,30 @@ async fn play(ws: &mut WebSocket, host: &Host, account: Option<Identity>) -> &'s
         write(ws, reject("version", why)).await;
         return "version";
     }
+    if host.accounts.is_empty() && host.stats.world.is_some() {
+        let auth = host.auth.clone();
+        let player = account.id.clone();
+        let entry = tokio::task::spawn_blocking(move || -> anyhow::Result<_> {
+            let store = auth.store()?;
+            let mut world = store
+                .active_world()?
+                .ok_or_else(|| anyhow::anyhow!("Welt fehlt"))?;
+            store.enter(&mut world, &player)
+        })
+        .await;
+        let Ok(Ok(state)) = entry else {
+            write(ws, reject("storage", "Spielstand nicht verfügbar.")).await;
+            return "storage";
+        };
+        account.spawn = Some(state.p);
+    }
     let (incoming, input) = mpsc::channel(WIRE.limits.input_window);
     let (ordered, mut output) = mpsc::channel(16);
     let (latest, mut frame) = watch::channel(None);
     if host
         .waiting
         .try_send(Peer {
-            account,
+            account: Some(account),
             input,
             ordered,
             latest,

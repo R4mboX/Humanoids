@@ -57,6 +57,8 @@ pub struct Identity {
     pub name: String,
     #[serde(default)]
     pub offset: i32,
+    #[serde(skip)]
+    pub spawn: Option<Position>,
 }
 
 struct Player {
@@ -200,7 +202,7 @@ impl Game {
             return;
         };
         let id = identity.id;
-        let mut spawn = world.spawn;
+        let mut spawn = identity.spawn.unwrap_or(world.spawn);
         spawn[0] += f64::from(identity.offset);
         let p = self.positions.get(&id).copied().unwrap_or(spawn);
         let mut pending: Vec<_> = world.chunks.keys().copied().collect();

@@ -10,6 +10,10 @@ use std::path::Path;
 pub fn execute(store: &mut Store, args: &[String]) -> Result<()> {
     let (cmd, params) = args.split_first().context("Befehl fehlt")?;
     match (cmd.as_str(), params) {
+        ("access", []) => r4craft::auth::offline::access(store)?,
+        ("reset" | "logout" | "ban" | "unban", [name, extras @ ..]) => {
+            r4craft::auth::offline::maintain(store, cmd, name, extras)?
+        }
         ("import-v3", [snapshot]) => {
             let (new, old) = store.import_v3(Path::new(snapshot))?;
             println!("{new} übernommen, {old} unverändert");
