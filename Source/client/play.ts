@@ -73,7 +73,8 @@ export function play() {
     | undefined
   let prediction: Prediction
   let press: HeldAction | undefined
-  let swing: { start: number; contact: boolean; pain?: boolean } | undefined
+  let painUntil = 0
+  let swing: { start: number; contact: boolean; pain?: boolean; blood?: boolean } | undefined
   let mode = 'loading',
     ready = false,
     world: Stage,
@@ -145,7 +146,7 @@ export function play() {
         .join('') +
       '<div aria-label="Leere Hände" title="Leere Hände" class="cell' +
       (slot === 9 ? ' selected' : '') +
-      '"><span class="num">0</span><svg width="55%" viewBox="0 0 32 32" fill="#efb682"><path d="M8 16V7a2 2 0 0 1 4 0v7h1V4a2 2 0 0 1 4 0v10h1V6a2 2 0 0 1 4 0v9h1v-5a2 2 0 0 1 4 0v11l-5 8H12L3 18q-1-5 5-2Z"/></svg></div>'
+      '"><span class="num">0</span><svg width="55%" viewBox="0 0 32 32" fill="url(#handFill)"><defs><linearGradient id="handFill" x2="0" y2="100%"><stop offset="1" stop-color="#efb682"/><stop offset="1" stop-color="#ff2638"/></linearGradient></defs><path d="M8 16V7a2 2 0 0 1 4 0v7h1V4a2 2 0 0 1 4 0v10h1V6a2 2 0 0 1 4 0v9h1v-5a2 2 0 0 1 4 0v11l-5 8H12L3 18q-1-5 5-2Z"/></svg></div>'
     const d = items[item()]
     $('#held').textContent = slot === 9 ? 'Leere Hände' : (d?.name ?? '')
   }
@@ -160,7 +161,7 @@ export function play() {
     sync()
   }
   function startAction(source: string) {
-    if (press) return
+    if (press || now() < painUntil) return
     if (!swing) swing = { start: performance.now(), contact: false }
     if (!hit) return
     const uid = crypto.randomUUID()
@@ -598,8 +599,15 @@ export function play() {
       world.last = 0
     }
     if (m.t === 'hurtHand') {
-      if (m.trunk && swing && !swing.contact) swing.pain = true
-      else effect('tss')
+      if (m.until <= painUntil) return
+      painUntil = m.until
+      if (swing && !swing.contact) {
+        swing.pain = true
+        swing.blood = m.blood
+      } else {
+        effect('tss')
+        if (m.blood) world.hands.splash()
+      }
       stopAction()
     }
     if (m.t === 'picked') effect('plopp')
@@ -656,8 +664,10 @@ export function play() {
     g.swing = force * (down - ease(contactPhase, 1))
     if (impact) {
       swing.contact = true
-      if (swing.pain) effect('tss')
-      else if (press?.duration && hit) {
+      if (swing.pain) {
+        effect('tss')
+        if (swing.blood) world.hands.splash()
+      } else if (press?.duration && hit) {
         const o = eye(p),
           d = look(p),
           r = hit.d - 0.08,
@@ -671,6 +681,11 @@ export function play() {
   function draw(t: number) {
     if (mode === 'lost') return
     requestAnimationFrame(draw)
+    if (painUntil) {
+      const clear = clamp(1 - (painUntil - now()) / 5000)
+      for (const stop of document.querySelectorAll('#handFill stop')) stop.setAttribute('offset', String(clear))
+      if (clear === 1) painUntil = 0
+    }
     const dt = clamp((t - last) / 1000, 0, 0.1)
     ms = Math.max(ms, t - last)
     last = t

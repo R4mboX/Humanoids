@@ -67,6 +67,36 @@ export class Hands {
     this.sun.position.set(-2, 4, 2)
     this.scene.add(this.right, this.sun, this.fill)
   }
+  private blood = new T.InstancedMesh(unit, new T.MeshBasicMaterial({ color: 0xce1429 }), 9)
+  private impact = new T.Vector3()
+  private splashTime = -1
+  splash() {
+    this.splashTime = 0
+  }
+  private droplets() {
+    if (this.splashTime < 0) return
+    const t = performance.now()
+    if (!this.splashTime) {
+      this.splashTime = t
+      this.scene.add(this.blood)
+      this.impact.set(0, 0.06, -0.1).applyQuaternion(this.right.quaternion).add(this.right.position)
+    }
+    const age = (t - this.splashTime) / 340
+    if (age >= 1) {
+      this.scene.remove(this.blood)
+      this.splashTime = -1
+      return
+    }
+    const pose = new T.Object3D()
+    for (let i = 0; i < this.blood.count; i++) {
+      pose.position.set(Math.sin(i * 4) * 0.18, 0.14 + (i % 5) * 0.054 - 0.36 * age, Math.cos(i * 3) * 0.1)
+        .multiplyScalar(age).add(this.impact)
+      pose.scale.setScalar((0.012 + (i % 3) * 0.004) * (1 - age))
+      pose.updateMatrix()
+      this.blood.setMatrixAt(i, pose.matrix)
+    }
+    this.blood.instanceMatrix.needsUpdate = true
+  }
   private equip(n: number) {
     if (n === this.selected) return
     this.selected = n
@@ -104,6 +134,7 @@ export class Hands {
       0.31 - 0.19 * lift + 0.36 * swing,
       -0.21 + 0.48 * lift - 0.52 * swing,
     )
+    this.droplets()
     renderer.autoClear = false
     renderer.info.autoReset = false
     renderer.clearDepth()
