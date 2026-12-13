@@ -1,3 +1,5 @@
+import { Workbenches } from './stations.js'
+import { benchId } from '../shared/items.js'
 import { sample, report, automatic, type Region, weatherTime } from '../shared/climate.js'
 import { flash } from './bolt.js'
 import { Woods } from './woods.js'
@@ -65,6 +67,7 @@ function dispose(g: T.Group) {
 export class Stage {
   hands = new Hands()
   scene = new T.Scene()
+  stations=new Workbenches(this.scene)
   forest = new Woods(this.scene)
   camera = new T.PerspectiveCamera(73, 1, 0.04, 380)
   renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
@@ -155,6 +158,7 @@ export class Stage {
   get: Read = (x: number, y: number, z: number) => {
     if (y >= H) return 0
     if (y < 0) return 18
+    if(this.stations.at(x,y,z))return benchId
     return this.cache.get(key(x, z))?.a[index(x, y, z)] ?? 18
   }
   dirty(k: string) {

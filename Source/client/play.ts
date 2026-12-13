@@ -1,3 +1,5 @@
+import { benchId } from '../shared/items.js'
+import { planBench, queue, type Queue } from '../shared/crafting.js'
 import { menuCursor } from './cursor.js'
 import { cell, Inventory } from './inventory.js'
 import type { Gesture } from './hands.js'
@@ -73,6 +75,9 @@ export function play() {
     | undefined
   let prediction: Prediction
   let press: HeldAction | undefined
+  let rotation = 0,
+    playerId = ''
+  let craftingQueue: Queue = queue()
   let painUntil = 0
   let swing: { start: number; contact: boolean; pain?: boolean; blood?: boolean } | undefined
   let mode = 'loading',
@@ -421,9 +426,19 @@ export function play() {
         }),
     )
   }
-  function openBag(crafting = false) {
-    modal('bag', 'Rucksack', '<div id="inventory"></div>')
-    inventory = new Inventory($('#inventory'), inv, crafting, send, notify)
+  function openBag(crafting = false, station?: string) {
+    modal('bag', station ? 'Werkbank' : 'Rucksack', '<div id="inventory"></div>')
+    inventory = new Inventory(
+      $('#inventory'),
+      inv,
+      crafting,
+      send,
+      notify,
+      playerId,
+      now,
+      () => (station ? world.stations.all.get(station) : craftingQueue),
+      station,
+    )
   }
   panel.onclick = (e) => {
     const k = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act
@@ -499,6 +514,8 @@ export function play() {
     if (m.t === 'hello') {
       epoch = m.epoch
       delta = m.now - performance.now()
+      playerId = m.id
+      craftingQueue = m.state.crafting ?? queue()
       p = m.state.p
       inv = m.state.inv
       version = m.state.version
@@ -508,6 +525,7 @@ export function play() {
       audio(settings.volume)
       if (!m.settings) send('profile', { initial: true, settings })
       world = new Stage(area, m.world, settings, send)
+      for (const b of m.benches) world.stations.update(b)
       prediction = new Prediction(p, world.get)
       select(m.state.selected ?? 0)
       send('view', { r: settings.radius })
@@ -520,7 +538,15 @@ export function play() {
         for (const key of ['r4.settings', 'r4.hints', 'r4.volume']) localStorage.removeItem(key)
       } catch {}
     }
+    if (m.t === 'station') {
+      world.stations.update(m.b, m.remove)
+      if (inventory?.station === m.b.uid) {
+        if (m.remove) pause()
+        else inventory?.update(inv)
+      }
+    }
     if (m.t === 'inventory') {
+      craftingQueue = m.crafting ?? queue()
       inv = m.inv
       version = m.version
       select(slot)
@@ -569,6 +595,7 @@ export function play() {
       }
       stopInput()
       p = m.p
+      for (const b of m.benches) world.stations.update(b)
       prediction = new Prediction(p, world.get)
       if (m.reset) resume()
     }
@@ -627,7 +654,9 @@ export function play() {
     }
   }
   let previous: { x: number; z: number } | undefined
-  let stride = 0, speed = 0, amplitude = 0
+  let stride = 0,
+    speed = 0,
+    amplitude = 0
   function gesture(t: number, dt: number): Gesture {
     const distance = previous ? Math.hypot(p.x - previous.x, p.z - previous.z) : 0
     previous = { x: p.x, z: p.z }
@@ -683,7 +712,8 @@ export function play() {
     requestAnimationFrame(draw)
     if (painUntil) {
       const clear = clamp(1 - (painUntil - now()) / 5000)
-      for (const stop of document.querySelectorAll('#handFill stop')) stop.setAttribute('offset', String(clear))
+      for (const stop of document.querySelectorAll('#handFill stop'))
+        stop.setAttribute('offset', String(clear))
       if (clear === 1) painUntil = 0
     }
     const dt = clamp((t - last) / 1000, 0, 0.1)
@@ -743,6 +773,13 @@ export function play() {
       }
     }
     hit = world.forest.target(p, ray(p, world.get))
+    inventory?.tick()
+    const groundHit = active && item() === benchId ? (hit ?? ray(p, world.get, 10)) : null
+    world.stations.preview(
+      groundHit && groundHit.n !== benchId && groundHit.part === undefined
+        ? planBench(p, groundHit, rotation, world.get, world.forest, frame?.players ?? [])
+        : undefined,
+    )
     drop = frame && aimedDrop(p, world.get, frame.drops, hit, now())
     const target = press?.target
     if (
@@ -803,7 +840,11 @@ export function play() {
     }
     sync()
     if (e.button === 0) startAction('mouse')
-    else if (hit && !press) send('place', { ...aim() })
+    else if (hit && !press) {
+      const b = world.stations.at(hit.x, hit.y, hit.z)
+      if (b && hit.n === benchId) openBag(true, b.uid)
+      else send('place', { ...aim(), turn: rotation })
+    }
   })
   addEventListener('mouseup', (e) => {
     if (e.button === 0) stopAction('mouse')
@@ -895,6 +936,7 @@ export function play() {
       openBag(k === keys.craft)
       return
     }
+    if (k === 'KeyR' && item() === benchId) rotation = (rotation + 1) % 4
     if (k === 'Digit0') select(9)
     if (/^Digit[1-9]$/.test(k)) select(Number(k[5]) - 1)
     if (k === keys.use && drop) {

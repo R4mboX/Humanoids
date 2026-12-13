@@ -140,7 +140,7 @@ export function move(p: Body, i: Input, get: Read, dt = tick) {
   return p.ground && !dive ? -landing : 0
 }
 export type Hit = Pos & { part?: number; n: number; prev: Pos; d: number }
-const reach = 5.8
+export const reach = 5.8
 export function ray(p: Body, get: Read, limit = reach): Hit | null {
   return trace(eye(p), look(p), get, limit)
 }
@@ -206,7 +206,7 @@ export function validInput(i: any): i is Input {
     [i.run, i.slow, i.jump].every((x) => typeof x === 'boolean')
   )
 }
-export const PROTOCOL = 5
+export const PROTOCOL = 6
 
 export function placement(hit: Hit, item: number) {
   return [{ ...hit.prev, n: item }]

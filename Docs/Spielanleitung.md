@@ -21,7 +21,11 @@ Halte die **linke Maustaste** auf einen Block gerichtet, bis er zerbricht. Die r
 - Mit Rechtsklick nimmst du die Hälfte eines Stapels auf. Hältst du bereits einen Stapel, legst du mit Rechtsklick ein Stück ab.
 - Mit Umschalt-Klick verschiebst du einen Stapel zwischen Schnellleiste und den übrigen Reihen.
 
-**C** öffnet den Reiter **Crafting** oder wechselt im offenen Rucksack den Reiter. Crafting ist derzeit leer.
+**C** öffnet den Reiter **Crafting** oder wechselt im offenen Rucksack den Reiter. Für Rezepte brauchst du Holz aus Totholz. Baumstämme zählen dafür nicht. Klicke ein Rezept an, um die Zutaten einzusetzen und einen von fünf Auftragsplätzen zu belegen. Die Aufträge laufen auch bei geschlossenem Menü weiter. Brich eigene Aufträge per Klick ab. Zurückgegebenes Holz landet im Rucksack, überschüssiges auf dem Boden.
+
+- Eine Werkbank kostet 4 Holz und braucht im Rucksack 20 Sekunden. Wähle sie in der Leiste und ziele auf zwei freie, ebene Blockoberseiten. Blau zeigt eine gültige Position, Rot eine ungültige. **R** dreht um 90°, Rechtsklick platziert die Bank.
+- Rechtsklick auf eine der beiden Hälften öffnet die Werkbank. Jede Bank arbeitet unabhängig vom Rucksack. Klicke fertige Stücke in der Ausgabe an. Zum Abbauen müssen Ausgabe und Warteschlange leer sein.
+- Axt, Schaufel und Schwert kosten je 2 Holz, die Spitzhacke 3. Im Rucksack dauert jedes Werkzeug 10 Sekunden, an der Werkbank 5. Ist das Zielinventar voll, wartet das Ergebnis auf Platz.
 
 ## Gelände und Bauen
 
@@ -33,7 +37,7 @@ Im Laubwald stehen besonders viele Rotbuchen. Im Herbst verfärben sich ihre Kro
 
 Wähle **0** und halte die linke Maustaste auf eine Astgabel, einen Moosstamm oder einen Reisighaufen. Nach wenigen Schlägen fällt Holz zu Boden. Holz und Baumstämme lassen sich stapeln, aber nicht platzieren.
 
-**Axt und Spitzhacke kommen später.** Ein Schlag mit der bloßen Hand gegen einen Baum oder Fels tut weh und sperrt die Hand fünf Sekunden lang. Bei einem stehenden Stamm siehst du auch bei einem kurzen Klick einen einzelnen Schlag. Gedrückthalten verlängert die Sperre nicht. Du kannst weiterlaufen. Die Verarbeitung von Baumstämmen kommt mit einem späteren Update.
+**Mit der Axt** fällst du Bäume und zerlegst Stämme. Für Fels brauchst du die **Spitzhacke**. Ein Schlag mit der bloßen Hand gegen einen Baum oder Fels tut weh und sperrt die Hand fünf Sekunden lang. Bei einem stehenden Stamm siehst du auch bei einem kurzen Klick einen einzelnen Schlag. Gedrückthalten verlängert die Sperre nicht. Du kannst weiterlaufen. Die Verarbeitung von Baumstämmen kommt mit einem späteren Update.
 
 Sobald Äxte verfügbar sind, kannst du Bäume fällen, den liegenden Stamm abschnittsweise zerlegen und den Stumpf separat entfernen. Beim Fällen fällt mit 25 % Wahrscheinlichkeit eine Buchecker zu Boden. Pflanze sie mit Rechtsklick auf einem freien Grass-Block. Der Setzling wird nach 30 Minuten zum Jungbaum und nach insgesamt 60 Minuten zur ausgewachsenen Rotbuche. Zeit zählt nur, solange mindestens ein Spieler das Gebiet geladen hat.
 

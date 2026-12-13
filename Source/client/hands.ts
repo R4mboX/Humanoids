@@ -1,3 +1,4 @@
+import { props } from './stations.js'
 import * as T from 'three'
 import { B, items } from '../shared/items.js'
 
@@ -46,6 +47,14 @@ function arm(side: number) {
   return model(parts)
 }
 function held(n: number) {
+  const prop = props.get(n)?.clone()
+  if (prop) {
+    const scale = n === 85 ? 0.17 : 0.61
+    prop.scale.setScalar(scale)
+    prop.position.y = n === 85 ? 0.085 : -0.11
+    prop.rotation.z = -0.16
+    return prop
+  }
   const c = parseInt(items[n].color.slice(1), 16)
   const parts: Box[] = [[0, 0, 0, 0.245, 0.245, 0.245, c]]
   if (n === B.Grass) parts.push([0, -0.024, 0, 0.246, 0.19, 0.246, 0x945a38])
@@ -57,9 +66,9 @@ export class Hands {
   private scene = new T.Scene()
   private camera = new T.PerspectiveCamera(54, 1, 0.025, 3)
   private right = new T.Group()
-  private subject?: T.InstancedMesh
+  private subject?: T.Mesh
   private selected = -1
-  private cache = new Map<number, T.InstancedMesh>()
+  private cache = new Map<number, T.Mesh>()
   private sun = new T.DirectionalLight(0xffedcb, 2.1)
   private fill = new T.HemisphereLight(0xfff6f0, 0xdeb89d, 1.9)
   constructor() {
@@ -89,8 +98,10 @@ export class Hands {
     }
     const pose = new T.Object3D()
     for (let i = 0; i < this.blood.count; i++) {
-      pose.position.set(Math.sin(i * 4) * 0.18, 0.14 + (i % 5) * 0.054 - 0.36 * age, Math.cos(i * 3) * 0.1)
-        .multiplyScalar(age).add(this.impact)
+      pose.position
+        .set(Math.sin(i * 4) * 0.18, 0.14 + (i % 5) * 0.054 - 0.36 * age, Math.cos(i * 3) * 0.1)
+        .multiplyScalar(age)
+        .add(this.impact)
       pose.scale.setScalar((0.012 + (i % 3) * 0.004) * (1 - age))
       pose.updateMatrix()
       this.blood.setMatrixAt(i, pose.matrix)

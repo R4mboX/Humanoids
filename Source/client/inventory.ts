@@ -1,3 +1,5 @@
+import { craftList } from './craft-list.js'
+import type { Queue } from '../shared/crafting.js'
 import { items, type Bag, type Stack } from '../shared/items.js'
 import { glyph } from './glyph.js'
 
@@ -36,6 +38,10 @@ export class Inventory {
     private crafting: boolean,
     private send: (t: string, data: object) => void,
     private notify: (text: string) => void,
+    private player: string,
+    private now: () => number,
+    private queue: () => Queue | undefined,
+    public station?: string,
   ) {
     root.onmousemove = (e) => {
       this.x = e.clientX
@@ -63,9 +69,35 @@ export class Inventory {
       const el = (e.target as HTMLElement).closest('button')
       if (!el) return
       if (el.matches('[data-i]')) return this.choose(el, false, e.shiftKey)
+      if (el.matches('[data-code],[data-take],[data-cancel]')) {
+        if (this.pending) return
+        const { code, take, cancel, item } = el.dataset
+        this.pending = crypto.randomUUID()
+        this.send('craft', {
+          uid: this.pending,
+          station: this.station,
+          code: Number(code),
+          take: take === undefined ? undefined : Number(take),
+          cancel,
+          item: Number(item),
+        })
+        return
+      }
       if (el.dataset.view) this.switchTab(el.dataset.view === 'craft')
     }
     this.render()
+  }
+  tick() {
+    if (!this.crafting) return
+    const job = this.queue()?.jobs[0]
+    const bar = this.root.querySelector('progress')
+    if (!job || !bar) return
+    const left = Math.max(0, job.end - this.now())
+    bar.value = Math.max(0, job.ms - left)
+    const label = this.root.querySelector('[data-remaining]')!
+    const text =
+      items[job.out].name + ' · ' + (left ? Math.ceil(left / 1000) + ' s' : 'Wartet auf freien Platz')
+    if (label.textContent !== text) label.textContent = text
   }
   cancelDrag() {
     this.drag = undefined
@@ -146,14 +178,13 @@ export class Inventory {
       </div>
       <div class="small" id="info">${detail}</div>
       ${cursor ? `<div class="carried" aria-hidden="true">${stackArt(cursor)}</div>` : ''}`
-    this.root.innerHTML = tabs + `<div class="bag-content" ${this.crafting ? 'inert' : ''}>${storage}</div>`
     if (this.crafting) {
-      this.root.insertAdjacentHTML(
-        'beforeend',
-        `<div class="craft-empty"><h3>Crafting</h3><p class="small">Noch keine Craftingrezepte vorhanden.</p></div>`,
-      )
+      const q = this.queue()
+      if (q) this.root.innerHTML = tabs + craftList(q, this.inv, this.player, this.now())
+      this.tick()
       return
     }
+    this.root.innerHTML = tabs + `<div class="bag-content">${storage}</div>`
     this.follow()
     const info = this.root.querySelector<HTMLElement>('#info')!
     this.root.querySelectorAll<HTMLButtonElement>('[data-i]').forEach((button) => {

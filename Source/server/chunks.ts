@@ -1,3 +1,5 @@
+import { Stations } from '../shared/crafting.js'
+import { benchId } from '../shared/items.js'
 import { deflateRawSync, inflateRawSync } from 'node:zlib'
 import { Worker } from 'node:worker_threads'
 import type { DatabaseSync } from 'node:sqlite'
@@ -104,7 +106,9 @@ export class Chunks {
     })
     job.postMessage(k.split(',').map(Number))
   }
+  stations = new Stations()
   get: Read = (x, y, z) => {
+    if(this.stations.at(x,y,z)) return benchId
     if (y >= H) return 0
     if (y < 0) return 18
     const k = key(x, z)

@@ -1,3 +1,5 @@
+import { queue, enqueue, complete, cancelJob, planBench, type Bench, type Queue } from '../shared/crafting.js'
+import { benchId } from '../shared/items.js'
 import { Worker } from 'node:worker_threads'
 import type { Snapshot } from './autosave.js'
 import { region } from '../shared/climate.js'
@@ -46,6 +48,7 @@ const HEAL_INTERVAL = 10000
 type State = {
   p: Body
   inv: Bag
+  crafting?: Queue
   selected?: number
   version: number
   hp: number
@@ -156,13 +159,17 @@ export class Game {
   private lastTick = 0
   private peaks = { gap: 0, tick: 0, simulation: 0, stream: 0 }
   epoch = randomUUID()
+  private stationChanges = new Map<string, { b: Bench; remove: boolean }>()
   constructor() {
+    this.db.exec('CREATE TABLE IF NOT EXISTS workbenches(uid TEXT PRIMARY KEY,data TEXT NOT NULL)')
+    for (const row of this.db.prepare('SELECT data FROM workbenches').all())
+      this.chunks.stations.update(JSON.parse(String(row.data)))
     if (!this.world.anchor || this.world.seasonShift === undefined) {
       const now = Date.now()
       this.world.anchor ||= now
       const oldDays = Math.max(0, Math.floor((now - this.world.anchor) / DAY))
       const days = Math.max(0, localDate(now) - localDate(this.world.anchor))
-      this.world.seasonShift = ((oldDays - days) % 4 + 4) % 4
+      this.world.seasonShift = (((oldDays - days) % 4) + 4) % 4
       this.db.prepare('UPDATE info SET data=?').run(JSON.stringify(this.world))
     }
     for (const d of this.db.prepare('SELECT * FROM drops').all()) {
@@ -337,6 +344,7 @@ export class Game {
     const profile = accounts.prepare('SELECT data FROM profiles WHERE player=?').get(u.id)
     send(a, {
       t: 'hello',
+      benches: [...this.chunks.stations.all.values()],
       settings: profile ? preferences(JSON.parse(String(profile.data))) : null,
       protocol: PROTOCOL,
       world: this.world,
@@ -407,7 +415,14 @@ export class Game {
     for (const a of this.peers.values()) a.ws.close(4013, 'Wartung')
   }
   inventory(a: Peer, uid?: string, applied = false) {
-    send(a, { t: 'inventory', inv: a.state.inv, version: a.state.version, uid, applied })
+    send(a, {
+      t: 'inventory',
+      crafting: a.state.crafting,
+      inv: a.state.inv,
+      version: a.state.version,
+      uid,
+      applied,
+    })
   }
   // A command commits ownership and block changes as one unit. No world update
   // is flushed to clients until the synchronous transaction has returned.
@@ -428,7 +443,28 @@ export class Game {
     this.flush()
     return !!result
   }
+  private saveStation(b: Bench, remove = false) {
+    if (remove) this.db.prepare('DELETE FROM workbenches WHERE uid=?').run(b.uid)
+    else this.db.prepare('INSERT OR REPLACE INTO workbenches VALUES (?,?)').run(b.uid, JSON.stringify(b))
+    this.chunks.stations.update(b, remove)
+    this.stationChanges.set(b.uid, { b, remove })
+  }
+  private production(now: number) {
+    for (const b of this.chunks.stations.all.values()) if (complete(b, b.output, now)) this.saveStation(b)
+    for (const a of this.peers.values()) {
+      const q = a.state.crafting
+      if (q && complete(q, a.state.inv, now)) {
+        a.state.version++
+        this.persist(a)
+        this.inventory(a)
+      }
+    }
+    this.flush()
+  }
   flush() {
+    for (const change of this.stationChanges.values())
+      for (const a of this.peers.values()) send(a, { t: 'station', ...change })
+    this.stationChanges.clear()
     for (const d of this.chunks.updates) {
       for (const stack of this.drops.values()) {
         if (stack.readyAt === undefined || key(stack.x, stack.z) !== d.k) continue
@@ -499,6 +535,17 @@ export class Game {
     return h.n !== woodId || tool === 0
   }
   private mine(h: Hit, a: Peer) {
+    if (h.n === benchId) {
+      const b = this.chunks.stations.at(h.x, h.y, h.z)
+      if (!b || b.jobs.length || b.output.some(Boolean)) {
+        msg(a, 'Leere zuerst die Warteschlange und Ausgabe der Werkbank.')
+        return false
+      }
+      this.saveStation(b, true)
+      this.drop({ x: h.x + 0.5, y: h.y + 0.45, z: h.z + 0.5 }, { id: benchId, n: 1 })
+      return true
+    }
+    if (this.chunks.stations.at(h.x, h.y + 1, h.z)) return false
     if (
       h.part === undefined &&
       this.grove
@@ -511,9 +558,18 @@ export class Game {
     this.drop({ x: h.x + 0.5, y: h.y + 0.45, z: h.z + 0.5 }, { id: items[h.n].drop ?? h.n, n: 1 })
     return true
   }
-  places(a: Peer, h: Hit) {
+  places(a: Peer, h: Hit, turn: number) {
     const s = a.slot === 9 ? null : a.state.inv[a.slot]
     if (h.part !== undefined) return false
+    if (s?.id === benchId) {
+      if (!isSlot(turn, 4)) return false
+      const others = [...this.peers.values()].filter((o) => o !== a && !o.state.death).map((o) => o.state.p)
+      const { base, valid } = planBench(a.state.p, h, turn, this.chunks.get, this.grove, others)
+      if (!valid) return false
+      this.saveStation({ ...base, ...queue(true), uid: randomUUID() })
+      a.state.inv[a.slot] = null
+      return true
+    }
     if (s?.id === seedId && this.grove.plant(h)) {
       if (!--s.n) a.state.inv[a.slot] = null
       return true
@@ -523,6 +579,7 @@ export class Game {
     const others: Pos[] = [
       ...[...this.peers.values()].filter((o) => o !== a && !o.state.death).map((o) => o.state.p),
     ]
+    if (cells.some((q) => this.chunks.stations.at(q.x, q.y - 1, q.z))) return false
     const why = buildError(a.state.p, this.chunks.get, cells, others)
     if (why) {
       msg(a, why)
@@ -723,7 +780,28 @@ export class Game {
       return
     }
     const h = this.grove.target(p, ray(p, this.chunks.get))
-    if (m.t === 'craft') return this.inventory(a, m.uid)
+    if (m.t === 'craft') {
+      this.change(a, m.uid, () => {
+        const b = h?.n === benchId ? this.chunks.stations.at(h.x, h.y, h.z) : undefined
+        if (m.station && (!b || b.uid !== m.station || !a.loaded.has(key(h!.x, h!.z)))) return false
+        const q = m.station ? b! : (st.crafting ??= queue())
+        let changed = false
+        if (m.cancel)
+          changed = cancelJob(q, st.inv, a.u.id, m.cancel, now, (id, n) =>
+            this.drop({ x: p.x, y: p.y + 0.5, z: p.z }, { id, n }),
+          )
+        else if (m.take !== undefined) {
+          if (!isSlot(m.take, q.output.length)) return false
+          const stack = q.output[m.take]
+          if (!stack || stack.id !== m.item || !give(st.inv, stack.id, stack.n)) return false
+          q.output[m.take] = null
+          changed = true
+        } else changed = enqueue(q, st.inv, m.code, a.u.id, m.uid, now)
+        if (changed && m.station) this.saveStation(b!)
+        return changed
+      })
+      return
+    }
     if (m.t === 'pickup') {
       const d = this.drops.get(m.drop)
       if (
@@ -764,7 +842,7 @@ export class Game {
       if (t) this.begin(a, 'break', t * 1000, h, m.uid)
       else msg(a, 'Grundgestein')
     }
-    if (m.t === 'place') this.change(a, m.uid, () => this.places(a, h))
+    if (m.t === 'place') this.change(a, m.uid, () => this.places(a, h, m.turn))
   }
   private nearbyDrops(a: Peer, now: number) {
     const p = a.state.p
@@ -890,6 +968,7 @@ export class Game {
       for (const a of this.peers.values()) for (const k of a.loaded) live.add(k)
       this.grove.tick(now, live)
     }
+    if (this.step % 2 === 0) this.production(now)
     this.fall(now)
     for (const a of this.peers.values()) {
       if (this.step % 40 === 17 && !user(a.sid)) {

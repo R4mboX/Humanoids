@@ -74,6 +74,13 @@ function catalogs() {
   input('filter').oninput = showBlocks
   showBlocks()
   list('#recipe-list', recipes, 'Noch keine Craftingrezepte vorhanden', (e, r: (typeof recipes)[number]) => {
+    node(
+      e,
+      'p',
+      [r.hand && 'Rucksack · ' + r.hand + ' s', r.bench && 'Werkbank · ' + r.bench + ' s']
+        .filter(Boolean)
+        .join(' / '),
+    )
     node(e, 'b', r.n + ' × ' + items[r.out].name)
     node(e, 'p', r.cost.map(([id, n]) => n + ' × ' + items[id].name).join(' · '))
   })

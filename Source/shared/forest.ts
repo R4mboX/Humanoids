@@ -18,7 +18,6 @@ export const stage = (t: Plant) =>
 export const woodId = 80,
   logId = 81,
   seedId = 82
-// Reserved for future tools. No loot table, recipe or starter kit grants these IDs.
 export const axe = 83,
   pick = 84
 export function logPoint(t: Plant, i: number) {

@@ -80,3 +80,20 @@ export function give(bag: Bag, i: number, n = 1) {
   }
   return true
 }
+
+export const benchId = 85,
+  shovel = 86,
+  sword = 87
+function equipment(id: number, name: string) {
+  block(id, name, 'bc8450', id === benchId ? 1.5 : 0, {
+    place: false,
+    worldBlock: false,
+    stack: 1,
+    info: id === benchId ? 'R dreht die Vorschau · Rechtsklick platziert oder öffnet' : 'Holzwerkzeug',
+  })
+}
+equipment(83, 'Axt (Holz)')
+equipment(84, 'Spitzhacke (Holz)')
+equipment(benchId, 'Werkbank')
+equipment(shovel, 'Schaufel (Holz)')
+equipment(sword, 'Schwert (Holz)')
