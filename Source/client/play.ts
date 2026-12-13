@@ -157,7 +157,7 @@ export function play() {
       (slot === 9 ? ' selected' : '') +
       '"><span class="num">0</span><svg width="55%" viewBox="0 0 32 32" fill="url(#handFill)"><defs><linearGradient id="handFill" x2="0" y2="100%"><stop offset="1" stop-color="#efb682"/><stop offset="1" stop-color="#ff2638"/></linearGradient></defs><path d="M8 16V7a2 2 0 0 1 4 0v7h1V4a2 2 0 0 1 4 0v10h1V6a2 2 0 0 1 4 0v9h1v-5a2 2 0 0 1 4 0v11l-5 8H12L3 18q-1-5 5-2Z"/></svg></div>'
     const d = items[item()]
-    $('#held').textContent = slot === 9 ? 'Leere Hände' : (d?.name ?? '')
+    $('#held').textContent = slot === 9 ? 'Leere Hände' : item() ? d.name : ''
   }
   function stopAction(source?: string) {
     if (!press || (source && press.source !== source)) return
