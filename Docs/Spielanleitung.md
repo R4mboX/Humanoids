@@ -13,7 +13,9 @@ Die **Gras-Sichtweite** lässt sich zwischen 5 und 40 Blöcken einstellen. Ganz 
 
 ## Aufheben und Inventar
 
-Ohne ausgewählte Nahrung spielt ein kurzer Linksklick einen vollständigen Schlag, auch in die Luft. In der Ego-Perspektive siehst du nur die rechte Hand. Halte die **linke Maustaste** auf einen Block gerichtet, bis er zerbricht. Die rechte Hand holt aus und schlägt von oben zu. Bei jedem Treffer wachsen die Risse. Loslassen oder Wegschauen bricht den Abbau ab. Fels erfordert eine Spitzhacke. Die Beute fällt zu Boden. Kurz nach der Landung kannst du sie mit **F** aufheben oder einfach darüberlaufen. Ein leises Plopp bestätigt die Aufnahme. Ist dein Inventar voll, bleibt der Stapel liegen. Lose Gegenstände verschwinden nach zehn Minuten.
+Ohne ausgewählte Nahrung spielt ein kurzer Linksklick einen vollständigen Schlag, auch in die Luft. In der Ego-Perspektive siehst du nur die rechte Hand. Die Axt bewegt sich in einem kurzen Bogen, die Spitzhacke holt weiter oben aus. Die Schaufel macht eine Schöpfbewegung und das Schwert bewegt sich diagonal. Wenn du **Bewegte Details** ausschaltest, fallen die Bewegungen kleiner aus.
+
+Richte das Fadenkreuz auf einen Block und halte die **linke Maustaste** gedrückt, bis er zerbricht. Beim Abbau wachsen die Risse. Loslassen oder Wegschauen bricht den Abbau sofort ab. Die Hand führt die begonnene Bewegung noch zu Ende. Fels erfordert eine Spitzhacke. Die Beute fällt zu Boden. Kurz nach der Landung kannst du sie mit **F** aufheben oder einfach darüberlaufen. Ein leises Plopp bestätigt die Aufnahme. Ist dein Inventar voll, bleibt der Stapel liegen. Lose Gegenstände verschwinden nach zehn Minuten.
 
 **E** öffnet den Rucksack im Reiter **Inventar**. Du hast fünf Reihen mit je neun Plätzen. Die erste Reihe belegt die Plätze **1–9** der Schnellleiste. **0** ganz rechts wählt die leeren Hände. Das ist kein zusätzlicher Lagerplatz.
 

@@ -1,11 +1,12 @@
 import { heldFruit, bitePose } from './berries.js'
 import { props } from './stations.js'
+import { mountTool, tools, stroke } from './tools.js'
 import { trace, type Body } from '../shared/move.js'
 import type { Read } from '../shared/world.js'
 import type { Bag } from '../shared/items.js'
 import { character } from './character.js'
 import * as T from 'three'
-import { items, eatMs } from '../shared/items.js'
+import { items, eatMs, sword, shovel } from '../shared/items.js'
 import { hash } from '../shared/world.js'
 // A single instanced mesh for all loose blocks, with separate top and side shading.
 function miniatures() {
@@ -41,6 +42,8 @@ function heldItem(id: number) {
   if (fruit) return fruit
   const prop = props.get(id)?.clone()
   if (prop) {
+    const tool = tools[id]
+    if (tool) return mountTool(prop, tool, 0.73)
     prop.scale.setScalar(id === 85 ? 0.21 : 0.73)
     prop.position.y = id === 85 ? 0 : -0.16
     prop.rotation.y = Math.PI / 2
@@ -108,13 +111,14 @@ function pose(a: Avatar, dt: number) {
   const swing = Math.sin(a.stride) * (1 - a.air) * (1 - a.swim)
   const kick = Math.sin(a.phase) * a.swim
   const jump = a.air * T.MathUtils.clamp(o.vy * 0.08, -0.42, 0.58)
+  const tool = tools[a.slot]
   const leg = a.forward * swing + jump + kick * 0.41
   const side = a.side * swing * 0.47
   left.rotation.set(leg + 0.21 * a.air, 0, side)
   right.rotation.set(-leg - 0.12 * a.air, 0, -side)
   arm.rotation.set(-leg * 0.81 + 0.8 * a.swim + 0.32 * a.air, 0, -side - 0.48 * a.air - 0.23 * a.swim)
   hand.rotation.set(
-    leg * 0.81 + 0.8 * a.swim + 0.32 * a.air + (a.slot ? 0.24 : 0),
+    leg * (tool ? 0.4 : 0.81) + 0.8 * a.swim + 0.32 * a.air + (tool ? 0.38 : a.slot ? 0.24 : 0),
     0,
     side + 0.48 * a.air + 0.23 * a.swim,
   )
@@ -126,10 +130,18 @@ function pose(a: Avatar, dt: number) {
     hand.rotation.z += (-0.61 - hand.rotation.z) * lift
   } else if (a.strike < 1 || o.mining) {
     if (a.strike >= 1) a.strike = 0
-    a.strike = Math.min(1, a.strike + dt / 0.33)
-    const arc = Math.sin(a.strike * Math.PI)
-    hand.rotation.x += arc * (1.72 + o.pitch * 0.45)
-    hand.rotation.z -= arc * 0.28
+    a.strike = Math.min(1, a.strike + (dt * 1000) / (tool?.duration ?? 330))
+    if (tool) {
+      const { lift, swing, follow } = stroke(tool, a.strike)
+      const scoop = a.slot === shovel
+      hand.rotation.x +=
+        (scoop ? 0.38 : 1.65) * lift + (0.9 + o.pitch * 0.45) * swing + (scoop ? 1.21 : 0.52) * follow
+      hand.rotation.z += a.slot === sword ? 0.37 * lift - 0.31 * swing - 0.59 * follow : -0.24 * swing
+    } else {
+      const arc = Math.sin(a.strike * Math.PI)
+      hand.rotation.x += arc * (1.72 + o.pitch * 0.45)
+      hand.rotation.z -= arc * 0.28
+    }
   }
   g.rotation.x = -a.swim * 0.77 - a.crouch * 0.1
   g.scale.y = 1 - 0.12 * a.crouch - 0.1 * a.land
@@ -186,14 +198,27 @@ export class Figures {
       if (!a.obj.ground && obj.ground && a.obj.vy < -1) a.land = 1
       a.obj = obj
       if (obj.eatingAt) a.bite = (m.now - obj.eatingAt) / eatMs
-      if (obj.swingAt && obj.swingAt !== a.stamp) {
-        a.stamp = obj.swingAt
-        if (m.now - obj.swingAt < 330) a.strike = 0
-      }
       if (a.slot !== (obj.slot ?? 0)) {
         a.slot = obj.slot ?? 0
+        a.strike = 1
+        const tool = tools[a.slot]
         a.grip.clear()
+        // The avatar's arm hangs down from the shoulder. Keep the handle
+        // inside its palm even when the arm swings forward.
+        if (tool) {
+          a.grip.position.set(0, -0.58, tool.crossbar ? -0.127 : -0.095)
+          if (tool.crossbar) a.grip.rotation.set(-1.02, 0, -1.4)
+          else if (a.slot === sword) a.grip.rotation.set(-1.52, 0, -0.29)
+          else a.grip.rotation.set(-1.76, 0, 0)
+        } else {
+          a.grip.position.set(0, -0.55, -0.16)
+          a.grip.rotation.set(0, 0, 0)
+        }
         if (a.slot) a.grip.add(heldItem(a.slot))
+      }
+      if (obj.swingAt && obj.swingAt !== a.stamp) {
+        a.stamp = obj.swingAt
+        if (m.now - obj.swingAt < (tools[a.slot]?.duration ?? 330)) a.strike = 0
       }
       a.dress(obj.gear ?? [])
     }

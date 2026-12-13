@@ -4,6 +4,7 @@ import { recipes, planBench, queue, type Queue } from '../shared/crafting.js'
 import { menuCursor } from './cursor.js'
 import { cell, Inventory } from './inventory.js'
 import type { Gesture } from './hands.js'
+import { stroke, tools } from './tools.js'
 import { Prediction } from '../shared/motion.js'
 import { Chat } from './chat.js'
 import { Stage } from './scene.js'
@@ -145,7 +146,10 @@ export function play() {
     send('input', { seq, span, input, slot, active: active && !document.hidden && ready })
   }
   function select(next: number) {
-    if (slot !== (next + 10) % 10) stopAction()
+    if (slot !== (next + 10) % 10) {
+      stopAction()
+      if (!swing?.pain) swing = undefined
+    }
     slot = (next + 10) % 10
     sync()
     $('#bar').innerHTML =
@@ -717,6 +721,8 @@ export function play() {
       bite: 0,
       lift: 0,
       swing: 0,
+      follow: 0,
+      motion: settings.motion,
       bob: Math.sin(stride) * 0.005 * amplitude,
       damage: 0,
     }
@@ -730,8 +736,9 @@ export function play() {
       if (!swing) swing = { start: t, contact: false }
     }
     if (!swing) return g
-    const elapsed = clamp((t - swing.start) / 330)
-    const contactPhase = 0.56
+    const tool = tools[item()]
+    const elapsed = clamp((t - swing.start) / (tool?.duration ?? 330))
+    const contactPhase = tool?.contact ?? 0.56
     const impact = !swing.contact && elapsed >= contactPhase
     const phase = impact ? contactPhase : elapsed
     const ease = (a: number, b: number) => {
@@ -739,9 +746,12 @@ export function play() {
       return x * x * (3 - 2 * x)
     }
     const force = settings.motion ? 1 : 0.13
-    const down = ease(0.3, contactPhase)
-    g.lift = force * (ease(0, 0.3) - down + 0.17 * (ease(contactPhase, 0.68) - ease(0.68, 0.94)))
-    g.swing = force * (down - ease(contactPhase, 1))
+    if (tool) Object.assign(g, stroke(tool, phase, force))
+    else {
+      const down = ease(0.3, contactPhase)
+      g.lift = force * (ease(0, 0.3) - down + 0.17 * (ease(contactPhase, 0.68) - ease(0.68, 0.94)))
+      g.swing = force * (down - ease(contactPhase, 1))
+    }
     if (impact) {
       swing.contact = true
       if (swing.pain) {
