@@ -56,7 +56,12 @@ for (const [id, name, color, time] of [
   block(id, name, color, time, {
     place: false,
     worldBlock: false,
-    info: id === 82 ? 'Auf Grass-Blöcken einpflanzen' : id === 80 ? 'Zutat aus Totholz' : 'Rotbuche',
+    info:
+      id === 82
+        ? 'Auf Grass-Blöcken einpflanzen'
+        : id === 80
+          ? 'Aus Totholz oder Baumstämmen'
+          : 'Werkbank · ergibt 4 Holz',
   })
 export const wet = (n: number) => n === B.Water
 export const solid = (n: number) => !!n && !wet(n)

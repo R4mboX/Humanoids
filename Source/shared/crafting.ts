@@ -1,4 +1,4 @@
-import { axe, pick, woodId, type Forest } from './forest.js'
+import { axe, pick, logId, woodId, type Forest } from './forest.js'
 import { bag, benchId, shovel, sword, solid, give, type Bag } from './items.js'
 import { buildError, eye, reach, type Body, type Hit } from './move.js'
 import { inReach } from './shapes.js'
@@ -21,7 +21,8 @@ const recipe = (out: number, wood: number, hand = 10, bench: number | null = 5, 
   hand,
   bench,
 })
-export const recipes = [
+export const recipes: Recipe[] = [
+  { code: woodId, out: woodId, n: 4, cost: [[logId, 1]], hand: 0, bench: 5, level: 0 },
   recipe(benchId, 4, 20, 0),
   recipe(axe, 2),
   recipe(shovel, 2),
@@ -31,7 +32,15 @@ export const recipes = [
   ...[2, 4, 3, 2].map((cost, i) => recipe(88 + i, cost, 0, null, 10)),
 ]
 export const research: { id: number; name: string }[] = []
-export type Job = { uid: string; owner: string; out: number; cost: Recipe['cost']; ms: number; end: number }
+export type Job = {
+  uid: string
+  owner: string
+  out: number
+  n?: number
+  cost: Recipe['cost']
+  ms: number
+  end: number
+}
 export type Queue = { jobs: Job[]; output: Bag }
 export type Bench = Pos & Queue & { turn: number; uid: string }
 export const queue = (station = false): Queue => ({ jobs: [], output: bag(station ? 9 : 0) })
@@ -61,7 +70,7 @@ export function enqueue(
         if (!s.n) inv[i] = null
       }
   }
-  q.jobs.push({ uid, owner, out: r.out, cost: r.cost, ms, end: q.jobs.length ? 0 : now + ms })
+  q.jobs.push({ uid, owner, out: r.out, n: r.n, cost: r.cost, ms, end: q.jobs.length ? 0 : now + ms })
   return true
 }
 export function cancelJob(
@@ -85,8 +94,10 @@ export function cancelJob(
 }
 export function complete(q: Queue, inv: Bag, now: number) {
   let changed = false
-  while (q.jobs.length && q.jobs[0].end <= now && give(inv, q.jobs[0].out)) {
-    const job = q.jobs.shift()!
+  while (q.jobs.length && q.jobs[0].end <= now) {
+    const job = q.jobs[0]
+    if (!give(inv, job.out, job.n ?? 1)) break
+    q.jobs.shift()
     if (q.jobs.length) q.jobs[0].end = job.end + q.jobs[0].ms
     changed = true
   }

@@ -1,5 +1,5 @@
 import { gearCells, showPortrait } from './portrait.js'
-import { craftList } from './craft-list.js'
+import { craftList, resultName } from './craft-list.js'
 import type { Queue } from '../shared/crafting.js'
 import { items, type Bag, type Stack } from '../shared/items.js'
 import { glyph } from './glyph.js'
@@ -126,7 +126,7 @@ export class Inventory {
     bar.value = Math.max(0, job.ms - left)
     const label = this.root.querySelector('[data-remaining]')!
     const text =
-      items[job.out].name + ' · ' + (left ? Math.ceil(left / 1000) + ' s' : 'Wartet auf freien Platz')
+      resultName(job.out, job.n) + ' · ' + (left ? Math.ceil(left / 1000) + ' s' : 'Wartet auf freien Platz')
     if (label.textContent !== text) label.textContent = text
   }
   otherTab() {
