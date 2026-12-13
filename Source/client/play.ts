@@ -618,11 +618,22 @@ export function play() {
       } else if (!m.kind) press = undefined
     }
   }
-  function gesture(t: number): Gesture {
+  let previous: { x: number; z: number } | undefined
+  let stride = 0, speed = 0, amplitude = 0
+  function gesture(t: number, dt: number): Gesture {
+    const distance = previous ? Math.hypot(p.x - previous.x, p.z - previous.z) : 0
+    previous = { x: p.x, z: p.z }
+    const walking = settings.motion && active && p.ground && dt > 0 && distance < 1
+    const pace = walking ? Math.min(7, distance / dt) : 0
+    const smoothing = 1 - Math.exp(-dt * 10)
+    speed += (pace - speed) * smoothing
+    stride = (stride + Math.min(10, speed * 1.8) * dt) % (2 * Math.PI)
+    amplitude += (Math.min(1, pace / 4) - amplitude) * smoothing
+    if (!settings.motion || amplitude < 0.0001) amplitude = 0
     const g: Gesture = {
       lift: 0,
       swing: 0,
-      bob: settings.motion && p.ground ? Math.max(0, 0.012 - (t - walk) * 0.00008) : 0,
+      bob: Math.sin(stride) * 0.005 * amplitude,
       damage: 0,
     }
     // Mining ends on release. The current visible stroke always follows through.
@@ -738,7 +749,7 @@ export function play() {
       item(),
       now(),
       dt,
-      ready && !dead ? gesture(t) : undefined,
+      ready && !dead ? gesture(t, dt) : undefined,
       ready && !dead ? prediction.camera(p, dt) : p,
     )
     if (

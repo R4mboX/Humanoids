@@ -56,7 +56,6 @@ function held(n: number) {
 export class Hands {
   private scene = new T.Scene()
   private camera = new T.PerspectiveCamera(54, 1, 0.025, 3)
-  private left = arm(-1)
   private right = new T.Group()
   private subject?: T.InstancedMesh
   private selected = -1
@@ -66,7 +65,7 @@ export class Hands {
   constructor() {
     this.right.add(arm(1))
     this.sun.position.set(-2, 4, 2)
-    this.scene.add(this.right, this.left, this.sun, this.fill)
+    this.scene.add(this.right, this.sun, this.fill)
   }
   private equip(n: number) {
     if (n === this.selected) return
@@ -105,8 +104,6 @@ export class Hands {
       0.31 - 0.19 * lift + 0.36 * swing,
       -0.21 + 0.48 * lift - 0.52 * swing,
     )
-    this.left.position.set(-edge * 1.08, -0.394 - g.bob, -0.998)
-    this.left.rotation.set(0.52, -0.29, 0.21)
     renderer.autoClear = false
     renderer.info.autoReset = false
     renderer.clearDepth()
