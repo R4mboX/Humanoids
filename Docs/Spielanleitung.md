@@ -82,7 +82,7 @@ Beim Öffnen des Chats bleibst du stehen und unterbrichst den Abbau. **Tab** ver
 
 ## Tag, Nacht und Rückkehr
 
-Die Uhr folgt der Berliner Ortszeit mit dem in der Verwaltung eingestellten Versatz. Ab dem ersten Weltstart dauern Frühling, Sommer, Herbst und Winter jeweils 24 echte Stunden. Wetterfronten wandern über die Landschaft. Über einem Berg kann es schneien, während es im Tal regnet. Wind bewegt Wolken, Gras und Blätter. Du kannst Schauer am Horizont sehen. Nach einem Schauer trocknet der Boden allmählich. Sonnenlicht kann einen Regenbogen sichtbar machen. Der Donner folgt dem Blitz mit einer von der Entfernung abhängigen Verzögerung.
+Die Zeiger der Sternenuhr folgen der Berliner Ortszeit mit dem in der Verwaltung eingestellten Versatz. Das Zifferblatt zeigt das lokale Wetter. Tag 1 beginnt mit dem ersten Serverstart der Welt. Um Mitternacht in Berlin steigt die Tageszahl und die Jahreszeit wechselt, unabhängig vom Versatz. Wetterfronten wandern über die Landschaft. Über einem Berg kann es schneien, während es im Tal regnet. Wind bewegt Wolken, Gras und Blätter. Du kannst Schauer am Horizont sehen. Nach einem Schauer trocknet der Boden allmählich. Sonnenlicht kann einen Regenbogen sichtbar machen. Der Donner folgt dem Blitz mit einer von der Entfernung abhängigen Verzögerung.
 
 Die Musik passt sich unter anderem der Tageszeit, der Jahreszeit, dem örtlichen Wetter und Höhlen an. Zwischen den Stücken bleiben fünf bis fünfzehn Minuten für Umgebungsgeräusche.
 

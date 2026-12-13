@@ -1,3 +1,4 @@
+import { starClock } from './clock.js'
 import { crops } from '../shared/berries.js'
 import { benchId } from '../shared/items.js'
 import { recipes, planBench, queue, type Queue } from '../shared/crafting.js'
@@ -10,7 +11,7 @@ import { Stage } from './scene.js'
 import { $, escape, icon, guide } from './ui.js'
 import { audio, tone, contact, volume, effect, mixVolumes } from './audio.js'
 import { items, id, type Bag } from '../shared/items.js'
-import { H, key, dist, seasons, clamp } from '../shared/world.js'
+import { H, key, dist, clamp } from '../shared/world.js'
 import { type Body, eye, look, ray, aimedDrop, PROTOCOL, still, type Hit } from '../shared/move.js'
 import { preferences, hotkeys, allowedKey } from '../shared/preferences.js'
 import { WorldMap } from './map.js'
@@ -490,20 +491,11 @@ export function play() {
   const info = $('#target'),
     hurt = $('#hurt'),
     hint = $('#hint')
+  const clock = starClock($('#sky'))
   function hud() {
     if (!frame) return
     const s = world.skyClock
-    const sky =
-      '<strong>' +
-      s.time.substring(0, 5) +
-      ' · ' +
-      seasons[s.season] +
-      '</strong><br>' +
-      world.conditions.name +
-      ' · Wechsel in ' +
-      Math.ceil(s.next / 3600000) +
-      ' h'
-    if ($('#sky').innerHTML !== sky) $('#sky').innerHTML = sky
+    clock(s.hour, s.serverDay, world.conditions.id, settings.motion)
     document.querySelectorAll<HTMLElement>('.vital').forEach((el, i) => {
       const v = [frame.hp, frame.food, frame.air][i]
       el.hidden = i === 2 && v === 100

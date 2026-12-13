@@ -517,6 +517,7 @@ export function calendar(anchor: number, now: number, offset = 0, shift = 0) {
   const sun = Math.sin((Math.PI * (hour - 12 + length / 2)) / length)
   return {
     time,
+    serverDay:days+1,
     season,
     blend: days === 0 ? 1 : blend,
     prev,
