@@ -5,7 +5,7 @@
 ## Mitspielen
 
 1. Gib das gemeinsame Zugangspasswort ein. Drei Fehlversuche sperren den Zugang über deine IP-Adresse für eine Stunde.
-2. Wähle **Neu registrieren** oder melde dich an. Ein Name mit 3–24 Buchstaben von A bis Z, Ziffern, Bindestrich oder Unterstrich und ein persönliches Passwort mit mindestens acht Zeichen genügen. Dein Konto ist sofort aktiv.
+2. Wähle **Neu registrieren** oder melde dich an. Ein Name mit 3–24 Buchstaben von A bis Z, Ziffern, Bindestrich oder Unterstrich und ein persönliches Passwort mit mindestens vier Zeichen genügen. Dein Konto ist sofort aktiv.
 3. Klicke **Welt betreten**. Sobald die Landschaft geladen ist, kannst du loslaufen. Falls die Maus frei bleibt, klicke einmal ins Spiel. Dieser Klick fängt nur die Maus ein. Alternativ kannst du dich mit gedrückter mittlerer Maustaste umsehen.
 4. **Tab** öffnet das Hauptmenü. Dort kannst du Tasten, Lautstärke, Sichtweite, Helligkeit und bewegte Details einstellen. Blitze sind standardmäßig eingeschaltet, seit 0.2.37 einmalig auch in bestehenden Profilen. Du kannst sie jederzeit wieder ausschalten. Der Server speichert die Wahl für alle deine Browser. **Soundeffekte** regelt unter anderem Schritte, Abbau und Aufheben. **Umgebungsgeräusche** steuert Wind, Regen, Donner und Wasser. Mit **Musik** stellst du den Soundtrack ein. Alle drei Regler lassen sich einzeln stummschalten und werden im Konto gespeichert. Die Gesamtlautstärke gilt für alle Töne.
 

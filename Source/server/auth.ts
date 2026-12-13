@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { hash, verify } from '@node-rs/argon2'
 import { isIP } from 'node:net'
+import { minAccountPasswordLength } from '../shared/account.js'
 import { accounts as db, codePath, setting, transaction } from './data.js'
 export const origin = new URL(process.env.GAME_ORIGIN || 'http://127.0.0.1:4071')
 if (origin.protocol !== 'https:' && !['127.0.0.1', 'localhost'].includes(origin.hostname))
@@ -164,9 +165,10 @@ export async function auth(
       return { access: true }
     }
     limit('account:' + ip, 18, 60000)
+    if (['password', 'register', 'reset'].includes(path) && pw.length < minAccountPasswordLength)
+      throw new ClientError(`Mindestens ${minAccountPasswordLength} Zeichen für das Passwort wählen.`)
     if (path === 'password' && u) {
-      if (typeof data.old !== 'string' || data.old.length > 256 || pw.length < 8)
-        throw new ClientError('Mindestens 8 Zeichen wählen.')
+      if (typeof data.old !== 'string' || data.old.length > 256) throw new ClientError('Ungültige Eingabe.')
       const old = String(db.prepare('SELECT hash FROM users WHERE id=?').get(u.id)?.hash)
       if (!(await verify(old, data.old))) throw new ClientError('Bisheriges Passwort stimmt nicht.')
       const next = await makeHash(pw)
@@ -186,8 +188,6 @@ export async function auth(
     if (!/^[a-zA-Z0-9_-]{3,24}$/.test(name))
       throw new ClientError('3–24 Zeichen aus A–Z, 0–9, _ oder - verwenden.')
     if (!['register', 'login', 'reset'].includes(path)) throw new ClientError('Unbekannte Aktion.')
-    if (pw.length < 8 && path !== 'login')
-      throw new ClientError('Mindestens 8 Zeichen für das Passwort wählen.')
     const lookup = () =>
       db.prepare('SELECT id,name,hash FROM users WHERE name=?').get(name) as
         (User & { hash: string }) | undefined

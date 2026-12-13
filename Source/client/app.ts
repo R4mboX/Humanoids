@@ -1,3 +1,4 @@
+import { minAccountPasswordLength } from '../shared/account.js'
 import { $, escape, icon, guide } from './ui.js'
 import { audio, volume, ambience } from './audio.js'
 import { PROTOCOL } from '../shared/move.js'
@@ -107,7 +108,7 @@ function view(mode: Mode) {
         field(
           'password',
           change || reset ? 'Neues Passwort' : 'Passwort',
-          reg || change || reset ? 'Mindestens 8 Zeichen' : 'Dein Passwort',
+          reg || change || reset ? `Mindestens ${minAccountPasswordLength} Zeichen` : 'Dein Passwort',
           reg || change || reset ? 'new-password' : 'current-password',
         )
     area.innerHTML =
