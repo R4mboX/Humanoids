@@ -59,11 +59,12 @@ function sky(id: number) {
         y = ((i * 13) % 67) - 22
       if (snow && !wind) return `<circle cx="${x}" cy="${y}" r="1.25" fill="#fff"/>`
       const length = id === 4 ? 3 : wind ? 11 : 7
+      const drift = flurry ? length : length * (wind ? 0.2 : 0.1)
       return line(
         x,
         y,
-        x - (wind ? length : 2),
-        y + (wind ? 4 : length),
+        x - drift,
+        y + (flurry ? 4 : length),
         snow ? 1.9 : id === 4 ? 0.65 : 1,
         snow ? '#fff' : '#c5deff',
       )
