@@ -1,3 +1,4 @@
+import { armor, equip, equipAll } from '../shared/equipment.js'
 import { queue, enqueue, complete, cancelJob, planBench, type Bench, type Queue } from '../shared/crafting.js'
 import { benchId } from '../shared/items.js'
 import { Worker } from 'node:worker_threads'
@@ -49,6 +50,7 @@ type State = {
   p: Body
   inv: Bag
   logging?: { xp: number; level: number }
+  gear?: Bag
   crafting?: Queue
   selected?: number
   version: number
@@ -345,6 +347,7 @@ export class Game {
     const profile = accounts.prepare('SELECT data FROM profiles WHERE player=?').get(u.id)
     send(a, {
       t: 'hello',
+      armor: armor(state.gear ?? []),
       benches: [...this.chunks.stations.all.values()],
       settings: profile ? preferences(JSON.parse(String(profile.data))) : null,
       protocol: PROTOCOL,
@@ -418,6 +421,8 @@ export class Game {
   inventory(a: Peer, uid?: string, applied = false) {
     send(a, {
       t: 'inventory',
+      gear: a.state.gear,
+      armor: armor(a.state.gear ?? []),
       logging: a.state.logging,
       crafting: a.state.crafting,
       inv: a.state.inv,
@@ -840,6 +845,14 @@ export class Game {
       return
     }
     if (m.t === 'move') {
+      if (m.gear !== undefined) {
+        this.change(a, m.uid, () => {
+          const gear = (st.gear ??= bag(4))
+          if (m.gear === 'all') return equipAll(st.inv, gear, m.remove === true)
+          return equip(st.inv, gear, m.gear, m.place, m.remove === true)
+        })
+        return
+      }
       this.change(a, m.uid, () => !m.from && !m.to && changeSlot(st.inv, m.i, st.inv, m.j, !!m.half, m.count))
       return
     }
@@ -1041,7 +1054,12 @@ export class Game {
             ? undefined
             : [...this.peers.values()]
                 .filter((b) => b !== a && b.ready && !b.state.death && visible(b.state.p))
-                .map((b) => ({ ...b.state.p, ...b.u, slot: b.slot === 9 ? 0 : b.state.inv[b.slot]?.id })),
+                .map((b) => ({
+                  ...b.state.p,
+                  ...b.u,
+                  gear: b.state.gear,
+                  slot: b.slot === 9 ? 0 : b.state.inv[b.slot]?.id,
+                })),
           drops: compact ? undefined : this.nearbyDrops(a, now),
           ms: this.tickMs,
         })

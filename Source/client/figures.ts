@@ -1,25 +1,7 @@
+import { character } from './character.js'
 import * as T from 'three'
 import { items } from '../shared/items.js'
 import { hash } from '../shared/world.js'
-const cube = new T.BoxGeometry()
-const colors = new Map<string | number, T.MeshBasicMaterial>()
-function part(
-  group: T.Group,
-  c: string | number,
-  x: number,
-  y: number,
-  z: number,
-  w: number,
-  h: number,
-  d: number,
-) {
-  if (!colors.has(c)) colors.set(c, new T.MeshBasicMaterial({ color: c }))
-  const b = new T.Mesh(cube, colors.get(c))
-  b.position.set(x, y, z)
-  b.scale.set(w, h, d)
-  group.add(b)
-  return b
-}
 // A single instanced mesh for all loose blocks, with separate top and side shading.
 function miniatures() {
   const geometry = new T.BoxGeometry(0.265, 0.265, 0.265, 5, 5, 5).toNonIndexed()
@@ -36,27 +18,8 @@ function miniatures() {
   mesh.count = 0
   return mesh
 }
-function model(m: any) {
-  const group = new T.Group(),
-    feet: T.Mesh[] = []
-  const c = new T.Color().setHSL((parseInt(m.id.substring(0, 3), 16) % 360) / 360, 0.47, 0.49).getHex()
-  const skin = 0xefad72
-  part(group, c, 0, 0.91, 0, 0.55, 0.69, 0.36)
-  part(group, skin, 0, 1.51, 0, 0.54, 0.51, 0.5)
-  part(group, 0x70383a, 0, 1.76, 0.04, 0.62, 0.22, 0.59)
-  part(group, 0xffbd63, 0, 1.23, -0.025, 0.63, 0.14, 0.49)
-  for (const a of [-1, 1]) {
-    part(group, 0x26263b, 0.122 * a, 1.51, -0.283, 0.078, 0.073, 0.035)
-    feet.push(part(group, 0x2b2c45, 0.146 * a, 0.31, 0, 0.235, 0.62, 0.29))
-    feet.push(part(group, c, 0.37 * a, 0.96, 0, 0.168, 0.52, 0.21))
-    part(group, skin, 0.37 * a, 0.61, -0.04, 0.17, 0.2, 0.2)
-  }
-  const label = document.createElement('span')
-  label.className = 'nametag'
-  return { group, feet, label }
-}
 export class Figures {
-  map = new Map<string, ReturnType<typeof model> & { target: T.Vector3; angle: number }>()
+  map = new Map<string, ReturnType<typeof character> & { target: T.Vector3; angle: number }>()
   private blocks = miniatures()
   private motion = new Map<
     string,
@@ -93,12 +56,13 @@ export class Figures {
       const target = new T.Vector3(obj.x, obj.y, obj.z)
       let a = this.map.get(key)
       if (!a) {
-        a = { ...model(obj), target, angle: 0 }
+        a = { ...character(), target, angle: 0 }
         a.group.position.copy(target)
         this.scene.add(a.group)
         this.parent.append(a.label)
         this.map.set(key, a)
       }
+      a.dress(obj.gear ?? [])
       a.target = target
       a.angle = obj.yaw || 0
       a.label.textContent = obj.name

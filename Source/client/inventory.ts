@@ -1,3 +1,4 @@
+import { gearCells, showPortrait } from './portrait.js'
 import { craftList } from './craft-list.js'
 import type { Queue } from '../shared/crafting.js'
 import { items, type Bag, type Stack } from '../shared/items.js'
@@ -23,7 +24,7 @@ export function cell(s: Stack | null, i: number, selected = false) {
 
 const stackArt = (s: Stack | null) => (s ? glyph(s.id) + (s.n > 1 ? `<small>${s.n}</small>` : '') : '')
 const slots = (stock: Bag) => stock.map((s, i) => cell(s, i)).join('')
-const slotTarget = (e: Event) => (e.target as HTMLElement).closest<HTMLButtonElement>('[data-i]')
+const slotTarget = (e: Event) => (e.target as HTMLElement).closest<HTMLButtonElement>('[data-i],[data-gear]')
 
 export class Inventory {
   private hand?: { from: number; stack: Stack }
@@ -41,6 +42,8 @@ export class Inventory {
     private notify: (text: string) => void,
     private player: string,
     private now: () => number,
+    private equipment: () => { gear: Bag; armor: number },
+    private keyName: (name: string) => string,
     private logging: () => { xp: number; level: number },
     private queue: () => Queue | undefined,
     public station?: string,
@@ -52,12 +55,24 @@ export class Inventory {
     }
     root.onmousedown = (e) => {
       this.drag = e.button === 0 && !this.hand ? (slotTarget(e) ?? undefined) : undefined
+      const item = this.inv[Number(this.drag?.dataset.i)]
+      if (item && item.id >= 88 && item.id <= 91)
+        root.querySelector('[data-gear="' + (item.id - 88) + '"]')?.classList.add('target')
     }
     root.onmouseup = (e) => {
       const src = this.drag,
         dst = slotTarget(e)
-      this.drag = undefined
+      this.cancelDrag()
       if (src && dst && src !== dst && src.isConnected && e.button === 0) {
+        if (src.dataset.gear !== undefined || dst.dataset.gear !== undefined) {
+          if (src.dataset.gear !== undefined && dst.dataset.gear !== undefined) return
+          const remove = src.dataset.gear !== undefined
+          return this.equip(
+            Number((remove ? src : dst).dataset.gear),
+            Number((remove ? dst : src).dataset.i),
+            remove,
+          )
+        }
         this.choose(src, false, false)
         if (this.hand) this.choose(dst, false, false)
       }
@@ -65,11 +80,24 @@ export class Inventory {
     root.oncontextmenu = (e) => {
       e.preventDefault()
       const target = slotTarget(e)
-      if (target) this.choose(target, true, false)
+      if (target?.dataset.i !== undefined) this.choose(target, true, false)
     }
     root.onclick = (e) => {
       const el = (e.target as HTMLElement).closest('button')
       if (!el) return
+      if (el.id === 'toggle') return this.equip('all', 0, this.equipment().gear.some(Boolean))
+      if (el.dataset.gear !== undefined) {
+        const i = Number(el.dataset.gear)
+        const remove = !!this.equipment().gear[i]
+        return this.equip(
+          i,
+          this.inv.findIndex((s) => (remove ? !s : s?.id === 88 + i)),
+          remove,
+        )
+      }
+      const place = Number(el.dataset.i),
+        id = this.inv[place]?.id
+      if (!this.hand && !e.shiftKey && id && id >= 88 && id <= 91) return this.equip(id - 88, place, false)
       if (el.matches('[data-i]')) return this.choose(el, false, e.shiftKey)
       if (el.matches('[data-code],[data-take],[data-cancel]')) {
         if (this.pending) return
@@ -101,7 +129,19 @@ export class Inventory {
       items[job.out].name + ' · ' + (left ? Math.ceil(left / 1000) + ' s' : 'Wartet auf freien Platz')
     if (label.textContent !== text) label.textContent = text
   }
+  otherTab() {
+    return this.crafting || this.skills
+  }
+  private equip(gear: number | 'all', place: number, remove: boolean) {
+    if (this.pending) return
+    if (place < 0)
+      return this.notify(remove ? 'Kein freier Platz im Inventar.' : 'Kein passendes Teil im Inventar.')
+    this.hand = undefined
+    this.pending = crypto.randomUUID()
+    this.send('move', { uid: this.pending, gear, place, remove })
+  }
   cancelDrag() {
+    this.root.querySelector('#gear .target')?.classList.remove('target')
     this.drag = undefined
   }
   switchTab(crafting = !this.crafting, skills = false) {
@@ -169,36 +209,40 @@ export class Inventory {
     const detail = cursor
       ? `${cursor.n} × ${items[cursor.id].name} · Linksklick legt den Stapel ab · Rechtsklick legt ein Stück ab`
       : 'Linksklick nimmt einen Stapel · Rechtsklick halbiert · Umschalt-Klick verschiebt schnell'
-    const tabs = `<nav class="bag-tabs" aria-label="Rucksack">
-      <button data-view="inventory" aria-pressed="${!this.crafting && !this.skills}">Inventar</button>
-      <button data-view="craft" aria-pressed="${this.crafting}">Crafting</button>
-      <button data-view="skills" aria-pressed="${this.skills}">Fertigkeiten</button>
-      </nav>`
-    const free = this.inv.filter((s) => !s).length
-    const storage = `<div class="supplies">
-      <section class="storage"><div class="spread"><h3>Inventar</h3><span class="small">${free} von ${stock.length} frei</span></div>
-        <div class="slots">${slots(stock)}</div>
-      </section>
-      </div>
-      <div class="small" id="info">${detail}</div>
-      ${cursor ? `<div class="carried" aria-hidden="true">${stackArt(cursor)}</div>` : ''}`
+    const free = stock.filter((s) => !s).length
+    const { gear, armor } = this.equipment()
     const { xp, level } = this.logging()
-    if (this.skills) {
-      this.root.innerHTML =
-        tabs +
-        `<section class="craft">
+    const heading = this.skills ? 'Fertigkeiten' : this.crafting ? 'Crafting' : 'Inventar'
+    const stars = Array.from(
+      { length: 34 },
+      (_, i) => `<i style="top:${((i * 37) % 91) + 4}%;left:${((i * 53) % 93) + 3}%"></i>`,
+    ).join('')
+    const content = this.skills
+      ? `<section class="craft">
         <div class="spread"><h3>Holzfällen</h3><b>Level ${level}</b></div>
         <progress value="${xp}" max="20"></progress>
         <span>${xp}/20 EP ${level ? '· Vorläufiges Maximum' : ''}</span></section>`
-      return
-    }
-    if (this.crafting) {
-      const q = this.queue()
-      if (q) this.root.innerHTML = tabs + craftList(q, this.inv, this.player, this.now(), level)
-      this.tick()
-      return
-    }
-    this.root.innerHTML = tabs + `<div class="bag-content">${storage}</div>`
+      : this.crafting
+        ? craftList(this.queue()!, this.inv, this.player, this.now(), level)
+        : `<div id="slots">${slots(stock)}</div>`
+    this.root.innerHTML = `<header>
+<h1><svg viewBox="0 0 24 24"><path d="M5 8a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M5 11H2v7h3m14-7h3v7h-3M8 21v-7h8v7M9 9h6"/></svg>${this.station ? 'Werkbank' : 'Rucksack'}</h1>
+<nav><button data-view="inventory" aria-pressed="${!this.otherTab()}">Inventar <kbd>${this.keyName('inv')}</kbd></button><button data-view="craft" aria-pressed="${this.crafting}">Crafting <kbd>${this.keyName('craft')}</kbd></button><button data-view="skills" aria-pressed="${this.skills}">Fertigkeiten <kbd>${this.keyName('skills')}</kbd></button></nav>
+<button id="close" data-act="back" title="Schließen (Esc)" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+</header>
+<div id="content">
+<section id="left"><div class="spread"><h2>Ausrüstung</h2><div id="stat" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M3 5 12 2 21 5v6q0 7-9 11Q3 18 3 11Z"/></svg>Rüstung <b id="total">${armor}</b></div></div>
+<div id="stage"><div id="stars">${stars}</div><div id="gear">${gearCells(gear)}</div>
+<button id="expand" title="Ansicht vergrößern" aria-label="Ansicht vergrößern"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+<button id="turn" title="Charakter drehen" aria-label="Charakter drehen"><svg viewBox="0 0 24 24"><path d="M7 6C-1 7 0 16 11 16m6-10c8 2 7 9-1 10m-9-4 5 4-5 4"/></svg></button>
+</div></section>
+<section id="right"><div class="spread"><h2 id="heading">${heading}</h2><span class="muted" id="counter">${free} von 45 frei</span></div>
+${content}</section>
+</div>
+<footer><span id="info" role="status">${detail}</span><button class="action" id="toggle">${gear.some(Boolean) ? 'Alles ablegen' : 'Alles anlegen'}</button></footer>
+${cursor ? `<div class="carried" aria-hidden="true">${stackArt(cursor)}</div>` : ''}`
+    showPortrait(this.root, gear)
+    this.tick()
     this.follow()
     const info = this.root.querySelector<HTMLElement>('#info')!
     this.root.querySelectorAll<HTMLButtonElement>('[data-i]').forEach((button) => {

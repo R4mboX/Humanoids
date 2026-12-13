@@ -77,6 +77,7 @@ export function play() {
   let press: HeldAction | undefined
   let rotation = 0,
     playerId = ''
+  let equipment: { gear: Bag; armor: number } = { gear: [], armor: 0 }
   let logging = { xp: 0, level: 0 }
   let craftingQueue: Queue = queue()
   let painUntil = 0
@@ -438,6 +439,8 @@ export function play() {
       notify,
       playerId,
       now,
+      () => equipment,
+      keyName,
       () => logging,
       () => (station ? world.stations.all.get(station) : craftingQueue),
       station,
@@ -518,6 +521,7 @@ export function play() {
       epoch = m.epoch
       delta = m.now - performance.now()
       playerId = m.id
+      equipment = { gear: m.state.gear ?? [], armor: m.armor }
       logging = m.state.logging ?? { xp: 0, level: 0 }
       craftingQueue = m.state.crafting ?? queue()
       p = m.state.p
@@ -550,6 +554,7 @@ export function play() {
       }
     }
     if (m.t === 'inventory') {
+      equipment = { gear: m.gear ?? [], armor: m.armor }
       const next = m.logging ?? { xp: 0, level: 0 }
       if (next.level > logging.level) {
         const names = recipes
@@ -912,6 +917,10 @@ export function play() {
       if (mode === 'reset' && k === 'Escape') {
         e.preventDefault()
         pause()
+        return
+      }
+      if (mode === 'bag' && inventory && k === keys.inv && inventory.otherTab()) {
+        if (!e.repeat) inventory.switchTab(false)
         return
       }
       if (mode === 'bag' && inventory && k === keys.skills) {

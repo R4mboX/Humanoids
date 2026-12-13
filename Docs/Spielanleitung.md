@@ -95,3 +95,9 @@ Dein persönliches Passwort änderst du am Titelbildschirm. Falls du es vergesse
 ## Fertigkeiten
 
 **K** öffnet die Fertigkeiten. Für jeden erfolgreich zerlegten Stammabschnitt erhältst du 1 EP in Holzfällen. Fällen, Stumpf, Totholz und Aufheben zählen nicht. Bei 20 EP erreichst du Level 1 und damit vorerst das Maximum. Die Werkbankrezepte für Holzrüstung erfordern Level 10 und sind noch gesperrt.
+
+## Ausrüstung
+
+Links im Rucksack kannst du die Figur durch Ziehen drehen und die Ansicht oben rechts vergrößern. Klicke ein Rüstungsteil an oder ziehe es auf den passenden Platz. Zum Ablegen klicke den Platz an oder ziehe das Teil in ein freies Inventarfeld. „Alles anlegen“ und „Alles ablegen“ berücksichtigen den verfügbaren Platz.
+
+Der Helm und die Stiefel zählen je 1 Punkt, Brust und Beinschienen je 2. Nur angelegte Teile zählen. Der vollständige Holzsatz ergibt 6 Rüstungspunkte. Die Punkte verändern den erlittenen Schaden bisher nicht.
