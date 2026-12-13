@@ -1,3 +1,4 @@
+import { axe } from '../shared/forest.js'
 import { heldFruit } from './berries.js'
 import { props } from './stations.js'
 import * as T from 'three'
@@ -56,6 +57,13 @@ function held(n: number) {
   }
   const prop = props.get(n)?.clone()
   if (prop) {
+    if (n === axe) {
+      // Rotate the model around the centre of its wrapped grip.
+      prop.scale.setScalar(0.61 * 1.25)
+      prop.rotation.set(-0.96, Math.PI / 2, 0)
+      prop.position.set(0, -0.15 * prop.scale.y, 0).applyQuaternion(prop.quaternion)
+      return prop
+    }
     const scale = n === 85 ? 0.17 : 0.61
     prop.scale.setScalar(scale)
     prop.position.y = n === 85 ? 0.085 : -0.11
@@ -124,7 +132,7 @@ export class Hands {
     let m = this.cache.get(n)
     if (!m) {
       m = held(n)
-      m.rotation.y = -0.72
+      if (n !== axe) m.rotation.y = -0.72
       this.cache.set(n, m)
     }
     this.subject = m
@@ -142,16 +150,30 @@ export class Hands {
     const edge = Math.min(0.76, aspect * 0.337)
     const { swing, lift } = g
     // Keep the knuckles to the right of the reticle even with a block equipped.
-    this.right.position.set(
-      edge * (1 + 0.05 * lift - 0.54 * swing) + (n ? 0.07 : 0) * swing,
-      -0.29 + g.bob + 0.48 * lift + 0.05 * swing,
-      -1.02 + 0.04 * lift - 0.035 * swing,
-    )
-    this.right.rotation.set(
-      0.49 + 0.65 * lift - 0.32 * swing,
-      0.31 - 0.19 * lift + 0.36 * swing,
-      -0.21 + 0.48 * lift - 0.52 * swing,
-    )
+    if (n === axe) {
+      const narrow = T.MathUtils.clamp((1.2 - aspect) / 0.65, 0, 1)
+      this.right.position.set(
+        edge * (0.9 - 0.21 * swing) + narrow * 0.074,
+        -0.29 + g.bob + 0.12 * lift + 0.05 * swing,
+        -1.05,
+      )
+      this.right.rotation.set(
+        0.68 + 0.28 * lift - 0.52 * swing,
+        0.38 + 0.1 * lift - 0.14 * swing - 0.19 * narrow,
+        -0.12 + 0.05 * lift - 0.15 * swing,
+      )
+    } else {
+      this.right.position.set(
+        edge * (1 + 0.05 * lift - 0.54 * swing) + (n ? 0.07 : 0) * swing,
+        -0.29 + g.bob + 0.48 * lift + 0.05 * swing,
+        -1.02 + 0.04 * lift - 0.035 * swing,
+      )
+      this.right.rotation.set(
+        0.49 + 0.65 * lift - 0.32 * swing,
+        0.31 - 0.19 * lift + 0.36 * swing,
+        -0.21 + 0.48 * lift - 0.52 * swing,
+      )
+    }
     if (g.bite) {
       this.right.position.x += (0.075 - this.right.position.x) * g.bite
       this.right.position.y += 0.045 * g.bite
