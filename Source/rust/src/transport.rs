@@ -271,7 +271,7 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
         };
         account.spawn = Some(state.p);
     }
-    let (incoming, input) = mpsc::channel(WIRE.limits.input_window);
+    let (incoming, input) = mpsc::channel(WIRE.limits.input_window + 1);
     let (ordered, mut output) = mpsc::channel(16);
     let (bulk, mut landscape) = mpsc::channel(4);
     let mut parts = std::collections::VecDeque::new();

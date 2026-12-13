@@ -83,16 +83,16 @@ impl Game {
         let limit = CACHE_LIMIT / self.players.len().max(1);
         let mut demand = BTreeMap::new();
         for player in self.players.values_mut() {
-            let center = stream::center(player.p);
+            let center = stream::center(player.body.p);
             let r = if player.ready { player.radius } else { 1 };
-            let sector = (player.yaw * 8.).round() as i32;
+            let sector = (player.body.yaw * 8.).round() as i32;
             let plan = (center, r, limit, sector);
             if Some(plan) != player.plan {
-                player.view = stream::around(center, r, player.yaw, limit);
+                player.view = stream::around(center, r, player.body.yaw, limit);
                 player.plan = Some(plan);
             }
             for &at in &player.view {
-                let score = stream::priority(center, at, player.yaw);
+                let score = stream::priority(center, at, player.body.yaw);
                 let best = demand.entry(at).or_insert(score);
                 *best = (*best).min(score);
             }

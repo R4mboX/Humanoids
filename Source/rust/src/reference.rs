@@ -56,14 +56,7 @@ pub fn load(folder: &Path) -> io::Result<(World, BTreeMap<String, Identity>)> {
             let objects=src.trees.iter().enumerate().map(|(i,t)|json!({
                 "id":format!("{key}-{i}"),"kind":t["kind"],"p":[t["x"],t["y"],t["z"]],"state":t
             })).collect();
-            chunks.insert(
-                [x, z],
-                Chunk {
-                    blocks: Arc::from(blocks),
-                    rev: 1,
-                    objects,
-                },
-            );
+            chunks.insert([x, z], Chunk::new(Arc::from(blocks), objects, 1));
         }
     }
     Ok((

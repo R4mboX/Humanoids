@@ -116,10 +116,12 @@ pub enum Client {
     },
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Copy, Default, Deserialize)]
 pub struct Input {
     pub seq: u64,
-    pub span_ms: u16,
+    pub span_ms: f64,
+    #[serde(default)]
+    pub reset: bool,
     pub x: i8,
     pub z: i8,
     pub yaw: f64,
@@ -151,11 +153,11 @@ impl Client {
             }
             Self::Input(i) => {
                 i.seq <= MAX_INT
-                    && i.span_ms <= limits.input_ms
+                    && (0.0..=f64::from(limits.input_ms)).contains(&i.span_ms)
                     && (-1..=1).contains(&i.x)
                     && (-1..=1).contains(&i.z)
-                    && i.yaw.is_finite()
-                    && i.pitch.is_finite()
+                    && i.yaw.abs() < 1e6
+                    && i.pitch.abs() <= 1.58
                     && i.slot <= 9
             }
             Self::Action { uid, kind, args } => {

@@ -1,6 +1,6 @@
 {
-  "protocol": 8,
-  "minimum_client": "0.4.12",
+  "protocol": 9,
+  "minimum_client": "0.4.13",
   "catalog": 1,
   "limits": {
     "client_bytes": 8192,
@@ -16,9 +16,9 @@
     "xyz": "[x:f64,y:f64,z:f64]",
     "cell": "[x:i32,y:u8,z:i32]",
     "grid": "[x:i32,z:i32]",
-    "body": "{p:xyz,yaw:f64,pitch:f64,vy:f64,ground:bool}",
+    "body": "{p:xyz,yaw:f64,pitch:f64,vy:f64,ground:bool,shore:f64|null,landed:bool,starving:bool}",
     "stack": "{id:u16,n:u16} | null",
-    "player": "{id:id,name:string,body:body,hand:u16,gear:stack[]}",
+    "player": "{id:id,name:string,body:body,hand:u16,gear:stack[],air:f64}",
     "delta": "{index:u16,block:u16}",
     "rle": "[id:u16,count:u16,...]",
     "tile": "{at:grid,mask:base64,terrain:base64}",
@@ -29,7 +29,7 @@
   "client": {
     "join": "version:semver protocols:u16[] platform:platform catalog:u16",
     "ready": "world:id",
-    "input": "seq:u53 span_ms:u16 x:i8 z:i8 yaw:f64 pitch:f64 jump:bool run:bool slow:bool active:bool slot:u8",
+    "input": "seq:u53 span_ms:f64 reset:bool x:i8 z:i8 yaw:f64 pitch:f64 jump:bool run:bool slow:bool active:bool slot:u8",
     "view": "radius:u8",
     "sync": "world:id at:grid",
     "action": "uid:id kind:action args:object",
@@ -40,8 +40,9 @@
   "server": {
     "welcome": "version:semver protocol:u16 catalog:u16 world:id self:id tick:u53 p:xyz initial_chunks:u16",
     "reject": "code:string reason:string minimum:semver protocol:u16",
-    "frame": "tick:u53 seq:u53 players:player[]",
-    "vitals": "hp:u8 air:u8 food:u8 death:string",
+    "frame": "tick:u53 seq:u53 discarded:u53 players:player[]",
+    "teleport": "world:id body:body seq:u53",
+    "vitals": "hp:u8 air:f64 food:u8 death:string",
     "chunk": "world:id at:grid rev:u53 part:u16 parts:u16 data:rle",
     "objects": "world:id at:grid rev:u53 part:u16 parts:u16 objects:object[]",
     "block": "world:id at:grid rev:u53 changes:delta[]",

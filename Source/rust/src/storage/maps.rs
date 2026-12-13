@@ -78,7 +78,7 @@ pub struct Stack {
 pub struct PlayerState {
     pub p: Position,
     pub hp: u8,
-    pub air: u8,
+    pub air: f64,
     pub food: u8,
     pub death: String,
     pub slots: Vec<Option<Stack>>,
@@ -92,7 +92,7 @@ impl PlayerState {
         Self {
             p: spawn,
             hp: 100,
-            air: 100,
+            air: 100.,
             food: 100,
             death: String::new(),
             slots: vec![None; CATALOG.inventory.slots],
@@ -242,6 +242,7 @@ impl WorldDb {
             )
             .optional()?;
         chunk.rev = u64::try_from(rev.unwrap_or(1))?;
+        chunk.rebuild_obstacles();
         Ok(chunk)
     }
 

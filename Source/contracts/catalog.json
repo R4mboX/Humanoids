@@ -557,7 +557,16 @@
     "fall": 29,
     "sink": 2.4,
     "step": 0.6,
-    "precision": 0.00001
+    "precision": 0.00001,
+    "bank_speed": 5.8,
+    "bank_distance": 0.62,
+    "vertical_slice": 0.35,
+    "ledge": 0.65,
+    "correction": 0.32,
+    "decay": 0.035,
+    "air_steps": 5,
+    "air_cost": 1.65,
+    "air_recovery": 6
   },
   "shapes": {
     "player": {

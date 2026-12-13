@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Der in Betrieb befindliche 0.3-Client und sein Node-Server verwenden Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Ab 0.4.12 gilt Protokoll 8 mit Weltbindung und Teilnachrichten für Gelände. Geändert haben sich Beitritt, Nachrichtengruppen und die Zuordnung der Welt zu genau einer Verbindung. Der Server bleibt für Regeln, Zeit, Kollision, Gegenstände und Speicherstand verantwortlich.
+Der in Betrieb befindliche 0.3-Client und sein Node-Server verwenden Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein. 0.4.13 verwendet Protokoll 9 für die Bewegungsbestätigung. Geändert haben sich Beitritt, Nachrichtengruppen und die Zuordnung der Welt zu genau einer Verbindung. Der Server bleibt für Regeln, Zeit, Kollision, Gegenstände und Speicherstand verantwortlich.
 
 Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [protocol.json](../Source/contracts/protocol.json). Godot liest im Editor die Originale und bekommt für jeden Export Kopien. Rust bindet dieselben Dateien beim Kompilieren ein. Der [Verwaltungskatalog](../Source/panel/catalog.py) liest die installierte Fassung. Die TypeScript-Definitionen sind der Vergleichsstand für den bisherigen Dienst.
 
@@ -11,7 +11,7 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.4.12","protocols":[8],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.4.13","protocols":[9],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
@@ -63,3 +63,11 @@ Der Einstieg umfasst die neun Chunks um den Fußpunkt. Die vollständige Umgebun
 Jede Nachricht für `chunk`, `objects`, `block`, `forget` und `sync` enthält `world`. Zu einem Grundstand gehören zuerst die nummerierten Blockteile, dann die Objektteile. `part` beginnt jeweils bei 0 und `parts` zählt die Teile des jeweiligen Typs. Pro Teil werden höchstens 2.048 Lauflängenpaare versandt. Auch ein leerer Objektsatz hat einen Teil. Erst mit dem letzten Objektteil werden Daten und Revision gemeinsam sichtbar. Bei Lücken fordert der Client den vollständigen Stand an. Die geordnete Geländeübertragung läuft separat von Aktionsergebnissen und der jeweils neuesten Bewegungsbestätigung, die zwischen zwei Teilen Vorrang haben.
 
 Ein Dienst je aktiver Welt lädt höchstens 24 ausstehende Aufträge. Die Simulation behält bis zu 1.600 Abschnitte mit je 48 KiB Blockdaten zuzüglich Objekten, Verwaltungsdaten und Übertragungspuffern. Der verfügbare Platz wird bei vielen Spielern aufgeteilt. Die letzten drei Sekunden bleiben bei ausreichendem Platz zum Zurücklaufen im Cache. Ein Wechsel der Welt trennt die Warteschlangen. Ein erneuter Beitritt startet mit leerem Clientbestand.
+
+## Bewegungszeit und Vorhersage
+
+`input` beschreibt mit `span_ms` in Millisekunden die Dauer des vorherigen Tastenzustands. Der erste Wert beträgt null. Die Achsen beziehen sich auf die Figur. X ist nach rechts positiv, Z beim Vorwärtsgehen negativ. Drehungen werden im Bogenmaß gesendet. Die Neigung beeinflusst allein die Blickrichtung. Rust rechnet mit f64, GDScript mit einzelnen 64-Bit-Werten in Arrays. Die Umwandlung in Vector3 erfolgt für die Darstellung.
+
+Der Server bestätigt nur vollständig verarbeitete Zeitabschnitte. Pro Eingabe akzeptiert er 0 bis 200 ms und teilt die Dauer in höchstens 50 ms lange Schritte. Das Zeitguthaben wächst um die verstrichene Simulationszeit. Bei mehr als 600 ms oder 64 offenen Zeitabschnitten wird der überalterte Stapel verworfen. `frame.seq` bezeichnet die letzte abgeschlossene Eingabe, `discarded` die letzte verworfene. Ohne weitere Bewegungseingaben wirkt nach Ablauf der Reserve weiterhin die Schwerkraft.
+
+Godot sendet bei Tastenwechsel und sonst ungefähr alle 50 ms. Auf Bestätigungen im Abstand von 100 ms spielt es die offenen Abschnitte erneut ab. Bleiben Fortschritte aus, endet die Vorhersage nach 700 ms. Kleine horizontale Korrekturen bis 0,32 Blöcke werden nur an der Kamera abgebaut. Die Prüfung umfasst die halbe und ganze Verschiebung. Beim Loslassen, in der Luft oder nach einer verworfenen Sequenz entfällt der Ausgleich. Fokusverlust und lange Pausen lösen einen Neustart der Eingabefolge über `reset` aus. Ein `teleport` derselben Welt setzt Position, Blick und Vorhersage auf den bestätigten Stand.

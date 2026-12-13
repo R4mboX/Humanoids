@@ -55,7 +55,11 @@ func _process(delta: float) -> void:
 		seen_departure = true
 	if phase == 0 and players.size() == 3:
 		print("R4_TOGETHER ", player_id, " ", players.size(), " ", eyes.position)
-		_motion(0, -1, 100)
+		var sample := {"x":0, "z":-1, "yaw":0.0, "pitch":0.0, "jump":false, "run":false,
+				"slow":false, "active":true, "slot":0}
+		var now := Time.get_ticks_usec() / 1000.0
+		_motion(sample, now - 100)
+		_motion(sample.merged({"z":0}, true), now)
 		movement_seq = seq
 		phase = 1
 	elif phase == 1 and acknowledged >= movement_seq and eyes.position.z < 46.4:
@@ -89,8 +93,6 @@ func _wall() -> bool:
 	return true
 
 
-func _motion(x: int, z: int, ms: int) -> void:
-	# The scripted route waits for its one movement to be acknowledged.
-	# Idle frames must not consume the movement budget in that same tick.
-	if not exercise or z != 0:
-		super(x, z, ms)
+func _controls(now: float) -> void:
+	if not exercise:
+		super(now)

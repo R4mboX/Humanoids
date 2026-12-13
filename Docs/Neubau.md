@@ -356,3 +356,9 @@ Eingabe führt zum nächsten Feld oder sendet die Angaben. Tab wechselt das Bedi
 ## Streaming im lokalen Test
 
 Mit 0.4.12, Seed 13 und einer Verbindung wurden bei Radius 6 insgesamt 137 Chunks geladen. Währenddessen trafen 33 Bewegungsstände ein. Die größte Nachricht des Ausschnitts umfasste 5.749 Byte. Beim Wechsel zu Radius 1 kamen 128 Freigaben an. Der Server behielt nach der Nachlaufzeit neun Chunks und nach dem Trennen keinen. Ein künstlicher Abschnitt mit 24.576 wechselnden Blockwerten wurde in zwölf Blockteilen und einem leeren Objektteil von Rust an Godot übergeben. Godot hat die Revision erst im letzten Schritt übernommen und eine Freigabe mit fremder Welt-ID ignoriert. In Chromium benötigte die erste Freigabe der eigenen Figur nach dem Verbindungsstart 3,04 Sekunden und 30.806 Byte im WebSocket. Das ist eine einzelne Messung mit Softwaregrafik auf dem Testhost.
+
+## Bewegungsvergleich 0.4.13
+
+Für die Fälle aus [Entwicklung.md](Entwicklung.md) hat Rust die Eingaben, bestätigten Bewegungsstände und Endpunkte in Temp ausgegeben. Godot hat daraus die Vorhersage bei 60 und 240 Bildern pro Sekunde für alle drei bzw. zwölf Bildphasen des 50-ms-Intervalls berechnet. Geprüft wurden Gehen, 450 ms Serverpause, 450 ms gebündelte Eingaben, ein Wandkontakt, ein Stamm, Uferausstieg mit Stopp nach 1.521 ms, Springen, Schleichen, Rennen und 300 ms Hin- und Rückweg. Der Lauf über vier Sekunden ergab 18,6 Blöcke beim Gehen, 7,2 beim Schleichen und 26,4 beim Rennen.
+
+Am Ufer versetzte der alte Algorithmus die Figur während eines Teilschritts um bis zu 0,096875 Blöcke zurück. Beide Implementierungen suchen beim Hochsteigen jetzt den letzten freien Kontaktpunkt an der Kante. Alle 150 Kombinationen endeten ohne messbaren Rücksprung und innerhalb 0,00002 Blöcken vom bestätigten Ergebnis. Eine fehlende Landschaft bleibt eine feste Grenze. Die Luft wird alle fünf Schritte auf Augenhöhe geprüft und unter Wasser angezeigt.

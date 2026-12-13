@@ -1,6 +1,7 @@
 extends Node3D
 ## A session owns all rendering state and prediction counters for its current world.
 
+const Prediction = preload("res://world/prediction.gd")
 const Link = preload("res://net/link.gd")
 const Terrain = preload("res://world/terrain.gd")
 const Figure = preload("res://world/figure.gd")
@@ -28,7 +29,10 @@ var tick := -1
 var ready_sent := false
 var playing := false
 var initial := 0
-var elapsed := 0.0
+var prediction: Prediction
+var body := {}
+var focused := true
+var air := 100.0
 var acknowledged := 0
 var status: Label
 
@@ -76,12 +80,13 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	action_id = 0
 	acknowledged = 0
 	tick = -1
-	elapsed = 0
+	prediction = null
+	body.clear()
 	ready_sent = false
 	playing = false
 	terrain = Terrain.new()
 	add_child(terrain)
-	eyes.rotation = Vector3(-0.60, 0, 0)
+	eyes.rotation = Vector3(-0.18, 0, 0)
 	connection = Link.new()
 	connection.received.connect(_message)
 	connection.disconnected.connect(_disconnected)
@@ -111,17 +116,39 @@ func _process(delta: float) -> void:
 		connection.send({"t":"ready", "world":world})
 		notice("Warte auf deine Figur …")
 	if playing:
-		elapsed += delta
-		if elapsed >= 0.05:
-			var move := Input.get_vector("left", "right", "forward", "back")
-			_motion(roundi(move.x), roundi(move.y), mini(200, roundi(elapsed * 1000)))
-			elapsed = 0.0
+		var now := Time.get_ticks_usec() / 1000.0
+		_controls(now)
+		body = prediction.draw(now)
+		eyes.position = _eye(prediction.camera(body, delta))
 
 
-func _motion(x: int, z: int, ms: int) -> void:
+func _controls(now: float) -> void:
+	var move := Input.get_vector("left", "right", "forward", "back") if focused else Vector2.ZERO
+	var input := {"x":roundi(move.x), "z":roundi(move.y), "yaw":float(eyes.rotation.y),
+			"pitch":float(eyes.rotation.x), "jump":focused and Input.is_action_pressed("jump"),
+			"run":focused and Input.is_physical_key_pressed(KEY_SHIFT),
+			"slow":focused and Input.is_physical_key_pressed(KEY_CTRL), "active":focused, "slot":0}
+	var gap := now - prediction.last
+	var reset: bool = prediction.last >= 0 and gap > Contract.catalog.timing.max_backlog_ms
+	if not reset and not prediction.keys.is_empty() and gap < Contract.catalog.timing.step_ms - 0.001:
+		var changed := false
+		for field in ["x", "z", "jump", "run", "slow", "active", "slot"]:
+			if prediction.keys[field] != input[field]:
+				changed = true
+				break
+		if not changed:
+			return
+	_motion(input, now, reset)
+
+
+func _motion(input: Dictionary, now: float, reset := false) -> void:
+	if reset:
+		prediction.reset(players[player_id].body)
 	seq += 1
-	connection.send({"t":"input", "seq":seq, "span_ms":ms, "x":x, "z":z, "yaw":eyes.rotation.y,
-			"pitch":eyes.rotation.x, "jump":false, "run":false, "slow":false, "active":true, "slot":0})
+	var span := prediction.sample(seq, input, now)
+	var packet := {"t":"input", "seq":seq, "span_ms":span, "reset":reset}
+	packet.merge(input)
+	connection.send(packet)
 
 
 func _message(m: Dictionary) -> void:
@@ -148,6 +175,14 @@ func _message(m: Dictionary) -> void:
 	match m.t:
 		"chunk", "objects", "block", "forget":
 			_landscape(m)
+		"teleport":
+			if playing and m.world == world:
+				prediction.reset(m.body)
+				prediction.confirmed = int(m.seq)
+				players[player_id].body = m.body
+				body = m.body.duplicate(true)
+				eyes.position = _eye(body.p)
+				eyes.rotation = Vector3(body.pitch, body.yaw, 0)
 		"frame":
 			_frame(m)
 		"result":
@@ -258,8 +293,15 @@ func _frame(m: Dictionary) -> void:
 		players[p.id] = p
 		var point := _eye(p.body.p)
 		if p.id == player_id:
-			eyes.position = point
-			if not playing:
+			air = p.air
+			$Hud.show_air(air)
+			if playing:
+				prediction.acknowledge(p.body, acknowledged, int(m.discarded))
+			else:
+				eyes.position = point
+				eyes.rotation = Vector3(p.body.pitch, p.body.yaw, 0)
+				body = p.body.duplicate(true)
+				prediction = Prediction.new(terrain, p.body)
 				playing = true
 				entered.emit()
 				notice("WASD zum Gehen   ·   Rechts bauen   ·   Links abbauen   ·   Esc für den Mauszeiger")
@@ -290,9 +332,10 @@ func block(cell: Vector3i) -> int:
 func interact(build: bool) -> void:
 	if not playing:
 		return
-	var previous := Vector3i(eyes.position.floor())
+	var origin := _eye(body.p)
+	var previous := Vector3i(origin.floor())
 	for step in range(1, 101):
-		var pos := eyes.position - eyes.global_basis.z * (step * 0.05)
+		var pos := origin - eyes.global_basis.z * (step * 0.05)
 		var cell := Vector3i(pos.floor())
 		if block(cell) < 0:
 			return
@@ -308,13 +351,21 @@ func interact(build: bool) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		focused = true
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		focused = false
+		if playing and players.has(player_id):
+			_motion({"x":0, "z":0, "jump":false, "slow":false, "run":false, "yaw":eyes.rotation.y,
+					"pitch":eyes.rotation.x, "active":false, "slot":0}, Time.get_ticks_usec() / 1000.0, true)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		for action in ["forward", "back", "left", "right", "jump"]:
 			Input.action_release(action)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if playing and event is InputEventKey and not event.echo:
+		_controls(Time.get_ticks_usec() / 1000.0)
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and playing:

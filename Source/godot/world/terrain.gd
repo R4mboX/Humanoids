@@ -2,8 +2,10 @@ extends Node3D
 ## Versioned rebuilds. Only this node and the main thread touch rendering resources.
 
 const Job = preload("res://world/chunk_job.gd")
+const Movement = preload("res://world/movement.gd")
 const NEIGHBORS := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 var blocks := {}
+var cylinders := {}
 var _objects := {}
 var _visible := {}
 var _revisions := {}
@@ -43,6 +45,7 @@ func _mark(at: Vector2i) -> void:
 func put(at: Vector2i, data: PackedByteArray, objects: Array = []) -> void:
 	blocks[at] = data
 	_objects[at] = objects
+	cylinders[at] = Movement.obstacles(objects)
 	_mark(at)
 	for n in NEIGHBORS:
 		_mark(at + n)
@@ -51,6 +54,7 @@ func put(at: Vector2i, data: PackedByteArray, objects: Array = []) -> void:
 func objects(at: Vector2i, items: Array) -> void:
 	if blocks.has(at):
 		_objects[at] = items
+		cylinders[at] = Movement.obstacles(items)
 		_mark(at)
 
 
@@ -70,6 +74,7 @@ func edit(at: Vector2i, index: int, id: int) -> void:
 func forget(at: Vector2i) -> void:
 	blocks.erase(at)
 	_objects.erase(at)
+	cylinders.erase(at)
 	_revisions.erase(at)
 	_dirty.erase(at)
 	if _visible.has(at):

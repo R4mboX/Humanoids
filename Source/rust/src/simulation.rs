@@ -2,6 +2,7 @@
 mod terrain;
 use crate::{
     CATALOG, VERSION,
+    movement::{Body, Clock},
     protocol::{Client, Delivery, Packet, WIRE, reject},
     world::{Cell, Key, Position, World},
 };
@@ -71,24 +72,21 @@ pub struct Identity {
 struct Player {
     peer: Peer,
     name: String,
-    p: Position,
-    yaw: f64,
-    pitch: f64,
+    body: Body,
+    clock: Clock,
+    air: f64,
+    landing: f64,
     ready: bool,
     radius: u8,
     view: Vec<Key>,
     known: BTreeMap<Key, u64>,
     plan: Option<(Key, u8, usize, i32)>,
-    seq: u64,
-    available_ms: u64,
     results: VecDeque<(String, Value)>,
 }
 
 impl Player {
     fn input(&mut self, world: &mut World, changes: &mut Vec<(Key, Value)>) {
-        self.available_ms =
-            (self.available_ms + CATALOG.timing.step_ms).min(u64::from(WIRE.limits.input_ms));
-        for _ in 0..8 {
+        for _ in 0..=WIRE.limits.input_window {
             let Ok(command) = self.peer.input.try_recv() else {
                 break;
             };
@@ -103,14 +101,7 @@ impl Player {
                         *rev = 0;
                     }
                 }
-                Client::Input(mut i) if self.ready && i.seq > self.seq => {
-                    i.span_ms = i.span_ms.min(self.available_ms as u16);
-                    self.available_ms -= u64::from(i.span_ms);
-                    world.walk(&mut self.p, &i);
-                    self.seq = i.seq;
-                    self.yaw = i.yaw;
-                    self.pitch = i.pitch;
-                }
+                Client::Input(i) if self.ready => self.clock.record(i),
                 Client::Action { uid, kind, args } if self.ready => {
                     if let Some((_, reply)) = self.results.iter().find(|(k, _)| *k == uid) {
                         self.peer.send(reply.clone());
@@ -136,7 +127,7 @@ impl Player {
     fn change(&self, world: &mut World, kind: &str, args: Value) -> Option<(Key, Value)> {
         let cell: Cell = serde_json::from_value(args.get("cell")?.clone()).ok()?;
         let [x, y, z] = cell.map(|v| f64::from(v) + 0.5);
-        let [px, py, pz] = self.p;
+        let [px, py, pz] = self.body.p;
         if (x - px).hypot(z - pz).hypot(y - py - 1.6) > 5.0 {
             return None;
         }
@@ -206,16 +197,15 @@ impl Game {
             Player {
                 peer,
                 name: identity.name,
-                p,
-                yaw: 0.,
-                pitch: -0.6,
+                body: Body::from_position(p),
+                clock: Clock::default(),
+                air: 100.,
+                landing: 0.,
                 ready: false,
                 radius: 3,
                 known: Default::default(),
                 view: Vec::new(),
                 plan: None,
-                seq: 0,
-                available_ms: 100,
                 results: VecDeque::new(),
             },
         );
@@ -235,7 +225,7 @@ impl Game {
                 stats.overflow.fetch_add(1, Relaxed);
             }
             if maintenance || player.peer.ordered.is_closed() || player.peer.stalled {
-                self.positions.insert(id.clone(), player.p);
+                self.positions.insert(id.clone(), player.body.p);
                 return false;
             }
             true
@@ -256,6 +246,20 @@ impl Game {
         let mut changes = Vec::new();
         for player in self.players.values_mut() {
             player.input(world, &mut changes);
+            if player.ready {
+                player.landing =
+                    player
+                        .clock
+                        .step(&mut player.body, world, CATALOG.timing.step_ms as f64);
+                if self.tick.is_multiple_of(CATALOG.motion.air_steps) {
+                    let delta = if player.body.underwater(world) {
+                        -CATALOG.motion.air_cost
+                    } else {
+                        CATALOG.motion.air_recovery
+                    };
+                    player.air = (player.air + delta).clamp(0., 100.);
+                }
+            }
         }
         for (at, change) in changes {
             for player in self.players.values_mut() {
@@ -266,14 +270,21 @@ impl Game {
         if !(self.tick * CATALOG.timing.step_ms).is_multiple_of(CATALOG.timing.snapshot_ms) {
             return;
         }
-        let players:Vec<_>=self.players.iter().filter(|(_,p)|p.ready).map(|(id,p)| json!({
-            "id":id, "name":p.name,"body":{"p":p.p,"yaw":p.yaw,"pitch":p.pitch,"vy":0.0,"ground":true},
-            "hand":0,"gear":[null,null,null,null]
-        })).collect();
+        let players: Vec<_> = self
+            .players
+            .iter()
+            .filter(|(_, p)| p.ready)
+            .map(|(id, p)| {
+                json!({
+                    "id":id, "name":p.name,"body":p.body,"air":p.air,
+                    "hand":0,"gear":[null,null,null,null]
+                })
+            })
+            .collect();
         stats.players.store(players.len() as u64, Relaxed);
         for p in self.players.values_mut().filter(|p| p.ready) {
             p.peer
-                .send(json!({"t":"frame","tick":self.tick,"seq":p.seq,"players":players}));
+                .send(json!({"t":"frame","tick":self.tick,"seq":p.clock.confirmed,"discarded":p.clock.discarded,"players":players}));
         }
     }
 

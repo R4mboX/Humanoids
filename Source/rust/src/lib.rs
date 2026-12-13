@@ -1,5 +1,6 @@
 //! Shared simulation definitions, independent of the window system and transport.
 pub const VERSION: &str = include_str!("../../VERSION").trim_ascii();
+pub mod movement;
 pub mod protocol;
 
 use serde::Deserialize;
@@ -44,11 +45,57 @@ pub struct Timing {
     pub snapshot_ms: u64,
     pub max_backlog_ms: u64,
     pub save_ticks: u64,
+    pub forecast_ms: u64,
+    pub tree_ms: [u64; 2],
 }
 
 #[derive(Deserialize)]
 pub struct Motion {
     pub walk: f64,
+    pub run: f64,
+    pub slow: f64,
+    pub swim: f64,
+    pub hunger: f64,
+    pub jump: f64,
+    pub swim_jump: f64,
+    pub gravity: f64,
+    pub water_gravity: f64,
+    pub fall: f64,
+    pub sink: f64,
+    pub step: f64,
+    pub precision: f64,
+    pub bank_speed: f64,
+    pub bank_distance: f64,
+    pub vertical_slice: f64,
+    pub ledge: f64,
+    pub air_steps: u64,
+    pub air_cost: f64,
+    pub air_recovery: f64,
+}
+
+#[derive(Deserialize)]
+pub struct PlayerShape {
+    pub radius: f64,
+    pub height: f64,
+    pub eye: f64,
+    pub reach: f64,
+}
+
+#[derive(Deserialize)]
+pub struct Shapes {
+    pub player: PlayerShape,
+    pub tree: [[f64; 2]; 3],
+    pub stump: [f64; 2],
+    pub log: LogShape,
+}
+
+#[derive(Deserialize)]
+pub struct LogShape {
+    pub length: f64,
+    pub segments: u8,
+    pub offset: f64,
+    pub centers: Vec<f64>,
+    pub part: [f64; 2],
 }
 
 #[derive(Deserialize)]
@@ -63,6 +110,7 @@ pub struct Inventory {
 pub struct Catalog {
     pub inventory: Inventory,
     pub motion: Motion,
+    pub shapes: Shapes,
     pub schema: u16,
     pub ids: std::collections::HashMap<String, u16>,
     pub items: Vec<Item>,

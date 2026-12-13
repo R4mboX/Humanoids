@@ -210,11 +210,7 @@ impl Generator {
                     "angle":self.random(x,z,28)*std::f64::consts::TAU,"size":0.84+0.32*self.random(x,z,29)}}));
             }
         }
-        Chunk {
-            blocks: Arc::from(blocks),
-            objects,
-            rev: 1,
-        }
+        Chunk::new(Arc::from(blocks), objects, 1)
     }
 
     fn fill_column(self, x: i32, z: i32, c: Column, blocks: &mut [u16]) {
