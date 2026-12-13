@@ -13,3 +13,10 @@ for (const name of ['package.json', 'package-lock.json']) {
   await writeFile(path, JSON.stringify(pkg, null, 2) + '\n')
 }
 await writeFile(join(source, 'VERSION'), version + '\n')
+for (const name of ['Cargo.toml', 'Cargo.lock']) {
+  const path = join(source, 'rust', name)
+  const contents = await readFile(path, 'utf8')
+  const field = /(^name = "r4craft"\nversion = ")\d+\.\d+\.\d+"/m
+  if (!field.test(contents)) throw Error('Versionsfeld fehlt in ' + name)
+  await writeFile(path, contents.replace(field, (_, start) => start + version + '"'))
+}

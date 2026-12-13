@@ -28,6 +28,8 @@
 	header @pack Content-Type application/octet-stream
 	@js path *.js
 	header @js Content-Type text/javascript
+	@game path /api/* /play
+	reverse_proxy @game {$R4_SERVER:127.0.0.1:18471}
 	file_server
 }
 

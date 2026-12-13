@@ -1,0 +1,66 @@
+mod service;
+use r4craft::{
+    VERSION,
+    simulation::{Game, Stats},
+    storage::Store,
+    transport,
+};
+use std::{
+    env, io,
+    net::SocketAddr,
+    path::Path,
+    sync::{Arc, atomic::Ordering::Relaxed},
+    thread,
+};
+use tokio::sync::{mpsc, watch};
+
+#[tokio::main(worker_threads = 2)]
+async fn main() -> io::Result<()> {
+    let bind: SocketAddr = env::var("R4_BIND")
+        .unwrap_or_else(|_| "127.0.0.1:4071".into())
+        .parse()
+        .map_err(|_| io::Error::other("Ungültige Adresse in R4_BIND"))?;
+    if !bind.ip().is_loopback() {
+        return Err(io::Error::other("R4_BIND muss auf Loopback liegen"));
+    }
+    let path = env::var_os("R4_DATA")
+        .filter(|p| !p.is_empty())
+        .ok_or_else(|| io::Error::other("Eigene Datenablage mit R4_DATA angeben"))?;
+    let _store = Store::open(Path::new(&path))?;
+    let listener = tokio::net::TcpListener::bind(bind).await?;
+    let local = listener.local_addr()?;
+    let origin = env::var("GAME_ORIGIN").unwrap_or_else(|_| format!("http://{local}"));
+    let stats = Arc::new(Stats::default());
+    let (pending, waiting) = mpsc::channel(32);
+    let (shutdown, stop) = watch::channel(false);
+    let (app, connections) = transport::routes(stats.clone(), origin, pending, stop);
+    let clock = stats.clone();
+    let (done, ended) = tokio::sync::oneshot::channel();
+    let tick = thread::Builder::new()
+        .name("simulation".into())
+        .spawn(move || {
+            Game::default().run(waiting, &clock);
+            let _ = done.send(());
+        })?;
+    println!("R4Craft {VERSION} bereit http://{local}");
+    let state = stats.clone();
+    let result = axum::serve(listener, app)
+        .with_graceful_shutdown(async move {
+            tokio::select! {
+                result=service::signals(&state) => if let Err(e)=result {eprintln!("Signalfehler: {e}");},
+                _=ended=> eprintln!("Simulation vorzeitig beendet"),
+            }
+            state.stopping.store(true, Relaxed);
+            shutdown.send_replace(true);
+        })
+        .await;
+    stats.stopping.store(true, Relaxed);
+    connections.drain().await;
+    tick.join()
+        .map_err(|_| io::Error::other("Fehler in der Spielschleife"))?;
+    println!(
+        "R4Craft beendet nach {} Schritten",
+        stats.tick.load(Relaxed)
+    );
+    result
+}

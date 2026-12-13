@@ -90,3 +90,77 @@ impl Protocol {
         })
     }
 }
+
+#[derive(Deserialize)]
+#[serde(tag = "t", rename_all = "snake_case")]
+pub enum Client {
+    Join(Join),
+    Ready {
+        world: String,
+    },
+    Ping {
+        seq: u64,
+    },
+    View {
+        radius: u8,
+    },
+    Sync {
+        at: [i32; 2],
+    },
+    Input(Input),
+    Action {
+        uid: String,
+        kind: String,
+        args: serde_json::Value,
+    },
+}
+
+#[derive(Deserialize)]
+pub struct Input {
+    pub seq: u64,
+    pub span_ms: u16,
+    pub x: i8,
+    pub z: i8,
+    pub yaw: f64,
+    pub pitch: f64,
+    pub jump: bool,
+    pub run: bool,
+    pub slow: bool,
+    pub active: bool,
+    pub slot: u8,
+}
+
+pub const MAX_INT: u64 = (1_u64 << 53) - 1;
+
+impl Client {
+    pub fn valid(&self) -> bool {
+        let limits = &WIRE.limits;
+        let identifier = |value: &str| !value.is_empty() && value.len() <= limits.id_bytes;
+        match self {
+            Self::Join(offer) => offer.protocols.len() <= 16 && offer.version.len() <= 32,
+            Self::Ready { world } => identifier(world),
+            Self::Ping { seq } => *seq <= MAX_INT,
+            Self::View { radius } => (1..=limits.view_chunks).contains(radius),
+            Self::Sync { at } => at.iter().all(|n| {
+                n.unsigned_abs() <= limits.max_world_axis as u32 / CATALOG.world.width as u32
+            }),
+            Self::Input(i) => {
+                i.seq <= MAX_INT
+                    && i.span_ms <= limits.input_ms
+                    && (-1..=1).contains(&i.x)
+                    && (-1..=1).contains(&i.z)
+                    && i.yaw.is_finite()
+                    && i.pitch.is_finite()
+                    && i.slot <= 9
+            }
+            Self::Action { uid, kind, args } => {
+                identifier(uid) && identifier(kind) && args.is_object()
+            }
+        }
+    }
+}
+
+pub fn reject(code: &str, reason: &str) -> serde_json::Value {
+    serde_json::json!({"t":"reject","code":code,"reason":reason,
+        "minimum":WIRE.minimum_client,"protocol":WIRE.protocol})
+}

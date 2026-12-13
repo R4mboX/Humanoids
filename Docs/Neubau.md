@@ -220,3 +220,24 @@ Linux mit sechs virtuellen Kernen, 1280 × 720, intern 85 Prozent. Chromium verw
 **Standard ist vorerst der Webexport ohne Threads.** Der parallele Aufbau verkürzt die vollständige Ladephase dieser Route um rund 20 bzw. 44 Prozent. Er kostet dabei rund 29 bzw. 91 MiB zusätzlich, der Start dauert länger und die Bildzeiten nach dem Aufbau bleiben nahezu gleich. Mit der späteren laufenden Welt und echten Grafikkarten lohnt sich ein erneuter Vergleich. Die Desktop-Pakete können bereits parallel arbeiten.
 
 Wenn das Fenster den Fokus verliert, gibt das Spiel die Bewegungstasten und die Maus frei. Beim Wechsel zurück erhält das sichtbare Spielfeld wieder den Fokus. Godot passt die Zeichenfläche an die aktuelle Fenstergröße an. Nach Verlust des WebGL-Kontexts bietet die Startseite ein bewusstes Neuladen an.
+
+## Spielserver ab 0.4.6
+
+Der Rust-Workspace baut ein eigenständig startbares Linux-Programm. Zum Kompilieren im Projektstamm sind Cargo mit der in `rust-toolchain.toml` angegebenen Toolchain und ein C-Linker erforderlich. Das fertige Programm benötigt auf dem Linux-Buildhost nur die Systembibliotheken libc, libm und libgcc_s.
+
+~~~bash
+export CARGO_TARGET_DIR="$PWD/Temp/v04/target"
+(cd Source/rust && cargo build --release --locked)
+export R4_BIND=127.0.0.1:18471
+export GAME_ORIGIN=https://127.0.0.1:18444
+export R4_DATA="$(mktemp -d "$PWD/Temp/v04/server-XXXXXXXX")"
+"$CARGO_TARGET_DIR/release/r4craft-server"
+~~~
+
+Der Caddy-Aufbau oben reicht `/api/*` und `/play` an `127.0.0.1:18471` weiter. Bei anderer interner Adresse die Umgebungsvariable `R4_SERVER` vor dem lokalen Caddy-Start setzen. Für den isolierten Tab statt 18444 den Ursprung mit 18443 wählen. Die Desktop-Anwendungen senden Verbindungen an denselben HTTPS-Host. `R4_BIND` ist auf Loopback beschränkt, der Vorgabewert für den späteren Dienst ist `127.0.0.1:4071`. Es ist keine öffentliche Freigabe von 4071 nötig.
+
+`GET /api/status` liefert Version, Protokoll, Welt, Wartungszustand, Zahl der Spieler und Verbindungen, Abbrüche sowie Laufzeiten in Mikrosekunden. Bei fehlender Welt bleibt der Status verfügbar. Der Speicherzugriff sperrt das gewählte Verzeichnis bis zum Prozessende. Der Server legt beim normalen Start keine Ersatzwelt an.
+
+Die Simulation arbeitet mit einer monotonen Uhr in Schritten zu 50 ms auf einem eigenen Thread. Bei langer Unterbrechung begrenzt sie die nachzuholende Zeit auf 600 ms und zählt übersprungene Schritte. Dateizugriffe beim Start, JSON-Kodierung und Netzverkehr liegen außerhalb des Ticks. WebSocket erlaubt 64 gleichzeitige Verbindungen, je 64 wartende Eingaben, 16 geordnete Antworten und einen ersetzbaren Bewegungsstand. Fristen gelten für den Beitritt (8 Sekunden), das Senden (4 Sekunden) und ausbleibende Client-Nachrichten (30 Sekunden). Bei Stau wird die Verbindung beendet.
+
+Die Linux-Signale verarbeitet ausschließlich `service.rs`. SIGUSR1 aktiviert die Wartung, SIGUSR2 hebt sie wieder auf. SIGTERM und Strg+C beenden den Dienst geordnet. Während der Wartung nimmt der Dienst keine neuen Spieler auf. Die lokale Prüfung umfasst einen Beitritt per WSS über Caddy, einen Versionskonflikt, eine Unterbrechung der Uhr und den Abbruch mit offenem Socket.
