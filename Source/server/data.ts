@@ -1,4 +1,4 @@
-import { keepTerrain } from './terrain-migration.js'
+import { keepTerrain, protectCaves } from './terrain-migration.js'
 import { DatabaseSync, backup } from 'node:sqlite'
 import {
   mkdirSync,
@@ -71,6 +71,7 @@ const worldUpgrades = [
     'CREATE TABLE exploration(player TEXT, x INTEGER, z INTEGER, mask BLOB NOT NULL, PRIMARY KEY(player,x,z)) WITHOUT ROWID',
   ],
   ['CREATE TABLE IF NOT EXISTS forest(chunk TEXT PRIMARY KEY,data TEXT NOT NULL)'],
+  protectCaves,
 ]
 function connect(file: string, schema: string[], fresh = false) {
   const exists = existsSync(file)

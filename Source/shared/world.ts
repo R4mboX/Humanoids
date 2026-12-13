@@ -281,11 +281,68 @@ export function column(c: Config, X: number, Z: number, ponds = true): Column {
             : B.Grass
   return { y, water, top, biome, temp, moist, flow: sign, deep, clearance: distRiver }
 }
-export function generate(c: Config, cx: number, cz: number) {
+function cavity(x: number, y: number, z: number, seed: number) {
+  const q = volume(x, y, z, 13, seed + 240)
+  return (
+    q > 0.64 ||
+    (Math.abs(q) < 0.19 && Math.abs(volume(x, y, z, 9, seed + 300)) < 0.24) ||
+    volume(x, y * 0.52, z, 5, seed + 420) > 0.84
+  )
+}
+
+// A short horizontal passage from a dry ledge into an existing chamber.
+// Determine the same entrances on both sides of a chunk boundary.
+function cliffEntrances(c: Config, ox: number, oz: number, a: Uint16Array) {
+  const cache = new Map<number, ReturnType<typeof column>>()
+  function at(x: number, z: number) {
+    const k = x - ox + (z - oz) * 64
+    let t = cache.get(k)
+    if (!t) cache.set(k, (t = column(c, x, z)))
+    return t
+  }
+  // One candidate per four-block square. Include the border so a passage
+  // is carved identically regardless of the order in which chunks load.
+  for (let i = ox - 8; i < ox + W + 8; i += 4)
+    for (let k = oz - 8; k < oz + W + 8; k += 4) {
+      const x = i + Math.floor(hash(i, k, c.seed + 511) * 4)
+      const z = k + Math.floor(hash(i, k, c.seed + 512) * 4)
+      const foot = at(x, z),
+        floor = foot.y
+      if (floor <= foot.water || (foot.biome !== 4 && foot.biome !== 5)) continue
+      for (const [dx, dz] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const slope = (d: number) => at(x + d * dx, z + d * dz)
+        if (slope(1).y <= floor || slope(2).y - floor < 3) continue
+        for (let j = 1; j <= 8; j++) {
+          const wall = slope(j)
+          if ((wall.biome !== 4 && wall.biome !== 5) || wall.y - floor < (j === 1 ? 1 : 3)) break
+          if (wall.y < floor + 7) continue
+          const px = x + j * dx,
+            pz = z + j * dz
+          if (!cavity(px, floor + 1, pz, c.seed) || !cavity(px, floor + 2, pz, c.seed)) break
+          // Keep a solid landing and two free head blocks up to the cave.
+          for (let d = 1; d <= j; d++) {
+            const tx = x + dx * d,
+              tz = z + dz * d
+            if (tx < ox || tx >= ox + W || tz < oz || tz >= oz + W) continue
+            a[index(tx, floor, tz)] = B.Rock
+            a[index(tx, floor + 1, tz)] = a[index(tx, floor + 2, tz)] = B.Air
+          }
+          break
+        }
+      }
+    }
+}
+export function generate(c: Config, cx: number, cz: number, legacyCaves = false) {
   const a = new Uint16Array(256 * H),
     s = c.seed,
     ox = cx * W,
     oz = cz * W
+  let mountain = false
   function set(x: number, y: number, z: number, n: number) {
     if (x >= ox && x < ox + W && z >= oz && z < oz + W && y >= 0 && y < H) a[index(x, y, z)] = n
   }
@@ -293,6 +350,7 @@ export function generate(c: Config, cx: number, cz: number) {
     for (let x = ox; x < ox + W; x++) {
       const t = column(c, x, z),
         h = t.y
+      if (t.biome === 4 || t.biome === 5) mountain = true
       const rock = t.top === 3 && noise(x, z, 7, s + 116) > 0.59
       const exposed =
         rock &&
@@ -316,16 +374,14 @@ export function generate(c: Config, cx: number, cz: number) {
                   ? 2
                   : t.top
                 : 1
-        if (y > 3 && (y < h - 4 || t.top === 1 || rock) && !(y > h - 4 && h < t.water)) {
-          const q = volume(x, y, z, 13, s + 240)
-          const tunnel = Math.abs(q) < 0.19 && Math.abs(volume(x, y, z, 9, s + 300)) < 0.24
-          if (tunnel || q > 0.64 || volume(x, y * 0.52, z, 5, s + 420) > 0.84)
-            b = y < c.sea - 16 && q > 0.54 ? 5 : 0
-        }
+        const nearSurface = legacyCaves && (t.top === 1 || rock) && !(y > h - 4 && h < t.water)
+        if (y > 3 && (y < h - 4 || nearSurface) && cavity(x, y, z, s))
+          b = y < c.sea - 16 && volume(x, y, z, 13, s + 240) > 0.54 ? B.Water : B.Air
         set(x, y, z, b)
       }
       for (let y = h + 1; y <= t.water; y++) set(x, y, z, B.Water)
     }
+  if (!legacyCaves && mountain) cliffEntrances(c, ox, oz, a)
   return a
 }
 export function spawn(c: Config, startX = 0, startZ = 0, exact = false) {

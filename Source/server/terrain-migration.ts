@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { deflateRawSync, inflateRawSync } from 'node:zlib'
 import type { DatabaseSync } from 'node:sqlite'
 import { B, id, items, type Stack } from '../shared/items.js'
-import { H } from '../shared/world.js'
+import { H, generate, key, index } from '../shared/world.js'
 
 // Schema 4 runs once in the same transaction as the version change, including on restore.
 export function keepTerrain(db: DatabaseSync) {
@@ -52,4 +52,58 @@ export function keepTerrain(db: DatabaseSync) {
     }
   }
   db.exec('DROP TABLE chests; DROP TABLE harvest')
+}
+
+// Preserve the old terrain near builds, hand-dug entrances and occupied positions.
+// Only differences in the generator are saved. Explicit edits always take precedence.
+export function protectCaves(db: DatabaseSync) {
+  const row = db.prepare('SELECT data FROM info').get()
+  if (!row) return
+  const w = JSON.parse(String(row.data))
+  const protectedColumns = new Map<string, Set<number>>()
+  function protect(x: number, z: number) {
+    for (let i = x - 2; i <= x + 2; i++)
+      for (let j = z - 2; j <= z + 2; j++) {
+        const k = key(i, j)
+        if (!protectedColumns.has(k)) protectedColumns.set(k, new Set())
+        protectedColumns.get(k)!.add(index(i, 0, j))
+      }
+  }
+  for (const p of db.prepare('SELECT state FROM players').iterate()) {
+    const pos = JSON.parse(String(p.state)).p
+    if (pos) protect(Math.floor(pos.x), Math.floor(pos.z))
+  }
+  function mark(chunk: string, idx: number) {
+    const [x, z] = chunk.split(',').map(Number)
+    protect(x * 16 + (idx & 15), z * 16 + ((idx >> 4) & 15))
+  }
+  for (const e of db.prepare('SELECT DISTINCT chunk,idx%256 AS col FROM edits').iterate())
+    mark(String(e.chunk), Number(e.col))
+  const packed = db.prepare('SELECT payload FROM packed WHERE chunk=?')
+  function unpack(data: unknown) {
+    if (!(data instanceof Uint8Array)) return
+    const buf = inflateRawSync(data, { maxOutputLength: H * 512 })
+    if (buf.length !== H * 512) throw Error('Beschädigter Abschnitt.')
+    return buf
+  }
+  for (const row of db.prepare('SELECT chunk,payload FROM packed').iterate()) {
+    const buf = unpack(row.payload)!
+    for (let idx = 0; idx < 256; idx++) {
+      for (let j = idx; j < H * 256; j += 256)
+        if (buf.readUInt16LE(j * 2) !== 65535) {
+          mark(String(row.chunk), idx)
+          break
+        }
+    }
+  }
+  const add = db.prepare('INSERT OR IGNORE INTO edits VALUES (?,?,?)')
+  for (const [k, cols] of protectedColumns) {
+    const [cx, cz] = k.split(',').map(Number)
+    const old = generate(w, cx, cz, true),
+      next = generate(w, cx, cz),
+      buf = unpack(packed.get(k)?.payload)
+    for (const idx of cols)
+      for (let j = idx; j < old.length; j += 256)
+        if (old[j] !== next[j] && (!buf || buf.readUInt16LE(j * 2) === 65535)) add.run(k, j, old[j])
+  }
 }
