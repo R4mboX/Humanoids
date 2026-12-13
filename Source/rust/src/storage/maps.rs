@@ -198,3 +198,74 @@ impl Store {
         db.enter(id)
     }
 }
+
+impl WorldDb {
+    /// The base is regenerated each time. The database only contains deviations.
+    pub fn overlay(
+        &self,
+        [x, z]: Key,
+        mut chunk: crate::world::Chunk,
+    ) -> Result<crate::world::Chunk> {
+        let mut edits = self
+            .db
+            .prepare_cached("SELECT idx,block FROM edits WHERE x=? AND z=?")?;
+        let mut changes = edits.query(params![x, z])?;
+        while let Some(row) = changes.next()? {
+            let index = usize::from(row.get::<_, u16>(0)?);
+            let block: u16 = row.get(1)?;
+            ensure!(
+                index < chunk.blocks.len()
+                    && CATALOG.items.iter().any(|i| i.block && i.id == block),
+                "Ungültige Blockänderung"
+            );
+            std::sync::Arc::make_mut(&mut chunk.blocks)[index] = block;
+        }
+        let mut objects = self
+            .db
+            .prepare_cached("SELECT id,state FROM objects WHERE x=? AND z=? ORDER BY id")?;
+        let mut updates = objects.query(params![x, z])?;
+        while let Some(row) = updates.next()? {
+            let id: String = row.get(0)?;
+            chunk.objects.retain(|v| v["id"] != id);
+            if let Some(data) = row.get::<_, Option<String>>(1)? {
+                let object: Value = serde_json::from_str(&data)?;
+                ensure!(object["id"] == id, "Objektkennung stimmt nicht");
+                chunk.objects.push(object);
+            }
+        }
+        let rev: Option<i64> = self
+            .db
+            .query_row(
+                "SELECT rev FROM revisions WHERE x=? AND z=?",
+                params![x, z],
+                |row| row.get(0),
+            )
+            .optional()?;
+        chunk.rev = u64::try_from(rev.unwrap_or(1))?;
+        Ok(chunk)
+    }
+
+    pub fn chunk(&self, key: Key) -> Result<crate::world::Chunk> {
+        let generator = crate::generator::Generator::from_map(&self.info)?;
+        self.overlay(key, generator.chunk(key))
+    }
+
+    pub fn start(&self) -> Result<crate::world::World> {
+        let [x, _, z] = self.info.spawn;
+        let mut chunks = std::collections::BTreeMap::new();
+        for dx in -2..=2 {
+            for dz in -2..=2 {
+                if dx * dx + dz * dz > 7 {
+                    continue;
+                }
+                let key = [(x / 16.).floor() as i32 + dx, (z / 16.).floor() as i32 + dz];
+                chunks.insert(key, self.chunk(key)?);
+            }
+        }
+        Ok(crate::world::World {
+            id: self.info.id.clone(),
+            spawn: self.info.spawn,
+            chunks,
+        })
+    }
+}

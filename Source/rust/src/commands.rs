@@ -1,6 +1,10 @@
 //! Offline administration shares the same data-directory lock as the service.
 use anyhow::{Context, Result, bail};
-use r4craft::storage::{Map, Store};
+use r4craft::{
+    generator::Generator,
+    storage::{GENERATOR, Map, Store},
+};
+use serde_json::json;
 use std::path::Path;
 
 pub fn execute(store: &mut Store, args: &[String]) -> Result<()> {
@@ -11,14 +15,26 @@ pub fn execute(store: &mut Store, args: &[String]) -> Result<()> {
             println!("{new} übernommen, {old} unverändert");
         }
         ("backup", []) => println!("{}", store.backup()?.display()),
-        ("world-new", [name, seed, scale, sea, x, y, z]) => {
-            let map = Map::new(
-                name,
-                seed.parse()?,
-                scale.parse()?,
-                sea.parse()?,
-                [x.parse()?, y.parse()?, z.parse()?],
-            )?;
+        ("preview", [scale, sea, seeds @ ..]) if !seeds.is_empty() => {
+            for seed in seeds {
+                let generator = Generator::new(seed.parse()?, scale.parse()?, sea.parse()?)?;
+                let sites = generator.sites(4);
+                println!(
+                    "{}",
+                    json!({"generator":GENERATOR,"terrain":generator,"sites":sites})
+                );
+            }
+        }
+        ("world-new", [name, seed, scale, sea, point @ ..]) => {
+            let (seed, scale, sea) = (seed.parse()?, scale.parse()?, sea.parse()?);
+            let generator = Generator::new(seed, scale, sea)?;
+            let site = match point {
+                [] => generator.sites(1).pop(),
+                [x, z] => generator.site(x.parse()?, z.parse()?),
+                _ => bail!("Optional X und Z der Startfläche angeben"),
+            }
+            .context("Keine geeignete trockene Startfläche mit Holz, Nahrung und Wasser")?;
+            let map = Map::new(name, seed, scale, sea, site.spawn)?;
             let db = store.create_world(map)?;
             println!("{}", serde_json::to_string(&db.info)?);
         }

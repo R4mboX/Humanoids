@@ -41,11 +41,7 @@ async fn main() -> anyhow::Result<()> {
     let origin = env::var("GAME_ORIGIN").unwrap_or_else(|_| format!("http://{local}"));
     let (world, accounts) = match env::var_os("R4_REFERENCE") {
         None => {
-            let world = store.active_world()?.map(|db| r4craft::world::World {
-                id: db.info.id,
-                spawn: db.info.spawn,
-                chunks: Default::default(),
-            });
+            let world = store.active_world()?.map(|db| db.start()).transpose()?;
             if world.is_none() {
                 eprintln!("Keine aktive Spielwelt verfügbar.");
             }

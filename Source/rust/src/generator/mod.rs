@@ -1,0 +1,250 @@
+//! Terrain version 1. Sampling, map previews and actual chunks use the same columns.
+mod noise;
+mod spawn;
+
+use crate::{
+    CATALOG, chunk_len,
+    storage::Map,
+    world::{Chunk, Key},
+};
+use anyhow::{Result, ensure};
+use noise::smooth;
+use serde::Serialize;
+use serde_json::json;
+pub use spawn::Site;
+use std::sync::Arc;
+
+#[derive(Clone, Copy, Debug, Serialize)]
+pub struct Generator {
+    seed: i32,
+    scale: f64,
+    sea: u8,
+}
+
+#[derive(Clone, Copy, Debug, Serialize)]
+pub struct Column {
+    pub top: u8,
+    pub material: u16,
+    pub biome: u8,
+    pub slope: u8,
+    pub moisture: f64,
+    pub temperature: f64,
+    pub object: Option<u8>,
+}
+
+struct Relief {
+    ground: u8,
+    river: f64,
+    lake: f64,
+}
+
+impl Generator {
+    pub fn new(seed: i32, scale: f64, sea: u8) -> Result<Self> {
+        ensure!(
+            (0.7..=2.).contains(&scale) && (21..=36).contains(&sea),
+            "Maßstab oder Meeresspiegel außerhalb des Bereichs"
+        );
+        Ok(Self { seed, scale, sea })
+    }
+
+    pub fn from_map(map: &Map) -> Result<Self> {
+        map.validate()?;
+        Self::new(map.seed, map.scale, map.sea)
+    }
+
+    fn bend(self, valley: f64, z: f64) -> f64 {
+        61. * self.field(valley, z, 96., 1)
+            + 18. * self.field(valley, z, 39., 2)
+            + 3. * self.field(valley, z, 14., 3)
+    }
+
+    fn relief(self, x: i32, z: i32) -> Relief {
+        let (u, v) = (x as f64 / self.scale, z as f64 / self.scale);
+        let n = |size, salt| self.field(u, v, size, salt);
+        // Long, continuous channels. At each bend the floodplain gradually
+        // takes over from the hills, with a shallower shelf near each bank.
+        // Bands meet far outside the influence of either channel. Each has
+        // its own winding center line, even at the boundary between two chunks.
+        let valley = ((u + 200.) / 400.).floor() * 400.;
+        let distance = (u - valley - self.bend(valley, v)).abs();
+        let width = 6.2 + 1.6 * n(60., 4) + 0.65 * n(12., 5);
+        let river = distance - width;
+        let bank =
+            -4.5 + 5.6 * smooth(-5., 1.5, river) + 1.2 * smooth(1., 13., river) + n(8., 6) * 0.7;
+        let ridges = smooth(0.06, 0.83, n(184., 7) + 0.26 * n(64., 8));
+        // Short banks of exposed rock cross the upper cave layer at walking height.
+        let outcrop =
+            smooth(0.22, 0.259, n(46., 9) + 0.13 * n(15., 10)) * smooth(-0.54, 0.28, n(130., 37));
+        let upland = 8.
+            + 6. * n(78., 11)
+            + 2.6 * n(26., 12)
+            + 0.77 * n(7., 13)
+            + ridges * (25. + 5. * n(26., 14))
+            + 12. * outcrop;
+        let floodplain = smooth(6., 48., river);
+        let land = bank + (upland - bank) * floodplain;
+        // Flooded basins can merge with a river at the same water level.
+        let lake = n(92., 15) + 0.19 * n(31., 16) + 0.045 * n(9., 17);
+        let bed = land + (36. * (0.65 - lake) - land).min(0.) * smooth(-0.1, 0.52, lake);
+        let floor = (f64::from(self.sea) + bed).round().clamp(5., 87.) as u8;
+        Relief {
+            ground: floor,
+            river,
+            lake,
+        }
+    }
+
+    pub fn column(self, x: i32, z: i32) -> Column {
+        let r = self.relief(x, z);
+        let top = r.ground;
+        let slope = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+            .into_iter()
+            .map(|(i, k)| self.relief(x + i, z + k).ground.abs_diff(top))
+            .max()
+            .unwrap();
+        let (u, v) = (x as f64 / self.scale, z as f64 / self.scale);
+        let height = f64::from(top) - f64::from(self.sea);
+        let moisture = (0.49
+            + 0.32 * self.field(u, v, 102., 18)
+            + 0.14 * self.field(u, v, 30., 19)
+            + 0.18 * (1. - smooth(0., 18., r.river))
+            + 0.12 * smooth(0.3, 0.75, r.lake))
+        .clamp(0., 1.);
+        let temperature = 19. + 4.5 * self.field(u, v, 215., 20) - 0.47 * height - 2.0 * moisture;
+        let forest = smooth(0.34, 0.72, moisture + 0.16 * self.field(u, v, 55., 21))
+            * smooth(1., 8., temperature)
+            * (1. - smooth(1., 3., slope as f64));
+        let material = if slope >= 3 {
+            1
+        } else if top <= self.sea {
+            if moisture > 0.71 {
+                7
+            } else if moisture < 0.44 {
+                6
+            } else {
+                4
+            }
+        } else if temperature < 1. {
+            17
+        } else if slope == 2 && self.random(x, z, 22) < 0.55 {
+            6
+        } else {
+            3
+        };
+        let biome = if top < self.sea {
+            if r.river < 1. { 8 } else { 7 }
+        } else if top == self.sea {
+            6
+        } else if material == 17 {
+            5
+        } else if height > 26. {
+            4
+        } else if forest > 0.6 {
+            10
+        } else if r.river < 14. || r.lake > 0.54 {
+            3
+        } else if height > 16. {
+            2
+        } else if height > 9. {
+            1
+        } else {
+            0
+        };
+        let mut column = Column {
+            top,
+            material,
+            biome,
+            slope,
+            moisture,
+            temperature,
+            object: None,
+        };
+        column.object = self.vegetation(x, z, column, forest);
+        column
+    }
+
+    fn vegetation(self, x: i32, z: i32, c: Column, forest: f64) -> Option<u8> {
+        if c.top <= self.sea || c.slope > 1 {
+            return None;
+        }
+        let pick = self.random(x, z, 23);
+        if pick < 0.013 && c.material != 17 {
+            return Some(6);
+        }
+        if c.material != 3 {
+            return None;
+        }
+        let tree = self.random(x, z, 24);
+        if tree < 0.003 + forest * 0.065
+            && (-2..=2).all(|dx| (-2..=2).all(|dz| tree <= self.random(x + dx, z + dz, 24)))
+        {
+            return Some(0);
+        }
+        if pick < 0.028 + 0.009 * forest {
+            return Some(1 + (self.random(x, z, 25) * 3.) as u8);
+        }
+        if pick < 0.05 && c.moisture > 0.23 && c.temperature > 4. {
+            return Some(if self.random(x, z, 26) < c.moisture {
+                4
+            } else {
+                5
+            });
+        }
+        None
+    }
+
+    pub fn chunk(self, at: Key) -> Chunk {
+        let w = CATALOG.world.width;
+        let mut blocks = vec![0; chunk_len()];
+        let mut objects = Vec::new();
+        for local in 0..w * w {
+            let x = at[0] * w as i32 + (local % w) as i32;
+            let z = at[1] * w as i32 + (local / w) as i32;
+            let col = self.column(x, z);
+            self.fill_column(x, z, col, &mut blocks[local..]);
+            if let Some(kind) = col.object {
+                let pos = [x as f64 + 0.5, f64::from(col.top) + 1., z as f64 + 0.5];
+                let forms = if kind == 6 { 3. } else { 5. };
+                objects.push(json!({"id":format!("g{x}_{z}"),"kind":kind,"p":pos,
+                    "state":{"form":(self.random(x,z,27)*forms) as u8,
+                    "angle":self.random(x,z,28)*std::f64::consts::TAU,"size":0.84+0.32*self.random(x,z,29)}}));
+            }
+        }
+        Chunk {
+            blocks: Arc::from(blocks),
+            objects,
+            rev: 1,
+        }
+    }
+
+    fn fill_column(self, x: i32, z: i32, c: Column, blocks: &mut [u16]) {
+        let (u, v) = (x as f64 / self.scale, z as f64 / self.scale);
+        let sample = |width, field| self.field(u, v, width, field);
+        let deep = 14. + 6. * sample(54., 31) + 2. * sample(17., 32);
+        let tunnel = (sample(32., 33) + 0.16 * sample(9., 34)).abs();
+        let upper = f64::from(self.sea) + 9. + 7. * sample(39., 35);
+        let gallery = sample(27., 36).abs();
+        let stride = CATALOG.world.width.pow(2);
+        // Keep a continuous roof beneath grass. Open galleries laterally
+        // into natural rock faces, never as shafts through the surface.
+        for y in 0..=c.top.max(self.sea) {
+            let depth = c.top.saturating_sub(y);
+            let d = f64::from(y);
+            let cave = (tunnel * 3.2).powi(2) + ((d - deep) / 2.8).powi(2) < 1.;
+            let hall = (gallery * 2.7).powi(2) + ((d - upper) / 3.2).powi(2) < 1.;
+            blocks[usize::from(y) * stride] = if y == 0 {
+                18
+            } else if y > c.top {
+                5
+            } else if depth == 0 {
+                c.material
+            } else if y >= 3 && depth >= 3 && (cave || (hall && y > self.sea + 1)) {
+                0
+            } else if depth < 3 && [3, 17].contains(&c.material) {
+                2
+            } else {
+                1
+            };
+        }
+    }
+}

@@ -306,3 +306,31 @@ server="$CARGO_TARGET_DIR/release/r4craft-server"
 `world-info` zeigt die aktive Welt. `character <Konto-ID>` durchläuft die Erstanlage einer Figur für ein bestehendes Konto in der aktiven Welt oder liest den bereits vorhandenen Stand. Der Vorgang speichert beim ersten Mal die Startposition, 100 Lebens-, Atem- und Nahrungspunkte, 45 leere Plätze, vier leere Ausrüstungsplätze, keine Aufträge und null Erfahrung. Die Erkundungstabelle bleibt leer. Die Welt hält ihre eigenen Erzeugungsparameter, einen zunächst ungesetzten Kalenderanker, einzelne Blockänderungen und Objektzustände. Beim Entfernen eines generierten Objekts markiert ein leerer Zustand dessen Verschwinden.
 
 Die Probe mit zwei eigens erzeugten Konten bestätigte den unveränderten Inhalt der Quelldatei, den wiederholbaren Import und das vollständige Zurückrollen eines Konflikts. In der neuen Welt blieben geänderte Lebenspunkte beim zweiten Einstieg und nach dem Lesen der Sicherung erhalten. Bei einer fehlenden Weltdatei entstand keine Ersatzwelt.
+
+## Neue Landschaft ab 0.4.9
+
+Der Rust-Generator 1 verwendet 16 × 16 × 96 Blöcke je Chunk. Positive und negative Positionen werden in Weltkoordinaten ausgewertet. Für jeden Punkt berechnet `Generator::column` dieselbe Oberfläche für Gelände, Karte und spätere Vorschau. Die Flussmitten schwingen entlang der Täler, flache Ufer gehen in Auen und Hügel über. Seen entstehen in überschwemmten Senken. Hanglage, Höhe und Feuchtigkeit beeinflussen Boden, Temperatur und Bewuchs. Über tiefen Gängen bleibt ein geschlossenes Dach. Höhere Galerien führen an freiliegenden Felswänden ins Freie.
+
+Eine Vorschau nennt bis zu vier geeignete Startflächen je Seed. Die Mitte und ihre acht Nachbarn müssen trocken, gleich hoch und frei sein. Die Suche prüft Wege von höchstens 24 Schritten zu Totholz, Beeren und einem begehbaren Ufer. Die Stufen dürfen auf diesem Weg jeweils höchstens einen Block hoch sein. `world-new` erstellt eine neue Welt und aktiviert ihre eigene Kennung. Der vorherige Weltstand bleibt separat. Keine alten Generatoren sind erforderlich. Die folgenden Beispiele beziehen sich auf einen leeren lokalen Ordner.
+
+~~~bash
+export R4_DATA="$(mktemp -d "$PWD/Temp/v04/landschaft-XXXXXXXX")"
+server="$CARGO_TARGET_DIR/release/r4craft-server"
+"$server" preview 1 29 13 786 9865 -1703 94
+"$server" world-new Flusstal 13 1 29
+"$server" world-info
+~~~
+
+Die Zahlen nach dem Namen sind Seed, Maßstab (0,7 bis 2) und Meeresspiegel (21 bis 36). Optional folgen die ganzzahligen X- und Z-Koordinaten einer geprüften Startfläche. Die Mitte eines Blocks liegt jeweils bei der Koordinate plus 0,5. Bei Maßstab 1 und Meeresspiegel 29 ergaben sich diese ersten Vorschläge.
+
+| Seed | Fußpunkt X / Y / Z | Totholz X / Z | Beeren X / Z | Wasser X / Z |
+| ---: | --- | --- | --- | --- |
+| 13 | 6,5 / 34 / 0,5 | 7 / −2 | 13 / −9 | 19 / 0 |
+| 786 | 64,5 / 32 / 0,5 | 58 / −2 | 64 / 4 | 53 / 0 |
+| 9865 | 47,5 / 32 / 36,5 | 54 / 36 | 47 / 31 | 36 / 36 |
+| −1703 | 67,5 / 31 / 0,5 | 66 / 3 | 69 / 3 | 59 / 0 |
+| 94 | 65,5 / 32 / 0,5 | 65 / −2 | 66 / −6 | 58 / 0 |
+
+Beim Laden legt Rust einzelne Block- und Objektänderungen über die erzeugten Daten. Ein Eintrag für Luft erhält den Abbau. Erst das Entfernen der Änderung stellt den natürlichen Zustand her. Eine unbekannte Generatorversion verhindert das Laden.
+
+In 1.681 Chunks mit Seed 13 wurden 430.336 Spalten geprüft. An 349 Stellen lagen mindestens zwei übereinanderliegende Luftblöcke seitlich zum offenen Gelände. Mehrere solcher Stellen können zum selben Höhleneingang gehören. Der Fluss blieb im geprüften Ausschnitt über 513 Reihen bei Maßstab 0,7, 1 und 2 verbunden. Acht Chunks wurden in umgekehrter Reihenfolge parallel erzeugt und einschließlich Objekten verglichen. Weitere 384 Einstiege verteilten sich auf 64 Seeds und drei Kombinationen aus Maßstab und Meeresspiegel.
