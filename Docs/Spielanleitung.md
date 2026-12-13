@@ -107,3 +107,5 @@ Der Helm und die Stiefel zählen je 1 Punkt, Brust und Beinschienen je 2. Nur an
 Mit **F** erntest du einen reifen Strauch am Waldrand (5 Brombeeren) oder eine Pflanze im Laubwald (2 Walderdbeeren). Die Pflanze bleibt stehen und trägt nach einer Stunde erneut Früchte. Wähle die Frucht in der Leiste und iss sie mit Rechtsklick. Eine Brombeere gibt 2 Nahrung, eine Walderdbeere 4. Bei 100 bleibt die Frucht im Inventar.
 
 Zerstörst du die Pflanze mit dem Holzschwert, erhältst du mit 25 % Wahrscheinlichkeit einen Samen. Auch abgeerntete Pflanzen können Samen liefern. Bäume haben unabhängig davon eine Chance von 25 % auf eine Buchecker. Pflanze Beerensamen mit Rechtsklick oben auf einen freien Grasblock in einem beliebigen Biom. Bis zur ersten Ernte dauert es eine Stunde. Pflanzen wachsen auch während deiner Abwesenheit weiter.
+
+Kleine graue **Bruchsteine** liegen vereinzelt auf dem Boden. Ziele auf einen Stein und drücke **F** zum Einsammeln. Bei vollem Inventar bleibt er liegen. Alle drei Formen passen auf denselben Stapel.

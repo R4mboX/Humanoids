@@ -98,7 +98,8 @@ function material(n: number) {
   }
 }
 export function glyph(n: number) {
-  if (n >= 83 && n <= 91) return `<img class="item" src="/item-${n}.webp" alt="" draggable="false">`
+  if (n === 96 || (n >= 83 && n <= 91))
+    return `<img class="item" src="/item-${n}.webp" alt="" draggable="false">`
   let svg = cache.get(n)
   if (!svg) {
     svg =

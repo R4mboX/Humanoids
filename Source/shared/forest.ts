@@ -1,3 +1,4 @@
+import { rubble } from './items.js'
 import { crop } from './berries.js'
 import { key, type Pos, type Read } from './world.js'
 import { eye, look, type Body, type Hit } from './move.js'
@@ -34,6 +35,10 @@ export function logPoint(t: Plant, i: number) {
 type Visit = (x: number, y: number, z: number, r: number, h: number, part: number) => void
 function parts(t: Plant, f: Visit) {
   const s = t.size
+  if (t.kind === 6) {
+    f(t.x, t.y, t.z, 0.17, [0.184, 0.123, 0.213][t.form], -5)
+    return
+  }
   if (crop(t.kind)) {
     f(t.x, t.y, t.z, t.kind === 4 ? 0.5 : 0.38, t.kind === 4 ? 1.06 : 0.45, -4)
     return
@@ -109,7 +114,7 @@ export class Forest extends Map<string, Plant[]> {
             x: t.x,
             y: t.y,
             z: t.z,
-            n: crop(t.kind)?.fruit ?? (t.kind ? woodId : logId),
+            n: t.kind === 6 ? rubble : (crop(t.kind)?.fruit ?? (t.kind ? woodId : logId)),
             d,
             prev: { x, y, z },
             part,
