@@ -80,41 +80,64 @@ export class WorldMap {
       this.zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.offsetX - this.width / 2, e.offsetY - this.height / 2)
     }
     const options = { signal: this.events.signal }
-    let drag: { x: number; y: number; id: number; locked: boolean; type: string } | undefined
+    let drag: { id: number; locked: boolean; type: string } | undefined
+    // Keep the native position separate from the clamped menu cursor. Some
+    // browsers report zero movement on the first event after unlocking.
+    let nativeX = 0,
+      nativeY = 0
+    const remember = (e: PointerEvent) => {
+      nativeX = e.clientX
+      nativeY = e.clientY
+    }
     const stop = () => {
+      if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id)
       drag = undefined
     }
-    canvas.onpointerdown = (e) => {
-      if (e.button !== 0 || !e.isPrimary || drag) return
-      if (e.isTrusted) canvas.setPointerCapture(e.pointerId)
-      drag = {
-        x: e.clientX,
-        y: e.clientY,
-        id: e.pointerId,
-        locked: !!document.pointerLockElement,
-        type: e.pointerType,
+    const start = (e: PointerEvent) => {
+      if (e.isTrusted) {
+        remember(e)
+        if (document.pointerLockElement) return // Wait for the menu hit test.
+        canvas.setPointerCapture(e.pointerId)
       }
+      drag = { id: e.pointerId, locked: !!document.pointerLockElement, type: e.pointerType }
     }
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (
+          e.button === 0 &&
+          e.isPrimary &&
+          (e.target === canvas || (document.pointerLockElement && e.isTrusted))
+        )
+          start(e)
+      },
+      options,
+    )
     window.addEventListener(
       'pointermove',
       (e) => {
         const locked = !!document.pointerLockElement
-        // Ignore the native event on the game canvas when the menu cursor forwards its own.
-        if (!drag || locked === e.isTrusted || drag.type !== e.pointerType) return
+        // Count only the forwarded event under pointer lock.
+        if (locked && e.isTrusted) {
+          remember(e)
+          return
+        }
+        // A second mouse button changes state via pointermove instead of pointerdown.
+        if (!locked && e.target === canvas && e.pointerType === 'mouse' && e.button === 0 && e.buttons & 1)
+          return start(e)
+        if (!drag || drag.type !== e.pointerType) return
+        const switched = drag.locked !== locked
+        if (!switched && e.pointerId !== drag.id) return
         if (!(e.buttons & 1)) return stop()
-        if (drag.locked !== locked) {
-          // Native and virtual cursors have independent origins. Rebase before panning.
-          drag.x = locked ? e.clientX - e.movementX : e.clientX
-          drag.y = locked ? e.clientY - e.movementY : e.clientY
+        if (switched) {
           drag.id = e.pointerId
           drag.locked = locked
           if (!locked) canvas.setPointerCapture(e.pointerId)
         }
-        if (e.pointerId !== drag.id) return
-        this.center.x -= (e.clientX - drag.x) / this.scale
-        this.center.z -= (e.clientY - drag.y) / this.scale
-        drag.x = e.clientX
-        drag.y = e.clientY
+        const relative = locked || (switched && (e.movementX || e.movementY))
+        this.center.x -= (relative ? e.movementX : e.clientX - nativeX) / this.scale
+        this.center.z -= (relative ? e.movementY : e.clientY - nativeY) / this.scale
+        if (!locked) remember(e)
         this.schedule()
       },
       options,
@@ -129,7 +152,8 @@ export class WorldMap {
     window.addEventListener('pointercancel', stop, options)
     window.addEventListener('blur', stop, options)
     canvas.onlostpointercapture = (e) => {
-      if (drag?.id === e.pointerId && !document.pointerLockElement) stop()
+      if (drag?.id === e.pointerId && !document.pointerLockElement && !canvas.hasPointerCapture(e.pointerId))
+        stop()
     }
     document.addEventListener(
       'visibilitychange',
