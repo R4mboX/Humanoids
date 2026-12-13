@@ -75,3 +75,9 @@ Godot sendet bei Tastenwechsel und sonst ungefähr alle 50 ms. Auf Bestätigunge
 ### Wetter und Spieluhr
 
 `weather` trägt die Welt-ID, `reset` und `region`. Der Server aktualisiert alle drei Sekunden sowie beim Wechsel der Rastermitte. Zwei 3×3-Felder im Abstand von sechs Sekunden liefern je Messpunkt elf Werte. Das Raster beginnt bei `left,top` und hat 64 Blöcke Abstand. Godot interpoliert zwischen den vier Nachbarn und den beiden Zeitpunkten. Acht Fernwerte stehen in `horizon`. Die Uhr folgt `clock` mit der seit dem Empfang monoton verstrichenen Zeit. Bei einem Sprung, neuen Wettervorgaben oder Tageswechsel ersetzt ein Reset die bisherige Interpolation.
+
+### Inventar und Gegenstände
+
+`inventory` enthält den vollständigen Stand des eigenen Rucksacks. `selected` von 0 bis 8 bezeichnet einen der ersten neun Plätze. Der Wert 9 steht für freie Hände und ist als Auswahl unabhängig vom zehnten Lagerplatz. Die Aktionen `select`, `move`, `shift`, `drop` und `pickup` führen die zuletzt empfangene Revision mit. Änderungen an mehreren Plätzen und an Weltstapeln werden in einer Transaktion gespeichert. Erst danach erhält der Absender das neue Inventar und die Bestätigung. Der Server merkt sich die letzten 64 Antworten je Figur. Auch nach Ablauf dieses Fensters verhindert die Revisionsprüfung das erneute Ausführen einer älteren Inventaränderung.
+
+`frame.drops` zeigt bis zu 128 nahe Gegenstände in bekannten Chunks. Landung, 350 ms Wartezeit, Sicht und Reichweite prüft die Simulation. Stapel bleiben maximal zehn Minuten ab Entstehung erhalten. Das Ablaufdatum gilt auch bei gestopptem Server.

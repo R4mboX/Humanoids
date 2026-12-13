@@ -5,6 +5,8 @@ var catalog: Dictionary
 var wire: Dictionary
 var version: String
 var blocks := {}
+var items := {}
+var icons := {}
 
 
 func _init() -> void:
@@ -17,6 +19,7 @@ func _init() -> void:
 	wire = JSON.parse_string(FileAccess.get_file_as_string(root + "contracts/protocol.json"))
 	assert(wire.catalog == catalog.schema)
 	for item in catalog.items:
+		items[int(item.id)] = item
 		if item.block:
 			blocks[int(item.id)] = item
 
@@ -72,3 +75,9 @@ func decode_chunk(runs: Array) -> PackedByteArray:
 			data[j] = id
 		offset += length
 	return data if offset == volume else PackedByteArray()
+
+
+func icon(id: int) -> Texture2D:
+	if not icons.has(id):
+		icons[id] = load("res://ui/items/" + items[id].icon)
+	return icons[id]

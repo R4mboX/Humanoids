@@ -5,7 +5,7 @@ mod import;
 mod maps;
 pub mod save;
 use anyhow::{Context, Result, bail, ensure};
-pub use maps::{GENERATOR, Map, PlayerState, WorldDb};
+pub use maps::{GENERATOR, Map, PlayerState, Stack, WorldDb};
 use rusqlite::{Connection, OpenFlags, OptionalExtension};
 use std::{
     fs::{self, File},

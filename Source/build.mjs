@@ -32,6 +32,9 @@ for (const src of ['shared', 'server', 'client', 'admin']) {
     }
   }
 }
+for (const asset of await readdir('godot/ui/items')) {
+  if (asset.endsWith('.webp')) await copyFile('godot/ui/items/' + asset, 'dist/web/' + asset)
+}
 for (const asset of ['light.webp', 'night.webp', 'title.svg']) {
   await copyFile('godot/ui/art/' + asset, 'dist/web/' + asset)
 }

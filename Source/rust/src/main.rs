@@ -44,12 +44,14 @@ async fn main() -> anyhow::Result<()> {
     let listener = tokio::net::TcpListener::bind(bind).await?;
     let local = listener.local_addr()?;
     let origin = env::var("GAME_ORIGIN").unwrap_or_else(|_| format!("http://{local}"));
+    let mut drops = Default::default();
     let mut sky = None;
     let (world, accounts) = match env::var_os("R4_REFERENCE") {
         None => {
             let world = store
                 .active_world()?
                 .map(|mut db| {
+                    drops = db.drops()?;
                     db.start_calendar()?;
                     sky = Some(r4craft::climate::Sky::new(
                         &db.info,
@@ -74,6 +76,7 @@ async fn main() -> anyhow::Result<()> {
     };
     let world_name = world.as_ref().map(|world| world.name.clone());
     let mut game = Game::new(world);
+    game.drops = drops;
     game.sky(sky);
     let stats = Arc::new(Stats {
         world_name,

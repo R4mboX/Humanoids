@@ -1,0 +1,238 @@
+extends Control
+## A held stack is a local selection. Only a confirmed destination changes a slot.
+
+signal action(kind: String, args: Dictionary)
+const HANDS := preload("res://ui/items/hands.svg")
+const INK := Color("1d2039")
+const GOLD := Color("ffda8b")
+const WHITE := Color("fff5df")
+const MUTED := Color("b1bbd4")
+const PITCH := 64
+const CELL := Vector2(59, 59)
+var font := FontVariation.new()
+var slots := []
+var selected := 0
+var rev := -1
+var opened := false
+var waiting := false
+var carrying := -1
+var amount := 0
+var hover := -1
+var drag := false
+var was_captured := false
+var message := ""
+var boxes := {}
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	font.base_font = preload("res://ui/art/space-grotesk.ttf")
+	font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"):700}
+	resized.connect(queue_redraw)
+
+
+func receive(m: Dictionary) -> void:
+	if m.rev < rev or m.slots.size() != Contract.catalog.inventory.slots:
+		return
+	selected = int(m.selected)
+	rev = int(m.rev)
+	slots = m.slots
+	if carrying >= 0:
+		_cancel()
+	queue_redraw()
+
+
+func complete(reason: String) -> void:
+	waiting = false
+	message = reason
+	queue_redraw()
+
+
+func _cancel() -> void:
+	carrying = -1
+	drag = false
+	amount = 0
+
+
+func toggle() -> void:
+	opened = not opened
+	if opened:
+		was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif was_captured:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_cancel()
+	message = ""
+	hover = -1
+	queue_redraw()
+
+
+func hand() -> int:
+	if selected == Contract.catalog.inventory.empty_hand or slots.is_empty() or slots[selected] == null:
+		return 0
+	return int(slots[selected].id)
+
+
+func _origin() -> Vector2:
+	return (size * 0.5 - Vector2(320, 264)).floor()
+
+
+func _pos(i: int) -> Vector2:
+	var n := int(Contract.catalog.inventory.hotbar)
+	if not opened:
+		return Vector2(floorf(size.x * 0.5 - (n+1)*32) + i*PITCH, size.y-78)
+	if i < n:
+		return _origin() + Vector2(35+i*PITCH, 374)
+	return _origin() + Vector2(35+(i%n)*PITCH, 82+floori(float(i-n)/n)*PITCH)
+
+
+func _hit() -> int:
+	if not opened:
+		return -1
+	var p := get_local_mouse_position()
+	for i in slots.size():
+		if Rect2(_pos(i), CELL).has_point(p):
+			return i
+	return -1
+
+
+func request(kind: String, args: Dictionary) -> void:
+	if waiting or rev < 0:
+		return
+	waiting = true
+	message = ""
+	args.rev = rev
+	action.emit(kind, args)
+	queue_redraw()
+
+
+func handle(event: InputEvent) -> bool:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key: int = event.physical_keycode
+		if key == KEY_E or (opened and event.is_action_pressed("ui_cancel")):
+			toggle()
+			return true
+		if key >= KEY_0 and key <= KEY_9:
+			var to := int(Contract.catalog.inventory.empty_hand) if key == KEY_0 else key-KEY_1
+			if selected != to:
+				request("select", {"slot":to})
+			return true
+		if key == KEY_Q:
+			var i := hover if opened else selected
+			if i >= 0 and i < slots.size() and (opened or hand()) and slots[i] != null:
+				request("drop", {"slot":i, "count":int(slots[i].n) if event.shift_pressed else 1})
+			return true
+	if not opened:
+		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			var step := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
+			request("select", {"slot":posmod(selected+step, int(Contract.catalog.inventory.hotbar)+1)})
+			return true
+		return false
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		hover = _hit()
+		queue_redraw()
+	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT] and not waiting:
+		if event.pressed:
+			_click(event.button_index == MOUSE_BUTTON_RIGHT, event.shift_pressed)
+		elif drag:
+			drag = false
+			if hover >= 0 and hover != carrying:
+				_place(false)
+	return true
+
+
+func _click(right: bool, shift: bool) -> void:
+	message = ""
+	if Rect2(_origin()+Vector2(560,14), Vector2(60,50)).has_point(get_local_mouse_position()):
+		toggle()
+	elif hover < 0 or hover == carrying:
+		_cancel()
+	elif carrying >= 0:
+		_place(right)
+	elif slots[hover] != null:
+		if shift:
+			request("shift", {"from":hover})
+		else:
+			carrying = hover
+			amount = ceili(slots[hover].n * 0.5) if right else int(slots[hover].n)
+			drag = true
+
+
+func _place(single: bool) -> void:
+	request("move", {"from":carrying, "to":hover, "count":1 if single else amount})
+	_cancel()
+
+
+func _box(p: Vector2, dimensions: Vector2, fill: Color, radius: int, edge := Color.TRANSPARENT, width := 0) -> void:
+	var key := [fill,radius,edge,width]
+	if not boxes.has(key):
+		var style := StyleBoxFlat.new()
+		style.bg_color = fill
+		style.border_color = edge
+		style.set_border_width_all(width)
+		style.set_corner_radius_all(radius)
+		boxes[key] = style
+	draw_style_box(boxes[key], Rect2(p, dimensions))
+
+
+func _text(p: Vector2, text: String, px: int, tint := WHITE, length := -1, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	draw_string(font, p, text, align, length, px, tint)
+
+
+func _stack(p: Vector2, id: int, n: int) -> void:
+	draw_texture_rect(Contract.icon(id), Rect2(p+Vector2(9,9), Vector2(42,42)), false)
+	if n > 1:
+		_box(p+Vector2(29,36), Vector2(28,21), INK, 6)
+		_text(p+Vector2(29,52), str(n), 15, WHITE, 28, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _draw() -> void:
+	if slots.is_empty():
+		return
+	var o := _origin()
+	var hot := int(Contract.catalog.inventory.hotbar)
+	if opened:
+		draw_rect(Rect2(Vector2.ZERO,size),Color("10162d94"))
+		_box(o + Vector2(0,7), Vector2(640,528), Color("10122c80"), 25)
+		_box(o, Vector2(640,528), INK, 25, Color("626486"), 2)
+		_text(o+Vector2(34,51), "Inventar", 31)
+		_text(o+Vector2(185,49), "%d / %d Plätze" % [slots.size()-slots.count(null), slots.size()], 16, MUTED)
+		_text(o+Vector2(568,47), "×", 28, GOLD, 40, HORIZONTAL_ALIGNMENT_CENTER)
+		_text(o+Vector2(35,362), "Schnellleiste", 16, GOLD)
+		_text(o+Vector2(390,362), "0   Freie Hände", 16, MUTED, 215, HORIZONTAL_ALIGNMENT_RIGHT)
+		var focus := carrying if carrying >= 0 else hover
+		var text := "Klicken oder ziehen   ·   Umschalt zum Verschieben"
+		if focus >= 0 and slots[focus] != null:
+			var item: Dictionary = Contract.items[int(slots[focus].id)]
+			text = "%s     %d / %d     ·     %s" % [item.name, slots[focus].n, item.stack, item.info]
+		if waiting or not message.is_empty():
+			text = "Warte auf Bestätigung …" if waiting else message
+		_text(o+Vector2(35,468), text, 16, WHITE, 572)
+		_text(o+Vector2(35,498), "Rechts   Teilen / einzeln     ·     Q   Ablegen     ·     E   Schließen", 15, MUTED)
+	else:
+		_box(_pos(0)-Vector2(6,6), Vector2((hot+1)*PITCH+7,71), Color("16182ede"), 16)
+		var title := "Freie Hände" if selected == Contract.catalog.inventory.empty_hand else ""
+		if hand():
+			title = Contract.items[hand()].name
+		if title:
+			_box(Vector2(size.x/2-130,size.y-116), Vector2(260,30), Color("1d2039da"), 15)
+			_text(Vector2(size.x/2-130,size.y-95),title,16,WHITE,260,HORIZONTAL_ALIGNMENT_CENTER)
+	for i in (slots.size() if opened else hot+1):
+		var hands := not opened and i == hot
+		var p := _pos(i)
+		var chosen := (i == selected and (hands or i < hot)) or (opened and i == carrying)
+		var fill := Color("59516a") if chosen else Color("313651")
+		if i == hover:
+			fill = Color("4b526f")
+		_box(p, CELL, fill, 10, GOLD if chosen else Color("777b98") if hover == i else Color("424967"), 3 if chosen else 1)
+		if hands:
+			draw_texture_rect(HANDS,Rect2(p+Vector2(13,10), Vector2(38,38)),false)
+		elif slots[i] != null:
+			var n := int(slots[i].n) - (amount if carrying == i else 0)
+			if n > 0:
+				_stack(p,int(slots[i].id),n)
+		if hands or i < hot:
+			_text(p+Vector2(6,16), "0" if hands else str(i+1), 13, GOLD if chosen else WHITE)
+	if opened and carrying >= 0:
+		_stack(get_local_mouse_position()-Vector2(22,22), int(slots[carrying].id), amount)

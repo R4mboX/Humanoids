@@ -77,7 +77,7 @@ impl Map {
     }
 }
 
-#[derive(Clone, PartialEq, Deserialize, Serialize)]
+#[derive(Clone, Copy, PartialEq, Deserialize, Serialize)]
 pub struct Stack {
     pub id: u16,
     pub n: u16,
@@ -94,6 +94,12 @@ pub struct PlayerState {
     pub air: f64,
     pub food: u8,
     pub death: String,
+    #[serde(default)]
+    pub selected: u8,
+    #[serde(default)]
+    pub inv_rev: u64,
+    #[serde(default)]
+    pub results: std::collections::VecDeque<(String, Value)>,
     pub slots: Vec<Option<Stack>>,
     pub gear: [Option<Stack>; 4],
     pub jobs: Vec<Value>,
@@ -110,6 +116,9 @@ impl PlayerState {
             air: 100.,
             food: 100,
             death: String::new(),
+            selected: 0,
+            inv_rev: 1,
+            results: Default::default(),
             slots: vec![None; CATALOG.inventory.slots],
             gear: [const { None }; 4],
             jobs: Vec::new(),
@@ -151,6 +160,17 @@ impl WorldDb {
             )?;
             fresh
         };
+        ensure!(
+            state.selected <= CATALOG.inventory.empty_hand
+                && state.slots.len() == CATALOG.inventory.slots
+                && state
+                    .slots
+                    .iter()
+                    .chain(&state.gear)
+                    .flatten()
+                    .all(|s| s.valid()),
+            "Ungültiger Inventarstand"
+        );
         tx.commit()?;
         Ok(state)
     }

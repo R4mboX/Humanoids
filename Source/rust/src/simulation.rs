@@ -1,17 +1,21 @@
 //! Fixed time steps on a dedicated thread. No sockets, file handles or platform signals.
+mod items;
 mod save;
 mod terrain;
 mod weather;
-use crate::storage::PlayerState;
 use crate::{
     CATALOG, VERSION,
     movement::{Body, Clock},
     protocol::{Client, Delivery, Packet, WIRE, reject},
     world::{Cell, Key, World},
 };
+use crate::{
+    items::Drops,
+    storage::{PlayerState, now_ms},
+};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::BTreeMap;
 use std::{
     sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed},
     thread,
@@ -93,11 +97,19 @@ struct Player {
     view: Vec<Key>,
     known: BTreeMap<Key, u64>,
     plan: Option<(Key, u8, usize, i32)>,
-    results: VecDeque<(String, Value)>,
+    sent_rev: Option<u64>,
+    replies: Vec<Value>,
+    pickup_after: i64,
 }
 
 impl Player {
-    fn input(&mut self, world: &mut World, changes: &mut Vec<(Key, Value)>) {
+    fn input(
+        &mut self,
+        world: &mut World,
+        drops: &mut Drops,
+        now: i64,
+        changes: &mut Vec<(Key, Value)>,
+    ) {
         for _ in 0..=WIRE.limits.input_window {
             let Ok(command) = self.peer.input.try_recv() else {
                 break;
@@ -113,22 +125,32 @@ impl Player {
                         *rev = 0;
                     }
                 }
-                Client::Input(i) if self.ready => self.clock.record(i),
+                Client::Input(i) if self.ready => {
+                    self.clock.record(i);
+                    self.body.yaw = self.clock.keys.yaw;
+                    self.body.pitch = self.clock.keys.pitch;
+                }
                 Client::Action { uid, kind, args } if self.ready => {
-                    if let Some((_, reply)) = self.results.iter().find(|(k, _)| *k == uid) {
-                        self.peer.send(reply.clone());
+                    if let Some((_, reply)) = self.state.results.iter().find(|(k, _)| *k == uid) {
+                        self.replies.push(reply.clone());
                         continue;
                     }
-                    let change = self.change(world, &kind, args);
-                    let ok = change.is_some();
-                    if let Some(delta) = change {
-                        changes.push(delta);
-                    }
-                    let reply = json!({"t":"result","uid":uid,"ok":ok,"reason":if ok {""} else {"Block nicht erreichbar."}});
-                    self.peer.send(reply.clone());
-                    self.results.push_back((uid, reply));
-                    if self.results.len() > 64 {
-                        self.results.pop_front();
+                    let action = match kind.as_str() {
+                        "build" | "mine" => {
+                            if let Some(delta) = self.change(world, &kind, args) {
+                                changes.push(delta);
+                                Ok(())
+                            } else {
+                                Err("Block nicht erreichbar.")
+                            }
+                        }
+                        _ => self.inventory_action(world, drops, &kind, &args, now),
+                    };
+                    let reply = json!({"t":"result","uid":uid,"ok":action.is_ok(),"reason":action.err().unwrap_or("")});
+                    self.replies.push(reply.clone());
+                    self.state.results.push_back((uid, reply));
+                    if self.state.results.len() > 64 {
+                        self.state.results.pop_front();
                     }
                 }
                 _ => {}
@@ -166,6 +188,7 @@ impl Player {
 #[derive(Default)]
 pub struct Game {
     tick: u64,
+    pub drops: Drops,
     world: Option<World>,
     atmosphere: Option<crate::climate::Sky>,
     players: BTreeMap<String, Player>,
@@ -235,7 +258,9 @@ impl Game {
                 known: Default::default(),
                 view: Vec::new(),
                 plan: None,
-                results: VecDeque::new(),
+                sent_rev: None,
+                replies: Vec::new(),
+                pickup_after: 0,
             },
         );
     }
@@ -261,10 +286,15 @@ impl Game {
                 .store(stats.save_request.load(Relaxed), Relaxed);
             return;
         };
+        let now = now_ms();
+        world.step_drops(&mut self.drops, now);
         let mut changes = Vec::new();
         for player in self.players.values_mut() {
-            player.input(world, &mut changes);
+            player.input(world, &mut self.drops, now, &mut changes);
             if player.ready {
+                if self.tick.is_multiple_of(5) {
+                    player.nearby(world, &mut self.drops, now)
+                }
                 player.landing =
                     player
                         .clock
@@ -284,11 +314,18 @@ impl Game {
                 player.delta(at, &change, stats);
             }
         }
+        let confirm = self
+            .players
+            .values()
+            .any(|p| !p.replies.is_empty() || p.state.inv_rev != p.checkpoint.inv_rev);
         if !stats.failed.load(Relaxed)
-            && let Err(err) = self.save(stats, false)
+            && let Err(err) = self.save(stats, confirm)
         {
             stats.fail(err);
             return;
+        }
+        for p in self.players.values_mut() {
+            p.publish()
         }
         self.weather();
         self.landscape(stats);
@@ -302,14 +339,15 @@ impl Game {
             .map(|(id, p)| {
                 json!({
                     "id":id, "name":p.name,"body":p.body,"air":p.state.air,
-                    "hand":0,"gear":[null,null,null,null]
+                    "hand":p.state.hand(),"gear":p.state.gear
                 })
             })
             .collect();
         stats.players.store(players.len() as u64, Relaxed);
         for p in self.players.values_mut().filter(|p| p.ready) {
+            let drops = p.local_drops(&self.drops, now);
             p.peer
-                .send(json!({"t":"frame","tick":self.tick,"seq":p.clock.confirmed,"discarded":p.clock.discarded,"players":players}));
+                .send(json!({"t":"frame","drops":drops,"tick":self.tick,"seq":p.clock.confirmed,"discarded":p.clock.discarded,"players":players}));
         }
     }
 

@@ -1,5 +1,6 @@
 //! Shared simulation definitions, independent of the window system and transport.
 pub const VERSION: &str = include_str!("../../VERSION").trim_ascii();
+pub mod items;
 pub mod movement;
 pub mod protocol;
 
@@ -45,6 +46,7 @@ pub struct Timing {
     pub snapshot_ms: u64,
     pub max_backlog_ms: u64,
     pub save_ticks: u64,
+    pub drop_ms: i64,
     pub forecast_ms: u64,
     pub tree_ms: [u64; 2],
 }
@@ -101,6 +103,7 @@ pub struct LogShape {
 #[derive(Deserialize)]
 pub struct Inventory {
     pub slots: usize,
+    pub empty_hand: u8,
     pub hotbar: usize,
     pub jobs: usize,
     pub output: usize,

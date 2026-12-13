@@ -386,3 +386,7 @@ Im isolierten Test wurden 16 automatische Läufe auf 14 reduziert. Zwei manuelle
 Der erste Start verankert die Spieltage in der Zeitzone Europe/Berlin. Die Zählung läuft auch bei ausgeschaltetem Server weiter. Die Sternenuhr erhält die Tageszeit mit dem konfigurierten Versatz. Saison und Spieltag wechseln an der Berliner Datumsgrenze. Ein Vergleich mit der bisherigen Berechnung umfasste 60 Zeitpunkte und Versätze einschließlich der beiden Zeitumstellungen.
 
 Bei gestopptem Testserver ändert `offset MINUTEN` die Tageszeit und `climate MODUS TEMPO` die Wettersteuerung. Modus 0 wählt die Automatik, 1 bis 10 erzwingen eine Wetterart. Tempo 0 hält das Wetter an, 1, 5, 20 und 60 lassen es laufen. `chart X Z [UTC_MILLISEKUNDEN]` liefert den Ausschnitt der Wetterkarte und die Ortsprognose für bis zu zwei Stunden. Die Karte und der Spielbetrieb verwenden dieselbe Rust-Berechnung mit den Höhen und Klimadaten des neuen Generators.
+
+## Rucksack ab 0.4.16
+
+E öffnet und schließt die 45 Plätze. 1 bis 9 wählen die Schnellleiste, 0 die freien Hände. Die Auswahl ist auch per Mausrad möglich. Ein Klick oder Ziehen nimmt einen Stapel auf, ein Rechtsklick die aufgerundete Hälfte. Am Ziel legt die rechte Maustaste ein Stück ab. Umschalt-Klick überträgt zwischen Tasche und Schnellleiste. Q legt ein Stück ab, Umschalt-Q den ganzen Stapel. F hebt einen anvisierten Gegenstand auf. Im Umkreis von 1,9 Blöcken erfolgt die Aufnahme automatisch, sofern die gesamte Menge Platz hat.

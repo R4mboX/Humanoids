@@ -49,7 +49,8 @@
       "place": false,
       "info": "In der Landschaft",
       "block": true,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-0.svg"
     },
     {
       "id": 1,
@@ -59,7 +60,8 @@
       "place": true,
       "info": "Festes Gestein",
       "block": true,
-      "break_ms": 2400
+      "break_ms": 2400,
+      "icon": "item-1.svg"
     },
     {
       "id": 2,
@@ -69,7 +71,8 @@
       "place": true,
       "info": "In der Landschaft",
       "block": true,
-      "break_ms": 650
+      "break_ms": 650,
+      "icon": "item-2.svg"
     },
     {
       "id": 3,
@@ -80,7 +83,8 @@
       "info": "In der Landschaft",
       "drop": 2,
       "block": true,
-      "break_ms": 650
+      "break_ms": 650,
+      "icon": "item-3.svg"
     },
     {
       "id": 4,
@@ -90,7 +94,8 @@
       "place": true,
       "info": "Am Meeresstrand",
       "block": true,
-      "break_ms": 600
+      "break_ms": 600,
+      "icon": "item-4.svg"
     },
     {
       "id": 5,
@@ -100,7 +105,8 @@
       "place": false,
       "info": "In der Landschaft",
       "block": true,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-5.svg"
     },
     {
       "id": 6,
@@ -110,7 +116,8 @@
       "place": true,
       "info": "In der Landschaft",
       "block": true,
-      "break_ms": 730
+      "break_ms": 730,
+      "icon": "item-6.svg"
     },
     {
       "id": 7,
@@ -120,7 +127,8 @@
       "place": true,
       "info": "In feuchten Flussauen",
       "block": true,
-      "break_ms": 820
+      "break_ms": 820,
+      "icon": "item-7.svg"
     },
     {
       "id": 17,
@@ -130,7 +138,8 @@
       "place": true,
       "info": "In der Landschaft",
       "block": true,
-      "break_ms": 680
+      "break_ms": 680,
+      "icon": "item-17.svg"
     },
     {
       "id": 18,
@@ -140,7 +149,8 @@
       "place": false,
       "info": "In der Landschaft",
       "block": true,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-18.svg"
     },
     {
       "id": 80,
@@ -150,7 +160,8 @@
       "place": false,
       "info": "Aus Totholz oder Baumstämmen",
       "block": false,
-      "break_ms": 950
+      "break_ms": 950,
+      "icon": "item-80.svg"
     },
     {
       "id": 81,
@@ -160,7 +171,8 @@
       "place": false,
       "info": "Werkbank · ergibt 4 Holz",
       "block": false,
-      "break_ms": 2450
+      "break_ms": 2450,
+      "icon": "item-81.svg"
     },
     {
       "id": 82,
@@ -170,7 +182,8 @@
       "place": false,
       "info": "Auf Grass-Blöcken einpflanzen",
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-82.svg"
     },
     {
       "id": 83,
@@ -180,7 +193,8 @@
       "place": false,
       "info": "Holzwerkzeug",
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-83.webp"
     },
     {
       "id": 84,
@@ -190,7 +204,8 @@
       "place": false,
       "info": "Holzwerkzeug",
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-84.webp"
     },
     {
       "id": 85,
@@ -200,7 +215,8 @@
       "place": false,
       "info": "R dreht die Vorschau · Rechtsklick platziert oder öffnet",
       "block": false,
-      "break_ms": 1500
+      "break_ms": 1500,
+      "icon": "item-85.webp"
     },
     {
       "id": 86,
@@ -210,7 +226,8 @@
       "place": false,
       "info": "Holzwerkzeug",
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-86.webp"
     },
     {
       "id": 87,
@@ -220,7 +237,8 @@
       "place": false,
       "info": "Holzwerkzeug",
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-87.webp"
     },
     {
       "id": 88,
@@ -230,7 +248,8 @@
       "place": false,
       "info": "Holzrüstung",
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-88.webp"
     },
     {
       "id": 89,
@@ -240,7 +259,8 @@
       "place": false,
       "info": "Holzrüstung",
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-89.webp"
     },
     {
       "id": 90,
@@ -250,7 +270,8 @@
       "place": false,
       "info": "Holzrüstung",
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-90.webp"
     },
     {
       "id": 91,
@@ -260,7 +281,8 @@
       "place": false,
       "info": "Holzrüstung",
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-91.webp"
     },
     {
       "id": 92,
@@ -271,7 +293,8 @@
       "info": "Links halten oder rechts einzeln essen · +2 Nahrung",
       "food": 2,
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-92.svg"
     },
     {
       "id": 93,
@@ -282,7 +305,8 @@
       "info": "Links halten oder rechts einzeln essen · +4 Nahrung",
       "food": 4,
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-93.svg"
     },
     {
       "id": 94,
@@ -292,7 +316,8 @@
       "place": false,
       "info": "Auf Gras pflanzen",
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-94.svg"
     },
     {
       "id": 95,
@@ -302,7 +327,8 @@
       "place": false,
       "info": "Auf Gras pflanzen",
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-95.svg"
     },
     {
       "id": 96,
@@ -312,7 +338,8 @@
       "place": false,
       "info": "Einzelner aufgelesener Stein",
       "block": false,
-      "break_ms": 0
+      "break_ms": 0,
+      "icon": "item-96.webp"
     }
   ],
   "recipes": [

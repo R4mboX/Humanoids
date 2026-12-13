@@ -1,6 +1,8 @@
 extends Node3D
 ## A session owns all rendering state and prediction counters for its current world.
 
+const Inventory = preload("res://ui/inventory.gd")
+const Drops = preload("res://world/drops.gd")
 const Weather = preload("res://world/weather.gd")
 const Prediction = preload("res://world/prediction.gd")
 const Link = preload("res://net/link.gd")
@@ -25,7 +27,12 @@ var fragments := {}
 var requested := {}
 var pending := {}
 var seq := 0
+var bag: Inventory
+var drops: Drops
 var action_id := 0
+var action_prefix := ""
+var aimed_drop := ""
+var hint_until := 0
 var tick := -1
 var ready_sent := false
 var playing := false
@@ -59,7 +66,8 @@ func notice(text: String) -> void:
 	status.text = text
 	status.reset_size()
 	status.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	status.position.y -= 32
+	status.position.y -= 132 if playing else 32
+	hint_until = Time.get_ticks_msec()+4000
 
 
 func begin(url: String, session := "", trust: X509Certificate = null) -> void:
@@ -80,6 +88,16 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	player_id = ""
 	seq = 0
 	action_id = 0
+	action_prefix = Crypto.new().generate_random_bytes(12).hex_encode()
+	if bag:
+		bag.queue_free()
+		drops.queue_free()
+	bag = Inventory.new()
+	bag.action.connect(func(kind: String,args: Dictionary): _action(kind,args,true))
+	$Hud.add_child(bag)
+	drops = Drops.new()
+	add_child(drops)
+	aimed_drop = ""
 	acknowledged = 0
 	tick = -1
 	prediction = null
@@ -124,6 +142,12 @@ func _process(delta: float) -> void:
 		_controls(now)
 		body = prediction.draw(now)
 		eyes.position = _eye(prediction.camera(body, delta))
+		aimed_drop = drops.target(eyes.position,-eyes.global_basis.z,block)
+		if not aimed_drop.is_empty():
+			var stack: Dictionary = drops.records[aimed_drop].stack
+			notice("F    %s × %d aufheben" % [Contract.items[int(stack.id)].name, stack.n])
+			hint_until = Time.get_ticks_msec() + 120
+		status.visible = not bag.opened and Time.get_ticks_msec() < hint_until
 		if not weather.region.is_empty():
 			weather.update(body.p, Time.get_ticks_msec(), delta)
 			$Hud.clock.show_sky(weather)
@@ -131,11 +155,12 @@ func _process(delta: float) -> void:
 
 
 func _controls(now: float) -> void:
-	var move := Input.get_vector("left", "right", "forward", "back") if focused else Vector2.ZERO
+	var active := focused and not bag.opened
+	var move := Input.get_vector("left", "right", "forward", "back") if active else Vector2.ZERO
 	var input := {"x":roundi(move.x), "z":roundi(move.y), "yaw":float(eyes.rotation.y),
-			"pitch":float(eyes.rotation.x), "jump":focused and Input.is_action_pressed("jump"),
-			"run":focused and Input.is_physical_key_pressed(KEY_SHIFT),
-			"slow":focused and Input.is_physical_key_pressed(KEY_CTRL), "active":focused, "slot":0}
+			"pitch":float(eyes.rotation.x), "jump":active and Input.is_action_pressed("jump"),
+			"run":active and Input.is_physical_key_pressed(KEY_SHIFT),
+			"slow":active and Input.is_physical_key_pressed(KEY_CTRL), "active":active, "slot":bag.selected}
 	var gap := now - prediction.last
 	var reset: bool = prediction.last >= 0 and gap > Contract.catalog.timing.max_backlog_ms
 	if not reset and not prediction.keys.is_empty() and gap < Contract.catalog.timing.step_ms - 0.001:
@@ -183,6 +208,8 @@ func _message(m: Dictionary) -> void:
 	match m.t:
 		"chunk", "objects", "block", "forget":
 			_landscape(m)
+		"inventory":
+			bag.receive(m)
 		"weather":
 			if m.world == world:
 				weather.accept(m, Time.get_ticks_msec())
@@ -199,6 +226,8 @@ func _message(m: Dictionary) -> void:
 		"frame":
 			_frame(m)
 		"result":
+			if pending.get(m.uid,false):
+				bag.complete(m.reason)
 			pending.erase(m.uid)
 			if not m.ok:
 				notice(m.reason)
@@ -302,6 +331,7 @@ func _frame(m: Dictionary) -> void:
 	tick = int(m.tick)
 	acknowledged = int(m.seq)
 	players.clear()
+	drops.receive(m.drops)
 	for p in m.players:
 		players[p.id] = p
 		var point := _eye(p.body.p)
@@ -317,7 +347,7 @@ func _frame(m: Dictionary) -> void:
 				prediction = Prediction.new(terrain, p.body)
 				playing = true
 				entered.emit()
-				notice("WASD zum Gehen   ·   Rechts bauen   ·   Links abbauen   ·   Esc für den Mauszeiger")
+				notice("WASD   Gehen      ·      E   Inventar      ·      Q   Ablegen      ·      Esc   Mauszeiger")
 				print("R4_PLAY ", player_id, " ", Time.get_ticks_msec() - connection.started, " ms ", connection.bytes, " Byte")
 		else:
 			if not figures.has(p.id):
@@ -342,6 +372,13 @@ func block(cell: Vector3i) -> int:
 	return terrain.blocks[at][(cell.x & 15) + 16 * (cell.z & 15) + 256 * cell.y]
 
 
+func _action(kind: String, args: Dictionary, inventory := false) -> void:
+	action_id += 1
+	var uid := action_prefix + "-" + str(action_id)
+	pending[uid] = inventory
+	connection.send({"t":"action", "uid":uid, "kind":kind, "args":args})
+
+
 func interact(build: bool) -> void:
 	if not playing:
 		return
@@ -354,11 +391,7 @@ func interact(build: bool) -> void:
 			return
 		if block(cell) != 0:
 			var target := previous if build else cell
-			action_id += 1
-			var uid := str(action_id)
-			pending[uid] = target
-			connection.send({"t":"action", "uid":uid, "kind":"build" if build else "mine",
-					"args":{"cell":[target.x,target.y,target.z], "turn":0}})
+			_action("build" if build else "mine",{"cell":[target.x,target.y,target.z], "turn":0})
 			return
 		previous = cell
 
@@ -370,14 +403,20 @@ func _notification(what: int) -> void:
 		focused = false
 		if playing and players.has(player_id):
 			_motion({"x":0, "z":0, "jump":false, "slow":false, "run":false, "yaw":eyes.rotation.y,
-					"pitch":eyes.rotation.x, "active":false, "slot":0}, Time.get_ticks_usec() / 1000.0, true)
+					"pitch":eyes.rotation.x, "active":false, "slot":bag.selected}, Time.get_ticks_usec() / 1000.0, true)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		for action in ["forward", "back", "left", "right", "jump"]:
 			Input.action_release(action)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if playing and bag.handle(event):
+		get_viewport().set_input_as_handled()
+		return
 	if playing and event is InputEventKey and not event.echo:
+		if event.pressed and event.physical_keycode == KEY_F and not aimed_drop.is_empty():
+			bag.request("pickup", {"target":aimed_drop})
+			return
 		_controls(Time.get_ticks_usec() / 1000.0)
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

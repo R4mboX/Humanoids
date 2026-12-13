@@ -1,0 +1,220 @@
+//! Slot indices 0..hotbar are storage. The empty-hand selection is never a bag index.
+use crate::{
+    CATALOG, Item,
+    movement::Body,
+    storage::{PlayerState, Stack},
+    world::{Position, World},
+};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+pub type Drops = BTreeMap<String, Loose>;
+pub fn item(id: u16) -> Option<&'static Item> {
+    CATALOG.items.iter().find(|i| i.id == id)
+}
+
+impl Stack {
+    pub fn valid(self) -> bool {
+        self.id != 0 && item(self.id).is_some_and(|i| (1..=i.stack).contains(&self.n))
+    }
+}
+
+/// Fill matching stacks before empty cells. Return the number still in the source.
+pub fn deposit(slots: &mut [Option<Stack>], mut stack: Stack) -> u16 {
+    let Some(def) = item(stack.id) else {
+        return stack.n;
+    };
+    for s in slots.iter_mut().flatten().filter(|s| s.id == stack.id) {
+        let n = stack.n.min(def.stack.saturating_sub(s.n));
+        s.n += n;
+        stack.n -= n;
+        if stack.n == 0 {
+            return 0;
+        }
+    }
+    for slot in slots.iter_mut().filter(|s| s.is_none()) {
+        if stack.n == 0 {
+            break;
+        }
+        let n = stack.n.min(def.stack);
+        *slot = Some(Stack { id: stack.id, n });
+        stack.n -= n;
+    }
+    stack.n
+}
+
+impl PlayerState {
+    pub fn hand(&self) -> u16 {
+        if self.selected == CATALOG.inventory.empty_hand {
+            0
+        } else {
+            self.slots[self.selected as usize].map_or(0, |s| s.id)
+        }
+    }
+    pub fn take(&mut self, from: usize, count: u16) -> Option<Stack> {
+        let stack = self.slots.get(from).copied()??;
+        if count == 0 || stack.n < count {
+            return None;
+        }
+        self.slots[from] = (stack.n > count).then(|| Stack {
+            n: stack.n - count,
+            ..stack
+        });
+        Some(Stack { n: count, ..stack })
+    }
+    pub fn rearrange(&mut self, from: usize, to: usize, count: u16) -> bool {
+        let Some(Some(stack)) = self.slots.get(from).copied() else {
+            return false;
+        };
+        if from == to || to >= self.slots.len() || count == 0 || count > stack.n {
+            return false;
+        }
+        if self.slots[to].is_some_and(|dest| dest.id != stack.id) {
+            if count != stack.n {
+                return false;
+            }
+            self.slots.swap(from, to);
+            return true;
+        }
+        let left = deposit(&mut self.slots[to..=to], Stack { n: count, ..stack });
+        self.take(from, count - left).is_some()
+    }
+    pub fn shift(&mut self, from: usize) -> bool {
+        let Some(Some(stack)) = self.slots.get(from).copied() else {
+            return false;
+        };
+        let (quick, bag) = self.slots.split_at_mut(CATALOG.inventory.hotbar);
+        let left = deposit(if from < quick.len() { bag } else { quick }, stack);
+        self.take(from, stack.n - left).is_some()
+    }
+    pub fn room(&self, stack: Stack) -> bool {
+        let Some(def) = item(stack.id) else {
+            return false;
+        };
+        let mut missing = stack.n;
+        for slot in &self.slots {
+            match slot {
+                None => missing = missing.saturating_sub(def.stack),
+                Some(s) if s.id == stack.id => {
+                    missing = missing.saturating_sub(def.stack.saturating_sub(s.n))
+                }
+                _ => {}
+            }
+            if missing == 0 {
+                return true;
+            }
+        }
+        false
+    }
+
+    pub fn give(&mut self, stack: Stack) -> bool {
+        let mut slots = self.slots.clone();
+        if deposit(&mut slots, stack) != 0 {
+            return false;
+        }
+        self.slots = slots;
+        true
+    }
+}
+
+impl Body {
+    pub fn eye(&self) -> Position {
+        let [x, y, z] = self.p;
+        [x, y + CATALOG.shapes.player.eye, z]
+    }
+    pub fn look(&self) -> Position {
+        let (s, c) = self.yaw.sin_cos();
+        let (v, h) = self.pitch.sin_cos();
+        [-s * h, v, -c * h]
+    }
+}
+
+pub fn distance(a: Position, b: Position) -> f64 {
+    (a[0] - b[0]).hypot(a[1] - b[1]).hypot(a[2] - b[2])
+}
+pub fn clear(world: &World, p: Position) -> bool {
+    world
+        .get(p.map(|v| v.floor() as i32))
+        .is_some_and(|n| n == 0 || n == CATALOG.ids["water"])
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize)]
+pub struct Loose {
+    pub p: Position,
+    pub stack: Stack,
+    pub until: i64,
+    pub ready: Option<i64>,
+    pub velocity: f64,
+}
+
+impl Loose {
+    pub fn available(&self, now: i64) -> bool {
+        self.until > now && self.ready.is_some_and(|t| t <= now)
+    }
+    pub fn visible(&self, body: &Body, world: &World) -> bool {
+        let o = body.eye();
+        let n = (distance(o, self.p) * 20.).ceil() as i32;
+        (1..=n).all(|k| {
+            clear(
+                world,
+                std::array::from_fn(|i| o[i] + (self.p[i] - o[i]) * f64::from(k) / f64::from(n)),
+            )
+        })
+    }
+    pub fn aim(&self, body: &Body) -> Option<f64> {
+        let o = body.eye();
+        let v = body.look();
+        let dot = (0..3).map(|i| (self.p[i] - o[i]) * v[i]).sum::<f64>();
+        (dot > 0.
+            && dot < CATALOG.shapes.player.reach
+            && distance(self.p, o).powi(2) - dot * dot <= 0.22_f64.powi(2))
+        .then_some(dot)
+    }
+
+    /// Sleep outside the resident world. Recheck support before anyone can pick up.
+    pub fn fall(&mut self, world: &World, now: i64) -> bool {
+        let [x, y, z] = self.p;
+        let h = CATALOG.world.height as i32;
+        let (x, z) = (x.floor() as i32, z.floor() as i32);
+        let solid = |iy| {
+            iy < 0
+                || world
+                    .get([x, iy, z])
+                    .is_some_and(|b| b != 0 && b != CATALOG.ids["water"])
+        };
+        if world.get([x, 0, z]).is_none() {
+            return false;
+        }
+        let mut top = y.floor() as i32;
+        if self.ready.is_some() && solid(top - 1) && !solid(top) {
+            return false;
+        }
+        self.ready = None;
+        while top < h && solid(top) {
+            top += 1
+        }
+        if top > y.floor() as i32 {
+            self.p[1] = f64::from(top) + 0.25;
+            self.velocity = 0.;
+        }
+        let dt = CATALOG.timing.step_ms as f64 / 1000.;
+        self.velocity = (self.velocity - 18. * dt).max(-32.);
+        let next = self.p[1] + self.velocity * dt;
+        if self.velocity > 0. && solid((next + 0.2).floor() as i32) {
+            self.velocity = 0.;
+            return true;
+        }
+        if self.velocity <= 0. {
+            for iy in ((next - 0.25).floor() as i32..=top).rev() {
+                if solid(iy) {
+                    self.velocity = 0.;
+                    self.p[1] = f64::from(iy) + 1.25;
+                    self.ready = Some(now + 350);
+                    return true;
+                }
+            }
+        }
+        self.p[1] = next;
+        true
+    }
+}

@@ -216,7 +216,7 @@ func _ended(code: String, reason: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if page == "play" and event.is_action_pressed("ui_cancel") and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+	if page == "play" and not game.bag.opened and event.is_action_pressed("ui_cancel") and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		get_viewport().set_input_as_handled()
 		_leave()
 
