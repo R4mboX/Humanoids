@@ -2,6 +2,7 @@ extends Node3D
 ## Render only the latest local set. A client never decides ownership or expiry.
 var records := {}
 var sprites := {}
+var flights := {}
 var ground: ShaderMaterial
 
 
@@ -24,6 +25,8 @@ func _model(id: int) -> Node3D:
 func receive(list: Array) -> void:
 	records.clear()
 	for d in list:
+		if flights.has(d.id):
+			continue
 		var point := Vector3(d.p[0],d.p[1],d.p[2])
 		if not sprites.has(d.id):
 			var sprite := _model(int(d.stack.id))
@@ -37,7 +40,33 @@ func receive(list: Array) -> void:
 			sprites.erase(id)
 
 
+func pick(id: String, collector: Node3D, local: bool) -> void:
+	if not sprites.has(id):
+		return
+	var model: Node3D = sprites[id]
+	sprites.erase(id)
+	records.erase(id)
+	if not Prefs.values.motion or not is_instance_valid(collector):
+		model.queue_free()
+		return
+	flights[id] = {"model":model,"start":model.position,"scale":model.scale,
+		"collector":collector,"local":local,"time":0.0}
+
+
 func _process(delta: float) -> void:
+	for id in flights.keys():
+		var f: Dictionary = flights[id]
+		f.time += delta
+		var t := clampf(f.time/0.28,0,1)
+		if t>=1 or not is_instance_valid(f.collector) or not Prefs.values.motion:
+			f.model.queue_free()
+			flights.erase(id)
+			continue
+		var target_pos: Vector3 = f.collector.global_position
+		target_pos.y += -0.78 if f.local else 0.92
+		var to := to_local(target_pos)
+		f.model.position = f.start.lerp(to,t*t)+Vector3.UP*(0.25*sin(t*PI))
+		f.model.scale = f.scale*(1.0-smoothstep(0.52,1.0,t))
 	for id in records:
 		var sprite: Node3D = sprites[id]
 		sprite.position = sprite.position.lerp(records[id].p, 1.0-exp(-delta*23.0))

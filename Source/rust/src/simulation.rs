@@ -419,6 +419,7 @@ impl Game {
             stats.fail(err);
             return;
         }
+        self.share_pickups();
         for message in messages {
             self.broadcast(message);
         }

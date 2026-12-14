@@ -154,7 +154,7 @@ Nur Teil null eines `chunk` darf `current` enthalten. Neun Paare aus vorzeichenb
 
 `weather.region.paused` hält die Wolken- und Niederschlagsbewegung an und verhindert neue Gewitterereignisse. `horizon` enthält acht Proben aus Regenmenge und Ladung in 415 Blöcken Entfernung. Die erste liegt in Richtung +X, die dritte in Richtung +Z.
 
-`picked` meldet die letzte Position `p` eines aufgenommenen Stapels an den erfolgreichen Empfänger. Eine manuelle oder automatische Aufnahme erzeugt das Geräusch erst nach dem Speichern. Ein konkurrierender fehlgeschlagener Versuch oder das bloße Umordnen des Inventars bleibt stumm.
+`picked` meldet die Stapelkennung `id`, die sammelnde Figur `player` und die letzte Position `p` an den Empfänger und bei freier Sendekapazität an nahe Beobachter. Der kurze Flug betrifft nur sichtbare lose Stapel. Eine manuelle oder automatische Aufnahme erzeugt das Geräusch erst nach dem Speichern. Ein konkurrierender fehlgeschlagener Versuch oder das bloße Umordnen des Inventars bleibt stumm.
 
 ## Kompatibilitätsabfrage
 

@@ -337,7 +337,11 @@ func _message(m: Dictionary) -> void:
 					atlas.close()
 				dialog.death(m.death)
 		"picked":
-			sound.emit_at("plopp",Vector3(m.p[0],m.p[1],m.p[2]),0.48)
+			var own: bool = m.get("player",player_id)==player_id
+			if own:
+				sound.emit_at("plopp",Vector3(m.p[0],m.p[1],m.p[2]),0.48)
+			if m.has("id"):
+				drops.pick(m.id,eyes if own else figures.get(m.player),own)
 		"damage":
 			sound.emit_at("tss",eyes.position-eyes.global_basis.z,0.42)
 			$Hud.meters.hurt(m.cause,int(m.amount))

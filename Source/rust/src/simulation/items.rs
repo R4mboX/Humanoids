@@ -78,7 +78,8 @@ impl Player {
         if !self.state.give(d.stack) {
             return false;
         }
-        self.replies.push(json!({"t":"picked","p":d.p}));
+        self.replies
+            .push(json!({"t":"picked","id":id,"player":self.owner,"p":d.p}));
         drops.remove(id);
         world.record_drop(id, None);
         true
@@ -191,5 +192,35 @@ impl Player {
         }
         self.state.inv_rev += 1;
         Ok(())
+    }
+}
+
+impl Game {
+    /// Notify nearby observers after the save. The collector already receives
+    /// the ordered confirmation alongside their inventory revision.
+    pub(super) fn share_pickups(&mut self) {
+        let events: Vec<_> = self
+            .players
+            .values()
+            .flat_map(|player| {
+                player
+                    .replies
+                    .iter()
+                    .filter(|m| m["t"] == "picked")
+                    .map(|m| (player.body.p, m.clone()))
+            })
+            .collect();
+        for (pos, message) in events {
+            for other in self.players.values_mut() {
+                if other.ready
+                    && message["player"] != other.owner
+                    && distance(other.body.p, pos) < 40.
+                    && other.known.contains_key(&center(pos))
+                    && other.peer.ordered.capacity() > 5
+                {
+                    other.peer.send(message.clone());
+                }
+            }
+        }
     }
 }
