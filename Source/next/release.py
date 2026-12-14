@@ -13,7 +13,7 @@ import time
 SOURCE = Path(__file__).resolve().parents[1]
 ASSETS = ("index.js", "index.wasm", "index.pck", "index.icon.png", "index.apple-touch-icon.png",
           "index.audio.position.worklet.js", "index.audio.worklet.js", "start.css", "start.js",
-          "manrope.woff2", "manrope-license.txt")
+          "manrope.woff2", "manrope-license.txt", "licenses.txt")
 BUILD = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+-[a-f0-9]{16}")
 
 

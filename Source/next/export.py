@@ -27,7 +27,18 @@ def godot(command, *args):
         raise SystemExit("Godot konnte ein Clientskript nicht laden.")
 
 
+def notices(path):
+    godot([ENGINE, "--headless", "--path", str(SOURCE / "godot"), "--script",
+           str(SOURCE / "next/notices.gd"), "--", str(path.resolve())])
+    if not path.is_file() or path.stat().st_size < 5000:
+        raise SystemExit("Lizenztexte fehlen")
+    with path.open("a", encoding="utf-8") as file:
+        for text in [SOURCE.parent / "LICENSE", *sorted((SOURCE / "godot/ui/art").glob("*-license.txt"))]:
+            file.write("\n\n" + text.name + "\n" + text.read_text())
+
+
 def web_page(folder, command, presets, threads, version):
+    notices(folder / "licenses.txt")
     # Keep the engine settings produced by the pinned exporter. No inline scripts
     # or second copy of the game data are needed on the web server.
     variants = {}
