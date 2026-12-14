@@ -73,6 +73,10 @@ func poll() -> void:
 			rtt = now-int(message.seq)
 		received.emit(message)
 	if socket.get_ready_state() == WebSocketPeer.STATE_CLOSED:
-		close("Die Verbindung zum Server wurde beendet.")
+		var code := socket.get_close_code()
+		if not joined:
+			close("Verbindung vor dem Beitritt geschlossen (%d)."%code)
+		else:
+			close("Die Verbindung zum Server wurde beendet (%d)."%code)
 	elif now - last > 20000:
 		close("Der Server antwortet nicht.")

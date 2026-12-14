@@ -28,7 +28,7 @@ use tokio::{
 };
 
 const MAX_SOCKETS: usize = 64;
-const JOIN_TIMEOUT: Duration = Duration::from_secs(8);
+const JOIN_TIMEOUT: Duration = Duration::from_secs(16);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(4);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -266,9 +266,20 @@ async fn write(ws: &mut WebSocket, value: Value) -> bool {
 }
 
 async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'static str {
-    let Ok(Some(Ok(Message::Text(text)))) = timeout(JOIN_TIMEOUT, ws.recv()).await else {
-        return "join_timeout";
+    let started = std::time::Instant::now();
+    let text = match timeout(JOIN_TIMEOUT, ws.recv()).await {
+        Ok(Some(Ok(Message::Text(text)))) => text,
+        Err(_) => return "join_timeout",
+        Ok(None | Some(Ok(Message::Close(_)))) => return "closed_before_join",
+        Ok(Some(Err(_))) => return "join_transport_error",
+        _ => return "invalid_join_frame",
     };
+    if started.elapsed() >= Duration::from_secs(2) {
+        eprintln!(
+            "Verzögerter Beitritt nach {} ms",
+            started.elapsed().as_millis()
+        );
+    }
     let Some(Client::Join(offer)) = decode(&text) else {
         write(ws, reject("join", "Ungültiger Beitritt.")).await;
         return "join";

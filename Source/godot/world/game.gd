@@ -171,14 +171,16 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	connection = Link.new()
 	connection.received.connect(_message)
 	connection.disconnected.connect(_disconnected)
-	notice("Verbinde …")
-	connection.open(url, session, trust)
+	# On single-threaded Web exports a cold shader compilation can hold
+	# the main loop for seconds. Do not start the join deadline until ready.
 	prepared = false
 	var joining := connection
 	await preload("res://world/warmup.gd").new().run(hands,bag,precipitation,notice)
-	if is_inside_tree() and joining == connection:
-		prepared = true
-		notice("Lade Landschaft …")
+	if not is_inside_tree() or is_queued_for_deletion() or joining!=connection or joining.stopped:
+		return
+	prepared = true
+	notice("Verbinde …")
+	connection.open(url, session, trust)
 
 
 func _disconnected(reason: String) -> void:
@@ -191,7 +193,7 @@ func _disconnected(reason: String) -> void:
 
 
 func _process(delta: float) -> void:
-	if not connection:
+	if not connection or not prepared:
 		return
 	connection.poll()
 	if connection.stopped:
@@ -302,6 +304,7 @@ func _message(m: Dictionary) -> void:
 		if not profile.is_empty() and (profile.id != m.self or profile.world != m.world):
 			connection.close("Das Konto oder die Welt hat sich geändert. Bitte erneut verbinden.")
 			return
+		notice("Lade Landschaft …")
 		stats.server = m.version
 		terrain.sea = int(m.get("sea",28))
 		world = m.world

@@ -1,5 +1,5 @@
 extends RefCounted
-## Run alongside chunk streaming. Only the two local hands and their real
+## Prepare the client before opening the game socket. Only the two local hands and their real
 ## inventory preview retain instances. No sample state touches the network.
 
 func run(hands, bag, rain, progress: Callable) -> void:
