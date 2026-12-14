@@ -23,7 +23,7 @@ impl World {
     pub(super) fn production(&mut self, now: i64) -> bool {
         let mut changed = false;
         for (id, b) in &mut self.workshops.all {
-            if crafting::complete(&mut b.jobs, &mut b.output, now) {
+            if crafting::complete(&mut b.jobs, &mut b.output, now, crate::items::deposit) {
                 b.rev += 1;
                 if let Some(stream) = &mut self.stream {
                     stream.dirty.benches.insert(id.clone(), Some(b.clone()));
@@ -250,9 +250,11 @@ impl Player {
                     .copied()
                     .flatten()
                     .ok_or("Das Fach ist leer.")?;
-                if !self.state.give(stack) {
+                let mut slots = self.state.slots.clone();
+                if crate::items::crafted(&mut slots, stack) != 0 {
                     return Err("Inventar voll.");
                 }
+                self.state.slots = slots;
                 output[slot] = None;
             }
             _ => return Err("Unbekannte Aktion."),

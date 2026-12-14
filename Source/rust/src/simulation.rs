@@ -317,7 +317,12 @@ impl Game {
         let now = now_ms();
         let production = world.production(now);
         for p in self.players.values_mut() {
-            if crate::crafting::complete(&mut p.state.jobs, &mut p.state.slots, now) {
+            if crate::crafting::complete(
+                &mut p.state.jobs,
+                &mut p.state.slots,
+                now,
+                crate::items::crafted,
+            ) {
                 p.state.inv_rev += 1
             }
         }

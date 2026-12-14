@@ -43,6 +43,19 @@ pub fn deposit(slots: &mut [Option<Stack>], mut stack: Stack) -> u16 {
     stack.n
 }
 
+/// Only newly made tools may enter the hotbar automatically.
+pub fn crafted(slots: &mut [Option<Stack>], stack: Stack) -> u16 {
+    let (quick, bag) = slots.split_at_mut(CATALOG.inventory.hotbar);
+    if stack.n == 1
+        && item(stack.id).is_some_and(|i| i.crafted_hotbar)
+        && let Some(place) = quick.iter_mut().find(|s| s.is_none())
+    {
+        *place = Some(stack);
+        return 0;
+    }
+    deposit(bag, stack)
+}
+
 impl PlayerState {
     pub fn hand(&self) -> u16 {
         if self.selected == CATALOG.inventory.empty_hand {
@@ -92,7 +105,7 @@ impl PlayerState {
             return false;
         };
         let mut missing = stack.n;
-        for slot in &self.slots {
+        for slot in &self.slots[CATALOG.inventory.hotbar..] {
             match slot {
                 None => missing = missing.saturating_sub(def.stack),
                 Some(s) if s.id == stack.id => {
@@ -108,11 +121,10 @@ impl PlayerState {
     }
 
     pub fn give(&mut self, stack: Stack) -> bool {
-        let mut slots = self.slots.clone();
-        if deposit(&mut slots, stack) != 0 {
+        if !self.room(stack) {
             return false;
         }
-        self.slots = slots;
+        deposit(&mut self.slots[CATALOG.inventory.hotbar..], stack);
         true
     }
 }

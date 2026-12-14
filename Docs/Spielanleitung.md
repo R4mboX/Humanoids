@@ -39,6 +39,8 @@ Das Spiel lädt vor dem Einstieg unter anderem Handmodelle, Symbole, Menüs und 
 
 Mit **E** öffnest du das Inventar. Oben wechselst du per Klick, Pfeiltaste oder Direktzugriff zwischen Inventar, Herstellen und Fertigkeiten. **Esc** oder „Schließen“ bringt dich zurück ins Spiel. Aufträge laufen beim Tabwechsel weiter. Das Inventar hat 45 Plätze. Die erste Reihe entspricht **1–9**. Verschiebe Stapel mit der Maus. Rechtsklick teilt einen Stapel oder legt aus dem angehobenen Stapel ein Stück ab. Umschalt-Klick verschiebt zwischen Schnellleiste und Rucksack. Einen abgelegten Gegenstand kannst du wieder aufsammeln. Nach zehn Minuten verschwinden lose Gegenstände.
 
+Fundstücke und Ernte landen ausschließlich im Rucksack. Nur frisch hergestellte Werkzeuge und Waffen kommen automatisch auf den ersten freien Schnellplatz oder bei voller Leiste in den Rucksack. Das gilt auch beim Entnehmen aus der Werkbank.
+
 Der Rucksack und jede Werkbank nehmen je fünf Aufträge an. Die Zutaten werden beim Start reserviert. Nimm die fertigen Produkte aus einem der neun Ausgabefächer. Bei voller Ausgabe wartet der Auftrag. Die Werkbank lässt sich erst leer abbauen.
 
 | Ergebnis | Zutaten | Im Rucksack | An der Werkbank |

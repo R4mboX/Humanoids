@@ -146,7 +146,7 @@ pub fn cancel(
     }
     let mut excess = Vec::new();
     for [id, n] in job.cost {
-        let left = deposit(slots, Stack { id, n });
+        let left = deposit(&mut slots[CATALOG.inventory.hotbar..], Stack { id, n });
         if left > 0 {
             excess.push(Stack { id, n: left })
         }
@@ -154,11 +154,16 @@ pub fn cancel(
     Ok(excess)
 }
 
-pub fn complete(jobs: &mut Vec<Job>, slots: &mut [Option<Stack>], now: i64) -> bool {
+pub fn complete(
+    jobs: &mut Vec<Job>,
+    slots: &mut [Option<Stack>],
+    now: i64,
+    store: fn(&mut [Option<Stack>], Stack) -> u16,
+) -> bool {
     let mut changed = false;
     while let Some(head) = jobs.first().filter(|j| j.end_ms <= now) {
         let mut next = slots.to_owned();
-        if deposit(&mut next, head.product) > 0 {
+        if store(&mut next, head.product) > 0 {
             break;
         }
         slots.copy_from_slice(&next);

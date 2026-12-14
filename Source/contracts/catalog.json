@@ -194,6 +194,7 @@
       "info": "Holzwerkzeug",
       "block": false,
       "break_ms": 0,
+      "crafted_hotbar": true,
       "icon": "item-83.webp"
     },
     {
@@ -205,6 +206,7 @@
       "info": "Holzwerkzeug",
       "block": false,
       "break_ms": 0,
+      "crafted_hotbar": true,
       "icon": "item-84.webp"
     },
     {
@@ -227,6 +229,7 @@
       "info": "Holzwerkzeug",
       "block": false,
       "break_ms": 0,
+      "crafted_hotbar": true,
       "icon": "item-86.webp"
     },
     {
@@ -238,6 +241,7 @@
       "info": "Holzwerkzeug",
       "block": false,
       "break_ms": 0,
+      "crafted_hotbar": true,
       "icon": "item-87.webp"
     },
     {

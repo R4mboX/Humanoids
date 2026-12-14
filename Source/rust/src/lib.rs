@@ -19,6 +19,8 @@ pub struct Item {
     pub color: String,
     pub drop: Option<u16>,
     pub food: Option<u8>,
+    #[serde(default)]
+    pub crafted_hotbar: bool,
 }
 
 #[derive(Deserialize)]
