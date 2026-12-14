@@ -60,8 +60,127 @@ function move(canvas, data, step) {
   canvas.onpointercancel = () => {start = null}
 }
 
+// Keep the last complete frame while the next map is in flight.
+function panMap(canvas, data, span, load) {
+  const ctx = canvas.getContext("2d"), frame = document.createElement("canvas")
+  frame.width = canvas.width
+  frame.height = canvas.height
+  const size = frame.width
+  const status = document.querySelector("#map-status")
+  const snapshot = () => frame.getContext("2d").drawImage(canvas,0,0)
+  snapshot()
+  let drag, request, x = data.x, z = data.z
+  function paint() {
+    ctx.clearRect(0,0,size,size)
+    ctx.drawImage(frame,(data.x-x)*size/span,(data.z-z)*size/span)
+  }
+  async function update(click) {
+    request?.abort()
+    const next = new AbortController()
+    request = next
+    status.textContent = "Karte wird geladen …"
+    try {
+      const result = await load(Math.round(x),Math.round(z),click,next.signal)
+      if (next.signal.aborted) return
+      result()
+      snapshot()
+      status.textContent = ""
+    } catch (error) {
+      if (next.signal.aborted) return
+      status.textContent = "Ausschnitt konnte nicht geladen werden."
+    }
+    x = data.x
+    z = data.z
+    paint()
+  }
+  canvas.onpointerdown = e => {
+    if (drag || e.button !== 0 || !e.isPrimary) return
+    editing = true
+    request?.abort()
+    canvas.setPointerCapture(e.pointerId)
+    drag = {id:e.pointerId, left:e.clientX, top:e.clientY, x,z, moved:false}
+  }
+  canvas.onpointermove = e => {
+    if (e.pointerId !== drag?.id) return
+    const dx=e.clientX-drag.left, dz=e.clientY-drag.top
+    if (Math.hypot(dx,dz)>=5) drag.moved = true
+    if (!drag.moved) return
+    const scale=span/canvas.getBoundingClientRect().width
+    x=drag.x-dx*scale
+    z=drag.z-dz*scale
+    paint()
+  }
+  canvas.onpointerup = e => {
+    if (e.pointerId !== drag?.id) return
+    canvas.onpointermove(e)
+    const click = !drag.moved
+    drag = null
+    if (click) {
+      const box = canvas.getBoundingClientRect()
+      x += ((e.clientX-box.left)/box.width-.5)*span
+      z += ((e.clientY-box.top)/box.height-.5)*span
+    }
+    update(click)
+  }
+  canvas.onpointercancel = canvas.onlostpointercapture = e => {
+    if (e.pointerId !== drag?.id) return
+    drag = null
+    x=data.x
+    z=data.z
+    paint()
+    status.textContent = ""
+  }
+}
+
+async function mapData(path, params, signal) {
+  const response = await fetch(path+"?"+new URLSearchParams(params), {signal})
+  if (!response.ok) throw new Error("Kartenabfrage fehlgeschlagen")
+  return response.json()
+}
+
 function terrain(canvas) {
-  const d = JSON.parse(canvas.dataset.terrain), ctx = canvas.getContext("2d")
+  const d = JSON.parse(canvas.dataset.terrain)
+  const form = document.querySelector("#create")
+  const inputs = document.querySelector(".params")
+  const button = form.querySelector("button")
+  let site = d.selected?.xz
+  const query = new URLSearchParams(location.search)
+  if (!site && query.has('sx') && query.has('sz')) site = [query.get('sx'),query.get('sz')]
+  const valid = () => ["seed","scale","sea","step"].every(k => inputs.elements[k].value !== "" && Number(inputs.elements[k].value) === d[k])
+  inputs.oninput = () => {button.disabled = !valid()}
+  paintTerrain(canvas,d)
+  panMap(canvas,d,129*d.step,async (x,z,click,signal) => {
+    const params = {x,z,seed:d.seed,scale:d.scale,sea:d.sea,step:d.step}
+    const selected = click ? [x,z] : site
+    if (selected) [params.sx,params.sz] = selected
+    const result = await mapData("/welten/karte",params,signal)
+    return () => {
+      Object.assign(d,result)
+      site = selected
+      paintTerrain(canvas,d)
+      document.querySelector("#center").textContent = x+" / "+z
+      document.querySelector("#site").hidden = !d.selected
+      document.querySelector("#unsuitable").hidden = !!d.selected
+      for (const link of document.querySelectorAll(".sites a")) {
+        link.classList.toggle("primary",link.textContent === d.selected?.xz.join(" / "))
+      }
+      if (d.selected) {
+        for (const field of ["wood","berries","water","spawn"]) {
+          const id = field === "spawn" ? "#spawn" : "#site-"+field
+          document.querySelector(id).textContent = d.selected[field].join(" / ")
+        }
+        ;[form.elements.sx.value, form.elements.sz.value] = d.selected.xz
+      }
+      const url = new URL(location.href)
+      for (const [k,v] of Object.entries(params)) url.searchParams.set(k,v)
+      history.replaceState(null,"",url)
+    }
+  })
+  form.onsubmit = () => valid() && !!d.selected && !document.querySelector("#map-status").textContent
+}
+
+function paintTerrain(canvas,d) {
+  const ctx = canvas.getContext("2d")
   const palette = colors("land", 11)
   d.pixels.forEach(([height, biome, type], i) => {
     const x = (i%129)*6, y = Math.floor(i/129)*6
@@ -75,13 +194,6 @@ function terrain(canvas) {
   })
   for (const site of d.selected ? [...d.sites,d.selected] : d.sites) {
     marker(ctx, 387 + 6*(site.xz[0]-d.x)/d.step, 387 + 6*(site.xz[1]-d.z)/d.step, site===d.selected)
-  }
-  move(canvas,d,d.step)
-  // Require a new preview if generator inputs no longer match the visible terrain.
-  const inputs = document.querySelector(".params")
-  inputs.oninput = () => {
-    const create = document.querySelector("#create button")
-    if (create) {create.disabled = true;create.textContent = "Zuerst Vorschau laden"}
   }
 }
 

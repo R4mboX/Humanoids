@@ -170,3 +170,6 @@ details form { max-width:28rem }
   .heading h1 { font-size:1.5rem }
 }
 #temperature span { display:inline-block; width:60%; height:.7rem; margin:.8rem .35rem; vertical-align:middle; background:linear-gradient(to right,#8066e9,#89dedb,#98e990,#ffe17e,#ec9079) }
+[hidden] { display:none !important }
+.map { user-select:none; background:#e4ecdf }
+#map-status { min-height:1.6em; display:block }

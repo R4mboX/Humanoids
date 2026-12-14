@@ -20,16 +20,25 @@
   </div>
   {% if game.map %}
   <p>Seed {{ game.map.seed }} · Maßstab {{ game.map.scale }} · Meer {{ game.map.sea }} · Einstieg {{ game.map.spawn|join(' / ') }}</p>
-  <small>{{ game.map.id }}</small>
+  <div class="line"><small>{{ game.map.id }}</small>
+    <a class="button" href="/welten?neu={{ game.map.id }}">Mit neuem Zufallsseed neu erzeugen</a>
+  </div>
   {% endif %}
 </section>
-<section class="panel">
+<section class="panel" id="vorschau">
+  {% if rebuild %}
+  <div class="line"><h2>{{ game.map.name }} neu erzeugen</h2><a href="/welten">Abbrechen</a></div>
+  <p>Die neue Welt beginnt ohne Bauwerke, Inventare und bisherigen Spielfortschritt. Konten und Einstellungen bleiben erhalten. Die bisherige Welt wird gesichert und bleibt unter „Gespeicherte Welten“ verfügbar.</p>
+  <a href="/welten?neu={{ rebuild }}">Anderen Zufallsseed anzeigen</a>
+  {% else %}
   <div class="line"><h2>Neue Welt</h2><div class="row">{% if game.map %}<a href="/welten">Aktueller Seed</a>{% endif %}<a href="/welten?zufall=1">Zufälliger Seed</a></div></div>
+  {% endif %}
   {% set p = preview %}{% set site = p.selected %}
-  <form class="params" method="get">
-    <label>Seed<input name="seed" type="number" value="{{ p.seed }}" min="-2147483648" max="2147483647" required></label>
-    <label>Maßstab<input name="scale" type="number" value="{{ p.scale }}" min="0.7" max="2" step="any" required></label>
-    <label>Meeresspiegel<input name="sea" type="number" min="21" max="36" value="{{ p.sea }}" required></label>
+  <form class="params" method="get" action="/welten#vorschau">
+    {% if rebuild %}<input type="hidden" name="neu" value="{{ rebuild }}">{% endif %}
+    <label>Seed<input name="seed" {% if rebuild %}readonly{% endif %} type="number" value="{{ p.seed }}" min="-2147483648" max="2147483647" required></label>
+    <label>Maßstab<input name="scale" {% if rebuild %}readonly{% endif %} type="number" value="{{ p.scale }}" min="0.7" max="2" step="any" required></label>
+    <label>Meeresspiegel<input name="sea" {% if rebuild %}readonly{% endif %} type="number" min="21" max="36" value="{{ p.sea }}" required></label>
     <label>Übersicht<select name="step">{% for s in [1,2,4,8,16,32] %}<option value="{{ s }}" {% if s == p.step %}selected{% endif %}>{{ s*129 }} Blöcke</option>{% endfor %}</select></label>
     <button>Vorschau laden</button>
   </form>
@@ -37,26 +46,29 @@
     <div>
       <canvas class="map" id="land" width="774" height="774" data-terrain="{{ p|tojson|forceescape }}" aria-label="Geländevorschau mit sicheren Startplätzen"></canvas>
       <div class="legend">{% for label in ['Wiese','Hügel','Hochland','Aue','Fels','Firn','Ufer','See','Fluss','','Wald'] %}{% if label %}<span class="land{{ loop.index0 }}">{{ label }}</span>{% endif %}{% endfor %}</div>
-      <small>Ziehen verschiebt den Ausschnitt. Ein Klick prüft den Einstieg. Mitte {{ p.x }} / {{ p.z }}.</small>
+      <small>Ziehen verschiebt den Ausschnitt. Ein Klick prüft den Einstieg. Mitte <span id="center">{{ p.x }} / {{ p.z }}</span>.</small>
+      <small role="status" id="map-status"></small>
     </div>
     <div>
       <h3>Sichere Einstiege</h3>
       <div class="row sites">
       {% for s in p.sites %}
-      <a class="button {{ 'primary' if site and site.xz == s.xz }}" href="/welten?seed={{ p.seed }}&scale={{ p.scale }}&sea={{ p.sea }}&step={{ p.step }}&x={{ s.xz[0] }}&z={{ s.xz[1] }}&sx={{ s.xz[0] }}&sz={{ s.xz[1] }}">{{ s.xz|join(' / ') }}</a>
+      <a class="button {{ 'primary' if site and site.xz == s.xz }}" href="/welten?{% if rebuild %}neu={{ rebuild }}&{% endif %}seed={{ p.seed }}&scale={{ p.scale }}&sea={{ p.sea }}&step={{ p.step }}&x={{ s.xz[0] }}&z={{ s.xz[1] }}&sx={{ s.xz[0] }}&sz={{ s.xz[1] }}#vorschau">{{ s.xz|join(' / ') }}</a>
       {% else %}<small>Keine Vorschläge für diesen Seed.</small>{% endfor %}
       </div>
-      {% if site %}
-      <p class="notice done">Sicherer Einstieg bei {{ site.spawn|join(' / ') }}</p>
-      <dl>{% for field,label in [('wood','Holz'),('berries','Beeren'),('water','Wasser')] %}<dt>{{ label }}</dt><dd>{{ site[field]|join(' / ') }}</dd>{% endfor %}</dl>
+      <p id="unsuitable" class="notice error" {% if site %}hidden{% endif %}>Dieser Ort ist als Einstieg ungeeignet. Wähle eine trockene Lichtung in der Nähe von Wasser, Holz und Beeren.</p>
+      <div id="site" {% if not site %}hidden{% endif %}>
+      <p class="notice done">Sicherer Einstieg bei <span id="spawn">{{ site.spawn|join(' / ') if site }}</span></p>
+      <dl>{% for field,label in [('wood','Holz'),('berries','Beeren'),('water','Wasser')] %}<dt>{{ label }}</dt><dd id="site-{{ field }}">{{ site[field]|join(' / ') if site }}</dd>{% endfor %}</dl>
       <form class="stack" id="create" action="/pruefen" method="post">
         <p>Seed {{ p.seed }} · Maßstab {{ p.scale }} · Meer {{ p.sea }}</p>
-        <input type="hidden" name="sx" value="{{ site.xz[0] }}"><input type="hidden" name="sz" value="{{ site.xz[1] }}">
+        <input type="hidden" name="sx" value="{{ site.xz[0] if site }}"><input type="hidden" name="sz" value="{{ site.xz[1] if site }}">
         {% for k in ['seed','scale','sea'] %}<input type="hidden" name="{{ k }}" value="{{ p[k] }}">{% endfor %}
-        <label>Neuer Weltname<input name="name" required maxlength="48"></label>
-        {{ confirm('create','Welt anlegen') }}
+        {% if rebuild %}<input type="hidden" name="name" value="{{ game.map.name }}">
+        {% else %}<label>Neuer Weltname<input name="name" required maxlength="48"></label>{% endif %}
+        {{ confirm('create','Neuerstellung prüfen' if rebuild else 'Welt anlegen') }}
       </form>
-      {% else %}<p class="notice error">Dieser Ort ist als Einstieg ungeeignet. Wähle eine trockene Lichtung in der Nähe von Wasser, Holz und Beeren.</p>{% endif %}
+      </div>
     </div>
   </div>
 </section>

@@ -9,7 +9,7 @@
     <p>Der Server sichert vor dem Wechsel den bisherigen Stand. Alle Konten bleiben erhalten.</p>
     {% if action.op == 'delete' %}<p>Die aktive Welt und ihr Fortschritt werden gelöscht. Der Server bleibt gestoppt.</p>
     {% elif action.op == 'restore' %}<p>Die Sicherung wird als neue Weltkopie aktiv.</p>
-    {% elif action.op == 'create' %}<p>Alle Spieler beginnen in der neuen Welt mit leerem Inventar.</p>{% endif %}
+    {% elif action.op == 'create' %}<p>Die neue Welt startet ohne bisherige Bauwerke, Inventare und Spielfortschritte. Konten und Einstellungen bleiben erhalten.</p>{% endif %}
   {% endif %}
   {% if action|length > 1 %}
   <dl>{% for key,value in action.items() if key != 'op' %}

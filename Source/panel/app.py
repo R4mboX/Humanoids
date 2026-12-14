@@ -151,27 +151,55 @@ def parameters(request, world):
                 z=int(q.get("z", 0)), site=point, op="preview")
 
 
+async def terrain_preview(request, args):
+    preview = await control.call(request, "query", args)
+    if args["site"] is None and preview["sites"]:
+        preview["selected"] = preview["sites"][0]
+    for item in preview["sites"] + ([preview["selected"]] if preview["selected"] else []):
+        item["xz"] = [math.floor(item["spawn"][i]) for i in (0, 2)]
+    return preview
+
+
+@app.get("/welten/karte")
+async def terrain_map(request: Request):
+    try:
+        return await terrain_preview(request, parameters(request, {}))
+    except ValueError:
+        return PlainTextResponse("Ungültige Kartenwerte.", 400)
+    except control.Unavailable as error:
+        return PlainTextResponse(str(error), 503)
+
+
 @app.get("/welten")
 async def worlds(request: Request):
     info = await overview(request)
     game = info["game"]
     if not game:
         return render(request, "worlds.html", **info)
-    if "zufall" in request.query_params:
-        return RedirectResponse("/welten?seed=" + str(secrets.randbelow(2**32) - 2**31), 303)
+    current = game["map"]
+    rebuild = request.query_params.get("neu")
+    if rebuild is not None and (not current or rebuild != current["id"]):
+        return render(request, "error.html", 409, message="Die aktive Welt hat sich geändert.")
+    if "zufall" in request.query_params or (rebuild and "seed" not in request.query_params):
+        seed = secrets.randbelow(2**32) - 2**31
+        if current and seed == current["seed"]:
+            seed ^= 1
+        suffix = f"&neu={rebuild}" if rebuild else ""
+        return RedirectResponse(f"/welten?seed={seed}{suffix}#vorschau", 303)
     try:
-        args = parameters(request, game["map"] or {})
-        preview, maps, snapshots = await asyncio.gather(*(
-            control.call(request, "query", op) for op in (args, {"op": "worlds"}, {"op": "backups"})))
-        if args["site"] is None and preview["sites"]:
-            preview["selected"] = preview["sites"][0]
-        for item in preview["sites"] + ([preview["selected"]] if preview["selected"] else []):
-            item["xz"] = [math.floor(item["spawn"][i]) for i in (0, 2)]
+        args = parameters(request, current or {})
+        if rebuild:
+            if args["seed"] == current["seed"]:
+                raise ValueError
+            args.update(scale=current["scale"], sea=current["sea"])
+        preview, maps, snapshots = await asyncio.gather(
+            terrain_preview(request, args), control.call(request, "query", {"op": "worlds"}),
+            control.call(request, "query", {"op": "backups"}))
     except ValueError:
         return render(request, "error.html", 400, message="Die Kartenwerte sind ungültig.")
     except control.Unavailable as error:
         return render(request, "error.html", 503, message=str(error))
-    return render(request, "worlds.html", **info, preview=preview, maps=maps["worlds"],
+    return render(request, "worlds.html", **info, rebuild=rebuild, preview=preview, maps=maps["worlds"],
                   backups=snapshots["backups"], kinds={"pre": "Vor Wechsel", "manual": "Manuell", "auto": "Automatisch"})
 
 
