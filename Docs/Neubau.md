@@ -404,3 +404,11 @@ Im gemeinsamen Lauf mit 0.4.17 erreichten Browser, Linux und Windows über Wine 
 Bruchsteine lassen sich mit F aufheben. Mit freien Händen und gehaltener linker Maustaste zerlegt man Reisighaufen, Moosstämme und Astgabeln. Erst das Fällen einer Rotbuche erfordert die Axt. Der Stamm fällt bevorzugt vom Spieler weg, sofern Hang und Hindernisse es zulassen. Stumpf und fünf Stammabschnitte lassen sich unabhängig bearbeiten. Die Chance auf eine Buchecker beim Fällen beträgt 25 Prozent.
 
 Rechtsklick mit einer Buchecker auf freies Gras setzt eine junge Pflanze. Der Server zählt im 3×3-Bereich um jede aktive Figur 50 ms pro Simulationsschritt. Jede Wurzel zählt höchstens einmal. Größere Sichtweite und Zeit bei gestopptem Server verändern das Wachstum nicht. Nach 30 aktiven Minuten wird der Setzling zum Jungbaum, nach 60 zur ausgewachsenen Buche.
+
+## Herstellen ab 0.4.19
+
+C öffnet die Herstellung im Rucksack, E das Inventar. Vier Holz ergeben in 20 Sekunden eine Werkbank. Beim Platzieren dreht R die zwei Felder breite Vorschau. Auf beiden Hälften öffnen F, C oder Rechtsklick dieselbe Bank. Das Gras unter der Werkbank bleibt erhalten.
+
+Rucksack und Werkbank haben je fünf Auftragsplätze. Zutaten werden beim Einstellen abgezogen. Ein Klick auf einen eigenen laufenden oder wartenden Auftrag gibt die Zutaten zurück, Überschüsse fallen zu Boden. Fertige Produkte landen im Rucksack oder in den neun gemeinsam genutzten Ausgabefächern. Fehlt dort Platz, wartet der erste fertige Auftrag. Der Abbau setzt eine leere Bank voraus.
+
+Werkzeuge dauern im Rucksack zehn, auf der Bank fünf Sekunden. Axt, Schaufel und Schwert kosten je zwei Holz, die Spitzhacke drei. Aus einem Stamm werden an der Bank vier Holz. Beim Wiederbeitritt wertet der Server gespeicherte Endzeiten aus. Die Warteschlange bleibt auch an einer gerade nicht sichtbaren Bank aktiv.

@@ -1,5 +1,6 @@
 //! Shared simulation definitions, independent of the window system and transport.
 pub const VERSION: &str = include_str!("../../VERSION").trim_ascii();
+pub mod crafting;
 pub mod items;
 pub mod movement;
 pub mod protocol;
@@ -86,6 +87,7 @@ pub struct PlayerShape {
 
 #[derive(Deserialize)]
 pub struct Shapes {
+    pub workbench: [[i32; 2]; 4],
     pub objects: std::collections::HashMap<String, Vec<f64>>,
     pub player: PlayerShape,
     pub tree: [[f64; 2]; 3],

@@ -60,7 +60,7 @@ func _foot(p: Array, feet: float, head: float) -> float:
 			var index := (x & 15) + 16 * (z & 15)
 			for y in range(floori(low), mini(ceili(high), int(Contract.catalog.world.height))):
 				var id := -1 if y < 0 else int(blocks[index + 256 * y])
-				if id != 0 and id != water:
+				if (id != 0 and id != water) or world.benches.has(Vector3i(x,y,z)):
 					top = maxf(top, y + 1)
 	var cx := floori(p[0]) >> 4
 	var cz := floori(p[2]) >> 4

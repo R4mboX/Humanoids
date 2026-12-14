@@ -104,7 +104,7 @@ pub struct PlayerState {
     pub results: std::collections::VecDeque<(String, Value)>,
     pub slots: Vec<Option<Stack>>,
     pub gear: [Option<Stack>; 4],
-    pub jobs: Vec<Value>,
+    pub jobs: Vec<crate::crafting::Job>,
     pub xp: u32,
 }
 
@@ -295,6 +295,7 @@ impl WorldDb {
             id: self.info.id.clone(),
             spawn: self.info.spawn,
             chunks: Default::default(),
+            workshops: self.load_benches()?,
             flow: self.load_flow()?,
             stream: Some(crate::world::stream::Stream::new(self)?),
         })

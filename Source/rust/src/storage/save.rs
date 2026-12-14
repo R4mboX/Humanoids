@@ -1,6 +1,7 @@
 //! Changes to one world travel to a single SQLite writer in submission order.
 //! Serialization and the transaction run exclusively on that worker.
 use super::{PlayerState, WorldDb};
+use crate::crafting::{Bench, Workshops};
 use crate::{
     items::Loose,
     world::{Cell, Key},
@@ -12,6 +13,7 @@ use std::collections::BTreeMap;
 #[derive(Default)]
 pub struct Changes {
     pub objects: BTreeMap<(Key, String), Option<serde_json::Value>>,
+    pub benches: BTreeMap<String, Option<Bench>>,
     pub depth: BTreeMap<Cell, u8>,
     pub flow: Option<std::collections::VecDeque<Cell>>,
     pub drops: BTreeMap<String, Option<Loose>>,
@@ -22,7 +24,8 @@ pub struct Changes {
 
 impl Changes {
     pub fn is_empty(&self) -> bool {
-        self.objects.is_empty()
+        self.benches.is_empty()
+            && self.objects.is_empty()
             && self.depth.is_empty()
             && self.flow.is_none()
             && self.drops.is_empty()
@@ -35,6 +38,16 @@ impl Changes {
             return Ok(());
         }
         let tx = world.db.transaction()?;
+        for (id, bench) in &self.benches {
+            if let Some(b) = bench {
+                tx.execute(
+                    "INSERT OR REPLACE INTO workbenches VALUES(?,?)",
+                    params![id, serde_json::to_string(b)?],
+                )?;
+            } else {
+                tx.execute("DELETE FROM workbenches WHERE id=?", [id])?;
+            }
+        }
         for (([x, z], id), object) in &self.objects {
             let state = object.as_ref().map(serde_json::to_string).transpose()?;
             tx.execute(
@@ -133,5 +146,28 @@ impl WorldDb {
             }
         }
         Ok(f)
+    }
+}
+
+impl WorldDb {
+    pub fn load_benches(&self) -> Result<Workshops> {
+        self.db.execute_batch("CREATE TABLE IF NOT EXISTS workbenches(id TEXT PRIMARY KEY,data TEXT NOT NULL CHECK(json_valid(data))) STRICT;")?;
+        let mut all = Workshops::default();
+        let mut q = self.db.prepare("SELECT id,data FROM workbenches")?;
+        let mut rows = q.query([])?;
+        while let Some(r) = rows.next()? {
+            let b: Bench = serde_json::from_str(&r.get::<_, String>(1)?)?;
+            let spec = &crate::CATALOG.inventory;
+            ensure!(
+                b.id == r.get::<_, String>(0)?
+                    && b.turn < 4
+                    && b.output.len() == spec.output
+                    && b.jobs.len() <= spec.jobs
+                    && b.footprint().iter().all(|c| !all.cells.contains_key(c)),
+                "Ungültige Werkbank"
+            );
+            all.insert(b);
+        }
+        Ok(all)
     }
 }

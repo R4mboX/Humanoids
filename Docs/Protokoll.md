@@ -91,3 +91,7 @@ Godot sendet bei Tastenwechsel und sonst ungefähr alle 50 ms. Auf Bestätigunge
 Der Chunk am Wurzelpunkt besitzt das ganze Objekt einschließlich aller überstehenden Teile. Nach dem Grundstand meldet `object` eine einzelne neue Revision mit Kennung und Ersatzwert oder `null` für die Entfernung. Die Revisionsfolge ist mit Blockänderungen geteilt. Gespeicherte Löschungen unterdrücken auch beim nächsten Generieren das ursprüngliche Objekt.
 
 Bei einem Objekttreffer enthält `mine` die Ursprungskachel in `cell`, Block 0, die Kennung `target` und die Nummer `part`. −1 bezeichnet den stehenden Baum, −2 Totholz, −3 den Stumpf, −4 eine Beerenpflanze und −5 einen Bruchstein. Liegende Stämme tragen die Abschnittsnummern 0 bis 4. Für Bruchsteine prüft der Server die Aktion `collect` gegen den nächsten sichtbaren Treffer.
+
+### Werkbänke und Aufträge
+
+Die beiden Werkbankhälften gehören als Objekte der Art 7 zu ihren jeweiligen Chunks. Sie teilen sich eine Werkbankkennung. `use` öffnet die anvisierte Bank, ein leeres Ziel beendet die Ansicht. `station` liefert die Revision, die Warteschlange und die neun Ausgaben. Bei Verlust des Zugriffs wird das Fenster mit `closed` geschlossen. `craft`, `cancel_job` und `withdraw` prüfen die Inventarrevision sowie an der Bank `bench_rev`. Eine leere Stationskennung und Revision 0 bezeichnen den Rucksack. Für die Zeitanzeige verwenden beide Ansichten die mitgelieferte Serverzeit und die eigene monotone Uhr.

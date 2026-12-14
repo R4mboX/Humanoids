@@ -26,6 +26,7 @@ pub struct World {
     pub chunks: BTreeMap<Key, Chunk>,
     pub spawn: Position,
     pub flow: flow::Flow,
+    pub workshops: crate::crafting::Workshops,
     pub stream: Option<stream::Stream>,
 }
 
@@ -43,7 +44,12 @@ pub fn address([x, y, z]: Cell) -> Option<(Key, usize)> {
 impl World {
     pub fn get(&self, cell: Cell) -> Option<u16> {
         let (key, index) = address(cell)?;
-        Some(self.chunks.get(&key)?.blocks[index])
+        let chunk = self.chunks.get(&key)?;
+        if self.workshops.cells.contains_key(&cell) {
+            Some(CATALOG.ids["workbench"])
+        } else {
+            Some(chunk.blocks[index])
+        }
     }
 
     pub fn edit(&mut self, cell: Cell, id: u16) -> Option<(Key, usize, u64)> {

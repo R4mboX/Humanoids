@@ -8,6 +8,7 @@ const NEIGHBORS := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 var blocks := {}
 var cylinders := {}
 var parts := {}
+var benches := {}
 var _objects := {}
 var _visible := {}
 var _revisions := {}
@@ -46,6 +47,7 @@ func _mark(at: Vector2i) -> void:
 
 func put(at: Vector2i, data: PackedByteArray, objects: Array = []) -> void:
 	blocks[at] = data
+	_furniture(at,objects)
 	_objects[at] = objects
 	parts[at] = []
 	cylinders[at] = Movement.obstacles(objects, parts[at])
@@ -56,6 +58,7 @@ func put(at: Vector2i, data: PackedByteArray, objects: Array = []) -> void:
 
 func objects(at: Vector2i, items: Array) -> void:
 	if blocks.has(at):
+		_furniture(at,items)
 		_objects[at] = items
 		parts[at] = []
 		cylinders[at] = Movement.obstacles(items, parts[at])
@@ -77,6 +80,7 @@ func edit(at: Vector2i, index: int, id: int) -> void:
 
 func forget(at: Vector2i) -> void:
 	blocks.erase(at)
+	_furniture(at,[])
 	_objects.erase(at)
 	cylinders.erase(at)
 	parts.erase(at)
@@ -168,3 +172,11 @@ func change_object(at: Vector2i, id: String, replacement: Dictionary) -> void:
 	if not replacement.is_empty():
 		list.append(replacement)
 	objects(at,list)
+
+func _furniture(at: Vector2i, list: Array) -> void:
+	for t in _objects.get(at,[]):
+		if t.kind == 7:
+			benches.erase(Vector3i(Vector3(t.x,t.y,t.z).floor()))
+	for t in list:
+		if t.kind == 7:
+			benches[Vector3i(Vector3(t.x,t.y,t.z).floor())] = t.bench

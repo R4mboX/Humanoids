@@ -1,0 +1,172 @@
+//! One FIFO per character or two-cell workbench. Ingredients leave the inventory
+//! when a job is queued. A full destination holds the completed job at the front.
+use crate::{CATALOG, Recipe, items::deposit, storage::Stack, world::Cell};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use uuid::Uuid;
+
+#[derive(Clone, PartialEq, Deserialize, Serialize)]
+pub struct Job {
+    pub id: String,
+    pub owner: String,
+    pub recipe: u16,
+    pub ms: i64,
+    pub end_ms: i64,
+    pub cost: Vec<[u16; 2]>,
+    pub product: Stack,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+pub struct Bench {
+    pub id: String,
+    pub rev: u64,
+    pub base: Cell,
+    pub turn: usize,
+    pub jobs: Vec<Job>,
+    pub output: Vec<Option<Stack>>,
+}
+
+#[derive(Default)]
+pub struct Workshops {
+    pub all: BTreeMap<String, Bench>,
+    pub cells: BTreeMap<Cell, String>,
+}
+
+impl Bench {
+    pub fn new(base: Cell, turn: usize) -> Self {
+        Self {
+            id: Uuid::new_v4().to_string(),
+            rev: 1,
+            base,
+            turn,
+            jobs: Vec::new(),
+            output: vec![None; CATALOG.inventory.output],
+        }
+    }
+    pub fn footprint(&self) -> [Cell; 2] {
+        let [x, y, z] = self.base;
+        let [dx, dz] = CATALOG.shapes.workbench[self.turn];
+        [self.base, [x + dx, y, z + dz]]
+    }
+    pub fn empty(&self) -> bool {
+        self.jobs.is_empty() && self.output.iter().all(Option::is_none)
+    }
+}
+
+impl Workshops {
+    pub fn insert(&mut self, bench: Bench) {
+        for c in bench.footprint() {
+            self.cells.insert(c, bench.id.clone());
+        }
+        self.all.insert(bench.id.clone(), bench);
+    }
+}
+
+pub fn enqueue(
+    jobs: &mut Vec<Job>,
+    slots: &mut [Option<Stack>],
+    recipe: &Recipe,
+    owner: &str,
+    now: i64,
+    bench: bool,
+) -> Result<(), &'static str> {
+    if jobs.len() >= CATALOG.inventory.jobs {
+        return Err("Alle Auftragsplätze sind belegt.");
+    }
+    let ms = i64::from(if bench {
+        recipe.bench_ms
+    } else {
+        recipe.hand_ms
+    });
+    if ms == 0 {
+        return Err("Wähle einen anderen Herstellungsort.");
+    }
+    if !recipe.cost.iter().all(|&[id, n]| {
+        slots
+            .iter()
+            .flatten()
+            .filter(|s| s.id == id)
+            .map(|s| s.n)
+            .sum::<u16>()
+            >= n
+    }) {
+        return Err("Es fehlen noch Zutaten.");
+    }
+    for &[id, mut left] in &recipe.cost {
+        for slot in slots.iter_mut() {
+            if let Some(s) = slot
+                && s.id == id
+            {
+                let taken = s.n.min(left);
+                s.n -= taken;
+                left -= taken;
+                if s.n == 0 {
+                    *slot = None
+                }
+                if left == 0 {
+                    break;
+                }
+            }
+        }
+    }
+    jobs.push(Job {
+        id: Uuid::new_v4().to_string(),
+        owner: owner.into(),
+        recipe: recipe.code,
+        ms,
+        end_ms: if jobs.is_empty() { now + ms } else { 0 },
+        cost: recipe.cost.clone(),
+        product: Stack {
+            id: recipe.out,
+            n: recipe.n,
+        },
+    });
+    Ok(())
+}
+
+pub fn cancel(
+    jobs: &mut Vec<Job>,
+    slots: &mut [Option<Stack>],
+    id: &str,
+    owner: &str,
+    now: i64,
+) -> Result<Vec<Stack>, &'static str> {
+    let i = jobs
+        .iter()
+        .position(|j| j.owner == owner && j.id == id)
+        .ok_or("Das ist kein eigener Auftrag.")?;
+    if i == 0 && jobs[0].end_ms <= now {
+        return Err("Der Auftrag ist bereits fertig.");
+    }
+    let job = jobs.remove(i);
+    if i == 0
+        && let Some(next) = jobs.first_mut()
+    {
+        next.end_ms = now + next.ms
+    }
+    let mut excess = Vec::new();
+    for [id, n] in job.cost {
+        let left = deposit(slots, Stack { id, n });
+        if left > 0 {
+            excess.push(Stack { id, n: left })
+        }
+    }
+    Ok(excess)
+}
+
+pub fn complete(jobs: &mut Vec<Job>, slots: &mut [Option<Stack>], now: i64) -> bool {
+    let mut changed = false;
+    while let Some(head) = jobs.first().filter(|j| j.end_ms <= now) {
+        let mut next = slots.to_owned();
+        if deposit(&mut next, head.product) > 0 {
+            break;
+        }
+        slots.copy_from_slice(&next);
+        let done = jobs.remove(0);
+        if let Some(head) = jobs.first_mut() {
+            head.end_ms = done.end_ms + head.ms;
+        }
+        changed = true;
+    }
+    changed
+}

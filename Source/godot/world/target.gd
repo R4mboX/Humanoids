@@ -11,6 +11,7 @@ var hurt_until := 0
 var lines := ImmediateMesh.new()
 var outline := MeshInstance3D.new()
 var paint := StandardMaterial3D.new()
+var offset_turn := 0
 var ghost := MeshInstance3D.new()
 var tint := StandardMaterial3D.new()
 var drawn := []
@@ -134,7 +135,7 @@ func _mark_object(stage: int) -> void:
 
 
 func _clear(c: Vector3i) -> bool:
-	if c.y <= 0 or c.y >= Contract.catalog.world.height-1 or game.block(c) not in [0,Contract.catalog.ids.water]:
+	if game.block(c+Vector3i.DOWN)==Contract.catalog.ids.workbench or c.y <= 0 or c.y >= Contract.catalog.world.height-1 or game.block(c) not in [0,Contract.catalog.ids.water]:
 		return false
 	var shape: Dictionary = Contract.catalog.shapes.player
 	var x := c.x + 0.5
@@ -174,12 +175,19 @@ func update(show_aim: bool) -> void:
 	var before: Vector3i = hit.before
 	var id: int = game.bag.hand()
 	var valid := false
-	ghost.visible = Contract.items[id].place and before != hit.cell
+	var bench: bool = id==Contract.catalog.ids.workbench
+	var other := before
+	ghost.visible = (Contract.items[id].place or bench) and before != hit.cell and hit.block!=Contract.catalog.ids.workbench
 	if ghost.visible:
 		valid = _clear(before)
+		if bench:
+			var offset: Array = Contract.catalog.shapes.workbench[_turn()]
+			other += Vector3i(offset[0],0,offset[1])
+			valid = valid and before.y==hit.cell.y+1 and _support(before) and _support(other) and _clear(other)
 		tint.albedo_color = Color("7affe94f") if valid else Color("ff513a70")
-		ghost.position = Vector3(before) + Vector3.ONE * 0.5
-	var state := [before,hit.cell,valid,ghost.visible,stage]
+		ghost.position = (Vector3(before)+Vector3(other))*0.5 + Vector3.ONE*0.5
+		ghost.scale = (Vector3(before)-Vector3(other)).abs()+Vector3.ONE
+	var state := [before,other,hit.cell,valid,ghost.visible,stage]
 	if drawn == state:
 		return
 	drawn = state
@@ -188,6 +196,8 @@ func update(show_aim: bool) -> void:
 	_cube(Vector3(hit.cell), Color("362335"))
 	if ghost.visible:
 		_cube(Vector3(before), Color("8affe4") if valid else Color("ff4031"))
+		if other != before:
+			_cube(Vector3(other), Color("8affe4") if valid else Color("ff4031"))
 	lines.surface_end()
 	if stage > 0:
 		_cracks(stage,Vector3(hit.cell),Vector3(before-hit.cell))
@@ -223,12 +233,43 @@ func _cracks(count: int, cell: Vector3, normal: Vector3) -> void:
 	lines.surface_end()
 
 
+func _support(c: Vector3i) -> bool:
+	var ground: int = game.block(c+Vector3i.DOWN)
+	if ground in [-1,0,Contract.catalog.ids.water,Contract.catalog.ids.workbench]:
+		return false
+	if game.block(c)!=0 or game.block(c+Vector3i.UP)!=0:
+		return false
+	var eye: Vector3 = game.eyes.position
+	var d := ((eye-Vector3(c)-Vector3.ONE*0.5).abs()-Vector3.ONE*0.5).max(Vector3.ZERO)
+	if d.length()>Contract.catalog.shapes.player.reach:
+		return false
+	for i in range(-1,2):
+		for j in range(-1,2):
+			for t in game.terrain._objects.get(Vector2i((c.x>>4)+i,(c.z>>4)+j),[]):
+				if t.kind!=7 and absf(t.x-c.x-0.5)<1.4 and absf(t.z-c.z-0.5)<1.4 and absf(t.y-c.y)<1.0:
+					return false
+	return true
+
+
+func _turn() -> int:
+	var steps := offset_turn if game.bag.hand()==Contract.catalog.ids.workbench else 0
+	return posmod(floori(game.eyes.rotation.y/(PI/2)+0.5)+steps,4)
+
+
+func open_bench() -> void:
+	if game.terrain.benches.has(hit.cell):
+		game.bag.request("use",{"target":game.terrain.benches[hit.cell]})
+
+
 func interact(build: bool) -> void:
 	update(true)
 	if hit.is_empty() or not mining.is_empty() or game.bag.waiting:
 		return
 	var c: Vector3i = hit.cell
-	var turn := posmod(floori(game.eyes.rotation.y/(PI/2)+0.5),4)
+	if build and hit.block==Contract.catalog.ids.workbench:
+		open_bench()
+		return
+	var turn := _turn()
 	var args := {"cell":[c.x,c.y,c.z],"block":hit.block,"rev":game.bag.rev,"turn":turn}
 	if hit.has("target"):
 		if build:

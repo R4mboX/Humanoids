@@ -80,6 +80,19 @@ func _floor_item(t: Dictionary) -> void:
 		4,5:
 			var size := Vector3(0.9,1.06,0.9) if t.kind==4 else Vector3(0.75,0.45,0.75)
 			_box(Vector3.UP*size.y*0.5,size,Color("3b762e"))
+		7:
+			frame = Basis(Vector3.UP,t.turn*PI/2)
+			_box(Vector3(0,0.895,0),Vector3(1,0.21,0.99),Color("bb7541"))
+			for z in [-0.38,0.38]:
+				_box(Vector3(0,0.83,z),Vector3(1,0.12,0.15),WOOD)
+				_box(Vector3(-0.33 if t.side==0 else 0.33,0.39,z),Vector3(0.18,0.78,0.17),WOOD)
+			_box(Vector3(0,0.23,0),Vector3(1,0.09,0.68),BARK)
+			for z in [-0.26,0,0.26]:
+				_box(Vector3(0,0.994,z),Vector3(1,0.025,0.015),WOOD)
+			if t.side==0:
+				_box(Vector3(-0.12,1.055,0.08),Vector3(0.41,0.1,0.32),PALE)
+			else:
+				_box(Vector3(0.21,1.055,0.19),Vector3(0.28,0.09,0.32),Color("655762"))
 		6:
 			var dim: Array = Contract.catalog.shapes.objects["6"]
 			var h: float = dim[1+form%3]

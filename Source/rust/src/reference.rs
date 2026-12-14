@@ -64,6 +64,7 @@ pub fn load(folder: &Path) -> io::Result<(World, BTreeMap<String, Identity>)> {
             name: "Referenz".into(),
             id: "referenz".into(),
             chunks,
+            workshops: Default::default(),
             flow: Default::default(),
             stream: None,
             spawn: [35.5, 46., 46.5],

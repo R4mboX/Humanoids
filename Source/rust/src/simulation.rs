@@ -2,6 +2,7 @@
 mod blocks;
 mod grove;
 mod items;
+mod workshop;
 use blocks::{Mine, Turn};
 mod save;
 mod terrain;
@@ -88,6 +89,8 @@ pub struct Identity {
 
 struct Player {
     peer: Peer,
+    owner: String,
+    bench: Option<(String, u64)>,
     name: String,
     body: Body,
     clock: Clock,
@@ -211,8 +214,10 @@ impl Game {
             "version":VERSION,"protocol":WIRE.protocol,"catalog":WIRE.catalog}),
         );
         self.players.insert(
-            id,
+            id.clone(),
             Player {
+                owner: id,
+                bench: None,
                 peer,
                 name: identity.name,
                 body: Body {
@@ -261,6 +266,12 @@ impl Game {
             return;
         };
         let now = now_ms();
+        let production = world.production(now);
+        for p in self.players.values_mut() {
+            if crate::crafting::complete(&mut p.state.jobs, &mut p.state.slots, now) {
+                p.state.inv_rev += 1
+            }
+        }
         let mut t = Turn {
             world,
             now,
@@ -314,10 +325,11 @@ impl Game {
                 player.delta(at, &change, stats);
             }
         }
-        let confirm = self
-            .players
-            .values()
-            .any(|p| !p.replies.is_empty() || p.state.inv_rev != p.checkpoint.inv_rev);
+        let confirm = production
+            || self
+                .players
+                .values()
+                .any(|p| !p.replies.is_empty() || p.state.inv_rev != p.checkpoint.inv_rev);
         if !stats.failed.load(Relaxed)
             && let Err(err) = self.save(stats, confirm)
         {
@@ -325,7 +337,10 @@ impl Game {
             return;
         }
         for p in self.players.values_mut() {
-            p.publish()
+            p.publish();
+            if let Some(world) = &self.world {
+                p.bench_update(world, now)
+            }
         }
         self.weather();
         self.landscape(stats);

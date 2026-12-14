@@ -13,6 +13,11 @@ var font := FontVariation.new()
 var slots := []
 var selected := 0
 var rev := -1
+var owner_id := ""
+var crafting := false
+var workshop = preload("res://ui/workshop.gd").new()
+var xp := 0
+var last_display := 0
 var opened := false
 var waiting := false
 var carrying := -1
@@ -38,6 +43,9 @@ func receive(m: Dictionary) -> void:
 	selected = int(m.selected)
 	rev = int(m.rev)
 	slots = m.slots
+	xp = int(m.xp)
+	workshop.jobs = m.jobs
+	workshop.clock_delta = int(m.now)-Time.get_ticks_msec()
 	if carrying >= 0:
 		_cancel()
 	queue_redraw()
@@ -55,13 +63,49 @@ func _cancel() -> void:
 	amount = 0
 
 
+func level() -> int:
+	return int(xp>=20)
+
+
+func _process(_delta: float) -> void:
+	if opened and crafting and Time.get_ticks_msec()-last_display>=150:
+		last_display = Time.get_ticks_msec()
+		queue_redraw()
+
+
+func station(m: Dictionary) -> void:
+	if m.closed:
+		if workshop.station.get("id")==m.id:
+			workshop.station = {}
+			if crafting:
+				toggle()
+		return
+	workshop.clock_delta = int(m.now)-Time.get_ticks_msec()
+	if workshop.station.is_empty():
+		workshop.recipe = 0
+	workshop.station = m
+	if not opened:
+		toggle()
+	crafting = true
+	queue_redraw()
+
+
+func close_station() -> void:
+	if not workshop.station.is_empty():
+		workshop.station = {}
+		request("use",{"target":""})
+
+
 func toggle() -> void:
 	opened = not opened
 	if opened:
 		was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif was_captured:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		close_station()
+		crafting = false
+		if was_captured:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_cancel()
 	message = ""
 	hover = -1
@@ -108,8 +152,19 @@ func request(kind: String, args: Dictionary) -> void:
 
 
 func handle(event: InputEvent) -> bool:
+	if crafting:
+		workshop.handle(self,event)
+		return true
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: int = event.physical_keycode
+		if key == KEY_C:
+			if not opened:
+				toggle()
+			crafting = true
+			workshop.recipe = 1
+			_cancel()
+			queue_redraw()
+			return true
 		if key == KEY_E or (opened and event.is_action_pressed("ui_cancel")):
 			toggle()
 			return true
@@ -146,6 +201,10 @@ func _click(right: bool, shift: bool) -> void:
 	message = ""
 	if Rect2(_origin()+Vector2(560,14), Vector2(60,50)).has_point(get_local_mouse_position()):
 		toggle()
+	elif Rect2(_origin()+Vector2(398,14),Vector2(148,50)).has_point(get_local_mouse_position()):
+		crafting = true
+		workshop.recipe = 1
+		_cancel()
 	elif hover < 0 or hover == carrying:
 		_cancel()
 	elif carrying >= 0:
@@ -190,6 +249,9 @@ func _stack(p: Vector2, id: int, n: int) -> void:
 func _draw() -> void:
 	if slots.is_empty():
 		return
+	if crafting:
+		workshop.draw(self)
+		return
 	var o := _origin()
 	var hot := int(Contract.catalog.inventory.hotbar)
 	if opened:
@@ -198,6 +260,7 @@ func _draw() -> void:
 		_box(o, Vector2(640,528), INK, 25, Color("626486"), 2)
 		_text(o+Vector2(34,51), "Inventar", 31)
 		_text(o+Vector2(185,49), "%d / %d Plätze" % [slots.size()-slots.count(null), slots.size()], 16, MUTED)
+		_text(o+Vector2(407,49),"C    Herstellen",17,GOLD)
 		_text(o+Vector2(568,47), "×", 28, GOLD, 40, HORIZONTAL_ALIGNMENT_CENTER)
 		_text(o+Vector2(35,362), "Schnellleiste", 16, GOLD)
 		_text(o+Vector2(390,362), "0   Freie Hände", 16, MUTED, 215, HORIZONTAL_ALIGNMENT_RIGHT)

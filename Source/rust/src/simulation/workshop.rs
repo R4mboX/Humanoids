@@ -1,0 +1,266 @@
+use super::*;
+use crate::{
+    crafting::{self, Bench},
+    storage::Stack,
+    world::{
+        address,
+        grove::pos,
+        target::{Hit, touches},
+    },
+};
+const RANGE: &str = "Die Werkbank ist außer Reichweite.";
+const PLACE: &str = "Die Werkbank benötigt zwei freie Plätze mit festem Boden.";
+
+impl World {
+    fn record_bench(&mut self, id: &str) {
+        if let Some(s) = &mut self.stream {
+            s.dirty
+                .benches
+                .insert(id.into(), self.workshops.all.get(id).cloned());
+        }
+    }
+
+    pub(super) fn production(&mut self, now: i64) -> bool {
+        let mut changed = false;
+        for (id, b) in &mut self.workshops.all {
+            if crafting::complete(&mut b.jobs, &mut b.output, now) {
+                b.rev += 1;
+                if let Some(stream) = &mut self.stream {
+                    stream.dirty.benches.insert(id.clone(), Some(b.clone()));
+                }
+                changed = true;
+            }
+        }
+        changed
+    }
+
+    fn bench_space(&self, [x, y, z]: Cell) -> bool {
+        if self.get([x, y, z]) != Some(0)
+            || self.get([x, y + 1, z]) != Some(0)
+            || !self.get([x, y - 1, z]).is_some_and(|id| {
+                id != 0 && id != CATALOG.ids["water"] && id != CATALOG.ids["workbench"]
+            })
+            || self.occupied([x, y, z])
+        {
+            return false;
+        }
+        let (cx, cz) = (x.div_euclid(16), z.div_euclid(16));
+        for a in cx - 1..=cx + 1 {
+            for b in cz - 1..=cz + 1 {
+                let Some(chunk) = self.chunks.get(&[a, b]) else {
+                    continue;
+                };
+                for item in &chunk.objects {
+                    if item["kind"] == 7 {
+                        continue;
+                    }
+                    let [u, v, w] = pos(item);
+                    if (u - f64::from(x) - 0.5).abs() < 1.4
+                        && (w - f64::from(z) - 0.5).abs() < 1.4
+                        && (v - f64::from(y)).abs() < 1.
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+        true
+    }
+}
+
+impl Turn<'_> {
+    fn halves(&mut self, b: &Bench, remove: bool) {
+        for (side, cell) in b.footprint().into_iter().enumerate() {
+            let [x, y, z] = cell.map(f64::from);
+            let id = format!("{}-{side}", b.id);
+            let data = (!remove).then(|| {
+                json!({"id":id,"kind":7,"p":[x+0.5,y,z+0.5],
+                "state":{"bench":b.id,"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
+            });
+            self.world
+                .set_object(address(cell).unwrap().0, &id, data, &mut self.changes);
+            self.world.flow.wake(cell);
+        }
+        self.world.record_bench(&b.id);
+    }
+
+    pub(super) fn remove_bench(&mut self, cell: Cell) -> Result<(), &'static str> {
+        let id = self.world.workshops.cells.get(&cell).ok_or(RANGE)?.clone();
+        let b = &self.world.workshops.all[&id];
+        if !b.empty() {
+            return Err("Leere zuerst die Warteschlange und die Ausgabe.");
+        }
+        if b.footprint().iter().any(|&c| self.world.get(c).is_none()) {
+            return Err(RANGE);
+        }
+        let bench = self.world.workshops.all.remove(&id).unwrap();
+        for c in bench.footprint() {
+            self.world.workshops.cells.remove(&c);
+        }
+        self.halves(&bench, true);
+        let [x, y, z] = cell.map(f64::from);
+        self.world.spawn_drop(
+            self.drops,
+            [x + 0.5, y + 0.45, z + 0.5],
+            Stack {
+                id: CATALOG.ids["workbench"],
+                n: 1,
+            },
+            self.now,
+        );
+        Ok(())
+    }
+}
+
+impl Player {
+    pub(super) fn place_bench(
+        &mut self,
+        t: &mut Turn,
+        hit: Hit,
+        turn: usize,
+    ) -> Result<(), &'static str> {
+        if hit.before[1] != hit.cell[1] + 1 {
+            return Err(PLACE);
+        }
+        let bench = Bench::new(hit.before, turn);
+        let eye = self.body.eye();
+        for c in bench.footprint() {
+            let d2 = (0..3)
+                .map(|i| {
+                    ((eye[i] - f64::from(c[i]) - 0.5).abs() - 0.5)
+                        .max(0.)
+                        .powi(2)
+                })
+                .sum::<f64>();
+            if d2 > CATALOG.shapes.player.reach.powi(2)
+                || !address(c).is_some_and(|(k, _)| self.known.contains_key(&k))
+                || !t.world.bench_space(c)
+                || t.positions.iter().any(|p| touches(*p, c))
+            {
+                return Err(PLACE);
+            }
+        }
+        t.world.workshops.insert(bench.clone());
+        t.halves(&bench, false);
+        self.state.take(self.state.selected.into(), 1);
+        self.state.inv_rev += 1;
+        Ok(())
+    }
+
+    fn looking_at(&self, world: &World, id: &str) -> bool {
+        let Some(hit) = world.target(&self.body) else {
+            return false;
+        };
+        hit.block == CATALOG.ids["workbench"]
+            && address(hit.cell).is_some_and(|(k, _)| self.known.contains_key(&k))
+            && world
+                .workshops
+                .cells
+                .get(&hit.cell)
+                .is_some_and(|v| v == id)
+    }
+
+    pub(super) fn bench_update(&mut self, world: &World, now: i64) {
+        let Some((id, last)) = &self.bench else {
+            return;
+        };
+        if let Some(b) = world.workshops.all.get(id)
+            && self.looking_at(world, id)
+        {
+            if b.rev != *last {
+                self.peer.send(json!({"t":"station","now":now,"closed":false,"id":id,"rev":b.rev,"jobs":b.jobs,"output":b.output}));
+                self.bench = Some((id.clone(), b.rev));
+            }
+        } else {
+            self.peer.send(json!({"t":"station","now":now,"closed":true,"id":id,"rev":0,"jobs":[],"output":[]}));
+            self.bench = None;
+        }
+    }
+
+    pub(super) fn workshop(
+        &mut self,
+        t: &mut Turn,
+        kind: &str,
+        a: &Value,
+    ) -> Result<(), &'static str> {
+        if kind == "use" {
+            let id = a["target"].as_str().ok_or(RANGE)?;
+            if id.is_empty() {
+                self.bench = None;
+                return Ok(());
+            }
+            if !self.looking_at(t.world, id) {
+                return Err(RANGE);
+            }
+            self.bench = Some((id.into(), 0));
+            return Ok(());
+        }
+        if a["rev"] != self.state.inv_rev {
+            return Err("Inventar wurde inzwischen geändert.");
+        }
+        let id = a["station"].as_str().ok_or(RANGE)?;
+        let bench = !id.is_empty();
+        let (jobs, output) = if bench {
+            if !self.looking_at(t.world, id) || self.bench.as_ref().is_none_or(|(key, _)| key != id)
+            {
+                return Err(RANGE);
+            }
+            let b = t.world.workshops.all.get_mut(id).ok_or(RANGE)?;
+            if a["bench_rev"] != b.rev {
+                return Err("Die Werkbank wurde inzwischen benutzt.");
+            }
+            (&mut b.jobs, Some(&mut b.output))
+        } else {
+            (&mut self.state.jobs, None)
+        };
+        match kind {
+            "craft" => {
+                let recipe = CATALOG
+                    .recipes
+                    .iter()
+                    .find(|r| r.code == a["recipe"])
+                    .ok_or("Unbekanntes Rezept.")?;
+                if recipe.level > u8::from(self.state.xp >= 20) {
+                    return Err("Dafür brauchst du Holzfällen auf Stufe 1.");
+                }
+                crafting::enqueue(
+                    jobs,
+                    &mut self.state.slots,
+                    recipe,
+                    &self.owner,
+                    t.now,
+                    bench,
+                )?;
+            }
+            "cancel_job" => {
+                let target = a["target"].as_str().ok_or("Kein Auftrag ausgewählt.")?;
+                let excess =
+                    crafting::cancel(jobs, &mut self.state.slots, target, &self.owner, t.now)?;
+                let [x, y, z] = self.body.p;
+                for stack in excess {
+                    t.world.spawn_drop(t.drops, [x, y + 0.5, z], stack, t.now);
+                }
+            }
+            "withdraw" => {
+                let slot = a["slot"].as_u64().ok_or("Ungültiges Ausgabefach.")? as usize;
+                let output = output.ok_or("Nur an der Werkbank.")?;
+                let stack = output
+                    .get(slot)
+                    .copied()
+                    .flatten()
+                    .ok_or("Das Fach ist leer.")?;
+                if !self.state.give(stack) {
+                    return Err("Inventar voll.");
+                }
+                output[slot] = None;
+            }
+            _ => return Err("Unbekannte Aktion."),
+        }
+        self.state.inv_rev += 1;
+        if let Some(b) = t.world.workshops.all.get_mut(id) {
+            b.rev += 1;
+            t.world.record_bench(id)
+        }
+        Ok(())
+    }
+}

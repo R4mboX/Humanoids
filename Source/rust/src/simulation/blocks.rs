@@ -61,6 +61,8 @@ impl Player {
                 "build" | "mine" | "pickup" | "drop" | "eat" | "collect" | "harvest"
             ) {
             Err("Deine Hand schmerzt noch.")
+        } else if matches!(kind, "use" | "craft" | "withdraw" | "cancel_job") {
+            self.workshop(t, kind, a)
         } else if kind == "collect" {
             self.collect_stone(t, a)
         } else if matches!(kind, "build" | "mine") {
@@ -118,6 +120,9 @@ impl Player {
                 .as_u64()
                 .filter(|n| *n < 4)
                 .ok_or("Ungültige Ausrichtung.")?;
+            if self.state.hand() == CATALOG.ids["workbench"] && hit.object.is_none() {
+                return self.place_bench(t, hit, turn as usize);
+            }
             if turn != self.body.turn() {
                 return Err("Ausrichtung hat sich geändert.");
             }
@@ -178,6 +183,7 @@ impl Player {
                 .get(c)
                 .is_some_and(|b| b == 0 || b == CATALOG.ids["water"])
             || t.world.occupied(c)
+            || t.world.get([x, y - 1, z]) == Some(CATALOG.ids["workbench"])
         {
             return Err("Der Platz ist belegt.");
         }
@@ -213,6 +219,10 @@ impl Player {
         if let Some(obj) = m.hit.object {
             let outcome = self.cut(t, &obj);
             self.result(m.uid, outcome);
+            return;
+        }
+        if m.hit.block == CATALOG.ids["workbench"] {
+            self.result(m.uid, t.remove_bench(m.hit.cell));
             return;
         }
         let [x, y, z] = m.hit.cell;

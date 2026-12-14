@@ -48,7 +48,7 @@ impl Player {
         let state = &self.state;
         if self.sent_rev != Some(state.inv_rev) {
             self.peer.send(
-                json!({"t":"inventory","rev":state.inv_rev,"selected":state.selected,
+                json!({"t":"inventory","now":now_ms(),"xp":state.xp,"rev":state.inv_rev,"selected":state.selected,
                 "slots":state.slots,"gear":state.gear,"jobs":state.jobs}),
             );
             self.sent_rev = Some(state.inv_rev);

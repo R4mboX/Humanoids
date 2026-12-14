@@ -153,6 +153,12 @@ func _process(delta: float) -> void:
 			var stack: Dictionary = drops.records[aimed_drop].stack
 			notice("F    %s × %d aufheben" % [Contract.items[int(stack.id)].name, stack.n])
 			hint_until = Time.get_ticks_msec() + 120
+		elif aim.hit.get("block") == Contract.catalog.ids.workbench:
+			notice("F    Werkbank öffnen")
+			hint_until = Time.get_ticks_msec()+120
+		elif bag.hand() == Contract.catalog.ids.workbench:
+			notice("R    Werkbank drehen")
+			hint_until = Time.get_ticks_msec()+120
 		elif aim.hit.get("part") == -5:
 			notice("F    Bruchstein einsammeln")
 			hint_until = Time.get_ticks_msec()+120
@@ -212,6 +218,7 @@ func _message(m: Dictionary) -> void:
 			return
 		world = m.world
 		player_id = m.self
+		bag.owner_id = player_id
 		initial = int(m.get("initial_chunks", 1))
 		eyes.position = _eye(m.p)
 		notice("Lade Landschaft …")
@@ -221,6 +228,8 @@ func _message(m: Dictionary) -> void:
 	match m.t:
 		"chunk", "objects", "object", "block", "forget":
 			_landscape(m)
+		"station":
+			bag.station(m)
 		"inventory":
 			bag.receive(m)
 		"weather":
@@ -390,6 +399,8 @@ func block(cell: Vector3i) -> int:
 	if cell.y < 0 or cell.y >= Contract.catalog.world.height:
 		return -1
 	var at := Vector2i(cell.x >> 4, cell.z >> 4)
+	if terrain.benches.has(cell):
+		return int(Contract.catalog.ids.workbench)
 	if not terrain.blocks.has(at):
 		return -1
 	return terrain.blocks[at][(cell.x & 15) + 16 * (cell.z & 15) + 256 * cell.y]
@@ -439,6 +450,14 @@ func _notification(what: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if playing and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		aim.cancel()
+	if playing and not bag.opened and event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_R and bag.hand()==Contract.catalog.ids.workbench:
+			aim.offset_turn = (aim.offset_turn+1)%4
+			return
+		if event.physical_keycode in [KEY_F,KEY_C] and aim.hit.get("block")==Contract.catalog.ids.workbench:
+			_sync_look()
+			aim.open_bench()
+			return
 	if playing and bag.handle(event):
 		if bag.opened:
 			aim.cancel()

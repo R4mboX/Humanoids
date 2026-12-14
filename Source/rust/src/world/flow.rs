@@ -25,7 +25,7 @@ impl Flow {
             self.changed = true;
         }
     }
-    fn wake(&mut self, [x, y, z]: Cell) {
+    pub fn wake(&mut self, [x, y, z]: Cell) {
         self.enqueue([x, y, z]);
         self.enqueue([x, y - 1, z]);
         for [dx, dy, dz] in FEED {
