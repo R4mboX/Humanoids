@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Die drei Godot-Clients und der Rust-Server verwenden in 0.5.48 weiterhin Protokoll 10 und Katalogschema 1. Die Mindestversion des Clients bleibt wie beim [Start von 0.4.44](Wechsel.md) bei 0.4.17. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
+Die drei Godot-Clients und der Rust-Server verwenden in 0.6.19 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.6.18. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
 
 Der frühere Webclient und sein Node-Server verwendeten Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Version 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein, 0.4.13 Protokoll 9 für die Bewegungsbestätigung und 0.4.17 Protokoll 10 für serverseitige Treffer.
 
@@ -13,7 +13,7 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.5.48","protocols":[10],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.6.19","protocols":[11],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
@@ -94,7 +94,7 @@ Seit 0.5.1 zeigen Schnellleiste, Hand und Inventar die lokal gewählte Position 
 
 ### Bauen und Abbauen
 
-`build` und `mine` geben die getroffene Zelle, die erwartete Blockart und die Inventarrevision an. Der Server folgt dem Blickstrahl ab dem Auge bis maximal 5,8 Blöcke und bestimmt den Bauplatz aus der zuletzt durchquerten Zelle. Die Vierteldrehung `turn` folgt dem Blickwinkel. Erst nach gültigem Treffer starten `progress` und die Risse. `cancel` benennt den ursprünglichen Vorgang. Wegsehen, fehlende Eingaben oder Änderungen an der ausgewählten Hand stoppen den Abbau. Erst `result` bestätigt den Ausgang. Bei einer Handverletzung meldet `hurt` die verbleibende Sperrzeit in Millisekunden. Die Spielwelt sendet Änderungen in Revisionsreihenfolge und ersetzt fehlende Zwischenstände durch vollständige Chunks.
+`build` und `mine` geben die getroffene Zelle, die erwartete Blockart und die Inventarrevision an. Der Server folgt dem Blickstrahl ab dem Auge bis maximal 5,8 Blöcke und bestimmt den Bauplatz aus der zuletzt durchquerten Zelle. Die Vierteldrehung `turn` folgt dem Blickwinkel. Bei jedem Kontakt meldet der Client `contact` mit der Auftragskennung und der laufenden Schlagnummer. Der Server prüft Schlagrhythmus, Blickstrahl, Reichweite, Hand und Ziel. Bei derselben Blockzelle und Blockart darf die getroffene Fläche wechseln. `progress` meldet bestätigte und benötigte Treffer in `hits` und `required`. Die Risse folgen diesen Werten. `cancel` benennt den ursprünglichen Vorgang. Wegsehen, fehlende Eingaben oder Änderungen an der ausgewählten Hand stoppen den Abbau. Erst `result` bestätigt den Ausgang. Bei einer Handverletzung meldet `hurt` die verbleibende Sperrzeit in Millisekunden. Die Spielwelt sendet Änderungen in Revisionsreihenfolge und ersetzt fehlende Zwischenstände durch vollständige Chunks.
 
 ### Objekte im Gelände
 
@@ -102,9 +102,13 @@ Der Chunk am Wurzelpunkt besitzt das ganze Objekt einschließlich aller überste
 
 Beim Fällen enthält die Baumänderung die bisherige Ausrichtung in `standingAngle`, die Fallrichtung in `angle`, die Hangsteigung in `slope` und die Serverzeit in Millisekunden in `fallen`. Der Stamm setzt nach etwa 1,45 Sekunden auf. Nach 1,55 Sekunden gibt der Server die fünf Abschnitte zum Zerlegen frei.
 
-Bei einem Objekttreffer enthält `mine` die Ursprungskachel in `cell`, Block 0, die Kennung `target` und die Nummer `part`. −1 bezeichnet den stehenden Baum, −2 Totholz, −3 den Stumpf, −4 eine Beerenpflanze und −5 einen Bruchstein. Liegende Stämme tragen die Abschnittsnummern 0 bis 4. Totholz und Bruchsteine werden ausschließlich über `collect` mit `target` und `rev` aufgenommen. Der Server prüft den nächsten sichtbaren Treffer in Reichweite und entfernt das Objekt nur, wenn der gesamte Ertrag ins Inventar passt. Reisighaufen liefern 1–2, Moosstämme 3–5 und Astgabeln 2–3 Holz. Ein Bruchstein liefert ein Stück. Die Hand darf belegt sein.
+Bei einem Objekttreffer enthält `mine` die Ursprungskachel in `cell`, Block 0, die Kennung `target` und die Nummer `part`. −1 bezeichnet den stehenden Baum, −2 Totholz, −3 den Stumpf, −4 eine Beerenpflanze, −5 einen Bruchstein und −6 eine Fackel. Liegende Stämme tragen die Abschnittsnummern 0 bis 4. Totholz und Bruchsteine werden ausschließlich über `collect` mit `target` und `rev` aufgenommen. Der Server prüft den nächsten sichtbaren Treffer in Reichweite und entfernt das Objekt nur, wenn der gesamte Ertrag ins Inventar passt. Reisighaufen liefern 1–2, Moosstämme 3–5 und Astgabeln 2–3 Holz. Ein Bruchstein liefert ein Stück. Die Hand darf belegt sein.
+
+Die Art 8 steht für eine Fackel. Die Normale und die Stützzelle bestimmen ihre Ausrichtung. Wie Totholz lässt sie sich über `collect` einsammeln.
 
 ### Werkbänke und Aufträge
+
+Lagerfeuer belegen eine Zelle der Objektart 7. `fire_until` bestimmt die sichtbare Brenndauer. Bei einer Werkbank fehlt der Wert oder ist null. Beim Lagerfeuer enthält `station` vier Ausgabefächer und den Zustand `fire`. `wood` zählt das angebrochene Stück mit. `due` ist der nächste Kohlezeitpunkt, bei Pause gilt die Restzeit `left` in Millisekunden. `ignite`, `extinguish`, `fuel` und `withdraw` benötigen beide Revisionen.
 
 Die beiden Werkbankhälften gehören als Objekte der Art 7 zu ihren jeweiligen Chunks. Sie teilen sich eine Werkbankkennung. `use` öffnet die anvisierte Bank, ein leeres Ziel beendet die Ansicht. `station` liefert die Revision, die Warteschlange und die neun Ausgaben. Bei Verlust des Zugriffs wird das Fenster mit `closed` geschlossen. `craft`, `cancel_job` und `withdraw` prüfen die Inventarrevision sowie an der Bank `bench_rev`. Eine leere Stationskennung und Revision 0 bezeichnen den Rucksack. Für die Zeitanzeige verwenden beide Ansichten die mitgelieferte Serverzeit und die eigene monotone Uhr.
 
