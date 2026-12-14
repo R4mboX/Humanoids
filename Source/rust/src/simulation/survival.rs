@@ -112,6 +112,11 @@ impl Player {
             self.state = PlayerState::fresh(p);
             self.state.inv_rev = rev;
             if let Some(stream) = &mut t.world.stream {
+                self.atlas.reset();
+                stream
+                    .dirty
+                    .exploration
+                    .retain(|(owner, _), _| owner != &self.owner);
                 stream.dirty.clear_map.insert(self.owner.clone());
             }
         } else {
@@ -206,7 +211,7 @@ impl Player {
         if let Some(reset) = self.survival.teleport.take() {
             self.peer
                 .send(json!({"t":"teleport","world":world.id,"body":self.body,
-                "seq":self.clock.confirmed,"tick":tick,"reset":reset}));
+                "seq":self.clock.confirmed,"tick":tick,"reset":reset,"epoch":self.atlas.epoch}));
         }
         let values = (s.hp, s.air, s.food, s.death.clone());
         if self.survival.last.as_ref() != Some(&values) {

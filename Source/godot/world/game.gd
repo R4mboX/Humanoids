@@ -45,6 +45,7 @@ var body := {}
 var focused := true
 var air := 100.0
 var food := 100
+var atlas := preload("res://ui/atlas.gd").new()
 var dialog := preload("res://ui/pause.gd").new()
 var weather := Weather.new()
 var acknowledged := 0
@@ -62,6 +63,11 @@ func _ready() -> void:
 	env.fog_density = 0.044
 	env.fog_light_color = env.background_color
 	get_viewport().world_3d.environment = env
+	var map_layer := CanvasLayer.new()
+	map_layer.layer = 11
+	add_child(map_layer)
+	atlas.game = self
+	map_layer.add_child(atlas)
 	add_child(dialog)
 	status = $Hud.hint
 	notice("Verbinde …")
@@ -77,6 +83,7 @@ func notice(text: String) -> void:
 
 
 func begin(url: String, session := "", trust: X509Certificate = null) -> void:
+	atlas.clear(0)
 	if connection:
 		connection.close()
 	if terrain:
@@ -153,7 +160,7 @@ func _process(delta: float) -> void:
 		_controls(now)
 		body = prediction.draw(now)
 		eyes.position = _eye(prediction.camera(body, delta))
-		aim.update(focused and not bag.opened and not dialog.visible)
+		aim.update(focused and not bag.opened and not atlas.visible and not dialog.visible)
 		aimed_drop = drops.target(eyes.position,-eyes.global_basis.z,block)
 		if not aim.eating.is_empty():
 			var percent := clampi(int((Time.get_ticks_msec()-aim.start)*100.0/maxi(aim.duration,1)),0,100) if aim.duration else 0
@@ -185,7 +192,7 @@ func _process(delta: float) -> void:
 		if pain > 0:
 			notice("Hand verletzt   ·   Noch %d s" % ceili(pain/1000.0))
 			hint_until = aim.hurt_until
-		status.visible = not bag.opened and not dialog.visible and Time.get_ticks_msec() < hint_until
+		status.visible = not bag.opened and not atlas.visible and not dialog.visible and Time.get_ticks_msec() < hint_until
 		if not weather.region.is_empty():
 			weather.update(body.p, Time.get_ticks_msec(), delta)
 			$Hud.clock.show_sky(weather)
@@ -193,7 +200,7 @@ func _process(delta: float) -> void:
 
 
 func _controls(now: float) -> void:
-	var active := focused and not bag.opened and not dialog.visible
+	var active := focused and not bag.opened and not atlas.visible and not dialog.visible
 	var move := Input.get_vector("left", "right", "forward", "back") if active else Vector2.ZERO
 	var input := {"x":roundi(move.x), "z":roundi(move.y), "yaw":float(eyes.rotation.y),
 			"pitch":float(eyes.rotation.x), "jump":active and Input.is_action_pressed("jump"),
@@ -249,6 +256,8 @@ func _message(m: Dictionary) -> void:
 	match m.t:
 		"chunk", "objects", "object", "block", "forget":
 			_landscape(m)
+		"map":
+			atlas.receive(m)
 		"station":
 			bag.station(m)
 		"inventory":
@@ -260,6 +269,8 @@ func _message(m: Dictionary) -> void:
 			food = int(m.food)
 			$Hud.meters.update_values(m)
 			if not m.death.is_empty():
+				if atlas.visible:
+					atlas.close()
 				dialog.death(m.death)
 		"damage":
 			$Hud.meters.hurt(m.cause,int(m.amount))
@@ -268,6 +279,8 @@ func _message(m: Dictionary) -> void:
 				weather.accept(m, Time.get_ticks_msec())
 		"teleport":
 			if playing and m.world == world:
+				if m.reset:
+					atlas.clear(int(m.epoch))
 				dialog.close(false)
 				aim.cancel()
 				aim.hurt_until = 0
@@ -496,10 +509,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			dialog.back()
 		get_viewport().set_input_as_handled()
 		return
+	if playing and atlas.visible:
+		atlas.handle(event)
+		get_viewport().set_input_as_handled()
+		return
 	if playing and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		if aim.eating.is_empty() or aim.repeat_bite:
 			aim.cancel()
 	if playing and not bag.opened and event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_M:
+			atlas.open()
+			get_viewport().set_input_as_handled()
+			return
 		if event.physical_keycode == KEY_R and bag.hand()==Contract.catalog.ids.workbench:
 			aim.offset_turn = (aim.offset_turn+1)%4
 			return

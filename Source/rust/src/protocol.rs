@@ -108,6 +108,14 @@ pub enum Client {
         world: String,
         at: [i32; 2],
     },
+    Map {
+        world: String,
+        epoch: u64,
+        at: [i32; 2],
+        size: [u8; 2],
+        #[serde(default)]
+        known: Vec<[i32; 2]>,
+    },
     Input(Input),
     Action {
         uid: String,
@@ -150,6 +158,21 @@ impl Client {
                         n.unsigned_abs()
                             <= limits.max_world_axis as u32 / CATALOG.world.width as u32
                     })
+            }
+            Self::Map {
+                world,
+                at,
+                size,
+                known,
+                ..
+            } => {
+                identifier(world)
+                    && at.iter().all(|n| {
+                        n.unsigned_abs()
+                            <= limits.max_world_axis as u32 / CATALOG.world.tile as u32 + 16
+                    })
+                    && size.iter().all(|n| *n <= 16)
+                    && known.len() <= 256
             }
             Self::Input(i) => {
                 i.seq <= MAX_INT

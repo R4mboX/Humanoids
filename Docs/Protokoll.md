@@ -111,3 +111,9 @@ Die beiden Werkbankhälften gehören als Objekte der Art 7 zu ihren jeweiligen C
 `vitals.protection` enthält die verbleibende Zeit in Millisekunden. `damage` nennt Ursache und Schaden. Das Feld `dead` im Bewegungsbild blendet verstorbene Figuren für andere aus. Während des Todes wartet der Server auf `respawn`. Bei lebenden Figuren benötigt `reset` die aktuelle Inventarrevision und eine ausdrückliche Bestätigung.
 
 Erst nach Speicherung meldet der Server den neuen Zustand mit `teleport`. Bewegungsfolgen bis einschließlich `seq` sind erledigt. Die Darstellung verwirft die bisherige Vorhersage und ältere Bewegungsbilder. Nur bei `reset=true` wird die Erkundung verworfen.
+
+### Persönliche Karte
+
+Eine Kachel deckt 32 × 32 Spalten ab. Negative Weltkoordinaten werden abgerundet. `map` nennt die Welt, den Zähler `epoch` der Figur in dieser Verbindung, die linke obere Kachel, Breite und Höhe bis je 16 Kacheln sowie bereits lokal vorhandene Kachelkoordinaten. Ein leeres Fenster beendet die Übertragung. Beim Charakter-Reset erhöht sich der Zähler in `teleport`. Alte Antworten werden verworfen. Ein neuer Beitritt startet mit leerem Cache.
+
+Je Antwort kommen höchstens vier sichtbare Kacheln hinter den Bewegungsbildern und dem Gelände. `mask` enthält 128 Byte, je ein Bit pro Spalte mit X als schnellster Achse und dem niedrigsten Bit zuerst. Nur für gesetzte Bits folgen in `terrain` jeweils fünf Byte für Rot, Grün, Blau, Höhe und Biomindex. Beide Felder verwenden Base64. Der Server kombiniert gespeicherte Entdeckungen mit noch ausstehenden Änderungen. Die Datenbank speichert nur die Maske.

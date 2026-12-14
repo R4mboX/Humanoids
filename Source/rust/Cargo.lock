@@ -564,11 +564,12 @@ checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
 name = "r4craft"
-version = "0.4.22"
+version = "0.4.23"
 dependencies = [
  "anyhow",
  "argon2",
  "axum",
+ "base64",
  "chrono",
  "chrono-tz",
  "getrandom 0.4.4",

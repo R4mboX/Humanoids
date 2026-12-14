@@ -1,4 +1,5 @@
 //! Coordinate conventions shared by the live simulation and the development world.
+pub mod atlas;
 pub mod flow;
 pub mod grove;
 pub mod stream;

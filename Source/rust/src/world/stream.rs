@@ -42,6 +42,7 @@ pub fn around(origin: Key, radius: u8, yaw: f64, limit: usize) -> Vec<Key> {
 
 enum Task {
     Load(Key, u64),
+    Map(super::atlas::Request),
     Save(Box<Changes>, mpsc::Sender<anyhow::Result<()>>),
 }
 type ResultChunk = anyhow::Result<(Key, u64, Chunk)>;
@@ -70,6 +71,10 @@ impl Stream {
                 while let Ok(task) = receive.recv() {
                     let result = match task {
                         Task::Load(at, n) => db.chunk(at).map(|c| (at, n, c)),
+                        Task::Map(request) => {
+                            request.render(&db);
+                            continue;
+                        }
                         Task::Save(changes, confirm) => {
                             let result = changes.write(&mut db);
                             let error = result.is_err();
@@ -98,6 +103,16 @@ impl Stream {
             saves: VecDeque::new(),
             saved_tick: 0,
         })
+    }
+
+    pub fn map(&self, request: super::atlas::Request) -> bool {
+        self.outstanding == 0
+            && self
+                .jobs
+                .as_ref()
+                .unwrap()
+                .try_send(Task::Map(request))
+                .is_ok()
     }
 
     pub fn record(&mut self, at: Key, index: usize, block: u16, rev: u64) {

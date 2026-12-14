@@ -434,3 +434,9 @@ Die Balken links oben zeigen Leben, Nahrung und beim Tauchen den verbleibenden A
 Am Todesort siehst du die Ursache sowie X, Y und Z. Erst „Wieder einsteigen“ bringt dich zu einem freien Platz. Deine Gegenstände und deine Karte bleiben erhalten. Bei einem normalen Beitritt prüft der Server die letzte Position auf festen Boden, freien Platz und Luft.
 
 Esc öffnet das Spielmenü. Die Onlinewelt läuft dabei weiter. „Charakter zurücksetzen …“ erfordert eine zweite Bestätigung. Sie löscht in dieser Welt den Rucksack, die angelegte Ausrüstung, die persönlichen Aufträge, die Erfahrung und die Erkundung der eigenen Figur. Werkbänke und deren gemeinsame Aufträge gehören zur Welt. Das Konto und seine Einstellungen bleiben erhalten.
+
+### Persönliche Karte
+
+M öffnet und schließt die Karte. Ziehen verschiebt den Ausschnitt, das Mausrad zoomt zur Mausposition. „Zentrieren“, Pos1 oder die Leertaste folgen wieder der eigenen Figur. Der goldene Pfeil zeigt die Blickrichtung. In der Spielerliste blendet der Kreis eine Markierung ein oder aus. Ein Klick auf den Namen zentriert die Karte auf diese Person.
+
+Die Karte zeigt die natürliche Landschaft des neuen Generators. Unter der Maus stehen X, Z, Höhe und Biom. Die Erkundung zählt in einem Kreis von 24 Blöcken um die vom Server bestätigte Position. Eine andere Person zu beobachten erweitert die eigene Erkundung nicht. Der Wiedereinstieg erhält bisherige Entdeckungen, die Strecke dorthin bleibt verdeckt.

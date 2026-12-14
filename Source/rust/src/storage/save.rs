@@ -17,6 +17,7 @@ pub struct Changes {
     pub depth: BTreeMap<Cell, u8>,
     pub flow: Option<std::collections::VecDeque<Cell>>,
     pub drops: BTreeMap<String, Option<Loose>>,
+    pub exploration: BTreeMap<(String, Key), Vec<u8>>,
     pub clear_map: std::collections::BTreeSet<String>,
     pub players: BTreeMap<String, PlayerState>,
     pub blocks: BTreeMap<(Key, usize), u16>,
@@ -25,7 +26,8 @@ pub struct Changes {
 
 impl Changes {
     pub fn is_empty(&self) -> bool {
-        self.clear_map.is_empty()
+        self.exploration.is_empty()
+            && self.clear_map.is_empty()
             && self.benches.is_empty()
             && self.objects.is_empty()
             && self.depth.is_empty()
@@ -88,6 +90,9 @@ impl Changes {
         }
         for id in &self.clear_map {
             tx.execute("DELETE FROM exploration WHERE player=?1", [id])?;
+        }
+        for ((owner, at), bits) in &self.exploration {
+            crate::world::atlas::write(&tx, owner, *at, bits)?;
         }
         for (id, player) in &self.players {
             tx.execute(

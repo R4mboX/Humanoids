@@ -1,4 +1,5 @@
 //! Fixed time steps on a dedicated thread. No sockets, file handles or platform signals.
+mod atlas;
 mod blocks;
 mod grove;
 mod items;
@@ -110,6 +111,7 @@ struct Player {
     task: Option<Task>,
     last_input: i64,
     survival: survival::Survival,
+    atlas: atlas::Atlas,
 }
 
 impl Player {
@@ -134,6 +136,15 @@ impl Player {
                     if let Some(rev) = self.known.get_mut(&at) {
                         *rev = 0;
                     }
+                }
+                Client::Map {
+                    world,
+                    epoch,
+                    at,
+                    size,
+                    known,
+                } if self.ready && world == t.world.id && self.atlas.epoch == epoch => {
+                    self.atlas.view(at, size, known)
                 }
                 Client::Input(i) if self.ready && self.state.death.is_empty() => {
                     self.clock.record(i);
@@ -246,6 +257,7 @@ impl Game {
                 task: None,
                 last_input: 0,
                 survival: Default::default(),
+                atlas: Default::default(),
             },
         );
     }
@@ -320,6 +332,11 @@ impl Game {
             if player.state.death.is_empty() {
                 player.finish_task(&mut t);
                 player.regenerate(t.now);
+                if let Some(stream) = &mut t.world.stream {
+                    player
+                        .atlas
+                        .visit(&player.owner, player.body.p, &mut stream.dirty);
+                }
             }
         }
         t.world.grow(
@@ -369,6 +386,7 @@ impl Game {
         }
         self.weather();
         self.landscape(stats);
+        self.send_maps(stats);
         if !(self.tick * CATALOG.timing.step_ms).is_multiple_of(CATALOG.timing.snapshot_ms) {
             return;
         }

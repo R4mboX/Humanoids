@@ -34,7 +34,7 @@
     "view": "radius:u8",
     "sync": "world:id at:grid",
     "action": "uid:id kind:action args:object",
-    "map": "at:grid size:grid",
+    "map": "world:id epoch:u53 at:grid size:grid known:grid[]",
     "chat": "uid:id text:string",
     "ping": "seq:u53"
   },
@@ -42,7 +42,7 @@
     "welcome": "version:semver protocol:u16 catalog:u16 world:id self:id tick:u53 p:xyz initial_chunks:u16 now:u53",
     "reject": "code:string reason:string minimum:semver protocol:u16",
     "frame": "now:u53 tick:u53 seq:u53 discarded:u53 players:player[] drops:drop[]",
-    "teleport": "world:id body:body seq:u53 tick:u53 reset:bool",
+    "teleport": "world:id body:body seq:u53 tick:u53 reset:bool epoch:u53",
     "vitals": "hp:u8 air:f64 food:u8 death:string protection:u32",
     "damage": "cause:string amount:u8",
     "chunk": "world:id at:grid rev:u53 part:u16 parts:u16 data:rle",
@@ -55,7 +55,7 @@
     "result": "uid:id ok:bool reason:string",
     "inventory": "now:u53 xp:u32 armor:u8 rev:u53 selected:u8 slots:stack[] gear:stack[] jobs:job[]",
     "station": "id:id now:u53 closed:bool rev:u53 jobs:job[] output:stack[]",
-    "map": "tiles:tile[]",
+    "map": "world:id epoch:u53 tiles:tile[]",
     "weather": "world:id reset:bool region:region",
     "chat": "from:string text:string",
     "pong": "seq:u53"
