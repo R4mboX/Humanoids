@@ -214,7 +214,10 @@ func _process(delta: float) -> void:
 			_show_names()
 		aim.update(focused and not bag.opened and not chat.writing and not atlas.visible and not dialog.visible)
 		aimed_drop = drops.target(eyes.position,-eyes.global_basis.z,block)
-		if not Prefs.values.hints or not aim.eating.is_empty():
+		if aim.required>0:
+			notice("Treffer   %d / %d" % [aim.hits,aim.required])
+			hint_until = Time.get_ticks_msec()+120
+		elif not Prefs.values.hints or not aim.eating.is_empty():
 			pass
 		elif not aimed_drop.is_empty():
 			var stack: Dictionary = drops.records[aimed_drop].stack
@@ -641,7 +644,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if playing and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		if not aim.mining.is_empty():
+		if aim.held:
 			aim.cancel()
 	if playing and not bag.opened and event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER]:

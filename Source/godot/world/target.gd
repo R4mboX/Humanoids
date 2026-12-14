@@ -1,10 +1,16 @@
 extends Node3D
 ## Same grid traversal and player bounds as the simulation. The outline is local,
-## the crack timer starts only once the server accepts the mining request.
+## only contacts confirmed by the simulation advance the cracks.
 
 var game
 var hit := {}
 var mining := ""
+var held := false
+var tool := -1
+var hits := 0
+var required := 0
+var sent := 0
+var paused_at := []
 var eating := ""
 var food_slot := -1
 var start := 0
@@ -66,7 +72,11 @@ func _ready() -> void:
 
 
 func impact(kind: String, contact: bool) -> void:
-	if kind!="mine" or not contact or not Prefs.values.motion or mining.is_empty() or duration<=0 or hit.is_empty():
+	if kind!="mine" or not contact or mining.is_empty() or hit.is_empty() or sent>hits:
+		return
+	sent = hits+1
+	game.connection.send({"t":"contact","uid":mining,"strike":sent})
+	if not Prefs.values.motion:
 		return
 	var code: int = hit.block
 	var color := Color("a96d40") if not Contract.blocks.has(code) or not code else Color(Contract.blocks[code].color)
@@ -219,17 +229,24 @@ func update(show_aim: bool) -> void:
 		cancel()
 	var o: Vector3 = game._eye(game.body.p)
 	var next := _nearest(o,-game.eyes.global_basis.z) if show_aim else {}
-	if not mining.is_empty() and (next.is_empty() or next.cell!=hit.cell or next.block!=hit.block or next.get("part")!=hit.get("part")):
+	if held and (not show_aim or game.bag.hand()!=tool):
 		cancel()
+	if _identity(next)!=_identity(hit):
+		if not mining.is_empty():
+			_stop_task()
+		paused_at.clear()
 	hit = next
+	if held and mining.is_empty() and game.hands.started<0 and not game.bag.waiting and not game.bag.injured and _eligible():
+		game._sync_look()
+		_start_block(false)
 	var cutting: bool = duration>0 and not mining.is_empty() and hit.get("block")==Contract.catalog.ids.grass
 	game.terrain.meadow.clearing = hit.cell+Vector3i.UP if cutting else Vector3i.ZERO
 	visible = not hit.is_empty()
 	if not visible:
 		return
 	var stage := 0
-	if duration > 0 and not mining.is_empty():
-		stage = clampi(1 + floori((Time.get_ticks_msec()-start)*9.0/duration),1,9)
+	if hits>0 and required>0:
+		stage = clampi(ceili(hits*9.0/required),1,9)
 	if hit.has("target"):
 		_mark_object(stage)
 		return
@@ -358,13 +375,39 @@ func interact(build: bool) -> void:
 		eating = game._action("eat",{"rev":game.bag.rev,"slot":food_slot,"item":game.bag.hand()})
 		return
 	if not build:
-		if hit.get("part") in [-2,-5]:
+		held = true
+		tool = game.bag.hand()
+		paused_at.clear()
+		if hit.get("part") in [-2,-5] or game.hands.started>=0:
 			return
-		game.hands.stroke("mine")
+		# A deliberate first click can still trigger the empty-hand injury.
 		if hit.is_empty():
+			game.hands.stroke("mine")
 			game.connection.send({"t":"swing"})
-	if hit.is_empty():
-		return
+	if not hit.is_empty():
+		_start_block(build)
+
+
+func _identity(target: Dictionary) -> Array:
+	if target.is_empty():
+		return []
+	return [target.cell,target.block,target.get("target"),target.get("part")]
+
+
+func _eligible() -> bool:
+	if hit.is_empty() or _identity(hit)==paused_at:
+		return false
+	if hit.has("target"):
+		match int(hit.part):
+			-2,-5: return false
+			-4: return tool==Contract.catalog.ids.sword
+			-1: return tool==Contract.catalog.ids.axe and hit.tree.get("age",INF)>=Contract.catalog.timing.tree_ms[1]
+			_: return tool==Contract.catalog.ids.axe and game.terrain.server_ms-hit.tree.get("fallen",0)>=1550
+	var counts: Dictionary = Contract.items[hit.block].hits
+	return hit.cell.y>=1 and (counts.has(str(tool)) or counts.has("0"))
+
+
+func _start_block(build: bool) -> void:
 	var c: Vector3i = hit.cell
 	var turn := _turn()
 	var args := {"cell":[c.x,c.y,c.z],"block":hit.block,"rev":game.bag.rev,"turn":turn}
@@ -377,15 +420,31 @@ func interact(build: bool) -> void:
 		game.bag.request("build",args)
 	else:
 		mining = game._action("mine",args)
+		game.hands.stroke("mine")
 
 
 func cancel() -> void:
+	held = false
+	paused_at.clear()
+	_stop_task()
+
+
+func _stop_task() -> void:
+	if not mining.is_empty() and game.hands.action=="mine" and not game.hands.contact:
+		game.hands.started = -1
 	for uid in [mining,eating]:
 		if not uid.is_empty():
 			game._action("cancel",{"target":uid})
+	_reset_task()
+
+
+func _reset_task() -> void:
 	mining = ""
 	eating = ""
 	duration = 0
+	hits = 0
+	required = 0
+	sent = 0
 
 
 func receive(m: Dictionary) -> void:
@@ -395,10 +454,12 @@ func receive(m: Dictionary) -> void:
 		if m.t == "progress":
 			start = Time.get_ticks_msec()
 			duration = int(m.duration)
+			hits = int(m.hits)
+			required = int(m.required)
 			return
-		duration = 0
-		mining = ""
-		eating = ""
+		if m.uid==mining and (m.ok or not m.reason.is_empty()):
+			paused_at = _identity(hit)
+		_reset_task()
 
 
 func clear_sight(origin: Vector3, end: Vector3) -> bool:

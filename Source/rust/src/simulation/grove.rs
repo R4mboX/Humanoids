@@ -135,17 +135,17 @@ impl Player {
         Ok(())
     }
 
-    pub(super) fn cutting_time(
+    pub(super) fn cutting_hits(
         &mut self,
         t: &Turn,
         o: &ObjectHit,
         tool: u16,
-    ) -> Result<u32, &'static str> {
+    ) -> Result<u16, &'static str> {
         let obj = t.world.object(o).ok_or(GONE)?;
         let s = &obj["state"];
         match o.part {
             -5 | -2 => Err("Zum Aufheben die Benutzen-Taste drücken."),
-            -4 if tool == CATALOG.ids["sword"] => Ok(1000),
+            -4 if tool == CATALOG.ids["sword"] => Ok(CATALOG.cut_hits["shrub"]),
             -4 => Err("Zum Entfernen brauchst du ein Holzschwert."),
             -1 if grove::stage(s) < 2 => Err("Die Buche wächst noch."),
             _ if tool != CATALOG.ids["axe"] => {
@@ -154,9 +154,10 @@ impl Player {
                 }
                 Err("Für den Stamm brauchst du eine Axt.")
             }
-            -1 => Ok(crate::items::item(CATALOG.ids["log"]).unwrap().break_ms),
+            -1 => Ok(CATALOG.cut_hits["tree"]),
             _ if t.now - s["fallen"].as_i64().unwrap_or(0) < 1550 => Err("Der Stamm fällt noch."),
-            _ => Ok(1000),
+            -3 => Ok(CATALOG.cut_hits["stump"]),
+            _ => Ok(CATALOG.cut_hits["segment"]),
         }
     }
 

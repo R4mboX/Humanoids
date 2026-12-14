@@ -314,7 +314,7 @@ func update_hand(delta: float, now: float) -> void:
 		last_pose.clear()
 	camera.fov = rad_to_deg(2*atan(tan(deg_to_rad(27))/minf(1,aspect/1.4)))
 	var aim = game.aim
-	if not aim.mining.is_empty() and aim.duration>0 and started<0:
+	if not aim.mining.is_empty() and aim.sent==aim.hits and aim.hits<aim.required and started<0:
 		stroke("mine")
 	var weights := _stroke_weights(hold,now)
 	var bite := 0.0

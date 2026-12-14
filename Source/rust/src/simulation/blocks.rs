@@ -27,15 +27,41 @@ pub(super) struct Task {
     pub work: Work,
     slot: u8,
     tool: u16,
-    end: i64,
+    due: i64,
+    interval: i64,
+    hits: u16,
+    required: u16,
+    contacted: bool,
 }
 
+#[derive(Deserialize)]
+struct Stroke {
+    duration: i64,
+    contact: f64,
+}
+
+static STROKES: std::sync::LazyLock<BTreeMap<u16, Stroke>> = std::sync::LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../contracts/grips.json")).expect("Schlagrhythmus")
+});
+
 impl Task {
+    pub(super) fn contact(&mut self, uid: &str, strike: u16) {
+        if self.uid == uid && self.hits < self.required && strike == self.hits + 1 {
+            self.contacted = true;
+        }
+    }
+
+    fn progress(&self) -> Value {
+        json!({"t":"progress","uid":self.uid,"duration":self.interval,"hits":self.hits,"required":self.required})
+    }
+
     pub(super) fn valid(&self, player: &Player, world: &World) -> bool {
         self.slot == player.state.selected
             && self.tool == player.state.hand()
             && match &self.work {
-                Work::Break(hit) => player.aimed(world).as_ref() == Some(hit),
+                Work::Break(hit) => player.aimed(world).is_some_and(|aim| {
+                    aim.cell == hit.cell && aim.block == hit.block && aim.object == hit.object
+                }),
                 Work::Eat(_) => {
                     player.clock.keys.active && player.state.food < 100 && player.bench.is_none()
                 }
@@ -138,20 +164,33 @@ impl Player {
         let food = item(tool)
             .and_then(|i| i.food)
             .ok_or("Wähle etwas Essbares.")?;
-        self.begin(t.now, uid, Work::Eat(food), CATALOG.timing.eat_ms);
+        self.begin(t.now, uid, Work::Eat(food), 0);
         Ok(())
     }
 
-    fn begin(&mut self, now: i64, uid: &str, work: Work, duration: u32) {
+    fn begin(&mut self, now: i64, uid: &str, work: Work, required: u16) {
+        let tool = self.state.hand();
+        let (interval, delay) = match work {
+            Work::Eat(_) => (
+                i64::from(CATALOG.timing.eat_ms),
+                i64::from(CATALOG.timing.eat_ms),
+            ),
+            Work::Break(_) => STROKES.get(&tool).map_or((330, 185), |s| {
+                (s.duration, (s.duration as f64 * s.contact).round() as i64)
+            }),
+        };
         self.task = Some(Task {
             uid: uid.into(),
             work,
             slot: self.state.selected,
-            tool: self.state.hand(),
-            end: now + i64::from(duration),
+            tool,
+            due: now + delay,
+            interval,
+            hits: 0,
+            required,
+            contacted: false,
         });
-        self.peer
-            .send(json!({"t":"progress","uid":uid,"duration":duration}));
+        self.peer.send(self.task.as_ref().unwrap().progress());
     }
 
     fn block_action(
@@ -207,22 +246,22 @@ impl Player {
             return self.place(t, hit);
         }
         let tool = self.state.hand();
-        let duration = if let Some(obj) = &hit.object {
-            self.cutting_time(t, obj, tool)?
+        let required = if let Some(obj) = &hit.object {
+            self.cutting_hits(t, obj, tool)?
         } else {
-            let duration = item(hit.block).ok_or("Unbekannter Block.")?.break_ms;
-            if duration == 0 || hit.cell[1] < 1 {
+            let hits = &item(hit.block).ok_or("Unbekannter Block.")?.hits;
+            if hits.is_empty() || hit.cell[1] < 1 {
                 return Err("Grundgestein ist unzerstörbar.");
             }
-            if hit.block == CATALOG.ids["rock"] && tool != CATALOG.ids["pick"] {
+            if !hits.contains_key(&tool) && !hits.contains_key(&0) {
                 if tool == 0 {
                     self.injure(t.now)
                 }
                 return Err("Für Fels brauchst du eine Spitzhacke.");
             }
-            duration
+            hits.get(&tool).copied().unwrap_or_else(|| hits[&0])
         };
-        self.begin(t.now, uid, Work::Break(hit), duration);
+        self.begin(t.now, uid, Work::Break(hit), required);
         Ok(())
     }
 
@@ -273,8 +312,23 @@ impl Player {
             self.cancel("");
             return;
         }
-        if t.now < m.end {
+        if t.now < m.due {
             return;
+        }
+        if let Work::Break(_) = m.work {
+            if !m.contacted {
+                return;
+            }
+            let task = self.task.as_mut().unwrap();
+            task.contacted = false;
+            task.hits += 1;
+            self.peer.send(task.progress());
+            if task.hits < task.required {
+                // Keep the cadence independent of tick rounding, without banking missed swings.
+                task.due = task.due.max(t.now - CATALOG.timing.step_ms as i64) + task.interval;
+                self.gesture = ("mine".into(), t.now);
+                return;
+            }
         }
         let m = self.task.take().unwrap();
         let hit = match m.work {

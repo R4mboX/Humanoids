@@ -15,7 +15,7 @@ pub struct Item {
     pub stack: u16,
     pub block: bool,
     pub place: bool,
-    pub break_ms: u32,
+    pub hits: std::collections::HashMap<u16, u16>,
     pub color: String,
     pub drop: Option<u16>,
     pub food: Option<u8>,
@@ -136,6 +136,7 @@ pub struct Crop {
 
 #[derive(Deserialize)]
 pub struct Catalog {
+    pub cut_hits: std::collections::HashMap<String, u16>,
     pub crops: Vec<Crop>,
     pub armor: [ArmorPiece; 4],
     pub logging_level_one: u32,

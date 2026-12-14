@@ -161,6 +161,11 @@ impl Player {
                 } if self.ready && world == t.world.id && self.atlas.epoch == epoch => {
                     self.atlas.view(at, size, known)
                 }
+                Client::Contact { uid, strike } if self.ready => {
+                    if let Some(task) = &mut self.task {
+                        task.contact(&uid, strike);
+                    }
+                }
                 Client::Swing
                     if self.ready
                         && self.clock.keys.active

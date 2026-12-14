@@ -1,6 +1,6 @@
 {
-  "protocol": 10,
-  "minimum_client": "0.4.17",
+  "protocol": 11,
+  "minimum_client": "0.6.10",
   "catalog": 1,
   "limits": {
     "client_bytes": 8192,
@@ -36,6 +36,7 @@
     "sync": "world:id at:grid",
     "action": "uid:id kind:action args:object",
     "swing": "",
+    "contact": "uid:id strike:u16",
     "map": "world:id epoch:u53 at:grid size:grid known:grid[]",
     "chat": "uid:id text:string",
     "ping": "seq:u53"
@@ -52,7 +53,7 @@
     "object": "world:id at:grid rev:u53 id:id value:object|null",
     "block": "world:id at:grid rev:u53 changes:delta[]",
     "forget": "world:id at:grid",
-    "progress": "uid:id duration:u32",
+    "progress": "uid:id duration:u32 hits:u16 required:u16",
     "hurt": "remaining:u32 fresh:bool",
     "result": "uid:id ok:bool reason:string",
     "picked": "id:id player:id p:f64[3]",
