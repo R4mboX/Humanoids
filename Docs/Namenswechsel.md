@@ -5,10 +5,10 @@ Die Spieladresse wechselt auf [humanoids.r4server.eu](https://humanoids.r4server
 ## Bestehende Desktop-Installation
 
 1. Im bisherigen Launcher **Neuer Launcher** wählen. Alternativ das passende Startpaket direkt auf der neuen Spielseite herunterladen. Zwischenversionen sind nicht erforderlich.
-2. Den alten Launcher schließen und das vollständige Startpaket in einen eigenen Ordner entpacken. Das darin enthaltene Spielarchiv gepackt lassen. Unter Windows **Humanoids-Launcher.exe**, unter Linux **./Humanoids-Launcher** starten.
-3. Das Update installieren, das Spiel starten und die Verknüpfung im Anwendungsmenü neu anlegen. Den alten Menüeintrag kannst du danach entfernen.
+2. Den alten Launcher schließen und das Startpaket in einen eigenen beschreibbaren Ordner entpacken. Unter Windows **Humanoids-Launcher.exe**, unter Linux **./Humanoids-Launcher** starten.
+3. **Installieren** lädt das Spiel herunter. Anschließend **Spielen** wählen. Über **Verknüpfung anlegen** kannst du eine Desktop-Verknüpfung erstellen. Den alten Menüeintrag kannst du danach entfernen.
 
-Bei einer vorhandenen Installation verwendet der neue Launcher den bisherigen Ordner weiter. So bleiben die Installationssperre, die letzte funktionierende Version und der Startstatus gemeinsam verfügbar. Bei einer Neuinstallation wird ein Humanoids-Ordner angelegt. Die bisherige Fenstergröße wird beim ersten Start übernommen, sofern noch keine neuen Einstellungen vorliegen.
+Ab Launcher 1.2.0 befinden sich Spiel und Archiv in den Unterordnern `Game/` und `Releases/` neben der Launcher-Datei. Beim Wechsel von einer älteren Installation wird das Spiel einmal neu heruntergeladen. Die bisherigen Dateien bleiben erhalten. Melde dich mit deinem vorhandenen Konto an. Details stehen in der [Desktop-Anleitung](Desktop.md).
 
 ## Betrieb und Rückkehr
 

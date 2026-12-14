@@ -70,10 +70,10 @@ impl Home {
             return Ok(String::new());
         };
         if self.running()? {
-            return Ok("Spiel läuft. Das Update wird beim nächsten Launcher-Start aktiv.".into());
+            return Ok("Update vorgemerkt".into());
         }
         if !state.compatible(game) {
-            return Ok("Update vorgemerkt. Der Server benötigt eine andere Version.".into());
+            return Ok("Noch nicht mit dem Server kompatibel".into());
         }
         if Game::read(&self.folder(game.version)).ok().as_ref() != Some(game) {
             self.commit(
@@ -83,7 +83,7 @@ impl Home {
                     ..state.clone()
                 },
             )?;
-            return Ok("Unvollständiges Update verworfen. Bitte erneut laden.".into());
+            return Ok("Unvollständiges Update verworfen.".into());
         }
         let path = self.ready(game.version);
         if path.try_exists()? {
@@ -105,7 +105,7 @@ impl Home {
                 ..state.clone()
             },
         )?;
-        Ok("Installation abgeschlossen. Bitte einmal starten.".into())
+        Ok("Installation abgeschlossen".into())
     }
     pub fn play(&self, state: &mut State) -> Result<()> {
         ensure!(
@@ -138,7 +138,7 @@ impl Home {
         let staging = self.root.join("versions/.install");
         if staging.try_exists()? {
             fs::remove_dir_all(&staging)?;
-            message = "Unterbrochene Installation verworfen. Bitte erneut laden.".into();
+            message = "Installation wurde unterbrochen.".into();
         }
         if state.awaiting
             && let Some(game) = &state.active
@@ -170,11 +170,9 @@ impl Home {
                             ..state.clone()
                         },
                     )?;
-                    message = "Fehlstart. Die vorige Version ist wieder ausgewählt.".into();
+                    message = "Vorige Version wiederhergestellt".into();
                 } else {
-                    message =
-                        "Start nicht bestätigt. Bitte erneut starten oder ein neues Paket laden."
-                            .into();
+                    message = "Start fehlgeschlagen. Bitte erneut starten.".into();
                 }
             }
         }

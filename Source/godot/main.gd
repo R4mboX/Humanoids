@@ -231,14 +231,11 @@ func _launcher() -> void:
 	var root := folder.get_base_dir().get_base_dir()
 	var marker := root.path_join("state/launcher.txt")
 	if folder.get_base_dir().get_file()=="versions" and FileAccess.file_exists(marker):
-		var version := FileAccess.get_file_as_string(marker).strip_edges()
-		var parts := version.split(".")
-		if parts.size()==3 and parts[0].is_valid_int() and parts[1].is_valid_int() and parts[2].is_valid_int():
-			var exe := "Humanoids-Launcher.exe" if OS.has_feature("windows") else "Humanoids-Launcher"
-			var path := root.path_join("launcher").path_join(version).path_join(exe)
-			if FileAccess.file_exists(path) and OS.create_process(path,[])>0:
-				get_tree().quit()
-				return
+		var exe := "Humanoids-Launcher.exe" if OS.has_feature("windows") else "Humanoids-Launcher"
+		var path := root.get_base_dir().path_join(exe)
+		if root.get_file()=="Game" and FileAccess.file_exists(path) and OS.create_process(path,[])>0:
+			get_tree().quit()
+			return
 	OS.shell_open("https://github.com/R4mboX/Humanoids/releases/latest")
 
 

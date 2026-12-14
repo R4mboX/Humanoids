@@ -40,6 +40,7 @@ struct Launcher {
     version: Version,
     checking: bool,
     probing: bool,
+    online: bool,
     network: String,
     message: String,
     transfer: Option<Transfer>,
@@ -49,28 +50,17 @@ impl Launcher {
     fn new(sender: mpsc::Sender<Event>) -> Result<Self> {
         let (home, mut state) = Home::open()?;
         home.register()?;
-        let mut message = home.recover(&mut state)?;
-        let offer = match Offer::bundled() {
-            Ok(o) => o.filter(|o| {
-                state
-                    .active
-                    .as_ref()
-                    .is_none_or(|a| o.info.version > a.version)
-            }),
-            Err(_) => {
-                message = "Startpaket ungültig. Bitte erneut herunterladen.".to_owned();
-                None
-            }
-        };
+        let message = home.recover(&mut state)?;
         Ok(Self {
             home: Arc::new(home),
             state,
-            offer,
+            offer: None,
             version: VERSION.parse()?,
             network: String::new(),
             message,
             checking: false,
             probing: false,
+            online: false,
             sender,
             transfer: None,
         })
@@ -96,20 +86,18 @@ impl Launcher {
                     Ok((offer, seen)) => {
                         self.state.seen = Some(seen);
                         self.home.save(&self.state)?;
-                        if self
-                            .offer
-                            .as_ref()
-                            .is_none_or(|o| o.info.version < offer.info.version || !o.is_local())
-                        {
-                            self.offer = Some(offer);
-                        }
-                        self.network = "Veröffentlichung geprüft.".to_owned();
+                        self.offer = Some(offer);
+                        self.network.clear();
                     }
-                    Err(e) => self.network = e.to_string(),
+                    Err(e) => {
+                        self.offer = None;
+                        self.network = e.to_string();
+                    }
                 }
             }
             Event::Server(result) => {
                 self.probing = false;
+                self.online = result.is_ok();
                 if let Ok(server) = result {
                     self.state.server = Some(server);
                     self.home.save(&self.state)?;
@@ -123,9 +111,7 @@ impl Launcher {
                         self.message = self.home.stage(&mut self.state, game)?;
                     }
                     Finished::Starter(folder) => {
-                        self.message =
-                            "Geprüftes Startpaket entpacken und den neuen Launcher öffnen."
-                                .to_owned();
+                        self.message = "Startpaket in Releases/ gespeichert.".to_owned();
                         Command::new(if cfg!(windows) {
                             "explorer.exe"
                         } else {
@@ -133,7 +119,7 @@ impl Launcher {
                         })
                         .arg(folder)
                         .spawn()
-                        .context("Startpaket im Ordner Startpakete öffnen")?;
+                        .context("Startpaket im Ordner Releases öffnen")?;
                     }
                 }
             }
@@ -144,7 +130,7 @@ impl Launcher {
         let active = self.state.active.as_ref();
         let offer = self.offer.as_ref().map(|o| &o.info);
         let mut v = View {
-            active: active.map_or_else(|| "Noch kein Spiel".to_owned(), |g| g.version.to_string()),
+            active: active.map_or_else(|| "Keine".to_owned(), |g| g.version.to_string()),
             latest: offer.map_or_else(
                 || {
                     if self.checking {
@@ -156,16 +142,14 @@ impl Launcher {
                 },
                 |m| m.version.to_string(),
             ),
-            notes: offer.map_or_else(
-                || {
-                    "Neue Versionen findest du in den Humanoids-Veröffentlichungen auf GitHub."
-                        .to_owned()
-                },
-                |m| m.notes.clone(),
-            ),
+            server: if self.probing {
+                None
+            } else {
+                Some(self.online)
+            },
             status: self.message.clone(),
             detail: if self.checking {
-                "Suche nach Aktualisierungen …".to_owned()
+                "Die aktuelle Version wird abgerufen.".to_owned()
             } else {
                 self.network.clone()
             },
@@ -180,6 +164,7 @@ impl Launcher {
             } else {
                 format!("Lade Paket … {pct} %")
             };
+            v.detail = "Geprüfte Downloads bleiben in Releases/ gespeichert.".into();
             v.percent = Some(pct);
             v.buttons.push((Action::Cancel, "Abbrechen"));
             return v;
@@ -188,22 +173,16 @@ impl Launcher {
         if let Some(m) = offer {
             if m.min_launcher > self.version {
                 v.buttons.push((Action::Install, "Neuer Launcher"));
-                v.detail =
-                    "Neues Startpaket laden, entpacken und den enthaltenen Launcher starten."
-                        .into();
+                v.detail = "Neuen Launcher herunterladen und hier entpacken.".into();
             } else if Some(m.version) == self.state.failed {
-                v.detail =
-                    "Diese Version hatte einen Fehlstart. Bitte auf ein neueres Paket warten."
-                        .into();
+                v.detail = "Fehlstart. Bitte auf eine neuere Version warten.".into();
             } else if self
                 .state
                 .pending
                 .as_ref()
                 .is_some_and(|p| m.version <= p.version)
             {
-                v.detail =
-                    "Spiel beenden und den Launcher erneut öffnen, um das Update zu aktivieren."
-                        .into();
+                v.detail = "Spiel beenden und den Launcher erneut öffnen.".into();
             } else if active.is_none_or(|g| m.version > g.version)
                 && self
                     .state
@@ -227,27 +206,39 @@ impl Launcher {
         if !self.checking && !self.probing {
             v.buttons.push((Action::Retry, "Erneut prüfen"));
         }
-        v.buttons.push((
-            Action::Shortcut,
-            if cfg!(windows) {
-                "Verknüpfung anlegen"
-            } else {
-                "Menüeintrag anlegen"
-            },
-        ));
+        v.buttons.push((Action::Shortcut, "Verknüpfung anlegen"));
+        let install = v.buttons[0].0 == Action::Install;
         if v.status.is_empty() {
-            v.status = if active.is_some() && !playable {
-                format!(
-                    "Update erforderlich. Der Server benötigt Protokoll {} ab {}.",
-                    self.state.server.as_ref().unwrap().protocol,
-                    self.state.server.as_ref().unwrap().minimum
-                )
+            v.status = if self.checking && !playable {
+                "Suche nach Updates …".into()
+            } else if self.state.pending.is_some() {
+                "Update vorgemerkt".into()
+            } else if active.is_some() && !playable {
+                "Update erforderlich".into()
+            } else if install && active.is_some() {
+                "Update verfügbar".into()
+            } else if install {
+                "Bereit zur Installation".into()
             } else if playable {
-                "Dein Spiel ist startbereit.".into()
-            } else if offer.is_some() {
-                "Das Spiel wird in deinem Benutzerordner installiert.".into()
+                "Bereit zum Spielen".into()
             } else {
-                "Bitte das vollständige Startpaket öffnen.".into()
+                "Installation nicht verfügbar".into()
+            };
+        }
+        if v.detail.is_empty() {
+            v.detail = if install {
+                let size = offer
+                    .and_then(|m| m.asset("game").ok())
+                    .map_or(0, |a| a.size);
+                format!(
+                    "{:.1} MiB Download  ·  Installation in Game/",
+                    size as f64 / 1048576.
+                )
+                .replace('.', ",")
+            } else if playable {
+                "Dein Spiel ist in Game/ installiert.".into()
+            } else {
+                "Prüfe deine Verbindung und versuche es erneut.".into()
             };
         }
         v
@@ -255,10 +246,13 @@ impl Launcher {
     fn run(&mut self, action: Action) -> Result<bool> {
         self.message.clear();
         match action {
-            Action::Retry => self.check(),
+            Action::Retry => {
+                self.offer = None;
+                self.check();
+            }
             Action::Shortcut => {
                 self.home.shortcut()?;
-                self.message = "Humanoids ist jetzt im Anwendungsmenü verfügbar.".into();
+                self.message = "Desktop-Verknüpfung erstellt.".into();
             }
             Action::Exit | Action::Cancel => {
                 if let Some(t) = &self.transfer {

@@ -5,18 +5,16 @@ use crate::{
     state::{Server, State},
 };
 use anyhow::{Context, Result, ensure};
+#[cfg(feature = "rehearsal")]
+use std::{env, fs::File, path::PathBuf};
 use std::{
-    env,
-    fs::File,
     io::Read,
-    path::PathBuf,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 #[derive(Clone, Debug)]
 pub struct Offer {
     pub info: Manifest,
-    local: Option<PathBuf>,
 }
 fn limited(reader: impl Read, max: usize) -> Result<Vec<u8>> {
     let mut bytes = Vec::new();
@@ -59,22 +57,6 @@ pub fn server() -> Result<Server> {
     Ok(serde_json::from_slice(&bytes)?)
 }
 impl Offer {
-    pub fn bundled() -> Result<Option<Self>> {
-        let dir = env::current_exe()?
-            .parent()
-            .context("Programmordner fehlt")?
-            .to_owned();
-        let doc = dir.join("humanoids-install.json");
-        if !doc.try_exists()? {
-            return Ok(None);
-        }
-        let bytes = limited(File::open(&doc)?, LIMIT)?;
-        let sig = limited(File::open(doc.with_extension("sig"))?, 64)?;
-        Ok(Some(Self {
-            info: Manifest::bundled(&bytes, &sig)?,
-            local: Some(dir),
-        }))
-    }
     pub fn latest(state: &State) -> Result<(Self, Seen)> {
         let fetch = |ext: &str, limit| {
             limited(
@@ -100,18 +82,9 @@ impl Offer {
                 "Älterer Updatekanal"
             );
         }
-        Ok((Self { info, local: None }, seen))
-    }
-    pub fn is_local(&self) -> bool {
-        self.local.is_some()
+        Ok((Self { info }, seen))
     }
     pub fn reader(&self, asset: &Asset) -> Result<Box<dyn Read>> {
-        if let Some(dir) = &self.local {
-            Ok(Box::new(
-                File::open(dir.join(asset.file())).context("Archiv im Startpaket fehlt")?,
-            ))
-        } else {
-            request(&asset.url, 600).context("Paket konnte nicht geladen werden")
-        }
+        request(&asset.url, 600).context("Paket konnte nicht geladen werden")
     }
 }

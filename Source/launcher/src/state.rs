@@ -16,10 +16,6 @@ use std::{
 pub const GAME: &str = "Humanoids.exe";
 #[cfg(not(windows))]
 pub const GAME: &str = "Humanoids.x86_64";
-#[cfg(windows)]
-pub const LAUNCHER: &str = "Humanoids-Launcher.exe";
-#[cfg(not(windows))]
-pub const LAUNCHER: &str = "Humanoids-Launcher";
 
 // Keep the previous game playable until its replacement has started.
 pub(crate) fn installed_files(version: Version) -> [&'static str; 3] {
@@ -118,47 +114,32 @@ impl State {
 
 pub struct Home {
     pub root: PathBuf,
+    pub releases: PathBuf,
+    launcher: PathBuf,
     _lock: File,
 }
-fn directory() -> Result<PathBuf> {
-    #[cfg(feature = "rehearsal")]
-    return Ok(PathBuf::from(
-        env::var_os("HUMANOIDS_TEST_HOME").context("Eigener Testordner fehlt")?,
-    ));
-    #[cfg(not(feature = "rehearsal"))]
-    {
-        #[cfg(windows)]
-        let (base, old, name) = (
-            PathBuf::from(env::var_os("LOCALAPPDATA").context("Lokales Profil fehlt")?),
-            "R4Craft",
-            "Humanoids",
-        );
-        #[cfg(unix)]
-        let (base, old, name) = (linux_data()?, "r4craft", "humanoids");
-        let current = base.join(name);
-        let previous = base.join(old);
-        // Share the installation lock and rollback state with an existing launcher.
-        if !current.join("state/launcher.txt").try_exists()?
-            && previous.join("state/launcher.txt").is_file()
-        {
-            return Ok(previous);
-        }
-        Ok(current)
-    }
-}
-
 #[cfg(unix)]
-fn linux_data() -> Result<PathBuf> {
-    if let Some(path) = env::var_os("XDG_DATA_HOME")
+fn desktop() -> Result<PathBuf> {
+    let home = PathBuf::from(env::var_os("HOME").context("Benutzerverzeichnis fehlt")?);
+    let config = env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
-    {
-        return Ok(path);
-    }
-    Ok(
-        PathBuf::from(env::var_os("HOME").context("Benutzerverzeichnis fehlt")?)
-            .join(".local/share"),
-    )
+        .unwrap_or_else(|| home.join(".config"));
+    let dirs = fs::read_to_string(config.join("user-dirs.dirs")).unwrap_or_default();
+    let desktop = dirs
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("XDG_DESKTOP_DIR="))
+        .map(|s| s.trim().trim_matches('"'))
+        .map(|s| match s.strip_prefix("$HOME/") {
+            Some(relative) => home.join(relative),
+            None => PathBuf::from(s),
+        })
+        .unwrap_or_else(|| home.join("Desktop"));
+    ensure!(
+        desktop.is_absolute() && desktop != home,
+        "Kein Desktop-Ordner eingerichtet."
+    );
+    Ok(desktop)
 }
 
 fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
@@ -175,10 +156,25 @@ fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
 
 impl Home {
     pub fn open() -> Result<(Self, State)> {
-        let root = directory()?;
-        ensure!(root.is_absolute(), "Absoluter Installationspfad nötig");
-        for dir in ["state", "launcher", "versions", "diagnose"] {
-            fs::create_dir_all(root.join(dir))?;
+        let launcher = env::current_exe()?;
+        let base = launcher.parent().context("Launcher-Ordner fehlt")?;
+        let root = base.join("Game");
+        let releases = base.join("Releases");
+        if root.exists() && fs::read_dir(&root)?.next().is_some() {
+            ensure!(
+                root.join("state/launcher.lock").is_file()
+                    || root.join("state/launcher.txt").is_file(),
+                "Game ist belegt. Den Launcher in einen eigenen Ordner entpacken."
+            );
+        }
+        for dir in [
+            root.join("state"),
+            root.join("versions"),
+            root.join("diagnose"),
+            releases.clone(),
+        ] {
+            fs::create_dir_all(dir)
+                .context("Den Launcher in einen beschreibbaren Ordner entpacken.")?;
         }
         let lock = File::options()
             .create(true)
@@ -188,7 +184,12 @@ impl Home {
             .open(root.join("state/launcher.lock"))?;
         lock.try_lock()
             .context("Der Humanoids-Launcher ist bereits geöffnet.")?;
-        let home = Self { root, _lock: lock };
+        let home = Self {
+            root,
+            releases,
+            launcher,
+            _lock: lock,
+        };
         let path = home.root.join("state/active.json");
         let state = if path.try_exists()? {
             serde_json::from_slice(&fs::read(path)?)?
@@ -206,18 +207,7 @@ impl Home {
     pub fn folder(&self, v: Version) -> PathBuf {
         self.root.join("versions").join(v.to_string())
     }
-    pub fn launcher(&self) -> PathBuf {
-        self.root.join("launcher").join(VERSION).join(LAUNCHER)
-    }
     pub fn register(&self) -> Result<()> {
-        let installed = self.launcher();
-        let executable = env::current_exe()?;
-        fs::create_dir_all(installed.parent().unwrap())?;
-        if !installed.try_exists()? {
-            let next = installed.with_extension("new");
-            fs::copy(&executable, &next)?;
-            fs::rename(next, &installed)?;
-        }
         let marker = self.root.join("state/launcher.txt");
         if let Ok(v) = fs::read_to_string(&marker)
             && v.trim().parse::<Version>()? > VERSION.parse::<Version>()?
@@ -252,11 +242,11 @@ impl Home {
     }
     #[cfg(unix)]
     pub fn shortcut(&self) -> Result<()> {
-        let folder = linux_data()?.join("applications");
+        let folder = desktop()?;
         fs::create_dir_all(&folder)?;
-        let icon = self.root.join("launcher/Humanoids.svg");
+        let icon = self.root.join("state/Humanoids.svg");
         replace(&icon, include_bytes!("../../godot/icon.svg"))?;
-        let exe = self.launcher();
+        let exe = &self.launcher;
         let path = exe.to_str().context("Ungültiger Pfad")?;
         ensure!(
             !path.contains(['\n', '\r', '"', '`', '$', '\\']),
@@ -267,7 +257,11 @@ impl Home {
             path.replace('%', "%%"),
             icon.display()
         );
-        replace(&folder.join("humanoids.desktop"), entry.as_bytes())
+        use std::os::unix::fs::PermissionsExt;
+        let shortcut = folder.join("Humanoids.desktop");
+        replace(&shortcut, entry.as_bytes())?;
+        fs::set_permissions(shortcut, fs::Permissions::from_mode(0o755))?;
+        Ok(())
     }
 }
 
@@ -278,21 +272,23 @@ impl Home {
             Win32::{
                 System::Com::{
                     CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance,
-                    CoInitializeEx, CoUninitialize, IPersistFile,
+                    CoInitializeEx, CoTaskMemFree, CoUninitialize, IPersistFile,
                 },
-                UI::Shell::{IShellLinkW, ShellLink},
+                UI::Shell::{
+                    FOLDERID_Desktop, IShellLinkW, KF_FLAG_DEFAULT, SHGetKnownFolderPath, ShellLink,
+                },
             },
             core::{HSTRING, Interface},
         };
-        let folder = PathBuf::from(env::var_os("APPDATA").context("Startmenü fehlt")?)
-            .join(r"Microsoft\Windows\Start Menu\Programs");
-        fs::create_dir_all(&folder)?;
-        let binary = HSTRING::from(self.launcher().as_os_str());
-        let target = HSTRING::from(folder.join("Humanoids.lnk").as_os_str());
+        let binary = HSTRING::from(self.launcher.as_os_str());
         // All COM objects are local to the same apartment and dropped before teardown.
         unsafe {
             CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
             let result = (|| -> Result<()> {
+                let desktop = SHGetKnownFolderPath(&FOLDERID_Desktop, KF_FLAG_DEFAULT, None)?;
+                let folder = PathBuf::from(desktop.to_hstring().to_os_string());
+                CoTaskMemFree(Some(desktop.0.cast()));
+                let target = HSTRING::from(folder.join("Humanoids.lnk").as_os_str());
                 let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
                 link.SetPath(&binary)?;
                 let file: IPersistFile = link.cast()?;

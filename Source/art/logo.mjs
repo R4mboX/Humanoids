@@ -1,16 +1,9 @@
-import { writeFileSync } from 'node:fs'
-// Humanoids, one pixel grid for the website and the Godot title.
-const chars = [
-  ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
-  ['00000', '00000', '10001', '10001', '10001', '10001', '01111'],
-  ['0000000', '0000000', '1110110', '1001001', '1001001', '1001001', '1001001'],
-  ['00000', '00000', '01110', '00001', '01111', '10001', '01111'],
-  ['00000', '00000', '11110', '10001', '10001', '10001', '10001'],
-  ['00000', '00000', '01110', '10001', '10001', '10001', '01110'],
-  ['1', '0', '1', '1', '1', '1', '1'],
-  ['00001', '00001', '01111', '10001', '10001', '10001', '01111'],
-  ['00000', '00000', '01111', '10000', '01110', '00001', '11110'],
-]
+import { readFileSync, writeFileSync } from 'node:fs'
+// Humanoids, one pixel grid for the website, launcher and Godot title.
+const chars = readFileSync(new URL('./title.txt', import.meta.url), 'utf8')
+  .trim()
+  .split(/\r?\n/)
+  .map(line => line.split(' '))
 let x = 2,
   body = ''
 for (const [k, glyph] of chars.entries()) {

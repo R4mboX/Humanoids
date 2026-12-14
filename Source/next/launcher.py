@@ -1,4 +1,4 @@
-"""Package an independently versioned launcher alongside a verified game archive."""
+"""Build launcher-only downloads. Game archives are published separately."""
 import argparse
 import json
 import os
@@ -58,17 +58,13 @@ def build(folder, notes, rehearsal=None):
             binary = Path(metadata["target_directory"]) / target / "release" / ("humanoids-launcher" + ext)
             check(anchor.read_bytes() in binary.read_bytes(), "Öffentlicher Schlüssel fehlt im Programm")
             exe = "Humanoids-Launcher" + ext
-            game = next(a["file"] for a in plan["assets"] if a["platform"] == platform and a["kind"] == "game")
             instruction = ("ZIP-Datei vollständig entpacken. Humanoids-Launcher.exe öffnen." if win else
                            "Mit tar -xzf entpacken und ./Humanoids-Launcher öffnen. Erfordert X11 oder XWayland.")
-            start = (f"Humanoids {version} · Launcher {LAUNCHER} · {platform} x86_64\n\n{instruction}\n"
-                     "Das Spielarchiv neben dem Launcher gepackt lassen. Installieren und danach Spielen wählen.\n"
-                     "Der Launcher kann auf Wunsch einen Eintrag im Anwendungsmenü anlegen.\n"
-                     "Die Installation erfolgt im eigenen Benutzerordner. Zum Aktualisieren den Launcher öffnen.\n"
-                     "Nach einem Launcher-Update die Verknüpfung erneut anlegen.\n")
-            files = {exe: binary.read_bytes(), game: (folder / game).read_bytes(), "Start.txt": start.encode(),
-                     "Launcher-Lizenzen.txt": notices, BUNDLE: document.read_bytes(),
-                     document.with_suffix(".sig").name: document.with_suffix(".sig").read_bytes()}
+            start = (f"Humanoids · Launcher {LAUNCHER} · {platform} x86_64\n\n{instruction}\n"
+                     "Bitte einen eigenen beschreibbaren Ordner wählen. Installieren lädt das Spiel aus dem Internet.\n"
+                     "Releases enthält die geprüften Downloads, Game das installierte Spiel. Beide liegen neben dem Launcher.\n"
+                     "Den Launcher für Updates im selben Ordner öffnen. Verknüpfung anlegen erstellt eine Desktop-Verknüpfung.\n")
+            files = {exe: binary.read_bytes(), "Start.txt": start.encode(), "Launcher-Lizenzen.txt": notices}
             suffix = "zip" if win else "tar.gz"
             path = Path(temp) / f"Humanoids-Start-{version}-{platform}-x86_64.{suffix}"
             write_archive(path, files, {exe})

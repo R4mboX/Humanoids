@@ -90,17 +90,15 @@ def game_files(build, platform):
         offset = struct.unpack_from("<I", helper, 60)[0]
         check(helper[offset:offset+6] == b"PE\0\0\x64\x86", "Windows-Helfer ist kein x86_64-Programm")
         files["HumanoidsVault.exe"] = helper
-        root = r"%LOCALAPPDATA%\Humanoids"
         required = "Windows 10 oder neuer (x64)"
     else:
-        root = "${XDG_DATA_HOME:-$HOME/.local/share}/humanoids"
         required = "Linux x86_64 mit glibc ab 2.34, X11 oder Wayland, optional secret-tool"
     files["Lizenzen.txt"] = (BUILD / "web/licenses.txt").read_bytes()
     files["build.json"] = (json.dumps({**build, "platform": platform}, sort_keys=True) + "\n").encode()
     files["Start.txt"] = (
         f"Humanoids {build['version']} · {platform} x86_64\n\n"
         f"Voraussetzungen sind {required}, OpenGL 3.3 und eine Internetverbindung.\n"
-        f"Alle Dateien zusammen unter {root}/versions/{build['version']} entpacken.\n"
+        "Für einen manuellen Start alle Dateien zusammen in einen eigenen Ordner entpacken.\n"
         f"Für den direkten Start {exe} öffnen. Die PCK-Datei muss daneben liegen.\n"
         "Das Spiel speichert deine persönlichen Einstellungen außerhalb dieses Ordners.\n"
         "Für automatische Aktualisierungen das Startpaket mit Launcher verwenden.\n"

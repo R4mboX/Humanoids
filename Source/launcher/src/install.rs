@@ -66,28 +66,15 @@ fn unpack(dir: &Path, archive: &Path) -> Result<()> {
     Ok(())
 }
 
-pub fn install(
-    home: &Home,
+fn download(
     offer: &Offer,
-    starter: bool,
+    asset: &crate::manifest::Asset,
+    part: &Path,
     cancel: &AtomicBool,
     progress: impl Fn(u64, u64),
-) -> Result<Finished> {
-    let info = &offer.info;
-    let asset = info.asset(if starter { "starter" } else { "game" })?;
-    let staging = home.root.join("versions/.install");
-    if staging.try_exists()? {
-        fs::remove_dir_all(&staging)?;
-    }
-    fs::create_dir(&staging)?;
-    let needed = asset.size + if starter { 0 } else { LIMIT };
-    ensure!(
-        fs2::available_space(&staging)? > needed + 8 * 1024 * 1024,
-        "Zu wenig freier Speicherplatz"
-    );
-    let archive = staging.join("package.part");
+) -> Result<()> {
     let mut source = offer.reader(asset)?;
-    let mut output = File::create_new(&archive)?;
+    let mut output = File::create_new(part)?;
     let mut sum = Sha256::new();
     let mut buf = vec![0; 128 * 1024];
     let mut size = 0;
@@ -114,12 +101,49 @@ pub fn install(
     output.sync_all()?;
     drop(output);
     ensure!(!cancel.load(Ordering::Relaxed), "Installation abgebrochen");
+    Ok(())
+}
+
+pub fn install(
+    home: &Home,
+    offer: &Offer,
+    starter: bool,
+    cancel: &AtomicBool,
+    progress: impl Fn(u64, u64),
+) -> Result<Finished> {
+    let info = &offer.info;
+    let asset = info.asset(if starter { "starter" } else { "game" })?;
+    let archive = home.releases.join(asset.file());
+    let mut cached = false;
+    if archive.try_exists()? {
+        let meta = archive.symlink_metadata()?;
+        ensure!(meta.is_file(), "Unerwarteter Eintrag in Releases.");
+        if meta.len() == asset.size {
+            let mut sum = Sha256::new();
+            io::copy(&mut File::open(&archive)?, &mut sum)?;
+            cached = format!("{:x}", sum.finalize()) == asset.sha256;
+        }
+    }
+    let staging = home.root.join("versions/.install");
+    if staging.try_exists()? {
+        fs::remove_dir_all(&staging)?;
+    }
+    fs::create_dir(&staging)?;
+    let needed = if cached { 0 } else { asset.size } + if starter { 0 } else { LIMIT };
+    ensure!(
+        fs2::available_space(&staging)? > needed + 8 * 1024 * 1024,
+        "Zu wenig freier Speicherplatz"
+    );
+    if !cached {
+        // Only a complete, verified file becomes a reusable release.
+        let part = staging.join("package.part");
+        download(offer, asset, &part, cancel, &progress)?;
+        fs::rename(part, &archive)?;
+    }
+    progress(asset.size, asset.size);
+    ensure!(!cancel.load(Ordering::Relaxed), "Installation abgebrochen");
     if starter {
-        let folder = home.root.join("Startpakete");
-        fs::create_dir_all(&folder)?;
-        let dest = folder.join(asset.file());
-        fs::rename(archive, &dest)?;
-        return Ok(Finished::Starter(folder));
+        return Ok(Finished::Starter(home.releases.clone()));
     }
     let dir = staging.join("new");
     fs::create_dir(&dir)?;

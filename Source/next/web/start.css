@@ -91,3 +91,4 @@ a, small { color: #bce3e1; margin-top: 1rem }
 }
 
 .systems small { overflow-wrap: anywhere }
+.install-hint { display:block; margin-top:.85rem; line-height:1.55; color:#ffe2aa }

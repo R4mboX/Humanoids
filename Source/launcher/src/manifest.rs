@@ -96,7 +96,7 @@ fn hex(value: &str, size: usize) -> bool {
 }
 
 impl Manifest {
-    fn signed(bytes: &[u8], signature: &[u8], channel: &str) -> Result<Self> {
+    fn signed(bytes: &[u8], signature: &[u8]) -> Result<Self> {
         ensure!(
             bytes.len() <= LIMIT && signature.len() == 64,
             "Ungültige Länge der Aktualisierungsdaten"
@@ -106,7 +106,7 @@ impl Manifest {
             .context("Signatur der Versionsdaten ungültig")?;
         let m: Self = serde_json::from_slice(bytes).context("Unlesbare Versionsdaten")?;
         ensure!(
-            m.schema == 1 && m.channel == channel && hex(&m.commit, 40),
+            m.schema == 1 && m.channel == "stable" && hex(&m.commit, 40),
             "Unbekanntes Format oder falscher Kanal"
         );
         ensure!(
@@ -117,11 +117,7 @@ impl Manifest {
                 && m.notes.len() <= 8000,
             "Protokoll oder Hinweise ungültig"
         );
-        let kinds: &[&str] = if channel == "stable" {
-            &["game", "starter"]
-        } else {
-            &["game"]
-        };
+        let kinds = &["game", "starter"];
         ensure!(
             m.assets.len() == 2 * kinds.len(),
             "Unvollständige Veröffentlichung"
@@ -166,7 +162,7 @@ impl Manifest {
         local: Option<Version>,
         previous: Option<&Seen>,
     ) -> Result<(Self, Seen)> {
-        let m = Self::signed(bytes, signature, "stable")?;
+        let m = Self::signed(bytes, signature)?;
         ensure!(
             m.issued <= now.saturating_add(600)
                 && m.expires > now
@@ -190,10 +186,6 @@ impl Manifest {
             );
         }
         Ok((m, seen))
-    }
-
-    pub fn bundled(bytes: &[u8], signature: &[u8]) -> Result<Self> {
-        Self::signed(bytes, signature, "bundle")
     }
 
     pub fn asset(&self, kind: &str) -> Result<&Asset> {
