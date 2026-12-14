@@ -34,7 +34,7 @@ func _slot(i: int) -> Vector2:
 
 
 func _row(i: int) -> Vector2:
-	return Vector2(26,62+i*47)
+	return Vector2(26,62+i*42)
 
 
 func _task(i: int) -> Vector2:
@@ -45,6 +45,18 @@ func _arguments() -> Dictionary:
 	return {"station":station.get("id",""),"bench_rev":int(station.get("rev",0))}
 
 
+# Keep the catalog index stable when other rows appear or disappear.
+func visible_recipes(bag) -> Array[int]:
+	var indices: Array[int] = []
+	for i in Contract.catalog.recipes.size():
+		if Contract.catalog.recipes[i].level <= bag.level():
+			indices.append(i)
+	if not indices.has(recipe):
+		recipe = -1 if indices.is_empty() else indices[0]
+		valid = false
+	return indices
+
+
 func handle(bag, event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		bag.queue_redraw()
@@ -52,9 +64,11 @@ func handle(bag, event: InputEvent) -> void:
 		return
 	var mouse: Vector2 = bag.mouse()-_origin(bag)
 	bag.message = ""
-	for i in Contract.catalog.recipes.size():
-		if Rect2(_row(i),Vector2(333,46)).has_point(mouse):
-			recipe = i
+	var rows := visible_recipes(bag)
+	for i in rows.size():
+		if Rect2(_row(i),Vector2(333,41)).has_point(mouse):
+			recipe = rows[i]
+			valid = false
 			bag.queue_redraw()
 			return
 	var args := _arguments()
@@ -80,55 +94,24 @@ func draw(bag) -> void:
 	bag._text(o+Vector2(400,46),"Rucksack" if station.is_empty() else "Werkbank",21,GOLD)
 	bag.draw_line(o+Vector2(377,28),o+Vector2(377,549),bag.EDGE,1)
 	var recipes: Array = Contract.catalog.recipes
-	for i in recipes.size():
-		var p := _row(i)
+	var rows := visible_recipes(bag)
+	for line in rows.size():
+		var i := rows[line]
+		var p := _row(line)
 		var r: Dictionary = recipes[i]
 		var item: Dictionary = Contract.items[int(r.out)]
-		var hover := Rect2(p,Vector2(333,46)).has_point(mouse)
-		bag._box(o+p,Vector2(333,46),Color("365040") if i==recipe else Color("2b463b") if hover else Color("10211f"),9,GOLD if recipe==i else INK,2 if i==recipe else 0)
-		bag.draw_texture_rect(Contract.icon(int(r.out)),Rect2(o+p+Vector2(8,4),Vector2(38,38)),false)
-		bag._text(o+p+Vector2(54,29),item.name,16,WHITE,203)
+		var hover := Rect2(p,Vector2(333,41)).has_point(mouse)
+		bag._box(o+p,Vector2(333,41),Color("365040") if i==recipe else Color("2b463b") if hover else Color("10211f"),9,GOLD if recipe==i else INK,2 if i==recipe else 0)
+		bag.draw_texture_rect(Contract.icon(int(r.out)),Rect2(o+p+Vector2(8,1),Vector2(38,38)),false)
+		bag._text(o+p+Vector2(54,27),item.name,16,WHITE,203)
 		var where := "Tisch" if r.hand_ms==0 else "Hand" if r.bench_ms==0 else "Beide"
-		if r.level>bag.level():
-			where = "Stufe %d" % r.level
 		bag._text(o+p+Vector2(254,28),where,14,MUTED,66,HORIZONTAL_ALIGNMENT_RIGHT)
-	var chosen: Dictionary = recipes[recipe]
-	var item: Dictionary = Contract.items[int(chosen.out)]
-	var duration := int(chosen.hand_ms if station.is_empty() else chosen.bench_ms)
-	bag.draw_texture_rect(Contract.icon(int(chosen.out)),Rect2(o+Vector2(399,83),Vector2(72,72)),false)
-	bag._text(o+Vector2(487,112),"%d × %s" % [chosen.n,item.name],25)
-	var info := []
-	if chosen.hand_ms>0:
-		info.append("Rucksack   %d s" % (chosen.hand_ms/1000))
-	if chosen.bench_ms>0:
-		info.append("Werkbank   %d s" % (chosen.bench_ms/1000))
-	bag._text(o+Vector2(487,144),"     ·     ".join(info),17,MUTED)
-	var available := true
-	var cost := []
-	for ingredient in chosen.cost:
-		var id := int(ingredient[0])
-		var count: int = _count(bag.slots,id)
-		available = available and count>=ingredient[1]
-		cost.append("%s    %d / %d" % [Contract.items[id].name,count,ingredient[1]])
-	bag._text(o+Vector2(400,191),"Zutaten     " + "     ·     ".join(cost),18,GREEN if available else RED)
 	var list := _queue()
-	var label := "Herstellen     ·     %d s" % (duration/1000)
-	valid = false
-	if chosen.level>bag.level():
-		label = "Benötigt Holzfällen auf Stufe %d" % chosen.level
-	elif duration<=0:
-		label = "An der Werkbank herstellen" if station.is_empty() else "Im Rucksack herstellen"
-	elif list.size()>=Contract.catalog.inventory.jobs:
-		label = "Alle Auftragsplätze sind belegt"
-	elif not available:
-		label = "Zutaten fehlen"
-	elif bag.waiting:
-		label = "Warte auf Bestätigung …"
+	if recipe >= 0:
+		_details(bag,o,mouse,list,recipes[recipe])
 	else:
-		valid = true
-	var glow := Rect2(400,218,573,50).has_point(mouse)
-	bag._box(o+Vector2(400,218),Vector2(573,50),(Color("ffecaf") if glow else GOLD) if valid else Color("30493b"),12)
-	bag._text(o+Vector2(400,250),label,19,INK if valid else MUTED,573,HORIZONTAL_ALIGNMENT_CENTER)
+		valid = false
+		bag._text(o+Vector2(400,130),"Keine Rezepte freigeschaltet.",18,MUTED)
 	bag._text(o+Vector2(400,302),"Aufträge    %d / %d" % [list.size(),Contract.catalog.inventory.jobs],17)
 	bag._text(o+Vector2(576,302),"Eigene Aufträge zum Abbrechen anklicken",15,MUTED,397,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in int(Contract.catalog.inventory.jobs):
@@ -163,3 +146,39 @@ func draw(bag) -> void:
 		bag._text(o+Vector2(400,492),"Fertige Gegenstände landen im Rucksack.",18)
 		bag._text(o+Vector2(400,522),"Ist kein Platz frei, wartet die Herstellung.",16,MUTED)
 	bag._text(o+Vector2(400,557),bag.message if bag.message else "%s    Inventar       ·       %s    Schließen" % [Prefs.label("inv"),Prefs.label("craft")],16,RED if bag.message else MUTED,570)
+
+
+func _details(bag,o: Vector2,mouse: Vector2,list: Array,chosen: Dictionary) -> void:
+	var item: Dictionary = Contract.items[int(chosen.out)]
+	var duration := int(chosen.hand_ms if station.is_empty() else chosen.bench_ms)
+	bag.draw_texture_rect(Contract.icon(int(chosen.out)),Rect2(o+Vector2(399,83),Vector2(72,72)),false)
+	bag._text(o+Vector2(487,112),"%d × %s" % [chosen.n,item.name],25)
+	var info := []
+	if chosen.hand_ms>0:
+		info.append("Rucksack   %d s" % (chosen.hand_ms/1000))
+	if chosen.bench_ms>0:
+		info.append("Werkbank   %d s" % (chosen.bench_ms/1000))
+	bag._text(o+Vector2(487,144),"     ·     ".join(info),17,MUTED)
+	var available := true
+	var cost := []
+	for ingredient in chosen.cost:
+		var id := int(ingredient[0])
+		var count: int = _count(bag.slots,id)
+		available = available and count>=ingredient[1]
+		cost.append("%s    %d / %d" % [Contract.items[id].name,count,ingredient[1]])
+	bag._text(o+Vector2(400,191),"Zutaten     " + "     ·     ".join(cost),18,GREEN if available else RED)
+	var label := "Herstellen     ·     %d s" % (duration/1000)
+	valid = false
+	if duration<=0:
+		label = "An der Werkbank herstellen" if station.is_empty() else "Im Rucksack herstellen"
+	elif list.size()>=Contract.catalog.inventory.jobs:
+		label = "Alle Auftragsplätze sind belegt"
+	elif not available:
+		label = "Zutaten fehlen"
+	elif bag.waiting:
+		label = "Warte auf Bestätigung …"
+	else:
+		valid = true
+	var glow := Rect2(400,218,573,50).has_point(mouse)
+	bag._box(o+Vector2(400,218),Vector2(573,50),(Color("ffecaf") if glow else GOLD) if valid else Color("30493b"),12)
+	bag._text(o+Vector2(400,250),label,19,INK if valid else MUTED,573,HORIZONTAL_ALIGNMENT_CENTER)
