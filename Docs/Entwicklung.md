@@ -73,6 +73,8 @@ wine Temp/v04/build/windows/R4Craft.exe -- --local-ca="$(winepath -w "$ca")"
 
 Für die Prüfung der Windows-EXE verwenden wir dauerhaft Wine. Auf einem Server ohne Desktop kann Xvfb mit deaktiviertem TCP-Zugriff und Mesa ein echtes Fenster bereitstellen. `--audio-driver Dummy` vor dem zweiten `--` eignet sich für lautlose Proben. Der reine Headless-Modus des Editors reicht zum Importieren und Exportieren. Die Abnahme von WebGL, Textausgabe, Bedienung und Treiberverhalten braucht eine gerenderte Szene.
 
+Für die Updateprobe den bisherigen Stand über den Launcher installieren und starten. Nach dem ersten Bild das Spiel mit Alt+F4 schließen und das Prozessende abwarten. Dann den installierten Launcher mit demselben Wine-Präfix erneut öffnen und das Update einspielen. Bei der Probe von 0.4.43 auf 0.4.44 bestätigten beide Versionen ihren ersten Bildaufbau. Nach erzwungenem Abbruch der lokalen Proot-Umgebung konnte Wine einmal `ntdll.dll` nicht laden. Der vollständige Durchlauf mit regulärem Schließen gelang ohne Neustart von Wine. Ein nativer Windows-Lauf war nicht Teil dieser Prüfung.
+
 ## Messwege und Abnahme
 
 - In derselben lokalen Welt drei Konten und danach ein Konto nacheinander auf allen Plattformen verwenden. Sammeln, Herstellen, Weltwechsel, Wiederbeitritt, Tabwechsel und Verbindungsabbruch mit F3 und `GET /api/status` beobachten. Dabei auf Tickspitzen, Warteschlangen, verworfene Schritte und den bestätigten Speicherstand achten.

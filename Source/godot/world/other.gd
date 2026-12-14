@@ -12,6 +12,7 @@ var phase := 0.0
 var speed := 0.0
 var amount := 0.0
 var name_extent := Vector2.ZERO
+var name_pixel_size := 0.0
 var float_height := 0.0
 
 
@@ -25,7 +26,8 @@ func setup(nickname: String, named := true) -> void:
 	label.outline_size = 12
 	label.outline_modulate = Color("1b1935")
 	label.hide()
-	name_extent = (font.get_string_size(nickname,HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size) + Vector2.ONE*label.outline_size*2)*label.pixel_size
+	name_pixel_size = label.pixel_size
+	name_extent = (font.get_string_size(nickname,HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size) + Vector2.ONE*label.outline_size*2)*name_pixel_size
 
 
 func retire() -> void:
@@ -76,6 +78,12 @@ func name_rect(camera: Camera3D) -> Rect2:
 	var center := camera.unproject_position(point)
 	var pixels := center.distance_to(camera.unproject_position(point+camera.global_basis.x))
 	var extent := name_extent*pixels
+	# All players arrive on the same meadow. A close name must still fit
+	# between the status bars and the clock, even at the maximum name length.
+	var screen := camera.get_viewport().get_visible_rect().size
+	var factor := minf(1.0, minf(screen.x*0.36/maxf(extent.x,1.0),screen.y*0.072/maxf(extent.y,1.0)))
+	label.pixel_size = name_pixel_size*factor
+	extent *= factor
 	return Rect2(center-extent*0.5,extent).grow(2)
 
 

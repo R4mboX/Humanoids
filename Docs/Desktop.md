@@ -45,10 +45,32 @@ Vor jeder Online-Auswahl werden die Signatur, der vollständige Dateisatz, die P
 
 ### Schlüssel und Arbeitsablauf
 
-Für die Signatur ein separates Ed25519-Schlüsselpaar auf dem offline verwahrten Signiergerät verwenden. Den privaten Teil nur dem Eigentümer zugänglich machen und eine getrennte geschützte Sicherung vorhalten. Nur die 32 rohen öffentlichen Bytes gehen an den Buildhost. `R4_RELEASE_PUBLIC_KEY` bezeichnet dort den absoluten Dateipfad. Ohne gesetzten Pfad wird `Source/launcher/update-key.pub` verwendet. Der öffentliche Schlüssel wird beim Kompilieren eingebettet. Eine nachträgliche Änderung einer Umgebungsvariable auf dem Spieler-PC hat darauf keinen Einfluss. Ein Entwicklungsbau ohne Schlüssel akzeptiert keine Updates. Unter `rehearsal` wird ausschließlich der über `R4_TEST_PUBLIC_KEY` angegebene getrennte Testschlüssel eingebettet.
+Für die Signatur dient ein separates Ed25519-Schlüsselpaar. Der öffentliche Teil besteht aus 32 rohen Bytes. `R4_RELEASE_PUBLIC_KEY` bezeichnet auf dem Buildhost den absoluten Dateipfad. Ohne gesetzten Pfad wird `Source/launcher/update-key.pub` verwendet. Der öffentliche Schlüssel wird beim Kompilieren eingebettet. Eine nachträgliche Änderung einer Umgebungsvariable auf dem Spieler-PC hat darauf keinen Einfluss. Ein Entwicklungsbau ohne Schlüssel akzeptiert keine Updates. Unter `rehearsal` wird ausschließlich der über `R4_TEST_PUBLIC_KEY` angegebene getrennte Testschlüssel eingebettet.
+
+Für den ersten Release verwahrt der Betreiber den privaten Teil lokal außerhalb des Repository-Inhalts. Die Datei ist nur für den Eigentümer lesbar. Die Erzeugung und beide Signiervorgänge laufen in einem eigenen Netzwerk-Namensraum mit gesperrten IP-Sockets. Der Host selbst bleibt online. Die Signaturen werden vor der Veröffentlichung mit dem eingebetteten öffentlichen Schlüssel geprüft. Eine getrennte, geschützte Sicherung des privaten Schlüssels aufbewahren. Bei Umzug auf ein Offlinegerät dasselbe Schlüsselpaar weiterverwenden.
+
+#### Separates Signiergerät
+
+Auf dem Signiergerät den öffentlichen Teil des vorhandenen Schlüssels mit OpenSSL und Python 3 exportieren. Die folgenden Befehle legen eine neue Datei an. Eine vorhandene Datei bleibt unberührt.
+
+~~~bash
+openssl pkey -in "$schluessel" -pubout -outform DER | python3 -c '
+from pathlib import Path
+import sys
+data = sys.stdin.buffer.read()
+prefix = bytes.fromhex("302a300506032b6570032100")
+if len(data) != len(prefix) + 32 or not data.startswith(prefix):
+    raise SystemExit("Öffentlicher Ed25519-Schlüssel erwartet")
+with Path("update-key.pub").open("xb") as file:
+    file.write(data[len(prefix):])
+'
+sha256sum update-key.pub
+~~~
+
+Nur `update-key.pub` übertragen und die Prüfsumme am Buildhost mit dem Signiergerät abgleichen. Der private Schlüssel verbleibt auf dem Signiergerät. Das Signierwerkzeug prüft vor dem Schreiben einer Signatur, ob dort der zum öffentlichen Schlüssel passende private Schlüssel gewählt wurde.
 
 1. Spielarchive erstellen. Mit `python3 Source/next/manifest.py prepare bundle "$ordner" --notes "$hinweise"` das Installationsdokument erzeugen. Das Signiergerät braucht die Versionsdaten, die zugehörigen Prüfwerte und die vertrauenswürdig übertragenen Paketangaben. Diese vor dem Signieren mit dem geplanten Commit und den erzeugten Paketgrößen abgleichen.
-2. Auf dem Signiergerät mit `openssl pkeyutl -sign -rawin -inkey "$schluessel" -in r4craft-install.json -out r4craft-install.sig` signieren. Nur die Signatur zurückgeben. Mit `python3 Source/next/manifest.py verify bundle "$ordner"` prüfen. Beide Startpakete mit den signierten Installationsdaten erstellen.
+2. Auf dem Signiergerät mit einer vertrauenswürdigen Kopie der Werkzeuge und dem passenden öffentlichen Schlüssel `python3 Source/next/manifest.py sign bundle "$ordner" --key "$schluessel"` ausführen. Für ein Gerät mit ausschließlich OpenSSL lautet der direkte Signierbefehl nach dem manuellen Schlüsselabgleich `openssl pkeyutl -sign -rawin -inkey "$schluessel" -in r4craft-install.json -out r4craft-install.sig`. Nur die Signatur zurückgeben. Mit `python3 Source/next/manifest.py verify bundle "$ordner"` prüfen. Beide Startpakete mit den signierten Installationsdaten erstellen.
 3. Den gleichen Ablauf für `prepare stable`, `r4craft-stable.json`, `r4craft-stable.sig` und `verify stable` wiederholen. Die Veröffentlichung erwartet beide Spiele, beide Startpakete und die beiden Dateien des stabilen Kanals. Die öffentlichen Downloads verwenden keine Repository-Anmeldung.
 4. `python3 Source/next/github.py "$ordner" --notes "$hinweise"` prüft den Git-Stand, beide Signaturen, Zeitfenster und Dateizuordnungen. Nur für den expliziten Upload kommen `--installation "$paket" --draft --token-file "$zugang"` hinzu. Das Erstellen des Entwurfs allein schaltet den Kanal noch nicht um.
 
@@ -79,5 +101,17 @@ Bei **Neuer Launcher** wird das signierte Startpaket auf Größe und SHA-256 gep
 Die beiden Desktop-Programme und das Webspiel stammen aus demselben Export. Nach dem Signieren beider Dokumente den privaten Linux-Stand wie in [Betrieb.md](Betrieb.md) mit den zusätzlichen Optionen `--desktop "$ordner" --notes "$hinweise"` erzeugen. Das Bautool gleicht Version, Commit, Katalog, Protokoll und die Prüfsumme der drei PCK-Dateien ab. Der private Entwurf `release-draft.json` ordnet die sechs öffentlichen Dateien den Prüfsummen von Server, Panel und Webstand zu. Die Startseite enthält nur die beiden konkreten Downloadlinks und Größen der Startpakete. `/?spielen` startet direkt den Browserclient. Ein roher Entwicklungsexport ohne Desktop-Entwurf öffnet wie zuvor das Spiel. Bei einer lokalen Generalprobe kommt `--rehearsal "$test_pub"` dazu. Deren Entwurf bleibt lokal.
 
 1. Alle Pakete und die beiden öffentlichen Kanaldateien prüfen. `python3 Source/next/github.py "$ordner" --notes "$hinweise" --installation "$paket"` verifiziert den gemeinsamen Stand. Den vollständigen GitHub-Entwurf erst danach mit den zusätzlichen Optionen `--draft --token-file "$zugang"` hochladen. Der Entwurf und der private Linux-Stand haben getrennte Dateilisten. Der Upload umfasst ausschließlich die beiden Spiele, die beiden Startpakete und die signierten Angaben des stabilen Kanals.
-2. Bei einem Protokollwechsel den Betrieb in Wartung nehmen und sichern. Den kommenden Server vorerst nur lokal prüfen. Die komplette Veröffentlichung mit dem passenden Tag freigeben, die beiden Paketlinks und die Signatur über den anonymen stabilen Kanal prüfen und die passende Webversion aktivieren. Dann die neue Protokoll- und Mindestversion mit dem Server freigeben. Solange die bisherigen Clients kompatibel sind, die Mindestversion beibehalten. Bereits offene Tabs bieten bei einem geänderten Webstand das Neuladen an.
+2. Bei einem Protokollwechsel den Betrieb in Wartung nehmen und sichern. Den kommenden Server vorerst nur lokal prüfen. Den geprüften Entwurf wie unten beschrieben veröffentlichen und alle Downloads anonym prüfen. Danach die passende Webversion aktivieren und die neue Protokoll- und Mindestversion mit dem Server freigeben. Solange die bisherigen Clients kompatibel sind, die Mindestversion beibehalten. Bereits offene Tabs bieten bei einem geänderten Webstand das Neuladen an.
 3. Bei einer Störung den Spielbetrieb schließen und den letzten kompatiblen Gesamtstand einschließlich Webdateien und Daten zurückholen. Bereits verteilte Dateien und signierte Dokumente derselben Version nie austauschen. Bei einem zurückgezogenen Release den stabilen Kanal auf den letzten funktionierenden Stand setzen und eine korrigierte höhere Version veröffentlichen. Launcher, die die zurückgezogene Version schon gesehen haben, akzeptieren das ältere Online-Angebot nicht. Sie können lokal auf einen noch kompatiblen Vorgänger zurückkehren. Die Korrektur muss auch höher sein als der zurückgezogene Stand.
+
+### Geprüften Entwurf veröffentlichen
+
+Für `entwurf` die numerische ID aus der Ausgabe von `--draft` verwenden. [GitHub Releases](https://docs.github.com/en/rest/releases/releases#update-a-release) schaltet diesen Entwurf mit der Freigabe auf den stabilen Kanal. Das Werkzeug gleicht vorab die Metadaten und alle sechs Uploads mit dem bestätigten Commit und dem lokalen Paket ab.
+
+~~~bash
+python3 Source/next/github.py "$ordner" --notes "$hinweise" --installation "$paket" \
+  --publish "$entwurf" --token-file "$zugang"
+python3 Source/next/github.py "$ordner" --notes "$hinweise" --installation "$paket" --check-public
+~~~
+
+Der zweite Aufruf liest Spiel- und Startpakete über die signierten Versionsadressen sowie das Manifest und seine Signatur über den [Link zum jüngsten Release](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases). Alle sechs Größen und SHA-256-Werte müssen stimmen. Bei einem unterbrochenen Aufruf zunächst den Zustand auf GitHub prüfen. Die öffentliche Prüfung ist unabhängig von der Veröffentlichung wiederholbar.

@@ -17,18 +17,29 @@ LAUNCHER = tomllib.loads((SOURCE / "launcher/Cargo.toml").read_text())["package"
 PREFIX = bytes.fromhex("302a300506032b6570032100")  # Ed25519 SubjectPublicKeyInfo
 
 
-def verify(document, anchor=ANCHOR):
+def public_key(anchor):
+    check(anchor.is_file(), "Öffentlicher Ed25519-Prüfschlüssel für Desktop-Updates fehlt")
     key = anchor.read_bytes()
+    check(len(key) == 32, "Der öffentliche Ed25519-Prüfschlüssel muss 32 Byte lang sein")
+    return PREFIX + key
+
+
+def verify(document, anchor=ANCHOR):
+    key = public_key(anchor)
     sig = document.with_suffix(".sig")
-    check(len(key) == 32 and sig.stat().st_size == 64, "Schlüssel- oder Signaturformat ungültig")
+    check(sig.is_file() and sig.stat().st_size == 64, "Signatur fehlt oder ist ungültig")
     subprocess.run(["openssl", "pkeyutl", "-verify", "-rawin", "-pubin", "-keyform", "DER",
                     "-inkey", "/dev/stdin", "-in", document, "-sigfile", sig],
-                   input=PREFIX + key, check=True, stdout=subprocess.DEVNULL)
+                   input=key, check=True, stdout=subprocess.DEVNULL)
 
 
 def sign(document, key, anchor=ANCHOR):
+    expected = public_key(anchor)
     check(key.is_file() and not key.is_symlink() and key.stat().st_mode & 0o077 == 0,
           "Privaten Ed25519-Schlüssel nur für den Eigentümer lesbar halten")
+    # Do not leave an unusable .sig behind after selecting the wrong signing key.
+    actual = subprocess.check_output(["openssl", "pkey", "-in", key, "-pubout", "-outform", "DER"])
+    check(actual == expected, "Signierschlüssel passt nicht zum öffentlichen Prüfschlüssel")
     signature = subprocess.check_output(["openssl", "pkeyutl", "-sign", "-rawin", "-inkey", key, "-in", document])
     path = document.with_suffix(".sig")
     if path.exists():

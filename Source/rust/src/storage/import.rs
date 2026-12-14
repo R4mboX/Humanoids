@@ -7,7 +7,7 @@ use serde_json::Value;
 use std::path::Path;
 use uuid::Uuid;
 
-const PROJECTION: &str = "SELECT u.id,u.name,u.hash,u.created,p.data,b.until,b.reason
+const PROJECTION: &str = "SELECT u.id,u.name,u.hash,p.data,b.until,b.reason
     FROM users u LEFT JOIN profiles p ON p.player=u.id
     LEFT JOIN bans b ON b.player=u.id AND b.until>?1";
 
@@ -16,7 +16,6 @@ struct Account {
     id: String,
     name: String,
     hash: String,
-    created: i64,
     profile: Option<String>,
     until: Option<i64>,
     reason: Option<String>,
@@ -28,10 +27,9 @@ impl Account {
             id: row.get(0)?,
             name: row.get(1)?,
             hash: row.get(2)?,
-            created: row.get(3)?,
-            profile: row.get(4)?,
-            until: row.get(5)?,
-            reason: row.get(6)?,
+            profile: row.get(3)?,
+            until: row.get(4)?,
+            reason: row.get(5)?,
         })
     }
 
@@ -64,10 +62,10 @@ impl Account {
         Ok(())
     }
 
-    fn copy(&self, dest: &Connection) -> Result<()> {
+    fn copy(&self, dest: &Connection, imported_at: i64) -> Result<()> {
         dest.execute(
-            "INSERT INTO users VALUES(?,?,?,?)",
-            params![self.id, self.name, self.hash, self.created],
+            "INSERT INTO users (id,name,hash,created) VALUES(?,?,?,?)",
+            params![self.id, self.name, self.hash, imported_at],
         )?;
         if let Some(profile) = &self.profile {
             dest.execute(
@@ -109,7 +107,7 @@ impl Store {
                 );
                 same += 1;
             } else {
-                item.copy(&tx)?;
+                item.copy(&tx, now)?;
                 added += 1;
             }
         }

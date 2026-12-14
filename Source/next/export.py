@@ -28,7 +28,9 @@ def godot(command, *args):
 
 
 def notices(path):
-    godot([ENGINE, "--headless", "--path", str(SOURCE / "godot"), "--script",
+    # Read the engine's own notices outside the game project. Running autoloads
+    # here would require an editor import in the source checkout.
+    godot([ENGINE, "--headless", "--path", str(path.parent), "--script",
            str(SOURCE / "next/notices.gd"), "--", str(path.resolve())])
     if not path.is_file() or path.stat().st_size < 5000:
         raise SystemExit("Lizenztexte fehlen")

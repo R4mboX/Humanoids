@@ -1,10 +1,12 @@
-"""Publish only the named desktop assets to a GitHub Releases draft."""
+"""Upload a draft, release that exact draft, or verify its anonymous downloads."""
 import argparse
+import hashlib
 from http.client import HTTPSConnection
 from manifest import approved, STABLE
 import json
 from pathlib import Path
 from urllib.parse import quote
+from urllib.request import HTTPRedirectHandler, build_opener
 
 from desktop import REPO, check, git, identity, sha
 
@@ -55,21 +57,42 @@ class GitHub:
         draft = existing[0] if existing else self.send("POST", "", {
             "tag_name": tag, "target_commitish": plan["commit"], "name": "R4Craft " + plan["version"],
             "draft": True, "prerelease": False, "body": notes})
-        check(draft["draft"] and not draft["prerelease"] and draft["target_commitish"] == plan["commit"]
-              and draft["body"] == notes, "Veröffentlichung existiert bereits oder weicht ab")
+        check_draft(draft, plan, notes)
         route = "/" + str(int(draft["id"]))
         uploaded = {item["name"] for item in draft["assets"]}
         for path in files:
             if path.name not in uploaded:
                 self.send("POST", f"{route}/assets?name={quote(path.name)}", upload=path)
         complete = self.send("GET", route)
+        check_draft(complete, plan, notes)
         check_upload(complete, files)
         return complete
+
+    def publish(self, folder, notes, release_id):
+        # Never create a draft, upload an asset or edit a published release here.
+        plan = verify_source(folder)
+        files = approved(folder, notes)
+        route = f"/{release_id}"
+        draft = self.send("GET", route)
+        check_draft(draft, plan, notes)
+        check_upload(draft, files)
+        result = self.send("PATCH", route, {"draft": False, "make_latest": "true"})
+        check(result["id"] == release_id and not result["draft"] and not result["prerelease"]
+              and result["tag_name"] == plan["tag"], "Veröffentlichung auf GitHub prüfen")
+        check_upload(result, files)
+        return result
+
+
+def check_draft(release, plan, notes):
+    check(release["draft"] and not release["prerelease"] and release["tag_name"] == plan["tag"]
+          and release["target_commitish"] == plan["commit"] and release["name"] == "R4Craft " + plan["version"]
+          and release["body"].replace("\r\n", "\n") == notes, "Veröffentlichung existiert bereits oder weicht ab")
 
 
 def check_upload(release, files):
     assets = {asset["name"]: asset for asset in release["assets"]}
-    check(set(assets) == {path.name for path in files}, "Unerwarteter Dateisatz im Entwurf")
+    check(len(assets) == len(release["assets"]) and set(assets) == {path.name for path in files},
+          "Unerwarteter Dateisatz im Entwurf")
     for path in files:
         asset = assets[path.name]
         check(asset["state"] == "uploaded" and asset["size"] == path.stat().st_size
@@ -90,23 +113,58 @@ def verify_source(folder: Path):
     return plan
 
 
+class HTTPSOnly(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check(newurl.startswith("https://"), "Unverschlüsselte Download-Adresse")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def check_public(folder, notes):
+    files = approved(folder, notes)
+    doc = json.loads((folder / STABLE).read_bytes())
+    base = f"https://github.com/{REPO}/releases/latest/download/"
+    urls = {a["url"].rsplit("/", 1)[1]: a["url"] for a in doc["assets"]}
+    # No release credentials on GitHub redirects or the public download host.
+    opener = build_opener(HTTPSOnly())
+    for path in files:
+        digest, left = hashlib.sha256(), path.stat().st_size
+        with opener.open(urls.get(path.name, base + path.name), timeout=90) as response:
+            while chunk := response.read(1024 * 1024):
+                left -= len(chunk)
+                check(left >= 0, f"Download zu groß: {path.name}")
+                digest.update(chunk)
+        check(left == 0 and digest.hexdigest() == sha(path), f"Abweichender Download: {path.name}")
+        print(path.name, "OK")
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("folder", type=Path)
     cli.add_argument("--notes", type=Path, required=True)
     cli.add_argument("--installation", type=Path)
-    cli.add_argument("--draft", action="store_true")
+    modes = cli.add_mutually_exclusive_group()
+    modes.add_argument("--draft", action="store_true")
+    modes.add_argument("--publish", type=int, metavar="ENTWURFS_ID")
+    modes.add_argument("--check-public", action="store_true")
     cli.add_argument("--token-file", type=Path)
     args = cli.parse_args()
     notes = args.notes.read_text().strip()
     if args.installation:
         from distribution import verify
         verify(args.installation, args.folder)
-    if args.draft:
+    if args.draft or args.publish is not None:
         check(args.installation, "Gemeinsamen Entwurf mit --installation angeben")
-        check(args.token_file, "Lokale Zugangskonfiguration für den Entwurf angeben")
-        draft = GitHub(args.token_file).draft(args.folder, notes)
-        print(draft["id"], "·", draft["html_url"])
+        check(args.token_file, "Lokale Zugangskonfiguration für die Veröffentlichung angeben")
+        github = GitHub(args.token_file)
+        if args.draft:
+            release = github.draft(args.folder, notes)
+        else:
+            check(args.publish > 0, "Nummer des geprüften Entwurfs angeben")
+            release = github.publish(args.folder, notes, args.publish)
+        print(release["id"], "·", release["html_url"])
+    elif args.check_public:
+        check(not args.token_file, "Öffentliche Downloads ohne GitHub-Anmeldung prüfen")
+        check_public(args.folder, notes)
     else:
         verify_source(args.folder)
         for file in approved(args.folder, notes):
