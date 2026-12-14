@@ -317,7 +317,7 @@ const palettes = [
   [0x153539, 0x499c5b, 0xf5ff8b],
 ].map((p) => p.map(rgb))
 export const sizes = [12.45, 15, 13.3]
-export function tree(style, seed, detail = 2) {
+export function tree(style, seed, detail = 2, standing = false) {
   const r = random(seed),
     range = (a, b) => a + (b - a) * r()
   const group = new T.Group(),
@@ -353,14 +353,21 @@ export function tree(style, seed, detail = 2) {
   }
   const radius = (y) => R * (1 - (0.18 * y) / h - 0.78 * (y / (h * 0.95)) ** 3)
   const count = detail === 2 ? 16 : detail ? 9 : 6
-  tube(
-    root,
-    [trunk(-0.2), trunk(0.08), trunk(0.32), trunk(0.56)],
-    [R * 1.62, R * 1.42, R * 1.15, radius(0.56)],
-    count,
-    1,
-    style,
-  )
+  const end = h * 0.795
+  const segments = Math.ceil((end - 0.56) / 2.35)
+  const heights = [-0.2, 0.08, 0.32, 0.56]
+  const widths = [R * 1.62, R * 1.42, R * 1.15, radius(0.56)]
+  if (standing) {
+    // Share each ring, its tangent and its bark coordinates across future cuts.
+    for (let i = 1; i <= 2 * segments; i++) {
+      const y = 0.56 + ((end - 0.56) * i) / (2 * segments)
+      heights.push(y)
+      widths.push(radius(y))
+    }
+    heights.push(h * 0.88, h * 0.975)
+    widths.push(R * 0.25, 0.04)
+  }
+  tube(root, heights.map(trunk), widths, count, 1, style)
   if (detail) {
     for (let i = 0; i < 8; i++) {
       let a = (i * TAU) / 8 + 0.17 * r(),
@@ -387,37 +394,37 @@ export function tree(style, seed, detail = 2) {
     }
   }
   root.mesh(stump, wood)
-  cap(cutMesh, trunk(0.56), radius(0.56), count)
-  cutMesh.mesh(stump, rings).visible = false
   const logs = []
-  let end = h * 0.795
-  const segments = Math.ceil((end - 0.56) / 2.35)
-  for (let i = 0; i < segments; i++) {
-    let a = 0.56 + ((end - 0.56) * i) / segments,
-      b = 0.56 + ((end - 0.56) * (i + 1)) / segments
-    const log = new T.Group(),
-      wb = new Batch(),
-      cb = new Batch()
-    const ys = [a, (a + b) * 0.5, b]
-    tube(wb, ys.map(trunk), ys.map(radius), count, 1, style, a + 0.2)
-    cap(cb, trunk(a), radius(a), count)
-    cap(cb, trunk(b), radius(b), count)
-    wb.mesh(log, wood)
-    const ends = cb.mesh(log, rings)
-    ends.visible = false
-    log.userData = { a, b, ra: radius(a), rb: radius(b), center: trunk((a + b) * 0.5) }
-    top.add(log)
-    logs.push(log)
+  if (!standing) {
+    cap(cutMesh, trunk(0.56), radius(0.56), count)
+    cutMesh.mesh(stump, rings).visible = false
+    for (let i = 0; i < segments; i++) {
+      let a = 0.56 + ((end - 0.56) * i) / segments,
+        b = 0.56 + ((end - 0.56) * (i + 1)) / segments
+      const log = new T.Group(),
+        wb = new Batch(),
+        cb = new Batch()
+      const ys = [a, (a + b) * 0.5, b]
+      tube(wb, ys.map(trunk), ys.map(radius), count, 1, style, a + 0.2)
+      cap(cb, trunk(a), radius(a), count)
+      cap(cb, trunk(b), radius(b), count)
+      wb.mesh(log, wood)
+      const ends = cb.mesh(log, rings)
+      ends.visible = false
+      log.userData = { a, b, ra: radius(a), rb: radius(b), center: trunk((a + b) * 0.5) }
+      top.add(log)
+      logs.push(log)
+    }
+    tube(
+      woodMesh,
+      [trunk(end), trunk(h * 0.88), trunk(h * 0.975)],
+      [radius(end), R * 0.25, 0.04],
+      count,
+      0.96,
+      style,
+      end + 0.2,
+    )
   }
-  tube(
-    woodMesh,
-    [trunk(end), trunk(h * 0.88), trunk(h * 0.975)],
-    [radius(end), R * 0.25, 0.04],
-    count,
-    0.96,
-    style,
-    end + 0.2,
-  )
   const pal = palettes[style]
   function tuft(point, rx, ry, rz, brightness, extra = 0) {
     const quantity = Math.ceil((detail === 2 ? 7 : detail ? 4 : 1) * rx * ry) + (detail ? 2 : 1)

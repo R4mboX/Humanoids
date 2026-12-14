@@ -112,16 +112,18 @@ try {
     }
     const size = (x, y, z = x) => new T.Vector3(x, y, z)
     for (let form = 0; form < 6; form++) {
-      const { stump, branches, logs } = tree(2, 136 + form * 17, 1)
+      const seed = 136 + form * 17
+      const whole = tree(2, seed, 1, true)
+      const { stump, branches, logs } = tree(2, seed, 1)
       const [limbs, leaves] = branches.children
       for (const far of [false, true]) {
-        const parts = [[stump.children[0], 0, far ? 22 : 0],
-          ...logs.map(log => [log.children[0], 0, far ? 14 : 0]),
-          [limbs, 0, far ? 172 : 0], [leaves, 4]]
+        const parts = [[whole.stump.children[0], 0, far ? 92 : 0],
+          [whole.branches.children[0], 0, far ? 172 : 0], [leaves, 4]]
+        const crown = [[limbs, 0, far ? 172 : 0], [leaves, 4]]
         await model('Beech' + form, parts, size(0.82, 0.76), far)
         // Separate branches and foliage only for the brief felling animation.
-        await model('Crown' + form, parts.slice(-2), size(0.82, 0.76), far)
-        if (far) await model('Crown' + form, parts.slice(-2), size(0.82, 0.76), true, true)
+        await model('Crown' + form, crown, size(0.82, 0.76), far)
+        if (far) await model('Crown' + form, crown, size(0.82, 0.76), true, true)
         // The small opaque silhouettes cover the dense core of each spray
         // without sampling hundreds of cutouts in the sun shadow pass.
         if (far) await model('Beech' + form, parts, size(0.82, 0.76), true, true)
