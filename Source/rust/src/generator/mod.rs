@@ -217,6 +217,9 @@ impl Generator {
         // Thin only natural berry sites, independently of the shared debris roll.
         if pick < 0.05 && c.moisture > 0.23 && c.temperature > 4. && self.random(x, z, 41) < 0.5 {
             return Some(if self.random(x, z, 26) < c.moisture {
+                if self.version >= 6 && self.random(x, z, 43) >= 0.5 {
+                    return None;
+                }
                 4
             } else {
                 5

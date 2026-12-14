@@ -239,3 +239,5 @@ Beim zweiten Durchlauf unter Linux sank die Ladespitze von 0.5.35 in Sparsam von
 Generator 5 verwendet in `Source/rust/src/generator/mod.rs` die Biomreihenfolge aus dem Katalog. `BEECH_PERCENT` bezeichnet den Anteil erhaltener Rotbuchen nach den bisherigen Standort- und Abstandsregeln. Im Flachland gelten 25 %, sonst 100 %. Der zusätzliche Wurf verwendet Feld 42. Ausgeschiedene Standorte bleiben frei. Pflanzungen und die Generatoren 1 bis 4 bleiben unverändert.
 
 Vergleich von Generator 4 und 5 auf einem Zweiergitter von −1024 bis unter 1024 in X und Z mit Maßstab 1 und Meeresspiegel 28. Bei den Seeds 13, 1458836482 und 4215 fielen auf 776.173 geprüfte Flachlandpositionen zuvor 4.703 und danach 1.137 Bäume. Das entspricht 60,6 und 14,6 Bäumen je 10.000 Positionen. Alle übrigen Biome behielten ihre Standorte.
+
+Generator 6 halbiert nach der Artenwahl ausschließlich natürliche Brombeeren mit Feld 43. Auf dem Vierergitter derselben Flächen und Seeds blieben 802 von 1.614 Sträuchern und alle 2.017 Walderdbeeren an ihren Standorten.

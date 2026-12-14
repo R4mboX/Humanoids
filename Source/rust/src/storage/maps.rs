@@ -10,7 +10,7 @@ use serde_json::Value;
 use std::path::Path;
 use uuid::Uuid;
 
-pub const GENERATOR: u32 = 5;
+pub const GENERATOR: u32 = 6;
 
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Map {
