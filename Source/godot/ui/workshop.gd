@@ -1,10 +1,9 @@
 extends RefCounted
 
-const PANEL := Vector2(1020,624)
-const INK := Color("1d2039")
-const GOLD := Color("ffda8b")
-const WHITE := Color("fff5df")
-const MUTED := Color("b1bbd4")
+const INK := Color("192e2a")
+const GOLD := Color("f4cf84")
+const WHITE := Color("fff3dc")
+const MUTED := Color("b4c6b6")
 const GREEN := Color("9ae6bd")
 const RED := Color("ffa98d")
 var station := {}
@@ -15,7 +14,7 @@ var valid := false
 
 
 func _origin(bag: Control) -> Vector2:
-	return ((bag.size-PANEL)*0.5).floor()
+	return bag.panel_origin()+Vector2(0,63)
 
 
 func _queue() -> Array:
@@ -31,11 +30,11 @@ func _count(slots: Array, id: int) -> int:
 
 
 func _slot(i: int) -> Vector2:
-	return Vector2(400+(i%9)*64,508)
+	return Vector2(400+(i%9)*64,466)
 
 
 func _row(i: int) -> Vector2:
-	return Vector2(26,86+i*50)
+	return Vector2(26,62+i*47)
 
 
 func _task(i: int) -> Vector2:
@@ -49,19 +48,9 @@ func _arguments() -> Dictionary:
 func handle(bag, event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		bag.queue_redraw()
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("craft"):
-			bag.toggle()
-		elif event.is_action_pressed("inv"):
-			bag.close_station()
-			bag.crafting = false
-			bag.queue_redraw()
 	if not (event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT):
 		return
 	var mouse: Vector2 = bag.mouse()-_origin(bag)
-	if Rect2(938,12,72,56).has_point(mouse):
-		bag.toggle()
-		return
 	bag.message = ""
 	for i in Contract.catalog.recipes.size():
 		if Rect2(_row(i),Vector2(333,46)).has_point(mouse):
@@ -87,18 +76,16 @@ func handle(bag, event: InputEvent) -> void:
 func draw(bag) -> void:
 	var o := _origin(bag)
 	var mouse: Vector2 = bag.mouse()-o
-	bag.draw_rect(Rect2(Vector2.ZERO,bag.size),Color("10162d99"))
-	bag._box(o,PANEL,INK,25,Color("626486"),2)
-	bag._text(o+Vector2(30,53),"Herstellen",32)
-	bag._text(o+Vector2(399,51),"Rucksack" if station.is_empty() else "Werkbank",25,GOLD)
-	bag._text(o+Vector2(952,52),"×",29,GOLD)
+	bag._text(o+Vector2(26,46),"Rezepte",21,GOLD)
+	bag._text(o+Vector2(400,46),"Rucksack" if station.is_empty() else "Werkbank",21,GOLD)
+	bag.draw_line(o+Vector2(377,28),o+Vector2(377,549),bag.EDGE,1)
 	var recipes: Array = Contract.catalog.recipes
 	for i in recipes.size():
 		var p := _row(i)
 		var r: Dictionary = recipes[i]
 		var item: Dictionary = Contract.items[int(r.out)]
 		var hover := Rect2(p,Vector2(333,46)).has_point(mouse)
-		bag._box(o+p,Vector2(333,46),Color("565273") if i==recipe else Color("444665") if hover else Color("2c304e"),9,GOLD if recipe==i else INK,2 if i==recipe else 0)
+		bag._box(o+p,Vector2(333,46),Color("365040") if i==recipe else Color("2b463b") if hover else Color("10211f"),9,GOLD if recipe==i else INK,2 if i==recipe else 0)
 		bag.draw_texture_rect(Contract.icon(int(r.out)),Rect2(o+p+Vector2(8,4),Vector2(38,38)),false)
 		bag._text(o+p+Vector2(54,29),item.name,16,WHITE,203)
 		var where := "Tisch" if r.hand_ms==0 else "Hand" if r.bench_ms==0 else "Beide"
@@ -140,16 +127,16 @@ func draw(bag) -> void:
 	else:
 		valid = true
 	var glow := Rect2(400,218,573,50).has_point(mouse)
-	bag._box(o+Vector2(400,218),Vector2(573,50),(Color("ffecaf") if glow else GOLD) if valid else Color("363755"),12)
+	bag._box(o+Vector2(400,218),Vector2(573,50),(Color("ffecaf") if glow else GOLD) if valid else Color("30493b"),12)
 	bag._text(o+Vector2(400,250),label,19,INK if valid else MUTED,573,HORIZONTAL_ALIGNMENT_CENTER)
 	bag._text(o+Vector2(400,302),"Aufträge    %d / %d" % [list.size(),Contract.catalog.inventory.jobs],17)
 	bag._text(o+Vector2(576,302),"Eigene Aufträge zum Abbrechen anklicken",15,MUTED,397,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in int(Contract.catalog.inventory.jobs):
 		var p := _task(i)
 		var over := Rect2(p,Vector2(106,111)).has_point(mouse)
-		bag._box(o+p,Vector2(106,111),Color("313651"),10)
+		bag._box(o+p,Vector2(106,111),Color("10211f"),10)
 		if i>=list.size():
-			bag._text(o+p+Vector2(0,63),str(i+1),19,Color("6b7396"),106,HORIZONTAL_ALIGNMENT_CENTER)
+			bag._text(o+p+Vector2(0,63),str(i+1),19,Color("96a997"),106,HORIZONTAL_ALIGNMENT_CENTER)
 			continue
 		var job: Dictionary = list[i]
 		var title := "Wartet"
@@ -165,14 +152,14 @@ func draw(bag) -> void:
 				bag._box(o+p+Vector2(10,95),Vector2(width,5),GREEN,2)
 		bag._text(o+p+Vector2(0,82),title,15,WHITE if job.owner==bag.owner_id else MUTED,106,HORIZONTAL_ALIGNMENT_CENTER)
 	if not station.is_empty():
-		bag._text(o+Vector2(400,491),"Ausgabe     ·     Zum Entnehmen anklicken",17)
+		bag._text(o+Vector2(400,449),"Ausgabe     ·     Zum Entnehmen anklicken",17)
 		for i in station.output.size():
 			var p := _slot(i)
 			var over := Rect2(p,bag.CELL).has_point(mouse)
-			bag._box(o+p,bag.CELL,Color("484d70") if over else Color("313651"),9)
+			bag._box(o+p,bag.CELL,Color("40634e") if over else Color("10211f"),9)
 			if station.output[i]:
 				bag._stack(o+p,int(station.output[i].id),int(station.output[i].n))
 	else:
 		bag._text(o+Vector2(400,492),"Fertige Gegenstände landen im Rucksack.",18)
 		bag._text(o+Vector2(400,522),"Ist kein Platz frei, wartet die Herstellung.",16,MUTED)
-	bag._text(o+Vector2(400,602),bag.message if bag.message else "%s    Inventar       ·       %s    Schließen" % [Prefs.label("inv"),Prefs.label("craft")],16,RED if bag.message else MUTED,570)
+	bag._text(o+Vector2(400,557),bag.message if bag.message else "%s    Inventar       ·       %s    Schließen" % [Prefs.label("inv"),Prefs.label("craft")],16,RED if bag.message else MUTED,570)

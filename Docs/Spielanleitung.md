@@ -9,7 +9,7 @@ Das Spiel lädt vor dem Einstieg unter anderem Handmodelle, Symbole, Menüs und 
 1. Melde dich mit deinem Spielkonto an oder wähle **Neues Konto**. Im Browser und auf dem PC kannst du dasselbe Konto verwenden.
 2. Wähle **Lichttal betreten**. Klicke ins Bild, um dich mit der Maus umzusehen. Falls der Browser die Maus nicht einfängt, halte beim Umsehen die mittlere Maustaste gedrückt.
 3. Ziele auf einen Reisighaufen, Moosstamm oder eine Astgabel und drücke einmal **F**. Du kannst dabei etwas in der Hand halten. Passt das Holz nicht vollständig ins Inventar, bleibt das Totholz liegen.
-4. Sammle mindestens vier Holz. Öffne mit **C** das Handwerk und wähle die Werkbank. Nach 20 Sekunden findest du sie im Inventar.
+4. Sammle mindestens vier Holz. Öffne mit **C** den Tab „Herstellen“ und wähle die Werkbank. Nach 20 Sekunden findest du sie im Inventar.
 5. Lege die Bank in die erste Reihe, wähle sie aus und ziele auf zwei freie, ebene Blockoberseiten. Drehe sie mit **R** und stelle sie mit Rechtsklick auf. An der Bank öffnest du mit **F**, **C** oder Rechtsklick die gemeinsamen Aufträge.
 
 ## Steuerung
@@ -25,7 +25,7 @@ Das Spiel lädt vor dem Einstieg unter anderem Handmodelle, Symbole, Menüs und 
 | Rechtsklick | Platzieren, pflanzen, Werkbank öffnen oder eine Frucht essen |
 | R | Werkbank vor dem Aufstellen drehen |
 | F | Totholz, Bruchsteine und Gegenstände aufheben, ernten oder Werkbank öffnen |
-| E, C, K | Inventar, Handwerk oder Fertigkeiten öffnen |
+| E, C, K | Inventar, Herstellen oder Fertigkeiten öffnen |
 | M | Weltkarte öffnen oder schließen |
 | Q | Ein Stück ablegen |
 | Enter | Weltchat öffnen oder Nachricht absenden |
@@ -37,7 +37,7 @@ Das Spiel lädt vor dem Einstieg unter anderem Handmodelle, Symbole, Menüs und 
 
 ## Inventar, Ausrüstung und Herstellung
 
-Mit **E** siehst du 45 Plätze. Die erste Reihe entspricht **1–9**. Verschiebe Stapel mit der Maus. Rechtsklick teilt einen Stapel oder legt aus dem angehobenen Stapel ein Stück ab. Umschalt-Klick verschiebt zwischen Schnellleiste und Rucksack. Einen abgelegten Gegenstand kannst du wieder aufsammeln. Nach zehn Minuten verschwinden lose Gegenstände.
+Mit **E** öffnest du das Inventar. Oben wechselst du per Klick, Pfeiltaste oder Direktzugriff zwischen Inventar, Herstellen und Fertigkeiten. **Esc** oder „Schließen“ bringt dich zurück ins Spiel. Aufträge laufen beim Tabwechsel weiter. Das Inventar hat 45 Plätze. Die erste Reihe entspricht **1–9**. Verschiebe Stapel mit der Maus. Rechtsklick teilt einen Stapel oder legt aus dem angehobenen Stapel ein Stück ab. Umschalt-Klick verschiebt zwischen Schnellleiste und Rucksack. Einen abgelegten Gegenstand kannst du wieder aufsammeln. Nach zehn Minuten verschwinden lose Gegenstände.
 
 Der Rucksack und jede Werkbank nehmen je fünf Aufträge an. Die Zutaten werden beim Start reserviert. Nimm die fertigen Produkte aus einem der neun Ausgabefächer. Bei voller Ausgabe wartet der Auftrag. Die Werkbank lässt sich erst leer abbauen.
 
