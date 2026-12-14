@@ -1,6 +1,6 @@
 extends RefCounted
 
-const GRASS := [Color("84bc52"),Color("79ab3e"),Color("b1a449"),Color("80826c")]
+const GRASS := [Color("7abb5d"),Color("70a749"),Color("b39b46"),Color("727d70")]
 const LEAVES := [Color("81be44"),Color("448e3d"),Color("c34824"),Color("975527")]
 const TIPS := [Color("a4cf56"),Color("84a637"),Color("efab29"),Color("c67f36")]
 static var noise_grid: ImageTexture
@@ -46,7 +46,7 @@ func _init(source: DirectionalLight3D) -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_curve = 1.65
+	env.fog_depth_curve = 1.95
 	env.fog_sky_affect = 0.0
 	env.fog_sun_scatter = 0.0
 	sun.get_world_3d().environment = env
@@ -89,9 +89,9 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	var dusk := 1.0-smoothstep(0.0,0.35,absf(weather.sun))
 	var clouds := clampf(weather.cloud,0,1)
 	var morning: bool = weather.hour<12
-	var gold := Color("ffc5cb") if morning else Color("ff9358")
-	var rim := Color("414778").lerp(Color("b2e3ff"),noon).lerp(gold,dusk*0.94)
-	var high := Color("100f31").lerp(Color("124cc6"),noon).lerp(Color("6849ac"),0.84*dusk)
+	var gold := Color("ffd2cf") if morning else Color("ff965f")
+	var rim := Color("36416f").lerp(Color("b7dffc"),noon).lerp(gold,dusk*0.86)
+	var high := Color("0d1233").lerp(Color("1d63cf"),noon).lerp(Color("6749a4"),0.85*dusk)
 	high = high.lerp(rim,clouds*0.28)
 	var shade := Color("242544").lerp(Color("879bb9"),noon)
 	rim = rim.lerp(shade,weather.rain*0.63)
@@ -99,7 +99,9 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	var phase: float = (weather.hour-12)*PI/12
 	var solar := Vector3(-sin(phase),weather.sun,0.55).normalized()
 	var lunar := Vector3(0.53-0.56*sin(phase),0.17+0.198*night,-0.83).normalized()
-	dome = {"cloud_map":preload("res://world/clouds.png"),"fine_clouds":Prefs.values.resolution>=80,
+	var rainbow: float = weather.wet*weather.light*(1.0-smoothstep(0.03,0.16,weather.rain))
+	rainbow *= (1.0-smoothstep(0.28,0.65,solar.y))*smoothstep(0.0,0.09,solar.y)
+	dome = {"after_rain":0.0 if weather.snow else rainbow,"cloud_map":preload("res://world/clouds.png"),"fine_clouds":Prefs.values.resolution>=80,
 			"high":high,"rim":rim,"gain":brightness*(1.0+flash*0.4),"night":night,
 			"dusk":dusk,"cloud_cover":clouds,"to_sun":solar,"to_moon":lunar,
 			"horizon_a":a,"horizon_b":b,"shower":0.0 if weather.snow else weather.rain,
@@ -111,19 +113,19 @@ func paint(terrain, weather, flash := 0.0) -> void:
 			terrain.water.set_shader_parameter(name,dome[name])
 	var underwater := Color("0d283e").lerp(Color("09647c"),noon)
 	env.fog_light_color = rim.lerp(underwater,weather.depth)
-	env.fog_depth_begin = 2.0*(1.0-weather.depth)
+	env.fog_depth_begin = 6.0*(1.0-weather.depth)
 	env.fog_sky_affect = weather.depth*0.56
 	var distance: float = maxf(24,16.0*r-5)/(1.0+maxf(0,weather.mist)*0.84+weather.rain*(0.96 if weather.snow else 0.62))
 	env.fog_depth_end = lerpf(distance,12.0,smoothstep(0.0,0.6,weather.depth))
 	env.fog_density = 1.0
 	env.ambient_light_color = Color("768de3").lerp(Color("d4e5ff"),noon).lerp(Color("debbc6"),dusk*0.35)
-	env.ambient_light_energy = (0.25+0.15*noon+flash)*brightness
+	env.ambient_light_energy = (0.265+0.096*noon+flash)*brightness
 	# Rotate just one shadow map through the change of light.
 	var direction := solar.lerp(lunar,night)
 	direction.y = maxf(0.22,direction.y)
 	sun.global_basis = Basis.looking_at(-direction.normalized(),Vector3.UP)
-	sun.light_color = Color("91a5f4").lerp(Color("fff1cb"),noon).lerp(gold,dusk)
-	sun.light_energy = (0.29+0.32*noon+0.29*dusk+flash)*brightness*(1-clouds*0.38-weather.rain*0.29)
+	sun.light_color = Color("91adfa").lerp(Color("fff0d6"),noon).lerp(gold,dusk)
+	sun.light_energy = (0.305+0.25*noon+0.246*dusk+flash)*brightness*(1-clouds*0.38-weather.rain*0.29)
 	sun.shadow_opacity = (0.87-clouds*0.35)*(1.0-0.69*sin(PI*night))
 	if terrain:
 		var color: Color = GRASS[(weather.season+3)%4].lerp(GRASS[weather.season],weather.blend)
@@ -146,8 +148,10 @@ func paint(terrain, weather, flash := 0.0) -> void:
 		terrain.ground.set_shader_parameter("meadow",color)
 		terrain.ground.set_shader_parameter("wetness",clampf(weather.wet,0,1))
 		terrain.ground.set_shader_parameter("snow",clampf(weather.cover,0,1))
-		mist = {"mist_color":Color("6685df").lerp(rim,1-night),
-				"mist_amount":0.41*night+0.29*dusk+0.32*weather.mist,"shore":terrain.sea+0.88}
+		var dawn := (1.0-smoothstep(0.03,0.5,absf(weather.sun))) if morning else 0.0
+		var veil := rim.lerp(Color("ffcada"),dawn*0.62).lerp(Color("547bda"),night)
+		mist = {"mist_color":veil, "mist_amount":0.48*night+0.21*dusk+0.26*dawn+0.38*weather.mist,
+				"shore":terrain.sea+0.88}
 		for material in [terrain.ground,terrain.foliage,terrain.water,terrain.grass,terrain.woodland.material]:
 			for name in mist:
 				material.set_shader_parameter(name,mist[name])

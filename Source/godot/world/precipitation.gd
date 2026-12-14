@@ -57,6 +57,9 @@ func update(terrain, weather, camera: Camera3D, now: int) -> float:
 	var visible_count := 0
 	if count>0 and weather.depth<0.7:
 		var tint := Color.WHITE.darkened(0.4*(1.0-weather.light))
+		if not snow and weather.sun>0:
+			var gold: float = weather.light*(1.0-smoothstep(0.14,0.4,weather.rain))*(1.0-weather.cloud)
+			tint = tint.lerp(Color("ffd475"),gold)
 		streak.set_shader_parameter("light_tint",tint)
 		var t: float = weather.motion_time
 		var wind: Vector2 = weather.wind

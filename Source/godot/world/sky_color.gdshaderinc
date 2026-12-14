@@ -16,6 +16,7 @@ uniform vec2 drift;
 uniform vec4 horizon_a;
 uniform vec4 horizon_b;
 uniform float shower;
+uniform float after_rain;
 uniform float lightning;
 uniform sampler2D lightning_map : filter_linear_mipmap,repeat_disable;
 uniform int bolt;
@@ -80,7 +81,7 @@ vec3 discharge(vec3 ray) {
 vec3 dome(vec3 ray, vec3 origin) {
 	float y = clamp(ray.y,0.0,1.0);
 	float elevation = smoothstep(0.0,0.7,y);
-	vec3 sky_color = mix(rim,high,0.56*sqrt(y)+0.44*elevation);
+	vec3 sky_color = mix(rim,high,0.37*sqrt(y)+0.63*elevation);
 	float sunlight = max(0.0,dot(ray,to_sun));
 	sky_color += (1.0-night)*vec3(1.0,0.73,0.44)*(0.29*pow(sunlight,12.0)+0.4*pow(sunlight,168.0));
 	sky_color = mix(sky_color,vec3(1.0,0.95,0.79),(1.0-night)*smoothstep(0.9966,0.9971,sunlight));
@@ -93,7 +94,7 @@ vec3 dome(vec3 ray, vec3 origin) {
 		float distance_star = length(fract(chart)-offset);
 		float glint = 1.0-smoothstep(0.0,0.11+0.15*step(0.998,star),distance_star);
 		sky_color += night*smoothstep(0.0,0.28,y)*step(0.973,star)*glint*vec3(0.98,0.91,0.8);
-		sky_color += night*vec3(0.46,0.53,0.92)*(0.16*pow(disc,11.0)+0.4*pow(disc,92.0));
+		sky_color += night*vec3(0.46,0.53,0.92)*(0.21*pow(disc,11.0)+0.46*pow(disc,92.0));
 		if (disc>0.983) {
 			vec3 east = normalize(cross(to_moon,vec3(0.0,1.0,0.0)));
 			vec2 local = vec2(dot(ray,east),dot(ray,cross(east,to_moon)))/0.139;
@@ -151,11 +152,20 @@ vec3 dome(vec3 ray, vec3 origin) {
 			sky_color = mix(sky_color,wall,amount*0.89*smoothstep(-0.095,0.0,ray.y));
 		}
 	}
-	if (shower>0.02 && to_sun.y>0.0 && to_sun.y<0.69) {
-		float band = (dot(ray,-to_sun)-0.742)*28.0;
-		vec3 spectrum = 0.56+0.44*cos(4.4*band-vec3(0.0,2.1,4.2));
-		float opacity = smoothstep(-0.2,0.12,band)*(1.0-smoothstep(0.82,1.23,band));
-		sky_color = mix(sky_color,spectrum,opacity*shower*(1.0-cloud_cover*0.81)*0.62);
+	if (after_rain>0.01 && y>0.0) {
+		float band = dot(ray,to_sun)+0.74;
+		float fade = (1.0-smoothstep(0.01,0.042,abs(band)))*smoothstep(0.0,0.16,y);
+		vec3 spectrum = 0.5+0.5*cos(vec3(0.0,2.0,4.0)+110.0*band);
+		sky_color += spectrum*after_rain*fade*0.255;
+	}
+	if (fine_clouds && sunlight>0.68 && y>0.0 && cloud_cover>0.25 && cloud_cover<0.88) {
+		// Project wisps along rays from the sun, fading at overcast and night.
+		vec2 offset = ray.xz-to_sun.xz;
+		float angle = atan(offset.x,offset.y+0.00001);
+		float gap = texture(cloud_map,vec2(angle*0.95493,0.36)-drift*0.0017).r;
+		float rays = smoothstep(0.54,0.79,gap)*smoothstep(0.68,0.98,sunlight);
+		float fade = smoothstep(0.25,0.4,cloud_cover)*(1.0-smoothstep(0.70,0.88,cloud_cover));
+		sky_color += vec3(0.215,0.167,0.089)*rays*fade*(1.0-night)*smoothstep(0.0,0.12,y);
 	}
 	if (lightning>0.0001) { sky_color += discharge(ray); }
 	return sky_color*gain;
