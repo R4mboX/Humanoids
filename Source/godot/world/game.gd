@@ -37,6 +37,7 @@ var precipitation: Precipitation
 var flash := 0.0
 var chat := preload("res://ui/chat.gd").new()
 var figures := {}
+var label_delay := 0.0
 var revisions := {}
 var fragments := {}
 var requested := {}
@@ -197,6 +198,10 @@ func _process(delta: float) -> void:
 		_controls(now)
 		body = prediction.draw(now)
 		eyes.position = _eye(prediction.camera(body, delta))
+		label_delay -= delta
+		if label_delay<=0 and not figures.is_empty():
+			label_delay = 0.08
+			_show_names()
 		aim.update(focused and not bag.opened and not chat.writing and not atlas.visible and not dialog.visible)
 		aimed_drop = drops.target(eyes.position,-eyes.global_basis.z,block)
 		if not aim.eating.is_empty():
@@ -506,19 +511,38 @@ func _frame(m: Dictionary) -> void:
 		else:
 			if p.dead:
 				if figures.has(p.id):
-					figures[p.id].hide()
+					figures[p.id].retire()
 				continue
 			if not figures.has(p.id):
 				var figure := Figure.new()
 				add_child(figure)
 				figure.setup(p.name)
 				figures[p.id] = figure
-			figures[p.id].show()
 			figures[p.id].snapshot(p,int(m.now))
 	for id in figures.keys():
 		if not players.has(id):
 			figures[id].queue_free()
 			figures.erase(id)
+
+
+func _show_names() -> void:
+	var eye := eyes.global_position
+	var nearby := figures.values()
+	nearby.sort_custom(func(a: Figure,b: Figure):
+		return eye.distance_squared_to(a.global_position)<eye.distance_squared_to(b.global_position))
+	var occupied: Array[Rect2] = []
+	for figure: Figure in nearby:
+		figure.label.hide()
+		var head := figure.global_position + Vector3.UP*1.6
+		var point := figure.label.global_position
+		if not figure.visible or eye.distance_squared_to(head)>32*32 or eyes.is_position_behind(point):
+			continue
+		var area := figure.name_rect(eyes)
+		if occupied.any(func(other: Rect2): return other.intersects(area)):
+			continue
+		if aim.clear_sight(eye,head) and aim.clear_sight(eye,point):
+			occupied.append(area)
+			figure.label.show()
 
 
 func block(cell: Vector3i) -> int:

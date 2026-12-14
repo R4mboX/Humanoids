@@ -1,127 +1,78 @@
 # Die ersten Minuten in Lichttal
 
-Öffne [R4Craft](https://r4craft.r4server.eu) im Desktop-Browser mit WebGL 2. Die Schaltflächen oben rechts wechseln das Titelbild und schalten den Ton ein. Die Spieluhr läuft auf dem Server.
-
 ## Mitspielen
 
-1. Gib das gemeinsame Zugangspasswort ein. Drei Fehlversuche sperren den Zugang über deine IP-Adresse für eine Stunde.
-2. Wähle **Neu registrieren** oder melde dich an. Ein Name mit 3–24 Buchstaben von A bis Z, Ziffern, Bindestrich oder Unterstrich und ein persönliches Passwort mit mindestens vier Zeichen genügen. Dein Konto ist sofort aktiv.
-3. Klicke **Welt betreten**. Sobald die Landschaft geladen ist, kannst du loslaufen. Falls die Maus frei bleibt, klicke einmal ins Spiel. Dieser Klick fängt nur die Maus ein. Alternativ kannst du dich mit gedrückter mittlerer Maustaste umsehen.
-4. **Tab** öffnet das Hauptmenü. Dort kannst du Tasten, Lautstärke, Sichtweite, Helligkeit und bewegte Details einstellen. Blitze sind standardmäßig eingeschaltet, seit 0.2.37 einmalig auch in bestehenden Profilen. Du kannst sie jederzeit wieder ausschalten. Der Server speichert die Wahl für alle deine Browser. **Soundeffekte** regelt unter anderem Schritte, Abbau und Aufheben. **Umgebungsgeräusche** steuert Wind, Regen, Donner und Wasser. Mit **Musik** stellst du den Soundtrack ein. Alle drei Regler lassen sich einzeln stummschalten und werden im Konto gespeichert. Die Gesamtlautstärke gilt für alle Töne.
+Öffne [R4Craft](https://r4craft.r4server.eu) und wähle **Im Browser spielen**. Du brauchst WebGL 2, WebAssembly, Maus und Tastatur. Alternativ kannst du dort das Startpaket für Windows oder Linux herunterladen. Entpacke das äußere Archiv und öffne den R4Craft-Launcher. Wähle **Installieren** und anschließend **Spielen**. [Installation und Updates](Desktop.md) erklärt auch den direkten Start.
 
-Die **Gras-Sichtweite** lässt sich zwischen 5 und 40 Blöcken einstellen. Ganz links wählt die Automatik je nach Grafikprofil 15 oder 25 Blöcke. Der Regler wirkt nur auf geladenes Gelände. Wenn das Spiel ruckelt, öffne mit **F3** die Diagnose. Steigt beim Ruckeln der Wert **längstes Bild**, probiere eine niedrigere 3D-Auflösung oder Sichtweite. Die Schrift bleibt dabei scharf. Steigt bei flüssiger Bildausgabe der Wert **Bestätigung** deutlich über die üblichen 100 ms, wartet der Browser länger auf die nächste bestätigte Position. Ein Screenshot der Anzeige hilft bei der Fehlersuche.
+Mit 0.4 beginnt eine **neue Welt**. Name, Passwort und persönliche Einstellungen bleiben erhalten. Melde dich mit deinem bisherigen Konto einmal neu an. Alle starten ohne alte Bauten, Gegenstände, Ausrüstung, Aufträge, Erfahrung oder Kartendaten. Danach speichert der Server deinen Fortschritt wieder für alle drei Plattformen.
 
-## Aufheben und Inventar
-
-Ohne ausgewählte Nahrung spielt ein kurzer Linksklick einen vollständigen Schlag, auch in die Luft. In der Ego-Perspektive siehst du nur die rechte Hand. Die Axt bewegt sich in einem kurzen Bogen, die Spitzhacke holt weiter oben aus. Die Schaufel macht eine Schöpfbewegung und das Schwert bewegt sich diagonal. Wenn du **Bewegte Details** ausschaltest, fallen die Bewegungen kleiner aus.
-
-Richte das Fadenkreuz auf einen Block und halte die **linke Maustaste** gedrückt, bis er zerbricht. Beim Abbau wachsen die Risse. Loslassen oder Wegschauen bricht den Abbau sofort ab. Die Hand führt die begonnene Bewegung noch zu Ende. Fels erfordert eine Spitzhacke. Die Beute fällt zu Boden. Kurz nach der Landung kannst du sie mit **F** aufheben oder einfach darüberlaufen. Ein leises Plopp bestätigt die Aufnahme. Ist dein Inventar voll, bleibt der Stapel liegen. Lose Gegenstände verschwinden nach zehn Minuten.
-
-**E** öffnet den Rucksack im Reiter **Inventar**. Du hast fünf Reihen mit je neun Plätzen. Die erste Reihe belegt die Plätze **1–9** der Schnellleiste. **0** ganz rechts wählt die leeren Hände. Das ist kein zusätzlicher Lagerplatz.
-
-- Nimm einen Stapel mit Linksklick auf und lege ihn mit einem weiteren Linksklick ab. Du kannst ihn auch ziehen.
-- Mit Rechtsklick nimmst du die Hälfte eines Stapels auf. Hältst du bereits einen Stapel, legst du mit Rechtsklick ein Stück ab.
-- Mit Umschalt-Klick verschiebst du einen Stapel zwischen Schnellleiste und den übrigen Reihen.
-
-**C** öffnet den Reiter **Crafting** oder wechselt im offenen Rucksack den Reiter. Dein erstes Holz gewinnst du aus Totholz. Im Rucksack und an jeder Werkbank gibt es je fünf Auftragsplätze. Klicke auf ein Rezept, um die Zutaten einzusetzen und einen Platz zu belegen. Die Aufträge laufen auch bei geschlossenem Menü weiter. Brich eigene Aufträge per Klick ab. Die Zutaten bekommst du in den Rucksack zurück. Was nicht hineinpasst, fällt zu Boden.
-
-- Eine Werkbank kostet 4 Holz und braucht im Rucksack 20 Sekunden. Wähle sie in der Leiste und ziele auf zwei freie, ebene Blockoberseiten. Blau zeigt eine gültige Position, Rot eine ungültige. **R** dreht um 90°, Rechtsklick platziert die Bank.
-- Rechtsklick auf eine der beiden Hälften öffnet die Werkbank. Jede Bank arbeitet unabhängig vom Rucksack. Klicke fertige Stücke in einem der neun Ausgabefächer an, um sie zu entnehmen. Zum Abbauen müssen Ausgabe und Warteschlange leer sein.
-- Schon mit Holzfällen auf Level 0 kannst du an der Werkbank aus **1 Baumstamm** in **5 Sekunden** **4 Holz** herstellen. Die Bank wartet, bis in der Ausgabe Platz für alle vier Stücke ist.
-- Axt, Schaufel und Schwert kosten je 2 Holz, die Spitzhacke 3. Im Rucksack dauert jedes Werkzeug 10 Sekunden, an der Werkbank 5. Ist das Zielinventar voll, wartet das Ergebnis auf Platz.
-
-## Gelände und Bauen
-
-Suche natürliche Höhleneingänge an steilen Berghängen und Felswänden. Auch unter flachen Wiesen und Feldern gibt es Höhlen. Bei der Geländeentstehung bleibt dort eine geschlossene Bodenschicht über den Hohlräumen.
-
-Der **Grass-Block** gibt beim Abbauen Erde. Auf freien Oberseiten bewegen sich Grashalme im Wind. Du kannst direkt durch die Halme hindurch zielen, laufen und bauen. Sie selbst liefern keine Gegenstände.
-
-Setzt du einen Block direkt auf einen Grasblock, wird der Grasblock sofort zu **Erde**. Auch wenn du den oberen Block wieder abbaust, bleibt die Erde liegen. Beim Pflanzen von Samen und beim Aufstellen einer Werkbank bleibt das Gras erhalten.
-
-Erde, Sand, Kies, Lehm und Firn kannst du einsammeln und mit Rechtsklick platzieren. Bereits vorhandener Fels lässt sich ebenfalls platzieren. Die Vorschau wird rot, wenn der Platz blockiert oder außer Reichweite ist. Grundgestein, Luft und Wasser kannst du nicht abbauen.
-
-## Rotbuchen und Totholz
-
-Im Laubwald stehen besonders viele Rotbuchen. Im Herbst verfärben sich ihre Kronen und verlieren Laub. Im Winter siehst du die kahlen Äste. Im Grasland sind Bäume und Totholz sehr selten.
-
-Wähle **0** und halte die linke Maustaste auf eine Astgabel, einen Moosstamm oder einen Reisighaufen. Nach wenigen Schlägen fällt Holz zu Boden. Holz und Baumstämme lassen sich stapeln, aber nicht platzieren.
-
-**Mit der Axt** fällst du Bäume und zerlegst Stämme. Für Fels brauchst du die **Spitzhacke**. Ein Schlag mit der bloßen Hand gegen einen Baum oder Fels tut weh und sperrt die Hand fünf Sekunden lang. Das rote Handsymbol auf Platz 0 wird von oben nach unten wieder frei. Beim Aufprall auf einen stehenden oder liegenden Stamm, Stumpf oder Fels siehst du einmal kurz rote Pixelspritzer an den Knöcheln. Gedrückthalten verlängert die Sperre nicht. Du kannst weiterlaufen.
-
-Du kannst den liegenden Stamm abschnittsweise zerlegen und den Stumpf separat entfernen. Beim Fällen fällt mit 25 % Wahrscheinlichkeit eine Buchecker zu Boden. Pflanze sie mit Rechtsklick auf einem freien Grass-Block. Der Setzling wird nach 30 Minuten zum Jungbaum und nach insgesamt 60 Minuten zur ausgewachsenen Rotbuche. Zeit zählt nur, solange mindestens ein Spieler das Gebiet geladen hat.
-
-## Weltkarte
-
-Öffne und schließe die Karte mit **M**. Die Taste kannst du unter **Tab → Einstellungen → Tastenbelegung** ändern. Norden ist oben. Der goldene Pfeil zeigt deine Position und Blickrichtung. Halte die **linke Maustaste** auf der Karte gedrückt und bewege die Maus. Wenn das Spiel den Mauszeiger festhält, kannst du am Fensterrand weiterziehen. Zoome mit dem Mausrad oder den Tasten **+** und **−**. **Zentrieren** bringt dich zurück zur eigenen Position. Die Koordinaten unten links beziehen sich auf die Kartenmitte.
-
-Gehe auf Erkundung, um das Gelände im Umkreis von 24 Blöcken aufzudecken. Dunkle Flächen sind unbekannt. Die Karte zeigt die natürliche Landschaft mit Gewässern, Ufern und Höhenstufen. Namen unter der Karte führen direkt zu den Mitspielern, auch weit außerhalb deiner Sichtweite. Ihr seht gegenseitig eure Standorte. Jeder erkundet das Gelände selbst.
-
-Die Karte gehört zu deiner Figur in dieser Welt. Tod und Browserwechsel erhalten deine Entdeckungen. Der Server übernimmt deine bisherigen lokalen Einstellungen, wenn du zum ersten Mal mit diesem Konto die Welt betrittst. Öffne das Spiel dafür zuerst im gewohnten Browser. Danach gelten deine Einstellungen in allen Browsern und Welten dieses Kontos.
-
-## Charakter zurücksetzen
-
-Öffne mit **Tab** das Hauptmenü und wähle **Reset**. Erst **Charakter zurücksetzen** löscht unwiderruflich dein Inventar, deine erkundete Karte und den übrigen persönlichen Fortschritt in dieser Welt. Du startest mit vollen Lebens- und Atemwerten am Einstieg. Die Welt, andere Spieler, dein Konto und deine Einstellungen bleiben erhalten. Mit **Abbrechen** kehrst du ohne Änderung ins Menü zurück.
+1. Gib das gemeinsame Zugangspasswort ein. Melde dich an oder wähle **Neues Konto**.
+2. Wähle **Lichttal betreten**. Klicke ins Bild, um dich mit der Maus umzusehen. Falls der Browser die Maus nicht einfängt, halte beim Umsehen die mittlere Maustaste gedrückt.
+3. Schau auf den Boden. Mit **0** hast du die Hände frei. Ziele auf Totholz und halte die linke Maustaste gedrückt. Geh zum heruntergefallenen Holz, um es einzusammeln. Mit **F** kannst du einen erreichbaren Gegenstand gezielt aufnehmen.
+4. Sammle mindestens vier Holz. Öffne mit **C** das Handwerk und wähle die Werkbank. Nach 20 Sekunden findest du sie im Inventar.
+5. Lege die Bank in die erste Reihe, wähle sie aus und ziele auf zwei freie, ebene Blockoberseiten. Drehe sie mit **R** und stelle sie mit Rechtsklick auf. An der Bank öffnest du mit **F**, **C** oder Rechtsklick die gemeinsamen Aufträge.
 
 ## Steuerung
 
 | Eingabe | Aktion |
 | --- | --- |
-| W A S D, Maus | Gehen, umsehen |
-| Leertaste | Springen. Zum Auftauchen und Aussteigen gedrückt halten und auf ein flaches Ufer zuschwimmen. |
-| Linke Umschalttaste, linke Strg-Taste | Sprinten, an Kanten schleichen |
-| 1–9, 0, Mausrad | Gegenstand oder leere Hände wählen |
-| Linksklick halten | Block abbauen oder fortlaufend essen |
-| Rechtsklick | Platzieren, Werkbank öffnen, Samen pflanzen oder ein Stück essen |
-| R | Werkbank vor dem Platzieren drehen |
-| F | Aufheben, Bruchstein einsammeln oder Beeren ernten |
-| E, C, K | Inventar, Crafting oder Fertigkeiten öffnen |
+| W, A, S, D und Maus | Gehen und umsehen |
+| Leertaste | Springen. Im Wasser gedrückt halten und zum flachen Ufer schwimmen |
+| Linke Umschalttaste, linke Strg-Taste | Rennen, an Kanten schleichen |
+| 1–9, 0, Mausrad | Schnellplatz oder leere Hände wählen |
+| Linksklick halten | Abbauen oder fortlaufend essen |
+| Rechtsklick | Platzieren, pflanzen, Werkbank öffnen oder eine Frucht essen |
+| R | Werkbank vor dem Aufstellen drehen |
+| F | Aufheben, Bruchstein einsammeln, ernten oder Werkbank öffnen |
+| E, C, K | Inventar, Handwerk oder Fertigkeiten öffnen |
 | M | Weltkarte öffnen oder schließen |
 | Q | Ein Stück ablegen |
-| Enter, auch am Ziffernblock | Weltchat öffnen, Nachricht senden |
-| Tab | Offenen Chat ohne Senden schließen, sonst Hauptmenü öffnen |
-| Esc | Maus freigeben oder offenen Chat ohne Senden schließen |
-| F3 | Messwerte und Koordinaten, darunter Ping, Tickabstand, Bestätigungslücken und Positionskorrekturen |
+| Enter | Weltchat öffnen oder Nachricht absenden |
+| Tab | Menü öffnen oder zurück. Im Chat den Entwurf verwerfen |
+| Esc | Maus freigeben, Dialog schließen oder bei freier Maus das Menü öffnen |
+| F3 | Messwerte, Koordinaten und Verbindungsdaten anzeigen |
 
-Nach **Esc** bleibt die Spielwelt sichtbar. Der erste Klick ins Spiel fängt die Maus wieder ein. **Alt+Tab** wechselt das Fenster. Bei geöffnetem Spielmenü bedienst du die Oberfläche mit dem goldenen Spielzeiger. **Tab** kehrt ins Spiel zurück. Bei normalen Menüwechseln bleibt die Maus gefangen. Nach einer tatsächlichen Freigabe kannst du die Menüs mit dem Systemzeiger bedienen.
+**Tab → Einstellungen** öffnet Darstellung, Steuerung und Ton. Bei doppelt belegten Tasten werden die Zuordnungen getauscht. **Speichern** übernimmt die Auswahl für dein Konto. Fenstergröße und Vollbild auf dem Desktop gehören zum jeweiligen Gerät. Beim Profil **Standardgrafik** beginnt die Sichtweite bei vier Chunks mit voller 3D-Auflösung. **Sparsam** verwendet zwei Chunks und 50 Prozent Auflösung. Die Schrift bleibt scharf. Bewegte Details, Blitze und die Entfernung für Gras lassen sich separat einstellen.
 
-## Weltchat
+## Inventar, Ausrüstung und Herstellung
 
-In deiner Nähe siehst du andere Spieler mit ihrer angelegten Rüstung und dem ausgewählten Gegenstand. Namen erscheinen über dem Kopf, solange die Sicht frei ist.
+Mit **E** siehst du 45 Plätze. Die erste Reihe entspricht **1–9**. Verschiebe Stapel mit der Maus. Rechtsklick teilt einen Stapel oder legt aus dem angehobenen Stapel ein Stück ab. Umschalt-Klick verschiebt zwischen Schnellleiste und Rucksack. Einen abgelegten Gegenstand kannst du wieder aufsammeln. Nach zehn Minuten verschwinden lose Gegenstände.
 
-Drücke **Enter**, tippe deine Nachricht und bestätige mit **Enter**. Alle Spieler in der Welt sehen deinen Namen und den Text unten links. Der Weltchat meldet auch, wer beitritt oder die Welt verlässt. Servermeldungen sind farblich hervorgehoben. Im offenen Chat kannst du die letzten 60 Nachrichten deiner Sitzung nachlesen. Pro Nachricht sind bis zu 240 Zeichen möglich, pro fünf Sekunden bis zu vier Nachrichten.
+Der Rucksack und jede Werkbank nehmen je fünf Aufträge an. Die Zutaten werden beim Start reserviert. Nimm die fertigen Produkte aus einem der neun Ausgabefächer. Bei voller Ausgabe wartet der Auftrag. Die Werkbank lässt sich erst leer abbauen.
 
-Beim Öffnen des Chats bleibst du stehen und unterbrichst den Abbau. **Tab** verwirft den Entwurf und bringt dich direkt ins Spiel zurück. Erst wenn du **Tab** loslässt und ein zweites Mal drückst, öffnest du das Menü.
+| Ergebnis | Zutaten | Im Rucksack | An der Werkbank |
+| --- | --- | --- | --- |
+| Werkbank | 4 Holz | 20 Sekunden | – |
+| 4 Holz | 1 Baumstamm | – | 5 Sekunden |
+| Axt, Schaufel oder Schwert | je 2 Holz | 10 Sekunden | 5 Sekunden |
+| Spitzhacke | 3 Holz | 10 Sekunden | 5 Sekunden |
 
-## Tag, Nacht und Rückkehr
+Drehe die Figur in der Ausrüstungsansicht durch Ziehen und zoome mit dem Mausrad. Klicke oder ziehe ein Rüstungsteil auf seinen Platz. Helm und Stiefel zählen je einen Rüstungspunkt, Brust und Beinschienen je zwei. Die Punkte verändern den Schaden bisher nicht.
 
-Die Zeiger der Sternenuhr folgen der Berliner Ortszeit mit dem in der Verwaltung eingestellten Versatz. Das Zifferblatt zeigt das lokale Wetter. Tag 1 beginnt mit dem ersten Serverstart der Welt. Um Mitternacht in Berlin steigt die Tageszahl und die Jahreszeit wechselt, unabhängig vom Versatz. Wetterfronten wandern über die Landschaft. Über einem Berg kann es schneien, während es im Tal regnet. Wind bewegt Wolken, Gras und Blätter. Du kannst Schauer am Horizont sehen. Nach einem Schauer trocknet der Boden allmählich. Sonnenlicht kann einen Regenbogen sichtbar machen. Der Donner folgt dem Blitz mit einer von der Entfernung abhängigen Verzögerung.
+## Bäume und Blöcke
 
-Die Musik passt sich unter anderem der Tageszeit, der Jahreszeit, dem örtlichen Wetter und Höhlen an. Zwischen den Stücken bleiben fünf bis fünfzehn Minuten für Umgebungsgeräusche.
+Fälle eine ausgewachsene Rotbuche mit der Axt. Nach dem Fallen kannst du den Stumpf entfernen und den Stamm in fünf Abschnitte zerlegen. Jeder erfolgreich zerlegte Stammabschnitt bringt einen Erfahrungspunkt in Holzfällen. Mit 20 Punkten erreichst du Stufe 1 und schaltest Holzrüstung an der Werkbank frei. **K** zeigt den Fortschritt. Aus einer eingepflanzten Buchecker wird im aktiven Gebiet nach 30 Minuten ein Jungbaum und nach einer Stunde eine ausgewachsene Buche.
 
-Der zweite Balken zeigt die Nahrung. Du startest mit 100 Punkten und verlierst im Spiel alle 15 Sekunden einen Punkt. Offline und auf dem Todesbildschirm pausiert der Verbrauch. Bei 0 Nahrung halbiert sich dein Tempo und die Heilung pausiert. Hunger allein kostet keine Lebenspunkte. Beim Wiedereinstieg nach dem Tod ist der Balken wieder voll. Unter Wasser zeigt der dritte Balken deinen Atemvorrat. Tauche rechtzeitig auf. Nach Ende der Schutzzeit regenerierst du mit Nahrung und ausreichend Luft alle zehn Sekunden einen Lebenspunkt. Bei voller Gesundheit sammelst du keine Heilung an. Nach einem erfolgreichen Charakter-Reset schließt sich das Menü automatisch.
+Halte das Fadenkreuz beim Abbau auf dem Ziel. Loslassen oder Wegschauen bricht die Arbeit ab. Für Fels brauchst du die Spitzhacke. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Sammle kleine graue Bruchsteine mit **F** ein. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den freien Platz über der Wiese.
 
-Nach dem Tod bleiben deine Gegenstände erhalten. Bestätige den Wiedereinstieg, um geschützt zum Start zurückzukehren. Der Todesbildschirm nennt deine letzten X- und Z-Koordinaten. Beim normalen Verlassen speichert der Server Position, Inventar und den ausgewählten Platz in der Schnellleiste. Ist dein Platz beim Wiederkommen belegt oder gefährlich, sucht der Server eine freie Stelle am Einstieg.
+## Nahrung und Überleben
 
-Dein Konto bleibt auch nach einem Browser-Neustart angemeldet. Das Spiel hat keine feste Abmeldefrist und erneuert das Anmelde-Cookie bei jedem Besuch. Wenn dein Browser das Cookie löscht, musst du dich erneut anmelden. Ein zweiter Login mit deinem Konto oder das Zurücksetzen des Passworts beendet die vorige Sitzung. Auf gemeinsam genutzten Geräten wähle am Titelbildschirm **Abmelden**.
+Ernte mit **F** fünf Brombeeren oder zwei Walderdbeeren an einer reifen Pflanze. Nach einer Stunde trägt sie wieder Früchte. Jede Brombeere gibt zwei Nahrungspunkte, jede Walderdbeere vier. Mit dem Holzschwert kannst du die Pflanze entfernen. Bei jeder vierten Entfernung ist im Durchschnitt ein Samen dabei. Für neue Pflanzen brauchst du freie Wiese.
 
-Dein persönliches Passwort änderst du am Titelbildschirm. Falls du es vergessen hast, bitte den Betreiber um einen Einmalcode und wähle nach der Zugangseingabe **Passwort vergessen?**.
+Deine Figur beginnt mit 100 Leben und 100 Nahrung. Im Spiel kostet dich jede Viertelminute einen Nahrungspunkt. Bei leerem Balken wirst du langsamer und die Heilung pausiert. Mit Nahrung und ausreichend Luft erholst du dich nach der Schutzzeit um einen Lebenspunkt alle zehn Sekunden. Unter Wasser zeigt ein eigener Balken den Luftvorrat. Meide tiefe Stürze und tauche rechtzeitig auf.
 
-## Fertigkeiten
+Nach dem Tod bleiben deine Gegenstände und deine Karte erhalten. Bestätige den Wiedereinstieg am Startplatz. **Tab → Charakter zurücksetzen …** hat weitreichendere Folgen. Erst nach der Bestätigung gehen dein Inventar, Ausrüstung, persönliche Aufträge, Erfahrung und Erkundung in dieser Welt verloren. Konto, Einstellungen und gemeinsame Welt bleiben erhalten.
 
-**K** öffnet die Fertigkeiten. Für jeden erfolgreich zerlegten Stammabschnitt erhältst du 1 EP in Holzfällen. Fällen, Stumpf, Totholz und Aufheben zählen nicht. Bei 20 EP erreichst du Level 1 und damit vorerst das Maximum. Ab Level 1 kannst du an der **Werkbank** die komplette Holzrüstung herstellen. Der Helm kostet 2 Holz, das Brustteil 4 Holz, die Beinschienen 3 Holz und die Stiefel 2 Holz. Jedes Teil braucht 5 Sekunden.
+## Gemeinsam unterwegs
 
-## Ausrüstung
+Mit **M** öffnest du die Karte. Durch Erkundung deckst du das Gelände im Umkreis von 24 Blöcken auf. Ziehe die Karte zum Verschieben und zoome mit dem Mausrad. Die Karte zeigt die natürliche Landschaft. Deine Entdeckungen bleiben beim Gerätewechsel erhalten.
 
-Links im Rucksack kannst du die Figur durch Ziehen drehen und die Ansicht oben rechts vergrößern. Klicke ein Rüstungsteil an oder ziehe es auf den passenden Platz. Zum Ablegen klicke den Platz an oder ziehe das Teil in ein freies Inventarfeld. „Alles anlegen“ und „Alles ablegen“ berücksichtigen den verfügbaren Platz.
+**Enter** öffnet den Weltchat. Alle in der Welt sehen deinen Namen und deine Nachricht. Pro Nachricht sind bis zu 240 Zeichen möglich, pro fünf Sekunden bis zu vier Nachrichten. **Tab** oder **Esc** verwirft den Entwurf. Andere Figuren zeigen ihre Kleidung und ihren ausgewählten Gegenstand. Namen erscheinen bei freier Sicht.
 
-Der Helm und die Stiefel zählen je 1 Punkt, Brust und Beinschienen je 2. Nur angelegte Teile zählen. Der vollständige Holzsatz ergibt 6 Rüstungspunkte. Die Punkte verändern den erlittenen Schaden bisher nicht.
+Die Sternenuhr folgt der Berliner Zeit mit dem eingestellten Versatz. Um Mitternacht in Berlin wechseln Spieltag und Jahreszeit. Das Wetter hängt vom Ort ab. Achte beim Aufbruch auf die Anzeige an der Uhr. In der Nacht helfen dir die vertrauten Umrisse von Bäumen und Häusern bei der Orientierung.
 
-## Beeren
+## Speichern und zurückkehren
 
-Mit **F** erntest du einen reifen Strauch am Waldrand (5 Brombeeren) oder eine Pflanze im Laubwald (2 Walderdbeeren). Die Pflanze bleibt stehen und trägt nach einer Stunde erneut Früchte. Wähle die Frucht in der Leiste und halte die **linke Maustaste** gedrückt, um Stück für Stück zu essen. Jeder Bissen dauert eine Sekunde. Loslassen, Platzwechsel oder ein geöffnetes Menü brechen den laufenden Bissen ohne Verbrauch ab. Bei vollem Balken oder leerem Stapel hörst du automatisch auf. Ein **Rechtsklick** isst genau ein Stück, außer du zielst auf eine Werkbank. Dann öffnest du die Bank. Eine Brombeere gibt 2 Nahrung, eine Walderdbeere 4. Bei 100 bleibt die Frucht im Inventar.
+Die Welt läuft im Menü weiter. Der Server sichert deine Position, die Auswahl in der Schnellleiste, deine Ausrüstung und den Fortschritt regelmäßig und beim Verlassen. Ist deine Position inzwischen verbaut, sucht das Spiel eine freie Stelle am Einstieg. Bei einer unterbrochenen Verbindung kannst du erneut beitreten.
 
-Zerstörst du die Pflanze mit dem Holzschwert, erhältst du mit 25 % Wahrscheinlichkeit einen Samen. Auch abgeerntete Pflanzen können Samen liefern. Bäume haben unabhängig davon eine Chance von 25 % auf eine Buchecker. Pflanze Beerensamen mit Rechtsklick oben auf einen freien Grasblock in einem beliebigen Biom. Bis zur ersten Ernte dauert es eine Stunde. Pflanzen wachsen auch während deiner Abwesenheit weiter.
-
-## Bruchsteine
-
-Kleine graue **Bruchsteine** liegen vereinzelt auf dem Boden. Ziele auf einen Stein und drücke **F** zum Einsammeln. Bei vollem Inventar bleibt er liegen. Alle drei Formen passen auf denselben Stapel.
+Ein zweiter Login mit deinem Konto beendet die vorherige Sitzung. Auf dem Desktop kannst du die Anmeldung mit dem Systemschlüsselspeicher behalten. Im Browser bleibt die Anmeldung im Cookie. Auf gemeinsam genutzten Geräten wählst du **Tab → Zum Titel → Abmelden**. Dein Passwort änderst du am Titelbildschirm. Falls du es vergessen hast, bitte das Serverteam um einen Einmalcode und wähle **Passwort vergessen**.

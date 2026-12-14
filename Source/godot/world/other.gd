@@ -11,7 +11,7 @@ var span := 0.1
 var phase := 0.0
 var speed := 0.0
 var amount := 0.0
-var visible_check := 0.0
+var name_extent := Vector2.ZERO
 var float_height := 0.0
 
 
@@ -25,6 +25,13 @@ func setup(nickname: String, named := true) -> void:
 	label.outline_size = 12
 	label.outline_modulate = Color("1b1935")
 	label.hide()
+	name_extent = (font.get_string_size(nickname,HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size) + Vector2.ONE*label.outline_size*2)*label.pixel_size
+
+
+func retire() -> void:
+	actor = {}
+	label.hide()
+	hide()
 
 
 func snapshot(p: Dictionary, now: int) -> void:
@@ -37,7 +44,6 @@ func snapshot(p: Dictionary, now: int) -> void:
 		rotation.y = p.body.yaw
 		phase = 0
 		speed = 0
-		visible_check = 0
 	else:
 		speed = Vector2(target.x-destination.x,target.z-destination.z).length()/maxf(0.05,gap)
 	previous = position-Vector3.UP*float_height
@@ -59,14 +65,18 @@ func _process(delta: float) -> void:
 	position = previous.lerp(destination,t)
 	rotation.y = lerp_angle(start_yaw,actor.body.yaw,t)
 	_pose(delta)
-	visible_check -= delta
-	if visible_check<=0:
-		visible_check = 0.08
-		var game := get_parent()
-		var eye: Vector3 = game.eyes.position
-		var top := global_position+Vector3.UP*1.6
-		label.visible = visible and eye.distance_squared_to(top)<32*32 and not game.eyes.is_position_behind(top) \
-				and game.aim.clear_sight(eye,top) and game.aim.clear_sight(eye,label.global_position)
+	# Players can pass through each other. Do not draw the inside of a
+	# head or chest when the local camera crosses another player.
+	var offset: Vector3 = get_parent().eyes.global_position-global_position
+	visible = offset.y < -0.15 or offset.y > 2.15 or offset.x*offset.x+offset.z*offset.z > 0.58*0.58
+
+
+func name_rect(camera: Camera3D) -> Rect2:
+	var point := label.global_position
+	var center := camera.unproject_position(point)
+	var pixels := center.distance_to(camera.unproject_position(point+camera.global_basis.x))
+	var extent := name_extent*pixels
+	return Rect2(center-extent*0.5,extent).grow(2)
 
 
 func _pose(delta: float) -> void:
