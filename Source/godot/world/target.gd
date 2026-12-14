@@ -288,6 +288,8 @@ func interact(build: bool) -> void:
 		_eat()
 		return
 	if not build:
+		if hit.get("part") in [-2,-5]:
+			return
 		game.hands.stroke("mine")
 		if hit.is_empty():
 			game.connection.send({"t":"swing"})

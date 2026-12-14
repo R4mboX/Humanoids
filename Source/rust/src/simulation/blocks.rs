@@ -92,7 +92,7 @@ impl Player {
         } else if kind == "harvest" {
             self.harvest(t, a)
         } else if kind == "collect" {
-            self.collect_stone(t, a)
+            self.collect_object(t, a)
         } else if matches!(kind, "build" | "mine") {
             self.block_action(t, &uid, kind, a)
         } else {

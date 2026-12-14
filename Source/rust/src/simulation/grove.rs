@@ -16,19 +16,36 @@ pub(super) fn random() -> f64 {
 }
 
 impl Player {
-    pub(super) fn collect_stone(&mut self, t: &mut Turn, a: &Value) -> Result<(), &'static str> {
+    pub(super) fn collect_object(&mut self, t: &mut Turn, a: &Value) -> Result<(), &'static str> {
         if self.state.inv_rev != a["rev"] {
             return Err("Inventar wurde inzwischen geändert.");
         }
         let obj = self
             .aimed(t.world)
             .and_then(|h| h.object)
-            .filter(|o| o.part == -5 && a["target"] == o.id)
-            .ok_or("Kein Bruchstein in Reichweite.")?;
-        if !self.state.give(Stack {
-            id: CATALOG.ids["rubble"],
-            n: 1,
-        }) {
+            .filter(|o| matches!(o.part, -5 | -2) && a["target"] == o.id)
+            .ok_or("Kein Sammelobjekt in Reichweite.")?;
+        let stack = if obj.part == -5 {
+            Stack {
+                id: CATALOG.ids["rubble"],
+                n: 1,
+            }
+        } else {
+            let kind = t.world.object(&obj).ok_or(GONE)?["kind"]
+                .as_u64()
+                .ok_or(GONE)?;
+            let (base, range) = match kind {
+                1 => (1, 2.),
+                2 => (3, 3.),
+                3 => (2, 2.),
+                _ => return Err(GONE),
+            };
+            Stack {
+                id: CATALOG.ids["wood"],
+                n: base + (random() * range) as u16,
+            }
+        };
+        if !self.state.give(stack) {
             return Err("Inventar voll.");
         }
         t.world.set_object(obj.key, &obj.id, None, &mut t.changes);
@@ -127,11 +144,9 @@ impl Player {
         let obj = t.world.object(o).ok_or(GONE)?;
         let s = &obj["state"];
         match o.part {
-            -5 => Err("Mit F einsammeln."),
+            -5 | -2 => Err("Zum Aufheben die Benutzen-Taste drücken."),
             -4 if tool == CATALOG.ids["sword"] => Ok(1000),
             -4 => Err("Zum Entfernen brauchst du ein Holzschwert."),
-            -2 if tool == 0 => Ok(1000),
-            -2 => Err("Zum Sammeln brauchst du freie Hände."),
             -1 if grove::stage(s) < 2 => Err("Die Buche wächst noch."),
             _ if tool != CATALOG.ids["axe"] => {
                 if tool == 0 {
@@ -167,20 +182,6 @@ impl Player {
                         t.now,
                     );
                 }
-                keep = false;
-            }
-            -2 => {
-                let kind = obj["kind"].as_u64().ok_or(GONE)? as usize;
-                let n = [0, 1, 3, 2][kind] + (random() * if kind == 2 { 3. } else { 2. }) as u16;
-                t.world.spawn_drop(
-                    t.drops,
-                    [x, y + 0.4, z],
-                    Stack {
-                        id: CATALOG.ids["wood"],
-                        n,
-                    },
-                    t.now,
-                );
                 keep = false;
             }
             -1 => {

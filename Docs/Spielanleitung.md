@@ -8,7 +8,7 @@ Mit 0.4 beginnt eine **neue Welt**. Name, Passwort und persönliche Einstellunge
 
 1. Gib das gemeinsame Zugangspasswort ein. Melde dich an oder wähle **Neues Konto**.
 2. Wähle **Lichttal betreten**. Klicke ins Bild, um dich mit der Maus umzusehen. Falls der Browser die Maus nicht einfängt, halte beim Umsehen die mittlere Maustaste gedrückt.
-3. Schau auf den Boden. Mit **0** hast du die Hände frei. Ziele auf Totholz und halte die linke Maustaste gedrückt. Geh zum heruntergefallenen Holz, um es einzusammeln. Mit **F** kannst du einen erreichbaren Gegenstand gezielt aufnehmen.
+3. Ziele auf einen Reisighaufen, Moosstamm oder eine Astgabel und drücke einmal **F**. Du kannst dabei etwas in der Hand halten. Passt das Holz nicht vollständig ins Inventar, bleibt das Totholz liegen.
 4. Sammle mindestens vier Holz. Öffne mit **C** das Handwerk und wähle die Werkbank. Nach 20 Sekunden findest du sie im Inventar.
 5. Lege die Bank in die erste Reihe, wähle sie aus und ziele auf zwei freie, ebene Blockoberseiten. Drehe sie mit **R** und stelle sie mit Rechtsklick auf. An der Bank öffnest du mit **F**, **C** oder Rechtsklick die gemeinsamen Aufträge.
 
@@ -23,7 +23,7 @@ Mit 0.4 beginnt eine **neue Welt**. Name, Passwort und persönliche Einstellunge
 | Linksklick halten | Abbauen oder fortlaufend essen |
 | Rechtsklick | Platzieren, pflanzen, Werkbank öffnen oder eine Frucht essen |
 | R | Werkbank vor dem Aufstellen drehen |
-| F | Aufheben, Bruchstein einsammeln, ernten oder Werkbank öffnen |
+| F | Totholz, Bruchsteine und Gegenstände aufheben, ernten oder Werkbank öffnen |
 | E, C, K | Inventar, Handwerk oder Fertigkeiten öffnen |
 | M | Weltkarte öffnen oder schließen |
 | Q | Ein Stück ablegen |

@@ -100,7 +100,7 @@ Der Chunk am Wurzelpunkt besitzt das ganze Objekt einschließlich aller überste
 
 Beim Fällen enthält die Baumänderung die bisherige Ausrichtung in `standingAngle`, die Fallrichtung in `angle`, die Hangsteigung in `slope` und die Serverzeit in Millisekunden in `fallen`. Der Stamm setzt nach etwa 1,45 Sekunden auf. Nach 1,55 Sekunden gibt der Server die fünf Abschnitte zum Zerlegen frei.
 
-Bei einem Objekttreffer enthält `mine` die Ursprungskachel in `cell`, Block 0, die Kennung `target` und die Nummer `part`. −1 bezeichnet den stehenden Baum, −2 Totholz, −3 den Stumpf, −4 eine Beerenpflanze und −5 einen Bruchstein. Liegende Stämme tragen die Abschnittsnummern 0 bis 4. Für Bruchsteine prüft der Server die Aktion `collect` gegen den nächsten sichtbaren Treffer.
+Bei einem Objekttreffer enthält `mine` die Ursprungskachel in `cell`, Block 0, die Kennung `target` und die Nummer `part`. −1 bezeichnet den stehenden Baum, −2 Totholz, −3 den Stumpf, −4 eine Beerenpflanze und −5 einen Bruchstein. Liegende Stämme tragen die Abschnittsnummern 0 bis 4. Totholz und Bruchsteine werden ausschließlich über `collect` mit `target` und `rev` aufgenommen. Der Server prüft den nächsten sichtbaren Treffer in Reichweite und entfernt das Objekt nur, wenn der gesamte Ertrag ins Inventar passt. Reisighaufen liefern 1–2, Moosstämme 3–5 und Astgabeln 2–3 Holz. Ein Bruchstein liefert ein Stück. Die Hand darf belegt sein.
 
 ### Werkbänke und Aufträge
 
