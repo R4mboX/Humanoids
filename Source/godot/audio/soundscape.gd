@@ -11,6 +11,7 @@ var forest := 0.0
 var cave := false
 var sheltered := false
 var stream_distance := INF
+var wind_angle := 0.0
 var bank := Vector3.ZERO
 var probe := 0.0
 var call_in := 9.0
@@ -163,11 +164,23 @@ func _loop(key: String, where: Vector3, target: float, delta: float) -> void:
 		return
 	p.volume_db = linear_to_db(gain)
 	p.pitch_scale = lerpf(1.0,0.56,game.weather.depth)
-	if not p.playing:
+	if not p.playing or key=="wind":
 		p.global_position = where
-		p.play()
 	else:
 		p.global_position = p.global_position.lerp(where,weight)
+	if not p.playing:
+		p.play()
+
+
+func _wind(eye: Vector3, velocity: Vector2, outside: float, delta: float) -> void:
+	# Smooth changes in weather, never the displacement of the listener.
+	# Keep the last bearing in calm air rather than moving into the camera.
+	var strength := velocity.length()
+	if strength>0.001:
+		var weight := 1.0-exp(-delta*2.4) if loops.wind.playing else 1.0
+		wind_angle = lerp_angle(wind_angle,velocity.angle(),weight)
+	var offset := Vector3(cos(wind_angle),0,sin(wind_angle))*3.0
+	_loop("wind",eye-offset,(0.046+0.21*strength)*outside,delta)
 
 
 func update(delta: float) -> void:
@@ -184,8 +197,7 @@ func update(delta: float) -> void:
 	_events()
 	var outside: float = (0.03 if cave else 0.25 if sheltered else 1.0)*(1.0-0.8*w.depth)
 	var wind: float = w.wind.length()
-	var direction := Vector3(w.wind.x,0,w.wind.y).normalized()
-	_loop("wind",eye-direction*3.0,(0.046+0.21*wind)*outside,delta)
+	_wind(eye,w.wind,outside,delta)
 	_loop("rustle",eye+Vector3.UP*4,forest*(0.059+wind*0.13)*outside,delta)
 	_loop("rain",eye+Vector3.UP*2,w.rain*outside*(0.04 if w.snow else 0.39),delta)
 	_loop("brook",bank,0.22*outside*(1.0-smoothstep(3,12,stream_distance)),delta)
