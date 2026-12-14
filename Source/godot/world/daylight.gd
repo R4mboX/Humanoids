@@ -79,7 +79,8 @@ func paint(terrain, weather, flash := 0.0) -> void:
 			a[i] = weather.horizon[i]
 			b[i] = weather.horizon[i+4]
 	var signature := [terrain,Prefs.values.resolution,snappedf(weather.hour,0.001),weather.light,weather.sun,weather.season,weather.blend,weather.autumn,
-			weather.wet,weather.cover,weather.cloud,weather.mist,brightness,r,flash,weather.depth,weather.rain,weather.snow,a,b]
+			weather.wet,weather.cover,weather.cloud,weather.mist,brightness,r,flash,weather.phase,weather.bolt,weather.pulses,weather.strike,
+			weather.depth,weather.rain,weather.snow,a,b]
 	if signature==last:
 		return
 	last = signature
@@ -102,7 +103,8 @@ func paint(terrain, weather, flash := 0.0) -> void:
 			"high":high,"rim":rim,"gain":brightness*(1.0+flash*0.4),"night":night,
 			"dusk":dusk,"cloud_cover":clouds,"to_sun":solar,"to_moon":lunar,
 			"horizon_a":a,"horizon_b":b,"shower":0.0 if weather.snow else weather.rain,
-			"strike_dir":weather.strike,"lightning":flash}
+			"lightning_map":preload("res://world/lightning.png"),"bolt":weather.bolt,
+			"phase":weather.phase,"pulses":weather.pulses,"strike_dir":weather.strike,"lightning":flash}
 	for name in dome:
 		sky.set_shader_parameter(name,dome[name])
 		if terrain:

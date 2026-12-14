@@ -17,6 +17,10 @@ uniform vec4 horizon_a;
 uniform vec4 horizon_b;
 uniform float shower;
 uniform float lightning;
+uniform sampler2D lightning_map : filter_linear_mipmap,repeat_disable;
+uniform int bolt;
+uniform float phase;
+uniform vec2 pulses;
 uniform vec2 strike_dir;
 
 float sky_hash(vec2 p) {
@@ -35,6 +39,42 @@ float puff(vec2 p) {
 
 float cloud_field(vec2 p) {
 	return puff(p)*0.63 + puff(p*2.35+6.6)*0.26 + puff(p*5.2)*0.11;
+}
+
+float diffusion(vec2 p, vec2 area) {
+	vec2 q = p/area;
+	return exp(-dot(q,q));
+}
+
+vec3 discharge(vec3 ray) {
+	float face = dot(ray.xz,strike_dir);
+	if (face<0.04) { return vec3(0.0); }
+	vec2 q = vec2(dot(ray.xz,vec2(-strike_dir.y,strike_dir.x)),ray.y)/face;
+	if (bolt==3) {
+		return vec3(0.19,0.20,0.36)*pulses.x*diffusion(q-vec2(0.0,0.22),vec2(0.59,0.19));
+	}
+	vec2 uv = vec2(0.50+q.x*0.4,0.8-q.y*0.8);
+	if (min(uv.x,uv.y)<0.0 || max(uv.x,uv.y)>1.0) { return vec3(0.0); }
+	vec3 ch = texture(lightning_map,vec2(uv.x,(uv.y+float(bolt))/3.0)).rgb;
+	float side = step(0.0,q.x);
+	float power = bolt==2 ? mix(pulses.x,pulses.y,side) : pulses.x;
+	float travel = phase*9.2-(0.77-q.y);
+	vec3 ion = vec3(0.425,0.675,1.0);
+	float aura;
+	if (bolt==1) {
+		travel = phase*4.8-length((q-vec2(-0.04,0.59))*vec2(0.94,1.21));
+		ion = vec3(0.695,0.488,1.0);
+		aura = pulses.x*diffusion(q-vec2(0.0,0.49),vec2(0.84,0.22));
+	} else if (bolt==2) {
+		travel = (phase-0.116*side)*9.3-(0.8-q.y);
+		aura = pulses.x*diffusion(q-vec2(-0.37,0.68),vec2(0.24,0.25))
+			+pulses.y*diffusion(q-vec2(0.36,0.60),vec2(0.21,0.2));
+	} else {
+		aura = pulses.x*diffusion(q-vec2(-0.11,0.65),vec2(0.29,0.21));
+	}
+	float spark = power*smoothstep(-0.07,0.01,travel)*(1.0-smoothstep(0.59,0.79,q.y));
+	float fade = smoothstep(-0.08,0.01,q.y)*(1.0-smoothstep(0.8,1.0,q.y));
+	return fade*(1.0-smoothstep(0.87,1.24,abs(q.x)))*(ion*(aura*0.68+spark*(ch.b*0.34+ch.g*0.81))+vec3(1.0,0.992,1.0)*spark*ch.r*1.72);
 }
 
 vec3 dome(vec3 ray, vec3 origin) {
@@ -117,11 +157,6 @@ vec3 dome(vec3 ray, vec3 origin) {
 		float opacity = smoothstep(-0.2,0.12,band)*(1.0-smoothstep(0.82,1.23,band));
 		sky_color = mix(sky_color,spectrum,opacity*shower*(1.0-cloud_cover*0.81)*0.62);
 	}
-	if (lightning>0.0 && y<0.61 && dot(ray.xz,strike_dir)>0.7) {
-		float zig = (puff(vec2(y*17.0,12.0))-0.5)*0.095+(puff(vec2(y*82.0,3.0))-0.5)*0.024;
-		float d = abs(dot(ray.xz,vec2(-strike_dir.y,strike_dir.x))+zig);
-		float fork = (1.0-smoothstep(0.001,0.006,d))+0.55*(1.0-smoothstep(0.0,0.07,d));
-		sky_color += vec3(0.82,0.9,1.0)*fork*lightning*2.5*(1.0-smoothstep(0.31,0.6,y));
-	}
+	if (lightning>0.0001) { sky_color += discharge(ray); }
 	return sky_color*gain;
 }

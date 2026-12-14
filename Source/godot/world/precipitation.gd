@@ -10,6 +10,8 @@ var streak := ShaderMaterial.new()
 var thunder := AudioStreamPlayer3D.new()
 var event := -1
 var sound_at := -1
+var echo_at := -1
+var last_ms := -1
 var lightning_at := -1
 var delay_ms := 0
 var strike := Vector2.ZERO
@@ -36,6 +38,7 @@ func _ready() -> void:
 		seeds.append(Vector3(rng.randf()*18,rng.randf()*12,rng.randf()*18))
 	thunder.stream = _rumble()
 	thunder.bus = "ambient"
+	thunder.max_polyphony = 2
 	thunder.unit_size = 100
 	thunder.max_db = -3
 	thunder.max_distance = 760
@@ -94,30 +97,76 @@ func update(terrain, weather, camera: Camera3D, now: int) -> float:
 	return _storm(weather,eye,now)
 
 
+func _power(age: float, rise: float, tail: float) -> float:
+	if age<=0:
+		return 0.0
+	if age<rise:
+		return 0.4+0.6*sin(age/rise*PI*0.5)
+	return exp(-maxf(0,age-rise-0.033)/tail)
+
+
 func _storm(weather, eye: Vector3, now: int) -> float:
-	if weather.storm and not weather.region.get("paused",false):
-		var ms := int(weather.region.now)+now-int(weather.received)
-		var cycle := floori(float(ms)/PERIOD)
-		var seed_value := hash(cycle)
-		var age := ms%PERIOD-(1800+seed_value%9200)
-		if age>=0 and age<750 and event!=cycle:
-			event = cycle
-			var here := Vector2(eye.x,eye.z)
-			var origin := here.snapped(Vector2(512,512))+Vector2.from_angle(seed_value*0.133)*219
-			thunder.global_position = Vector3(origin.x,80,origin.y)
-			strike = here.direction_to(origin)
-			delay_ms = roundi(eye.distance_to(thunder.global_position)*1000.0/343.0)
-			sound_at = now-age+delay_ms
-			lightning_at = now-age
+	var ms := int(weather.region.get("now",0))+now-int(weather.received)
+	var previous := last_ms
+	last_ms = -1 if weather.region.get("paused",false) else ms
+	if weather.region.get("paused",false) or previous<0 or ms<previous or ms-previous>1500:
+		# Never play a strike from before joining or from a suspended tab.
+		lightning_at = -1
+		sound_at = -1
+		echo_at = -1
+		return 0.0
+	var cycle := floori(float(ms)/PERIOD)
+	var seed_value := hash(cycle)
+	var start := cycle*PERIOD+1800+seed_value%9200
+	if previous<start and ms>=start and event!=cycle:
+		event = cycle
+		var sector: int = weather.horizon.find(maximum_front(weather.horizon))
+		var distant: bool = not weather.storm and sector>=0 and weather.horizon[sector]>1.30
+		if weather.storm or distant:
+			var roll := hash(cycle+871)%10
+			weather.bolt = 3 if distant else 0 if roll<6 else 1 if roll<9 else 2
+			lightning_at = now-(ms-start)
+			if distant:
+				strike = Vector2.from_angle(sector*PI*0.25)
+			else:
+				var here := Vector2(eye.x,eye.z)
+				var origin := here.snapped(Vector2(512,512))+Vector2.from_angle(seed_value*0.133)*219
+				thunder.global_position = Vector3(origin.x,139 if weather.bolt==1 else 80,origin.y)
+				strike = here.direction_to(origin)
+				delay_ms = roundi(eye.distance_to(thunder.global_position)*1000.0/343.0)
+				sound_at = lightning_at+delay_ms
+				echo_at = sound_at+116 if weather.bolt==2 else -1
 	if sound_at>=0 and now>=sound_at:
 		if now-sound_at<1000:
 			thunder.pitch_scale = 0.9+(event%5)*0.04
 			thunder.play()
 		sound_at = -1
-	if not Prefs.values.flashes or lightning_at<0 or now-lightning_at>=365:
+	if echo_at>=0 and now>=echo_at:
+		if now-echo_at<1000:
+			thunder.play()
+		echo_at = -1
+	if not Prefs.values.flashes or lightning_at<0 or now-lightning_at>=1400:
 		return 0.0
 	weather.strike = strike
-	return (0.46 if Prefs.values.motion else 0.16)*(1.0-smoothstep(0,365,now-lightning_at))
+	var t := (now-lightning_at)*0.001
+	weather.phase = t
+	var a := _power(t,0.101,0.142)+0.36*_power(t-0.265,0.022,0.094)
+	var b := 0.0
+	match weather.bolt:
+		1,3:
+			a = _power(t,0.218,0.268)
+		2:
+			a = _power(t,0.107,0.24)
+			b = _power(t-0.116,0.104,0.163)
+	weather.pulses = Vector2(a,b)*(1.0 if Prefs.values.motion else 0.28)
+	return weather.pulses[0]*0.035 if weather.bolt==3 else maxf(weather.pulses.x,weather.pulses.y)*0.46
+
+
+func maximum_front(values: PackedFloat64Array) -> float:
+	var peak := 0.0
+	for value in values:
+		peak = maxf(peak,value)
+	return peak
 
 
 func _rumble() -> AudioStreamWAV:
