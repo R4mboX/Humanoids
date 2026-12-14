@@ -104,6 +104,7 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	dome = {"after_rain":0.0 if weather.snow else rainbow,"cloud_map":preload("res://world/clouds.png"),"fine_clouds":Prefs.values.resolution>=80,
 			"high":high,"rim":rim,"gain":brightness*(1.0+flash*0.4),"night":night,
 			"dusk":dusk,"cloud_cover":clouds,"to_sun":solar,"to_moon":lunar,
+			"moon_face":preload("res://world/moon.png"),
 			"horizon_a":a,"horizon_b":b,"shower":0.0 if weather.snow else weather.rain,
 			"lightning_map":preload("res://world/lightning.png"),"bolt":weather.bolt,
 			"phase":weather.phase,"pulses":weather.pulses,"strike_dir":weather.strike,"lightning":flash}

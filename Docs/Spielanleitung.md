@@ -4,7 +4,7 @@
 
 Öffne [Humanoids](https://humanoids.r4server.eu) und wähle **Im Browser spielen**. Du brauchst WebGL 2, WebAssembly, Maus und Tastatur. Alternativ kannst du dort das Startpaket für Windows oder Linux herunterladen. Entpacke den Launcher in einen eigenen Ordner. Mit **Installieren** lädst du das Spiel in den Unterordner `Releases/` herunter. Es wird in `Game/` installiert. Wähle anschließend **Spielen**. [Installation und Updates](Desktop.md) erklärt auch den direkten Start.
 
-Das Spiel lädt vor dem Einstieg unter anderem Handmodelle, Symbole, Menüs und Geräusche. Dadurch dauert die Vorbereitung etwas länger. Die Landschaft lädt beim Erkunden abschnittsweise nach. Deine Figur und dein Fortschritt in Lichttal bleiben beim Update auf 0.5.25 erhalten.
+Das Spiel lädt vor dem Einstieg unter anderem Handmodelle, Symbole, Menüs und Geräusche. Dadurch dauert die Vorbereitung etwas länger. Die Landschaft lädt beim Erkunden abschnittsweise nach. Im Titelmenü kannst du mit **Ton an** die Titelmelodie „Alien Cave“ einschalten.
 
 1. Melde dich mit deinem Spielkonto an oder wähle **Neues Konto**. Im Browser und auf dem PC kannst du dasselbe Konto verwenden.
 2. Wähle **Lichttal betreten**. Klicke ins Bild, um dich mit der Maus umzusehen. Falls der Browser die Maus nicht einfängt, halte beim Umsehen die mittlere Maustaste gedrückt.

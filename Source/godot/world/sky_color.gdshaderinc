@@ -12,6 +12,7 @@ uniform float dusk = 0.0;
 uniform float cloud_cover = 0.25;
 uniform vec3 to_sun;
 uniform vec3 to_moon;
+uniform sampler2D moon_face : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec2 drift;
 uniform vec4 horizon_a;
 uniform vec4 horizon_b;
@@ -36,10 +37,6 @@ float puff(vec2 p) {
 	u=u*u*(3.0-2.0*u);
 	// One bilinear read replaces four hashes per cloud octave.
 	return texture(noise_grid,(i+u+vec2(0.5))/128.0).r;
-}
-
-float cloud_field(vec2 p) {
-	return puff(p)*0.63 + puff(p*2.35+6.6)*0.26 + puff(p*5.2)*0.11;
 }
 
 float diffusion(vec2 p, vec2 area) {
@@ -98,10 +95,10 @@ vec3 dome(vec3 ray, vec3 origin) {
 		if (disc>0.983) {
 			vec3 east = normalize(cross(to_moon,vec3(0.0,1.0,0.0)));
 			vec2 local = vec2(dot(ray,east),dot(ray,cross(east,to_moon)))/0.139;
-			vec2 pixel = floor(local*36.0)/36.0;
-			float mark = smoothstep(0.48,0.62,cloud_field(pixel*2.0+11.0));
-			vec3 ice = vec3(1.0,0.974,0.873)-vec3(0.095,0.082,0.025)*(mark+length(pixel)*0.75);
-			sky_color = mix(sky_color,ice,night*(1.0-smoothstep(0.975,1.01,length(local))));
+			// Crop just inside the painted rim. Texture V points down.
+			vec2 uv = (vec2(624.0,623.0) + local * vec2(574.0,-577.0) * 0.986) / 1254.0;
+			float mask = 1.0 - smoothstep(0.985,1.005,length(local));
+			sky_color = mix(sky_color,texture(moon_face,uv).rgb,mask*night);
 		}
 	}
 	if (ray.y>0.005) {

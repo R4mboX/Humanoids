@@ -221,3 +221,10 @@ Die Bildzeit ist der Median der fünf Szenenmediane. P95 bezeichnet den höchste
 Die Web-Messszene übertrug 15,93 statt 14,28 MB. Der Median im Wald sank im Standardprofil von 1.331 auf 1.097 ms. Am Ufer stieg er von 559 auf 575 ms. In Wine benötigte das Standardprofil mehr Speicher und zeigte längere Bildzeiten. Beim Start protokollierte Wine in beiden Versionen einen Fehler zu `CreateDispatcherQueueController`. Die Messstrecke lief jeweils bis zum Ende.
 
 Beim zweiten Durchlauf unter Linux sank die Ladespitze von 0.5.35 in Sparsam von 1.283 auf 208 ms. Die Umgebung war nach 673 ms bereit, in 0.5.25 nach 715 ms. Die Bildzeiten lagen bei 38,4 und 38,1 ms. Im Standardprofil lagen die Bildzeiten beim zweiten Durchlauf bei 111,5 und 113,6 ms. Der zusätzliche Speicherbedarf blieb dort auch im zweiten Lauf sichtbar.
+
+## Ressourcen und Klang ab 0.5.46
+
+- Beim Export der Rotbuchen erzeugt `tree(..., true)` den stehenden Stamm mit gemeinsamen Querschnitten. Das getrennte Modell liefert weiterhin Stumpf, Stammstück und Krone für die Fallanimation. Nach Änderungen an der Rinde `node Source/next/botany.mjs` ausführen.
+- `world/moon.png` ist die Farbtextur für Himmel und Wasser. Der Ausschnitt in `world/sky_color.gdshaderinc` berücksichtigt den Rand der Aufnahme. Die Szene am Flussbogen mit `--set=title` in 1920 × 1080 rendern. Das erzeugte `night.webp` unter `Source/godot/ui/art/` wird auch beim Bau des Launchers eingebettet.
+- Der Titelspieler im Autoload `Sound` verwendet `audio/alien_cave.ogg`. Die Verstärkung um 6,02 dB gilt zentral für den Musikbus. Die vier Einzelaufnahmen `audio/kernholz1.wav` bis `kernholz4.wav` gehören zum Vorladen der Effekte und werden beim Kontakt der Axt ausgelöst.
+- Regen und Blätterrauschen folgen der Kamera in zwei und vier Blöcken Höhe. Nur der Bach behält eine geglättete Position in der Welt. Um die Dämpfung durch Bewegung zu messen, denselben konstanten Ton pro Quelle im Stand und beim Laufen vergleichen. Die natürlichen Aufnahmen selbst schwanken im Pegel.
