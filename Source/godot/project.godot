@@ -15,6 +15,7 @@ boot_splash/bg_color=Color(0.055, 0.102, 0.129, 1)
 
 Contract="*res://net/contract.gd"
 Prefs="*res://ui/preferences.gd"
+Sound="*res://audio/director.gd"
 
 [display]
 

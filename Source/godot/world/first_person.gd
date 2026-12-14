@@ -2,6 +2,8 @@ extends TextureRect
 ## A small separate depth buffer keeps the wrist clear of nearby terrain.
 ## The transparent result is below all HUD text, menus and the hotbar.
 
+signal stroke_phase(kind: String, impact_now: bool)
+
 const SLEEVE = preload("res://world/models/sleeve.glb")
 var game
 var view := SubViewport.new()
@@ -106,6 +108,7 @@ func stroke(kind: String) -> void:
 	if started>=0:
 		return
 	action = kind
+	stroke_phase.emit(action,false)
 	contact = false
 	started = Time.get_ticks_msec()
 
@@ -160,6 +163,7 @@ func _stroke_weights(tool: Dictionary, now: float) -> Vector3:
 	var follow: float = tool.get("follow",0.68)
 	if not contact and t>=strike:
 		contact = true
+		stroke_phase.emit(action,true)
 		t = strike
 	elif t>=1:
 		started = -1

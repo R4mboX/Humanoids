@@ -1,0 +1,202 @@
+extends Node3D
+## A session owns all positional audio. No sound source survives a world change.
+const LIMIT := 18
+const NEIGHBORS := [Vector2i.ZERO,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]
+var game
+var pool := []
+var loops := {}
+var gains := {}
+var tracks := {}
+var forest := 0.0
+var cave := false
+var sheltered := false
+var stream_distance := INF
+var bank := Vector3.ZERO
+var probe := 0.0
+var call_in := 9.0
+var eaten := ""
+var rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	game = get_parent()
+	for key in ["wind","rustle","rain","brook"]:
+		var p := AudioStreamPlayer3D.new()
+		p.bus = "ambient"
+		p.unit_size = 5.0
+		p.volume_db = -80
+		p.stream = load("res://audio/"+key+".wav")
+		add_child(p)
+		loops[key] = p
+		gains[key] = 0.0
+
+
+func _exit_tree() -> void:
+	Sound.scene = "menu"
+
+
+func emit_at(key: String, where: Vector3, level: float, ambient := false) -> void:
+	if not Sound.audible or (Prefs.values.ambient if ambient else Prefs.values.effects)==0:
+		return
+	var player: AudioStreamPlayer3D
+	for voice in pool:
+		if not voice.playing:
+			player = voice
+			break
+	if not player:
+		if pool.size()>=LIMIT:
+			return
+		player = AudioStreamPlayer3D.new()
+		add_child(player)
+		pool.append(player)
+	player.stream = load("res://audio/"+key+".wav")
+	player.bus = "ambient" if ambient else "effects"
+	player.unit_size = 5.0 if ambient else 2.3
+	player.max_distance = 56.0 if ambient else 24.0
+	player.pitch_scale = rng.randf_range(0.935,1.065)*(0.72 if game.weather.depth>0.6 else 1.0)
+	player.max_db = linear_to_db(level)
+	player.volume_db = linear_to_db(level)
+	player.global_position = where
+	player.play()
+
+
+func _material(id: int) -> String:
+	match id:
+		1,18: return "stone"
+		3: return "grass"
+		4,6: return "sand"
+		5: return "splash"
+		17: return "snow"
+		85: return "wood"
+		_: return "earth"
+
+
+func stroke(action: String, contact: bool) -> void:
+	if action not in ["mine","build"]:
+		return
+	var aim: Dictionary = game.aim.hit
+	var eye: Vector3 = game.eyes.position
+	if not contact:
+		emit_at("swish",eye-game.eyes.global_basis.z,0.12)
+	elif not aim.is_empty():
+		var key := _material(int(aim.block))
+		if aim.has("target"):
+			key = "stone" if aim.part==-5 else "wood"
+		emit_at(key,Vector3(aim.cell)+Vector3.ONE*0.5,0.39)
+
+
+func _walk(id: String, p: Vector3, ground: bool, slow: bool, work: String, started: int) -> void:
+	var record: Dictionary = tracks.get(id,{"p":p,"stride":0.0,"start":started})
+	var step := Vector2(p.x-record.p.x,p.z-record.p.z).length()
+	var foot := Vector3i((p+Vector3.UP*0.15).floor())
+	var wet: bool = game.block(foot)==5
+	if step>3.5 or not (wet or ground):
+		record.stride = 0.0
+	else:
+		record.stride += step
+	if record.stride>=(1.9 if wet else 1.27):
+		var key := "splash" if wet else _material(game.block(Vector3i((p-Vector3.UP*0.08).floor())))
+		emit_at(key,p+Vector3.UP*0.12,0.072 if slow else 0.16)
+		record.stride = 0.0
+	if record.start!=started and work in ["mine","swing","eat"]:
+		emit_at("bite" if work=="eat" else "swish",p+Vector3.UP,0.15)
+	record.start = started
+	record.p = p
+	tracks[id] = record
+
+
+func _events() -> void:
+	var p: Array = game.body.p
+	_walk(game.player_id,Vector3(p[0],p[1],p[2]),game.body.ground,Input.is_action_pressed("sneak"),"",0)
+	for id in game.figures:
+		var figure = game.figures[id]
+		var actor: Dictionary = figure.actor
+		if figure.visible and not actor.is_empty() and game.eyes.position.distance_squared_to(figure.position)<576:
+			_walk(id,figure.position,actor.body.ground,actor.slow,actor.work,int(actor.started))
+	for id in tracks.keys():
+		if not game.players.has(id):
+			tracks.erase(id)
+	var aim = game.aim
+	if not aim.eating.is_empty() and aim.eating!=eaten and aim.duration>0 and Time.get_ticks_msec()-aim.start>aim.duration*0.42:
+		eaten = aim.eating
+		emit_at("bite",game.eyes.position-game.eyes.global_basis.z*0.4,0.26)
+
+
+func _survey(eye: Vector3) -> void:
+	var light = game.terrain.light
+	var x := floori(eye.x)
+	var z := floori(eye.z)
+	sheltered = light.roof_at(x,z)>eye.y
+	var deep := 0
+	for d in NEIGHBORS:
+		if light.roof_at(x+d.x,z+d.y)>eye.y+4.0:
+			deep += 1
+	cave = sheltered and deep>=4
+	var center := Vector2i(x>>4,z>>4)
+	var count := 0
+	for d in [Vector2i.ZERO]+game.terrain.NEIGHBORS:
+		for crown: Vector4 in light.foliage.get(center+d,[]):
+			if Vector2(eye.x-crown.x,eye.z-crown.z).length_squared()<196:
+				count += 1
+	forest = clampf(count/9.0,0.0,1.0)
+	stream_distance = INF
+	for j in range(z-10,z+11,2):
+		for i in range(x-10,x+11,2):
+			var top: float = light.rain_floor(i,j)
+			if top<=0 or top<=light.roof_at(i,j):
+				continue
+			var p := Vector3(i+0.5,top,j+0.5)
+			var distance := p.distance_to(eye)
+			if distance<stream_distance:
+				stream_distance = distance
+				bank = p
+
+
+func _loop(key: String, where: Vector3, target: float, delta: float) -> void:
+	var p: AudioStreamPlayer3D = loops[key]
+	var weight := 1.0-exp(-delta*2.4)
+	var gain := lerpf(gains[key],target,weight)
+	gains[key] = gain
+	if gain<0.0004:
+		if p.playing:
+			p.stop()
+		return
+	p.volume_db = linear_to_db(gain)
+	p.pitch_scale = lerpf(1.0,0.56,game.weather.depth)
+	if not p.playing:
+		p.global_position = where
+		p.play()
+	else:
+		p.global_position = p.global_position.lerp(where,weight)
+
+
+func update(delta: float) -> void:
+	var eye: Vector3 = game.eyes.position
+	var w = game.weather
+	probe -= delta
+	if probe<=0.0:
+		_survey(eye)
+		probe = 0.44
+		Sound.mood(w,cave)
+	if not Sound.audible:
+		tracks.clear()
+		return
+	_events()
+	var outside: float = (0.03 if cave else 0.25 if sheltered else 1.0)*(1.0-0.8*w.depth)
+	var wind: float = w.wind.length()
+	var direction := Vector3(w.wind.x,0,w.wind.y).normalized()
+	_loop("wind",eye-direction*3.0,(0.046+0.21*wind)*outside,delta)
+	_loop("rustle",eye+Vector3.UP*4,forest*(0.059+wind*0.13)*outside,delta)
+	_loop("rain",eye+Vector3.UP*2,w.rain*outside*(0.04 if w.snow else 0.39),delta)
+	_loop("brook",bank,0.22*outside*(1.0-smoothstep(3,12,stream_distance)),delta)
+	call_in -= delta
+	if call_in<=0:
+		var night: bool = w.sun<0
+		call_in = rng.randf_range(19,54) if cave or night else rng.randf_range(7,22)
+		if w.depth>0.3 or w.storm or (sheltered and not cave):
+			return
+		var point := eye+Vector3(rng.randf_range(9,18),rng.randf_range(2,5),0).rotated(Vector3.UP,rng.randf()*TAU)
+		if cave or night:
+			emit_at("echo" if cave or rng.randf()<0.45 else "owl",point,0.083,true)
+		elif w.season!=3 and w.rain<0.47:
+			emit_at("blackbird",point,0.074+forest*0.082,true)

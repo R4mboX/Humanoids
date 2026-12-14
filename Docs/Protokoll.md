@@ -141,3 +141,5 @@ Die Begrüßung enthält zusätzlich `sea` als ganzzahlige Meereshöhe des Gener
 Nur Teil null eines `chunk` darf `current` enthalten. Neun Paare aus vorzeichenbehafteten ganzen Zahlen geben die X- und Z-Komponente in Hundertsteln an. Die Punkte liegen zeilenweise bei 0, 8 und 16 Blöcken relativ zum Chunkanfang. X läuft zuerst. Ohne das Feld gilt überall null. Das Feld steuert ausschließlich die Darstellung. Die serverseitige Ausbreitung von Wasser bleibt getrennt.
 
 `weather.region.paused` hält die Wolken- und Niederschlagsbewegung an und verhindert neue Gewitterereignisse. `horizon` enthält acht Proben aus Regenmenge und Ladung in 415 Blöcken Entfernung. Die erste liegt in Richtung +X, die dritte in Richtung +Z.
+
+`picked` meldet die letzte Position `p` eines aufgenommenen Stapels an den erfolgreichen Empfänger. Eine manuelle oder automatische Aufnahme erzeugt das Geräusch erst nach dem Speichern. Ein konkurrierender fehlgeschlagener Versuch oder das bloße Umordnen des Inventars bleibt stumm.

@@ -25,6 +25,7 @@ var world := ""
 var player_id := ""
 var players := {}
 var markers := {}
+var sound := preload("res://audio/soundscape.gd").new()
 var hands := preload("res://world/first_person.gd").new()
 var pointer := preload("res://ui/pointer.gd").new()
 var stats := preload("res://ui/diagnostics.gd").new()
@@ -65,6 +66,8 @@ var status: Label
 
 
 func _ready() -> void:
+	add_child(sound)
+	hands.stroke_phase.connect(sound.stroke)
 	daylight = Daylight.new($Sun)
 	var map_layer := CanvasLayer.new()
 	map_layer.layer = 11
@@ -236,6 +239,7 @@ func _process(delta: float) -> void:
 			$Hud.clock.show()
 			flash = precipitation.update(terrain,weather,eyes,Time.get_ticks_msec())
 			daylight.paint(terrain,weather,flash)
+			sound.update(delta)
 
 
 func _controls(now: float) -> void:
@@ -317,7 +321,10 @@ func _message(m: Dictionary) -> void:
 				if atlas.visible:
 					atlas.close()
 				dialog.death(m.death)
+		"picked":
+			sound.emit_at("plopp",Vector3(m.p[0],m.p[1],m.p[2]),0.48)
 		"damage":
+			sound.emit_at("tss",eyes.position-eyes.global_basis.z,0.42)
 			$Hud.meters.hurt(m.cause,int(m.amount))
 		"weather":
 			if m.world == world:

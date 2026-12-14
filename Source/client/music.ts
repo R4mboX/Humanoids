@@ -1,56 +1,8 @@
 // Each score has a key, tempo, chord progression and melody in scale degrees.
 // Realise only the next measure, with slow envelopes and space between phrases.
 type Score = [string, number, number, string, string]
-export const scores: Record<string, Score[]> = {
-  menu: [
-    ['Lichttal', 50, 64, '05231430', '024765420 2541 0'],
-    ['Fensterlicht', 48, 57, '30245010', '7540 23542 010  '],
-  ],
-  dawn: [
-    ['Tau', 53, 71, '31042560', '0257 642 345247 '],
-    ['Amsel', 52, 69, '05130420', '4367 7542135421 '],
-    ['Aprilmorgen', 55, 76, '40312540', '140 325 642 207 '],
-  ],
-  day: [
-    ['Wiesenduft', 48, 74, '05143040', '024 5124 672 40 '],
-    ['Fernsicht', 55, 67, '30401520', '4 235427 654324 '],
-    ['Wolkensee', 50, 78, '02534010', '042 753 2145240 '],
-    ['Stromauf', 53, 70, '12305430', '2134 267574 20  '],
-    ['Schmetterlinge', 51, 82, '50430140', '4257 864352 102 '],
-    ['Hangwind', 46, 61, '30405210', '7 6402 312452 0 '],
-  ],
-  dusk: [
-    ['Glut', 50, 60, '05326040', '720 642 3452370 '],
-    ['Weit weg', 48, 66, '32503460', '4 370 563 4210  '],
-    ['Nachbild', 45, 57, '60135240', '2 314 5647  520 '],
-  ],
-  night: [
-    ['Blauer Rand', 45, 52, '06142030', '0  4 21   56 2  '],
-    ['Halbschlaf', 46, 55, '30651024', ' 4 625  3  1 0  '],
-    ['Spuren', 41, 60, '01360320', '01  4  6 2 53   '],
-    ['Im Spiegel', 43, 56, '05310260', '  7  614  2 30  '],
-    ['Mondpfad', 47, 50, '02416030', ' 235  4 0  1  7 '],
-  ],
-  rain: [
-    ['Am Fenster', 48, 67, '03512060', '042 315  61 203 '],
-    ['Tropfen', 52, 72, '31425060', '7531 642 523 10 '],
-    ['Unter Blättern', 45, 63, '04263010', '0 42 13 54  710 '],
-  ],
-  storm: [
-    ['Gewitterwand', 38, 49, '00150361', '0    31  6   1  '],
-    ['Vor dem Donner', 40, 55, '06420310', ' 1  46   02   5 '],
-  ],
-  winter: [
-    ['Raureif', 55, 63, '05142030', '7  2 57 42 6 40 '],
-    ['Eiskristalle', 53, 69, '30140520', '42 71  374  130 '],
-    ['Erster Schnee', 50, 56, '02435010', '02 4 76 1 52 0  '],
-  ],
-  cave: [
-    ['Unter der Erde', 36, 49, '06140231', '0   1    4  6   '],
-    ['Tiefer See', 39, 54, '00362016', '  2    41  6  0 '],
-    ['Echo', 37, 51, '01306041', '6  2  0    1  4 '],
-  ],
-}
+import book from "../godot/audio/scores.json" with { type: "json" }
+export const scores = book as unknown as Record<string, Score[]>
 export class Soundtrack {
   private channel: GainNode
   private due = 0

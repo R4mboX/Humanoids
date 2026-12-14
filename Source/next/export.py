@@ -92,7 +92,7 @@ def export(targets, reference=False, threads=False, party=False, valley=False):
         # This isolated staging tree contains client data only. Include art
         # loaded through GDScript preload() as well as scene dependencies.
         presets.write_text(presets.read_text()
-                           .replace("contracts/*.json", "contracts/*.json,ui/art/*-license.txt")
+                           .replace("contracts/*.json", "contracts/*.json,audio/scores.json,ui/art/*-license.txt")
                            .replace('export_filter="scenes"', 'export_filter="all_resources"'))
         command = [ENGINE, "--headless", "--path", str(project)]
         subprocess.run([*command, "--import"], check=True)

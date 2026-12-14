@@ -499,3 +499,20 @@ Pro Chunk teilen sich Stämme, Zweige, Sammelobjekte, Werkbänke, Sträucher und
 Wind und Böen folgen dem lokalen Wetter. Die Wurzeln bleiben stehen. Im Herbst fallen in Kameranähe bis zu 54 Blätter. Im Winter bleiben die verzweigten Silhouetten und die Sammelobjekte erkennbar. Ausgeschaltete bewegte Details stoppen das Schwanken und das fallende Laub. Der Server verwendet in allen Jahreszeiten dieselben Treffflächen.
 
 Im lokalen Vergleich blieben diese Treffflächen bei Wind, Jahreszeiten- und Reglerwechsel gleich. In einer ebenen Probe mit 195 Grasbüscheln verdeckten ein gebauter Block und dann ein Strauch jeweils genau ein Büschel. Bei der Reife kamen zehn Fruchtteile hinzu. Nach dem Entfernen waren wieder 195 Büschel sichtbar. Das ursprüngliche Limit von 192 verursachte Lücken am Rand dichter Wiesen und ist auf eine volle Schicht von 256 angehoben.
+
+### Klang und Musik ab 0.4.31
+
+Die 30 Originalpartituren in `Source/godot/audio/scores.json` sind die gemeinsame Quelle für beide Spielgenerationen. Der Dirigent berechnet jeweils den nächsten der 48 Takte. Er übernimmt Tonart, Tempo, Melodie, Akkordwechsel und die Staffelung der Stimmen. Die Pausen dauern 310 bis 900 Sekunden. Beim Wechsel vom Titel zur Spielwelt beträgt der Übergang sechs Sekunden. Die Auswahl unterscheidet Menü, Morgen, Tag, Abend, Nacht, Regen, Gewitter, Winter und Höhle. Ein gerade gespielter Titel wird bei der nächsten Auswahl übersprungen.
+
+Die Instrumente, die frühen Reflexionen und die Umgebungsgeräusche lassen sich mit `node Source/next/sound.mjs` deterministisch neu erzeugen. Das Skript verarbeitet auch die 48-kHz-Stereoaufnahme `client/talregen.wav` zu einer kürzeren Monoschleife mit 350 ms Überblendung für die räumliche Wiedergabe. Die Aufnahmen `tss.wav` und `plopp.wav` werden direkt übernommen. Die eingecheckten WAV-Dateien und Imports reichen zum Export.
+
+Beim Vergleich in Chromium unter WebGL 2 ohne Threads diente derselbe achtsekündige Abschnitt aus „Lichttal“ als Quelle. Die Eingabezeit bis zum ersten Signal über 0,005 wurde am Eingang der Audioausgabe gemessen. Die drei Durchgänge je Modus liefen mit einem Web-Audio-Analyser im Testbrowser.
+
+| Modus | Verzögerung in ms | Spitzenpegel | Effektivwert am Ende des ersten Messfensters |
+| --- | --- | --- | --- |
+| Sample | 67,0 / 54,2 / 57,8 | 0,286 | 0,076 bis 0,078 |
+| Stream | 99,1 / 107,6 / 102,0 | 0,202 | 0,054 bis 0,055 |
+
+Beide Wege nutzten dieselben 71.791 Byte importiertes Audiomaterial. Der Stream war etwa 3 dB leiser. Das ist eine Signalmessung auf dem Host ohne Lautsprecherausgabe. Zum Vergleich der Klangfarbe auf echter Hardware muss der Pegel angeglichen werden. Bei gleicher Datenrate würden alle 5.649 Sekunden Musik als fertige Abschnitte rund 51 MB benötigen. Die drei gemeinsam verwendeten Instrumente und Noten benötigen zusammen 158.327 Byte. Die importierte Klangbibliothek umfasst insgesamt rund 607 KiB.
+
+Im Web gilt der schnelle Sample-Modus. Der [Godot-Leitfaden zum Webexport](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html#audio-playback) beschreibt die Einschränkungen bei Echtzeiteffekten. Hall ist deshalb im Klangmaterial enthalten. Echos werden als eigene Stimmen geplant. Die Raumwirkung entsteht durch Position, Pegel, Tonhöhe und das längere Echo unter der Erde. Bis zur ersten Interaktion bleibt der Browser stumm. Gesamtlautstärke und Fokus gelten für alle laufenden Stimmen. Musik, Effekte und Umgebung haben getrennte Regler.

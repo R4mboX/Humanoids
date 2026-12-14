@@ -55,6 +55,7 @@
     "progress": "uid:id duration:u32",
     "hurt": "remaining:u32 fresh:bool",
     "result": "uid:id ok:bool reason:string",
+    "picked": "p:f64[3]",
     "inventory": "now:u53 xp:u32 armor:u8 rev:u53 selected:u8 slots:stack[] gear:stack[] jobs:job[]",
     "station": "id:id now:u53 closed:bool rev:u53 jobs:job[] output:stack[]",
     "map": "world:id epoch:u53 tiles:tile[]",

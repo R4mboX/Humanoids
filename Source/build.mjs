@@ -48,3 +48,6 @@ for (const name of ['manrope', 'space-grotesk']) {
   }
 }
 await copyFile('node_modules/three/LICENSE', 'dist/web/three-license.txt')
+for (const asset of ['tss.wav', 'plopp.wav']) {
+  await copyFile('godot/audio/' + asset, 'dist/web/' + asset)
+}

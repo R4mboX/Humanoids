@@ -78,6 +78,7 @@ impl Player {
         if !self.state.give(d.stack) {
             return false;
         }
+        self.replies.push(json!({"t":"picked","p":d.p}));
         drops.remove(id);
         world.record_drop(id, None);
         true
