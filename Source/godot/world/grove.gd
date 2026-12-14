@@ -4,6 +4,10 @@ extends RefCounted
 const WOOD := Color("75432a")
 const PALE := Color("d69253")
 const BARK := Color("755341")
+const IMPACT := 1.45
+const SETTLED := 1.55
+const END := 2.65
+var falls := []
 var models := []
 var transforms := []
 var colors := []
@@ -52,20 +56,76 @@ func _tree(t: Dictionary, woodland) -> void:
 				_box(p+Vector3.UP*0.18,Vector3(0.06,0.13,0.06),WOOD,Basis.IDENTITY,31.0)
 
 
+# The server replaces the original yaw with the fall direction. Keep the
+# roots fixed and turn the crown in its original orientation around the cut.
 func _fallen(t: Dictionary) -> void:
+	var standing := Basis(Vector3.UP,-float(t.get("standingAngle",t.angle)))
 	if t.get("stump",false):
-		_model("Stump",2.0,INF)
+		_model("Stump",2.0,INF,Vector3.ZERO,frame.inverse()*standing)
+	if now>0 and now-int(t.fallen)<END*1000:
+		falls.append(t)
+	else:
+		_trunk(t,END)
+
+
+func animate(t: Dictionary, elapsed: float) -> void:
+	frame = Basis(Vector3.UP,-float(t.angle))
+	point = Vector3(t.x,t.y,t.z)
+	scale = float(t.get("size",1.0))
+	variation = (hash(Vector2(t.x,t.z))&255)/255.0
+	_trunk(t,elapsed)
+
+
+func _trunk(t: Dictionary, elapsed: float) -> void:
 	var spec: Dictionary = Contract.catalog.shapes.log
 	var slope := float(t.get("slope",0))
-	var rot := Basis(Vector3.BACK,atan(slope))
+	var u := clampf(elapsed/IMPACT,0.0,1.0)
+	var fall := u*(0.12+u*(0.46+0.42*u))
+	var bounce := 0.012*sin(PI*clampf((elapsed-IMPACT)/(SETTLED-IMPACT),0,1))
+	var tilt := (atan(slope)-PI*0.5)*fall+bounce
+	var rotation := Basis(Vector3.BACK,tilt)
+	var blend := smoothstep(0.08,1.0,fall)
+	var cut := Vector3(spec.offset,0.52+slope*spec.offset,0)
+	var pivot := Vector3(0,0.56,0).lerp(cut,blend)
+	var length := lerpf(1.52,spec.length*sqrt(1+slope*slope),blend)
 	for i in int(spec.segments):
 		if int(t.get("cuts",0)) & (1<<i):
 			continue
-		var distance: float = spec.offset + (i+0.5)*spec.length
-		var mid := Vector3(distance,0.52+slope*distance,0)
-		var length: float = spec.length * sqrt(1+slope*slope)
-		var orientation := rot*Basis(Vector3.BACK,-PI*0.5)
-		_model("Log",1.6,INF,mid,orientation.scaled_local(Vector3(1,(length-0.045)/2.0,1)))
+		var mid := pivot+rotation.y*((i+0.5)*length)
+		var width := lerpf(0.96-i*0.105,1.0,blend)
+		# Close the gaps while upright and expose the ends on impact.
+		var extent := length+lerpf(0.025,-0.045,smoothstep(1.35,IMPACT,elapsed))
+		_model("Log",1.6,INF,mid,rotation.scaled_local(Vector3(width,extent*0.5,width)))
+	if elapsed>=END:
+		return
+	var remain := 1.0-smoothstep(1.30,1.90,elapsed)
+	if remain>0.001:
+		var azimuth := Basis(Vector3.UP,t.angle-float(t.get("standingAngle",t.angle)))
+		var spring := 0.10*sin(PI*clampf((elapsed-IMPACT)/0.22,0,1))
+		var squeeze := 1.0-0.74*smoothstep(1.24,1.48,elapsed)+spring
+		var stretch := length/1.52
+		var crown := rotation*Basis.from_scale(Vector3(squeeze,stretch,1))*azimuth
+		var anchor := pivot+rotation.y*(6.35*stretch)+Vector3.UP*(1.0-squeeze)*0.45
+		crown *= remain
+		_model("Crown%d"%(int(t.get("form",0))%6),12.0,18.0,anchor-crown.y*6.78,crown)
+	if elapsed>1.25 and Prefs.values.motion and t.get("age",INF)>=Contract.catalog.timing.tree_ms[1]:
+		_scatter(elapsed,slope)
+
+
+func _scatter(elapsed: float, slope: float) -> void:
+	# Absolute time and stable indices keep late arrivals in the same phase.
+	for i in (12 if Prefs.values.resolution<80 else 30):
+		var phase := i*2.39996+variation*TAU
+		var age := elapsed-1.25-0.012*(i%20)
+		if age<0 or age>1.15:
+			continue
+		var x := 8.3+2.7*cos(phase)+age*1.35
+		var height := maxf(0.12,1.1+0.3*(i%7)+age*(1.55-5.3*age))
+		var offset := Vector3(x,slope*x+height,sin(phase)*(1.6+age)+0.4*sin(5*age+phase))
+		var spin := Basis(Vector3.UP,phase+age*6)*Basis(Vector3.RIGHT,phase+age*8)
+		var size := smoothstep(0,0.1,age)*(1.0-smoothstep(0.78,1.15,age))
+		if size>0.001:
+			_model("Leaf",0.3,INF,offset,spin*size)
 
 
 func _berries(t: Dictionary) -> void:

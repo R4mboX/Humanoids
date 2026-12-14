@@ -2,7 +2,9 @@ extends RefCounted
 ## One reusable batch per model and detail level across the visible chunks.
 ## The source chunk owns even the log sections lying outside its bounds.
 
+const Grove = preload("res://world/grove.gd")
 var chunks := {}
+var falling := {}
 var shadow := ShaderMaterial.new()
 var material := ShaderMaterial.new()
 var batches := {}
@@ -34,7 +36,7 @@ func setup(parent: Node3D) -> void:
 		if model.name.ends_with("Shadow"):
 			node.material_override = shadow
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		elif model.name.ends_with("Far") or model.name.begins_with("Beech"):
+		elif model.name.ends_with("Far") or model.name.begins_with("Beech") or model.name.begins_with("Crown"):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(node)
 		batches[String(model.name)] = batch
@@ -59,19 +61,43 @@ func fruit_positions(model: String) -> Array:
 	return fruit[model]
 
 
-func replace(key: Vector2i, items: Array) -> void:
-	if items.is_empty():
-		if not chunks.erase(key):
-			return
+func replace(key: Vector2i, items: Array, moving: Array = []) -> void:
+	if moving.is_empty():
+		falling.erase(key)
+	else:
+		falling[key] = moving
+	if items.is_empty() and moving.is_empty():
+		chunks.erase(key)
 	else:
 		chunks[key] = items
 	last_eye = Vector3.INF
 
 
-func update(camera: Camera3D) -> void:
+# Animated entries are not part of the static batch until the last leaf
+# settles. A chunk update replaces the whole list, including any new cuts.
+func _animate(now: int) -> Array:
+	var moving := Grove.new()
+	for key in falling.keys():
+		var trees: Array = falling[key]
+		for index in range(trees.size()-1,-1,-1):
+			var t: Dictionary = trees[index]
+			var elapsed := maxf(0.0,(now-int(t.fallen))*0.001)
+			if elapsed<Grove.END:
+				moving.animate(t,elapsed)
+			else:
+				var settled := Grove.new()
+				settled.animate(t,Grove.END)
+				chunks[key].append_array(settled.models)
+				trees.remove_at(index)
+		if trees.is_empty():
+			falling.erase(key)
+	return moving.models
+
+
+func update(camera: Camera3D, now: int) -> void:
 	var eye := camera.global_position
 	var forward := -camera.global_basis.z
-	if eye.distance_squared_to(last_eye)<1.0 and forward.dot(last_forward)>0.997:
+	if falling.is_empty() and eye.distance_squared_to(last_eye)<1.0 and forward.dot(last_forward)>0.997:
 		return
 	last_eye = eye
 	last_forward = forward
@@ -79,20 +105,23 @@ func update(camera: Camera3D) -> void:
 	var groups := {}
 	var reach := 16.0*Prefs.radius()
 	var light: bool = Prefs.values.resolution<80
-	for items: Array in chunks.values():
+	var visible_chunks := chunks.values()
+	if not falling.is_empty():
+		visible_chunks.append(_animate(now))
+	for items: Array in visible_chunks:
 		for obj in items:
 			var p: Vector3 = obj.transform.origin
 			var distance := p.distance_to(eye)
 			var name: String = obj.model
 			var radius: float = obj.radius
-			if name.begins_with("Beech"):
+			if name.begins_with("Beech") or name.begins_with("Crown"):
 				# A shadow can reach the player from outside the field of view.
 				if distance<25.0:
 					var caster := name+"Shadow"
 					if not groups.has(caster):
 						groups[caster] = []
 					groups[caster].append(obj)
-				p.y += 6.0*obj.transform.basis.y.length()
+				p += 6.0*obj.transform.basis.y
 			if distance>reach+radius:
 				continue
 			# Leave room for near shadows and movement between culling passes.

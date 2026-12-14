@@ -106,6 +106,9 @@ try {
           ...logs.map(log => [log.children[0], 0, far ? 14 : 0]),
           [limbs, 0, far ? 172 : 0], [leaves, 4]]
         await model('Beech' + form, parts, size(0.82, 0.76), far)
+        // Separate branches and foliage only for the brief felling animation.
+        await model('Crown' + form, parts.slice(-2), size(0.82, 0.76), far)
+        if (far) await model('Crown' + form, parts.slice(-2), size(0.82, 0.76), true, true)
         // The small opaque silhouettes cover the dense core of each spray
         // without sampling hundreds of cutouts in the sun shadow pass.
         if (far) await model('Beech' + form, parts, size(0.82, 0.76), true, true)
@@ -134,6 +137,15 @@ try {
         [size(0.59, 0.78), size(0.64, 0.84), size(0.62, 0.81)][i], far)
       }
     }
+    // A single folded leaf, using the existing foliage material and atlas.
+    const leaf = new T.BufferGeometry()
+    leaf.setAttribute('position', new T.Float32BufferAttribute([
+      -0.13, 0, 0, 0, 0.035, -0.063, 0.13, 0, 0, 0, 0.035, 0.063,
+    ], 3))
+    leaf.setAttribute('uv', new T.Float32BufferAttribute([0, .5, .5, 0, 1, .5, .5, 1], 2))
+    leaf.setAttribute('tint', new T.Float32BufferAttribute(Array(12).fill(0.94), 3))
+    leaf.setIndex([0, 1, 2, 0, 2, 3])
+    await model('Leaf', [[new T.Mesh(leaf), 5]], size(1, 1))
     const data = await new GLTFExporter().parseAsync(scene, { binary: true })
     const reader = new FileReader()
     const result = new Promise(resolve => { reader.onload = () => resolve(reader.result) })

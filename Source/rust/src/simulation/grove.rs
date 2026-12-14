@@ -189,6 +189,7 @@ impl Player {
                 let s = &mut obj["state"];
                 s["fallen"] = json!(t.now);
                 s["stump"] = json!(true);
+                s["standingAngle"] = json!(s["angle"].as_f64().unwrap_or(0.));
                 s["angle"] = json!(angle);
                 s["slope"] = json!(slope);
                 s["cuts"] = json!(0);

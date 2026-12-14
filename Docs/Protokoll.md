@@ -98,6 +98,8 @@ Seit 0.5.1 zeigen Schnellleiste, Hand und Inventar die lokal gewählte Position 
 
 Der Chunk am Wurzelpunkt besitzt das ganze Objekt einschließlich aller überstehenden Teile. Nach dem Grundstand meldet `object` eine einzelne neue Revision mit Kennung und Ersatzwert oder `null` für die Entfernung. Die Revisionsfolge ist mit Blockänderungen geteilt. Gespeicherte Löschungen unterdrücken auch beim nächsten Generieren das ursprüngliche Objekt.
 
+Beim Fällen enthält die Baumänderung die bisherige Ausrichtung in `standingAngle`, die Fallrichtung in `angle`, die Hangsteigung in `slope` und die Serverzeit in Millisekunden in `fallen`. Der Stamm setzt nach etwa 1,45 Sekunden auf. Nach 1,55 Sekunden gibt der Server die fünf Abschnitte zum Zerlegen frei.
+
 Bei einem Objekttreffer enthält `mine` die Ursprungskachel in `cell`, Block 0, die Kennung `target` und die Nummer `part`. −1 bezeichnet den stehenden Baum, −2 Totholz, −3 den Stumpf, −4 eine Beerenpflanze und −5 einen Bruchstein. Liegende Stämme tragen die Abschnittsnummern 0 bis 4. Für Bruchsteine prüft der Server die Aktion `collect` gegen den nächsten sichtbaren Treffer.
 
 ### Werkbänke und Aufträge

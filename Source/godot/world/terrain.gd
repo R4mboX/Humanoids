@@ -13,7 +13,12 @@ var cylinders := {}
 var parts := {}
 var benches := {}
 var _objects := {}
-var server_ms := 0
+var _received_at := 0
+var _last_visual_time := 0
+var server_ms := 0:
+	set(value):
+		server_ms = value
+		_received_at = Time.get_ticks_msec()
 var sea := 28
 var _ripening := {}
 var _visible := {}
@@ -35,6 +40,12 @@ var meadow := preload("res://world/meadow.gd").new()
 var grass := ShaderMaterial.new()
 var last_uploads := 0
 var mesh_us := 0
+
+
+func visual_time() -> int:
+	if server_ms > 0:
+		_last_visual_time = maxi(_last_visual_time, server_ms+Time.get_ticks_msec()-_received_at)
+	return _last_visual_time
 
 
 func _ready() -> void:
@@ -162,7 +173,7 @@ func build(budget_us := 0) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera:
 		meadow.update(camera.global_position)
-		woodland.update(camera)
+		woodland.update(camera,visual_time())
 	if last_uploads or busy():
 		mesh_us = Time.get_ticks_usec()-started
 
@@ -246,9 +257,9 @@ func _draw_objects(key: Vector2i) -> void:
 	for child in node.get_children():
 		child.queue_free()
 	var grove := Grove.new()
-	grove.now = server_ms
+	grove.now = visual_time()
 	grove.batch(node,_objects[key],_cube,woodland)
-	woodland.replace(key,grove.models)
+	woodland.replace(key,grove.models,grove.falls)
 	meadow.batch(key,_grass_points[key],_objects[key])
 	_ripening.erase(key)
 	if grove.next_stage > 0:
