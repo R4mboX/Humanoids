@@ -202,7 +202,8 @@ impl Generator {
         if pick < 0.028 + 0.009 * forest {
             return Some(1 + (self.random(x, z, 25) * 3.) as u8);
         }
-        if pick < 0.05 && c.moisture > 0.23 && c.temperature > 4. {
+        // Thin only natural berry sites, independently of the shared debris roll.
+        if pick < 0.05 && c.moisture > 0.23 && c.temperature > 4. && self.random(x, z, 41) < 0.5 {
             return Some(if self.random(x, z, 26) < c.moisture {
                 4
             } else {
