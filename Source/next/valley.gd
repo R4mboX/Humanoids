@@ -86,7 +86,7 @@ func _load_chunk(key: Vector2i) -> void:
 	var data := Contract.decode_chunk(c.data)
 	if hud and key==Vector2i(3,-3):
 		data[32*256+9*16+1] = 1
-	terrain.put(key,data,list)
+	terrain.put(key,data,list,c.get("current",[]))
 
 
 func _light() -> void:

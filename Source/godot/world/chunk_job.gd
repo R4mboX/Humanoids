@@ -16,6 +16,7 @@ class Surface:
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
 	var info := PackedVector2Array()
+	var flows := PackedVector2Array()
 
 	func quad(origin: Vector3, u: Vector3, v: Vector3, normal: Vector3, color: Color, id: int, job) -> void:
 		var i := points.size()
@@ -23,10 +24,17 @@ class Surface:
 		points.append(origin + u)
 		points.append(origin + u + v)
 		points.append(origin + v)
+		var open: float = job.exposure(origin+(u+v)*0.5,normal,id)
 		for vertex in range(i,i+4):
-			if id!=WATER:
-				color.a = job.light(points[vertex])
-			info.append(Vector2(id,0))
+			var p := points[vertex]
+			color.a = job.light(p)
+			if id==WATER:
+				var flow: Vector2 = job.current(p)
+				flows.append(flow)
+				info.append(job.water_info(p))
+				color.r = maxf(0,open)
+			else:
+				info.append(Vector2(id,open))
 			colors.append(color)
 			normals.append(normal)
 		indices.append_array(PackedInt32Array([i, i+1, i+2, i, i+2, i+3]))
@@ -37,6 +45,8 @@ class Surface:
 		result[Mesh.ARRAY_VERTEX] = points
 		result[Mesh.ARRAY_COLOR] = colors
 		result[Mesh.ARRAY_TEX_UV] = info
+		if not flows.is_empty():
+			result[Mesh.ARRAY_TEX_UV2] = flows
 		result[Mesh.ARRAY_NORMAL] = normals
 		result[Mesh.ARRAY_INDEX] = indices
 		return result
@@ -55,10 +65,18 @@ var _colors: Dictionary
 var _layer := 0
 var _end: int
 var _roof := PackedByteArray()
+var _flow := PackedVector2Array()
+var _edge := {}
+var _depth := {}
 var _faces := PackedInt32Array()
 
 
-func _init(key: Vector2i, rev: int, chunks: Dictionary, palette: Dictionary, roof := PackedByteArray()) -> void:
+func _init(key: Vector2i, rev: int, chunks: Dictionary, palette: Dictionary, roof := PackedByteArray(), flow := PackedVector2Array()) -> void:
+	_flow = flow
+	for z in range(-1,2):
+		for x in range(-1,2):
+			var offset := Vector2i(x,z)
+			_edge[offset] = chunks.get(key+offset,PackedByteArray())
 	_roof = roof
 	at = key
 	revision = rev
@@ -70,6 +88,56 @@ func _init(key: Vector2i, rev: int, chunks: Dictionary, palette: Dictionary, roo
 	_north = chunks.get(key + Vector2i.UP, PackedByteArray())
 	_end = _blocks.size() >> 8
 	_faces.resize(6 * 256)
+
+
+func exposure(p: Vector3, normal: Vector3, id: int) -> float:
+	var cell := Vector3i((p+normal*0.01).floor())
+	if id!=WATER and cell.y>=0 and cell.y<_end:
+		var data: PackedByteArray = _edge[Vector2i(cell.x>>4,cell.z>>4)]
+		var i := (cell.x&15)+(cell.z&15)*16+cell.y*256
+		var depth := 0
+		while i<data.size() and data[i]==WATER and depth<9:
+			depth += 1
+			i += 256
+		if depth>0:
+			return -float(depth)
+	return 1.0 if _roof.is_empty() or _roof[19+cell.x+18*cell.z]<=ceilf(p.y) else 0.0
+
+
+func current(p: Vector3) -> Vector2:
+	if _flow.size()!=9:
+		return Vector2.ZERO
+	var i := mini(1,int(p.x)>>3)
+	var j := mini(1,int(p.z)>>3)
+	var k := i+3*j
+	var t := p.x*0.125-i
+	return _flow[k].lerp(_flow[k+1],t).lerp(_flow[k+3].lerp(_flow[k+4],t),p.z*0.125-j)
+
+
+func water_info(p: Vector3) -> Vector2:
+	# A corner samples the same four columns in all jobs, including diagonals.
+	var key := Vector3i(p.floor())
+	if _depth.has(key):
+		return _depth[key]
+	var sum := 0
+	var banks := 0
+	for z in [key.z-1,key.z]:
+		for x in [key.x-1,key.x]:
+			var data: PackedByteArray = _edge[Vector2i(x>>4,z>>4)]
+			var i: int = (x&15)+(z&15)*16+key.y*256
+			if data.is_empty():
+				continue
+			var depth := 0
+			while depth<9 and i>=0 and i<data.size() and data[i]==WATER:
+				depth += 1
+				i -= 256
+			var above: int = (x&15)+(z&15)*16+(key.y+1)*256
+			if depth==0 or (above<data.size() and data[above]==WATER):
+				banks += 1
+			sum += depth
+	var sample := Vector2(sum*0.25,minf(1.0,banks*0.54))
+	_depth[key] = sample
+	return sample
 
 
 func light(point: Vector3) -> float:
@@ -177,7 +245,9 @@ func _strips(y: int, face: int) -> void:
 		while start < 16:
 			var id := _faces[offset + start]
 			var end := start + 1
-			while end < 16 and _faces[offset + end] == id and (id==0 or end-start<4):
+			while end < 16 and _faces[offset + end] == id and (id==0 or (absi(id)!=WATER and end-start<4)):
+				if id>0 and face==0 and not _roof.is_empty() and (_roof[19+start+18*row]>y+1)!=(_roof[19+end+18*row]>y+1):
+					break
 				end += 1
 			if id != 0:
 				var p := Vector3(row, y, start) if face == 2 or face == 3 else Vector3(start, y, row)

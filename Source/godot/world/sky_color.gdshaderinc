@@ -9,6 +9,11 @@ uniform float cloud_cover = 0.25;
 uniform vec3 to_sun;
 uniform vec3 to_moon;
 uniform vec2 drift;
+uniform vec4 horizon_a;
+uniform vec4 horizon_b;
+uniform float shower;
+uniform float lightning;
+uniform vec2 strike_dir;
 
 float sky_hash(vec2 p) {
 	vec3 v = fract(p.xyx * vec3(0.1031,0.1030,0.0973));
@@ -71,6 +76,30 @@ vec3 dome(vec3 ray, vec3 origin) {
 		shade = mix(shade,mix(vec3(0.104,0.112,0.236),vec3(0.31,0.38,0.61),edge),night);
 		shade *= 1.0-0.32*smoothstep(0.7,1.0,cloud_cover);
 		sky_color = mix(sky_color,shade,opacity);
+	}
+	// The eight server probes start in the east and turn toward +Z.
+	if (y<0.44 && ray.y>0.0) {
+		float sector = mod(atan(ray.z,ray.x)*1.27323954,8.0);
+		int i = int(sector);
+		int j = (i+1)%8;
+		float h1 = i<4 ? horizon_a[i] : horizon_b[i-4];
+		float h2 = j<4 ? horizon_a[j] : horizon_b[j-4];
+		float rain = mix(h1,h2,smoothstep(0.0,1.0,fract(sector)));
+		float streaks = puff((ray.xz+ray.y*0.16)*58.0+drift*0.007);
+		float veil = (1.0-smoothstep(0.015,0.25+streaks*0.15,y))*min(1.0,rain);
+		sky_color = mix(sky_color,mix(vec3(0.35,0.46,0.58),vec3(0.09,0.12,0.24),night),veil*0.74);
+	}
+	if (shower>0.02 && to_sun.y>0.0 && to_sun.y<0.69) {
+		float band = (dot(ray,-to_sun)-0.742)*28.0;
+		vec3 spectrum = 0.56+0.44*cos(4.4*band-vec3(0.0,2.1,4.2));
+		float opacity = smoothstep(-0.2,0.12,band)*(1.0-smoothstep(0.82,1.23,band));
+		sky_color = mix(sky_color,spectrum,opacity*shower*(1.0-cloud_cover*0.81)*0.62);
+	}
+	if (lightning>0.0 && y<0.61 && dot(ray.xz,strike_dir)>0.7) {
+		float zig = (puff(vec2(y*17.0,12.0))-0.5)*0.095+(puff(vec2(y*82.0,3.0))-0.5)*0.024;
+		float d = abs(dot(ray.xz,vec2(-strike_dir.y,strike_dir.x))+zig);
+		float fork = (1.0-smoothstep(0.001,0.006,d))+0.55*(1.0-smoothstep(0.0,0.07,d));
+		sky_color += vec3(0.82,0.9,1.0)*fork*lightning*2.5*(1.0-smoothstep(0.31,0.6,y));
 	}
 	return sky_color*gain;
 }

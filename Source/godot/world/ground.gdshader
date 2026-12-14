@@ -47,8 +47,12 @@ void fragment() {
 	vec2 edge = 1.0-smoothstep(vec2(0.0),max(vec2(0.014),fw*1.25),gap);
 	tint *= 1.0-0.09*max(edge.x,edge.y)*close_up;
 	tint *= 0.95+0.1*scatter + (grain-0.5)*0.13*close_up;
-	float exposure = smoothstep(0.3,1.0,sky);
-	tint = mix(tint,vec3(0.89,0.93,0.99),top*exposure*snow);
+	if (UV.y<0.0) {
+		float submerged = min(1.0,0.28-UV.y*0.105);
+		tint = mix(tint,vec3(0.06,0.42,0.52),submerged);
+	}
+	float exposure = max(0.0,UV.y) * smoothstep(0.16,0.79,sky);
+	tint = mix(tint,vec3(0.89,0.93,0.99),top*exposure*min(1.0,snow*(0.78+0.38*scatter+0.26*grain)));
 	tint *= 1.0-wetness*exposure*(0.17+top*0.08);
 	tint *= 1.0-0.08*flank;
 	ALBEDO = tint*(0.20+0.80*sky);

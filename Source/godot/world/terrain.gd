@@ -25,7 +25,8 @@ var _workers := {}
 var parallel := OS.has_feature("threads")
 var _palette := {}
 var foliage := ShaderMaterial.new()
-var _liquid := StandardMaterial3D.new()
+var water := ShaderMaterial.new()
+var _currents := {}
 var _cube := BoxMesh.new()
 var blade := BoxMesh.new()
 var grass := ShaderMaterial.new()
@@ -36,19 +37,15 @@ var mesh_us := 0
 func _ready() -> void:
 	for id in Contract.blocks:
 		var color := Color(Contract.blocks[id].color)
-		if id == 5:
-			color.a = 0.78
 		_palette[id] = color
-	_liquid.vertex_color_use_as_albedo = true
-	_liquid.vertex_color_is_srgb = true
+	water.shader = preload("res://world/water.gdshader")
+	water.render_priority = -8
 	ground.shader = preload("res://world/ground.gdshader")
 	foliage.shader = preload("res://world/foliage.gdshader")
 	_cube.material = foliage
 	blade.material = grass
 	grass.shader = preload("res://world/grass.gdshader")
 	apply_settings()
-	_liquid.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_liquid.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 
 func _mark(at: Vector2i) -> void:
@@ -58,7 +55,15 @@ func _mark(at: Vector2i) -> void:
 		_dirty[at] = true
 
 
-func put(at: Vector2i, data: PackedByteArray, objects: Array = []) -> void:
+func put(at: Vector2i, data: PackedByteArray, objects: Array = [], flow: Array = []) -> void:
+	var vectors := PackedVector2Array()
+	if flow.size()==9:
+		for v in flow:
+			if not v is Array or v.size()!=2:
+				vectors.clear()
+				break
+			vectors.append(Vector2(v[0],v[1])*0.01)
+	_currents[at] = vectors
 	blocks[at] = data
 	light.put(at,data)
 	light.trees(at,objects)
@@ -99,6 +104,7 @@ func edit(at: Vector2i, index: int, id: int) -> void:
 
 func forget(at: Vector2i) -> void:
 	blocks.erase(at)
+	_currents.erase(at)
 	light.forget(at)
 	_furniture(at,[])
 	_objects.erase(at)
@@ -112,6 +118,17 @@ func forget(at: Vector2i) -> void:
 		_visible.erase(at)
 	for n in NEIGHBORS:
 		_mark(at + n)
+
+
+func immersion(eye: Vector3) -> float:
+	var p := Vector3i(eye.floor())
+	var data: PackedByteArray = blocks.get(Vector2i(p.x>>4,p.z>>4),PackedByteArray())
+	var i := (p.x&15)+(p.z&15)*16+p.y*256
+	if i<0 or i>=data.size() or data[i]!=5:
+		return 0.0
+	if i+256<data.size() and data[i+256]!=0:
+		return 1.0
+	return 1.0-smoothstep(0.82,0.94,eye.y-p.y)
 
 
 func loaded(at: Vector2i) -> bool:
@@ -146,7 +163,7 @@ func _build(budget_us: int) -> void:
 		if _job == null:
 			var at: Vector2i = _dirty.keys()[0]
 			_dirty.erase(at)
-			_job = Job.new(at, _revisions[at], blocks, _palette, light.sample(at))
+			_job = Job.new(at, _revisions[at], blocks, _palette, light.sample(at), _currents[at])
 		if _revisions.get(_job.at) != _job.revision:
 			_job = null
 		elif _job.advance(4):
@@ -171,7 +188,7 @@ func _parallel_build(until: int) -> void:
 	while _workers.size() < 2 and not _dirty.is_empty() and Time.get_ticks_usec() < until:
 		var at: Vector2i = _dirty.keys()[0]
 		_dirty.erase(at)
-		var job := Job.new(at, _revisions[at], blocks, _palette, light.sample(at))
+		var job := Job.new(at, _revisions[at], blocks, _palette, light.sample(at), _currents[at])
 		var task := WorkerThreadPool.add_task(job.advance.bind(int(Contract.catalog.world.height)), false, "R4Craft terrain")
 		_workers[task] = job
 
@@ -192,7 +209,7 @@ func _upload(job: Job) -> void:
 		if part.indices.is_empty():
 			continue
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part.arrays())
-		mesh.surface_set_material(mesh.get_surface_count()-1, ground if part == job.land else _liquid)
+		mesh.surface_set_material(mesh.get_surface_count()-1, ground if part == job.land else water)
 	node.mesh = mesh
 	node.position = Vector3(key.x * 16, 0, key.y * 16)
 	_visible[key] = node

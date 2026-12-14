@@ -8,6 +8,7 @@ const INTERVAL: i64 = 6000;
 
 #[derive(Serialize)]
 pub struct Region {
+    pub paused: bool,
     pub now: i64,
     pub clock: Calendar,
     pub left: f64,
@@ -235,6 +236,7 @@ impl Sky {
             ((f[6] + f[7]) * 100.).round() / 100.
         });
         Region {
+            paused: c.speed == 0,
             now,
             clock,
             left,

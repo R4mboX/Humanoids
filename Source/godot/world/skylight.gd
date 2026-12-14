@@ -2,20 +2,27 @@ extends RefCounted
 ## A column stores the first open cell above its highest opaque block. Each
 ## meshing job gets a private border and the trees casting shade into that area.
 var heights := {}
+var stops := {}
 var foliage := {}
 
 
 func put(at: Vector2i, data: PackedByteArray) -> void:
 	var roof := PackedByteArray()
 	roof.resize(256)
+	var floor_y := PackedFloat32Array()
+	floor_y.resize(256)
 	for i in 256:
-		roof[i] = _surface(data,i)
+		roof[i] = _surface(data,i,floor_y)
 	heights[at] = roof
+	stops[at] = floor_y
 
 
-func _surface(data: PackedByteArray, i: int) -> int:
+func _surface(data: PackedByteArray, i: int, floor_y: PackedFloat32Array) -> int:
+	floor_y[i] = 0
 	for y in range((data.size()>>8)-1,-1,-1):
 		var id := data[i+256*y]
+		if id!=0 and floor_y[i]==0:
+			floor_y[i] = y+(0.88 if id==5 else 1.0)
 		if id!=0 and id!=5:
 			return y+1
 	return 0
@@ -23,7 +30,7 @@ func _surface(data: PackedByteArray, i: int) -> int:
 
 func edit(at: Vector2i, data: PackedByteArray, index: int) -> void:
 	var i := index&255
-	heights[at][i] = _surface(data,i)
+	heights[at][i] = _surface(data,i,stops[at])
 
 
 func trees(at: Vector2i, objects: Array) -> void:
@@ -37,7 +44,13 @@ func trees(at: Vector2i, objects: Array) -> void:
 
 func forget(at: Vector2i) -> void:
 	heights.erase(at)
+	stops.erase(at)
 	foliage.erase(at)
+
+
+func rain_floor(x: int, z: int) -> float:
+	var key := Vector2i(x>>4,z>>4)
+	return stops[key][(x&15)+16*(z&15)] if stops.has(key) else -1.0
 
 
 func roof_at(x: int, z: int) -> int:

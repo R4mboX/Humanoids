@@ -37,8 +37,20 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	var r := Prefs.radius()
 	# Moving the clouds changes only their sampling point.
 	sky.set_shader_parameter("drift",weather.drift)
+	if terrain:
+		terrain.water.set_shader_parameter("drift",weather.drift)
+		terrain.water.set_shader_parameter("time_s",weather.motion_time)
+		terrain.water.set_shader_parameter("wind",weather.wind)
+		terrain.water.set_shader_parameter("rainfall",0.0 if weather.snow else weather.rain)
+		terrain.water.set_shader_parameter("immersed",weather.depth)
+	var a := Vector4.ZERO
+	var b := Vector4.ZERO
+	if weather.horizon.size()==8:
+		for i in 4:
+			a[i] = weather.horizon[i]
+			b[i] = weather.horizon[i+4]
 	var signature := [terrain,snappedf(weather.hour,0.001),weather.light,weather.sun,weather.season,weather.blend,
-			weather.wet,weather.cover,weather.cloud,weather.mist,brightness,r,flash]
+			weather.wet,weather.cover,weather.cloud,weather.mist,brightness,r,flash,weather.depth,weather.rain,weather.snow,a,b]
 	if signature==last:
 		return
 	last = signature
@@ -51,16 +63,26 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	var rim := Color("414778").lerp(Color("b2e3ff"),noon).lerp(gold,dusk*0.94)
 	var high := Color("100f31").lerp(Color("124cc6"),noon).lerp(Color("6849ac"),0.84*dusk)
 	high = high.lerp(rim,clouds*0.28)
+	var shade := Color("242544").lerp(Color("879bb9"),noon)
+	rim = rim.lerp(shade,weather.rain*0.63)
+	high = high.lerp(shade,weather.rain*0.73)
 	var phase: float = (weather.hour-12)*PI/12
 	var solar := Vector3(-sin(phase),weather.sun,0.55).normalized()
 	var lunar := Vector3(0.53-0.56*sin(phase),0.17+0.198*night,-0.83).normalized()
 	dome = {"high":high,"rim":rim,"gain":brightness*(1.0+flash*0.4),"night":night,
-			"dusk":dusk,"cloud_cover":clouds,"to_sun":solar,"to_moon":lunar}
+			"dusk":dusk,"cloud_cover":clouds,"to_sun":solar,"to_moon":lunar,
+			"horizon_a":a,"horizon_b":b,"shower":0.0 if weather.snow else weather.rain,
+			"strike_dir":weather.strike,"lightning":flash}
 	for name in dome:
 		sky.set_shader_parameter(name,dome[name])
-	env.fog_light_color = rim
-	env.fog_depth_begin = 2.0
-	env.fog_depth_end = maxf(24,16.0*r-5)/(1.0+maxf(0,weather.mist)*0.68)
+		if terrain:
+			terrain.water.set_shader_parameter(name,dome[name])
+	var underwater := Color("0d283e").lerp(Color("09647c"),noon)
+	env.fog_light_color = rim.lerp(underwater,weather.depth)
+	env.fog_depth_begin = 2.0*(1.0-weather.depth)
+	env.fog_sky_affect = weather.depth*0.56
+	var distance := maxf(24,16.0*r-5)/(1.0+maxf(0,weather.mist)*0.68)
+	env.fog_depth_end = lerpf(distance,12.0,smoothstep(0.0,0.6,weather.depth))
 	env.fog_density = 1.0
 	env.ambient_light_color = Color("768de3").lerp(Color("d4e5ff"),noon).lerp(Color("debbc6"),dusk*0.35)
 	env.ambient_light_energy = (0.25+0.15*noon+flash)*brightness
@@ -78,6 +100,6 @@ func paint(terrain, weather, flash := 0.0) -> void:
 		terrain.ground.set_shader_parameter("snow",clampf(weather.cover,0,1))
 		mist = {"mist_color":Color("6685df").lerp(rim,1-night),
 				"mist_amount":0.41*night+0.29*dusk+0.32*weather.mist,"shore":terrain.sea+0.88}
-		for material in [terrain.ground,terrain.foliage]:
+		for material in [terrain.ground,terrain.foliage,terrain.water]:
 			for name in mist:
 				material.set_shader_parameter(name,mist[name])

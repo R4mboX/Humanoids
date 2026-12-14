@@ -16,6 +16,9 @@ var sun := 0.0
 var light := 0.0
 var blend := 1.0
 var wind := Vector2.ZERO
+var motion_time := 0.0
+var depth := 0.0
+var strike := Vector2.ZERO
 var drift := Vector2.ZERO
 var cloud := 0.0
 var rain := 0.0
@@ -73,7 +76,8 @@ func update(p: Array, now: int, delta: float) -> void:
 		horizon[n] = lerpf(horizon[n], region.horizon[n], weight)
 	temperature = current[1]
 	wind = Vector2(current[3], current[4])
-	if Prefs.values.motion:
+	if Prefs.values.motion and not region.get("paused",false):
+		motion_time += minf(0.2,delta)
 		drift += wind*minf(0.2,delta)*2.65
 	cloud = current[5]
 	rain = current[6]

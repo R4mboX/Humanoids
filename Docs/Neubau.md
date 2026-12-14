@@ -483,3 +483,11 @@ Das Gelände verwendet auf WebGL 2 und Desktop denselben Shader. Er variiert Mat
 Die Sonnenhöhe, Tageslänge und Saison kommen vom Server. Der Himmel tastet die Wolken in Weltkoordinaten ab. Wind bewegt die Wolkenschichten, bei reduzierter Bewegung ruht der Windversatz. Bei tief stehender Sonne unterscheiden sich der rosa Morgen und die orangeviolette Abenddämmerung. Der Mond übernimmt schrittweise die Richtung der einzigen Schattenquelle. Nachts liegen blaue Nebelschichten bevorzugt über tieferen, offenen Flächen. In der Testhütte sitzen drei kleine, schattenlose Leuchten an den Fenstern.
 
 Mit `--set=seasons` anstelle von `--set=album` rendert die lokale Bildreferenz 60 Vergleichsbilder. Die Dateinamen beginnen mit Jahreszeit, Blickpunkt und Tagesphase, jeweils ab null. Für diesen Durchgang stehen eine Figur und ein markierter Block vor der Kamera. Am Fenster sieht die Kamera leicht nach unten auf einen zusätzlichen Felsblock. Die Bilder dienen der Lesbarkeitsprüfung. Für die spätere Messroute gelten die unveränderten Kameras ohne diese Hilfen.
+
+### Wasser und Wetter ab 0.4.29
+
+Der Wasserpass kombiniert die bereits gezeichnete undurchsichtige Szene mit dem gemeinsamen Himmelsmodell. Er schreibt die Tiefe der vordersten Fläche. Wellen, Schaum, Fallkanten und Tropfen verwenden Weltkoordinaten. Vier Säulen je Eckpunkt bestimmen Tiefe und Ufer. An 1.812 gemeinsamen Abtastpunkten der Referenzlandschaft stimmten die Strömungsvektoren der Nachbarn überein. Das Setzen eines Uferblocks an der Grenze von Chunk −1 zu 0 änderte Tiefe, Schaum und Helligkeit auf beiden Seiten gleich.
+
+Nahe der Kamera gibt es höchstens 540 Regentropfen oder 304 Schneeflocken. Bei reduzierter Bewegung oder weniger als 80 Prozent Renderauflösung halbiert sich die Zahl. Die oberste getroffene Oberfläche jeder Säule begrenzt den Niederschlag. Nässe und Schnee folgen den vom Server über die vorangegangene Wetterlage integrierten Werten. Kollision und Abbau bleiben unverändert.
+
+Der Blitzschalter betrifft auch die diffuse Aufhellung. Der Ton folgt über den Umgebungsregler nach der Entfernung geteilt durch 343 Blöcke pro Sekunde. Im lokalen Gewitterversuch blieb die Aufhellung bei deaktivierten Blitzen aus, der Donner folgte nach 570 ms. Die Vergleichsbilder umfassten auch Starkregen, Schnee, den Blick an der Wasserlinie und das Abtauchen.

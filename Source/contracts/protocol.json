@@ -26,7 +26,7 @@
     "tile": "{at:grid,mask:base64,terrain:base64}",
     "job": "{id:id,owner:id,recipe:u16,ms:u32,end_ms:u53,cost:u16[][],product:stack}",
     "object": "{id:id,kind:u8,p:xyz,state:object}",
-    "region": "{now:u53,clock:object,left:i32,top:i32,mode:u8,frames:f64[][][],horizon:f64[]}"
+    "region": "{now:u53,clock:object,left:i32,top:i32,mode:u8,paused:bool,frames:f64[][][],horizon:f64[]}"
   },
   "client": {
     "join": "version:semver protocols:u16[] platform:platform catalog:u16",
@@ -47,7 +47,7 @@
     "teleport": "world:id body:body seq:u53 tick:u53 reset:bool epoch:u53",
     "vitals": "hp:u8 air:f64 food:u8 death:string protection:u32",
     "damage": "cause:string amount:u8",
-    "chunk": "world:id at:grid rev:u53 part:u16 parts:u16 data:rle",
+    "chunk": "world:id at:grid rev:u53 part:u16 parts:u16 data:rle current?:i8[9][2]",
     "objects": "world:id at:grid rev:u53 part:u16 parts:u16 objects:object[]",
     "object": "world:id at:grid rev:u53 id:id value:object|null",
     "block": "world:id at:grid rev:u53 changes:delta[]",

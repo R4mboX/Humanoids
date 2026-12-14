@@ -48,6 +48,7 @@ impl Player {
                     at,
                     rev: chunk.rev,
                     blocks: chunk.blocks.clone(),
+                    current: chunk.current,
                     objects: chunk.objects.clone(),
                 },
                 stats,

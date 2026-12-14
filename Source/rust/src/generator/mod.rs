@@ -210,7 +210,20 @@ impl Generator {
                     "angle":self.random(x,z,28)*std::f64::consts::TAU,"size":if kind==0 {0.84+0.32*self.random(x,z,29)}else{1.}}}));
             }
         }
-        Chunk::new(Arc::from(blocks), objects, 1)
+        let mut chunk = Chunk::new(Arc::from(blocks), objects, 1);
+        // Nine shared world-space samples. Adjacent chunks compute identical
+        // vectors on their common edge, even at negative coordinates.
+        chunk.current = std::array::from_fn(|i| {
+            let x = at[0] * 16 + (i as i32 % 3) * 8;
+            let z = at[1] * 16 + (i as i32 / 3) * 8;
+            let u = x as f64 / self.scale;
+            let v = z as f64 / self.scale;
+            let valley = ((u + 200.) / 400.).floor() * 400.;
+            let dx = (self.bend(valley, v + 2.) - self.bend(valley, v - 2.)) / 4.;
+            let speed = (1. - smooth(-1., 7., self.relief(x, z).river)) * 100. / dx.hypot(1.);
+            [(dx * speed).round() as i8, speed.round() as i8]
+        });
+        chunk
     }
 
     fn fill_column(self, x: i32, z: i32, c: Column, blocks: &mut [u16]) {

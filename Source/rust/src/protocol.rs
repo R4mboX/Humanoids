@@ -209,6 +209,7 @@ pub enum Packet {
         world: String,
         at: [i32; 2],
         rev: u64,
+        current: [[i8; 2]; 9],
         blocks: std::sync::Arc<[u16]>,
         objects: Vec<serde_json::Value>,
     },
@@ -226,14 +227,19 @@ impl Packet {
                 at,
                 rev,
                 blocks,
+                current,
                 objects,
             } => {
                 let runs = crate::encode_blocks(&blocks);
                 let groups = runs.chunks(4096);
                 let count = groups.len();
                 for (i, data) in groups.enumerate() {
-                    parts.push_back(json!({"t":"chunk","world":world,"at":at,"rev":rev,
-                        "part":i,"parts":count,"data":data}));
+                    let mut part = json!({"t":"chunk","world":world,"at":at,"rev":rev,
+                        "part":i,"parts":count,"data":data});
+                    if i == 0 && current.iter().any(|v| *v != [0, 0]) {
+                        part["current"] = json!(current);
+                    }
+                    parts.push_back(part);
                 }
                 let mut batches = vec![Vec::new()];
                 let mut bytes = 0;

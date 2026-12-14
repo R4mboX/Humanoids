@@ -31,6 +31,8 @@ var stats := preload("res://ui/diagnostics.gd").new()
 var radius := -1
 const Daylight = preload("res://world/daylight.gd")
 var daylight: Daylight
+const Precipitation = preload("res://world/precipitation.gd")
+var precipitation: Precipitation
 var flash := 0.0
 var chat := preload("res://ui/chat.gd").new()
 var figures := {}
@@ -154,6 +156,9 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	playing = false
 	terrain = Terrain.new()
 	add_child(terrain)
+	flash = 0.0
+	precipitation = Precipitation.new()
+	terrain.add_child(precipitation)
 	eyes.rotation = Vector3(-0.18, 0, 0)
 	connection = Link.new()
 	connection.received.connect(_message)
@@ -229,10 +234,7 @@ func _process(delta: float) -> void:
 			weather.update(body.p, Time.get_ticks_msec(), delta)
 			$Hud.clock.show_sky(weather)
 			$Hud.clock.show()
-			var strike := 0.0
-			if weather.storm and Prefs.values.flashes:
-				strike = maxf(0,1.0-fposmod(terrain.server_ms*0.001,14.7)*3.2)*0.43
-			flash = strike
+			flash = precipitation.update(terrain,weather,eyes,Time.get_ticks_msec())
 			daylight.paint(terrain,weather,flash)
 
 
@@ -410,7 +412,7 @@ func _landscape(m: Dictionary) -> void:
 		return
 	if m.t == "chunk" and part == 0:
 		requested.erase(at)
-		fragments[at] = {"rev":rev, "part":0, "parts":count, "type":"chunk", "runs":[], "objects":[]}
+		fragments[at] = {"rev":rev, "part":0, "parts":count, "type":"chunk", "runs":[], "objects":[], "current":m.get("current",[])}
 	var batch: Dictionary = fragments.get(at, {})
 	if batch.is_empty() or batch.rev != rev or batch.type != m.t or batch.part != part:
 		_request_chunk(at)
@@ -439,7 +441,7 @@ func _landscape(m: Dictionary) -> void:
 	if data.is_empty():
 		_request_chunk(at)
 		return
-	terrain.put(at, data, batch.objects)
+	terrain.put(at, data, batch.objects, batch.current)
 	revisions[at] = rev
 	if not ready_sent:
 		notice("Lade Landschaft   ·   %d / %d" % [revisions.size(), initial])

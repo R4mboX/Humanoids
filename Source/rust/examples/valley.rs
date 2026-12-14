@@ -53,7 +53,7 @@ fn main() -> anyhow::Result<()> {
                 chunk.objects.push(json!({"id":format!("obst{i}"),"kind":0,"p":[u as f64+0.5,y,v as f64+0.5],
                     "state":{"form":i,"angle":0.74*i as f64,"size":if i==5{1.18}else{0.78},"fruit":true}}));
             }
-            chunks.push(json!({"at":at,"data":encode_blocks(&blocks),"objects":chunk.objects}));
+            chunks.push(json!({"at":at,"current":chunk.current,"data":encode_blocks(&blocks),"objects":chunk.objects}));
         }
     }
     let views: Value = json!([
