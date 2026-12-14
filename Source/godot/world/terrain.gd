@@ -31,7 +31,6 @@ var _currents := {}
 var _cube := BoxMesh.new()
 var meadow := preload("res://world/meadow.gd").new()
 var grass := ShaderMaterial.new()
-var _grass_range := 16.0
 var last_uploads := 0
 var mesh_us := 0
 
@@ -109,6 +108,7 @@ func forget(at: Vector2i) -> void:
 	blocks.erase(at)
 	_currents.erase(at)
 	light.forget(at)
+	meadow.forget(at)
 	_furniture(at,[])
 	_objects.erase(at)
 	_ripening.erase(at)
@@ -145,6 +145,9 @@ func busy() -> bool:
 func build(budget_us := 0) -> void:
 	var started := Time.get_ticks_usec()
 	_build(budget_us)
+	var camera := get_viewport().get_camera_3d()
+	if camera:
+		meadow.update(camera.global_position)
 	if last_uploads or busy():
 		mesh_us = Time.get_ticks_usec()-started
 
@@ -222,7 +225,7 @@ func _upload(job: Job) -> void:
 	var grove := Grove.new()
 	grove.now = server_ms
 	grove.batch(node,_objects[key],_cube)
-	meadow.batch(node,job.meadow,_objects[key],_grass_range)
+	meadow.batch(key,job.meadow,_objects[key])
 	_ripening.erase(key)
 	if grove.next_stage > 0:
 		_ripening[key] = grove.next_stage
@@ -248,12 +251,5 @@ func pending_meshes() -> int:
 
 func apply_settings() -> void:
 	var reach: float = Prefs.values.grass if Prefs.values.grass else Prefs.radius()*4.0
-	if reach!=_grass_range:
-		_grass_range = reach
-		for node in _visible.values():
-			var clump = node.get_node_or_null("Wildgras")
-			if clump:
-				clump.visibility_range_end = reach+13.0
-	grass.set_shader_parameter("reach",reach)
-	grass.set_shader_parameter("motion",Prefs.values.motion)
+	meadow.configure(reach)
 	foliage.set_shader_parameter("motion",Prefs.values.motion)
