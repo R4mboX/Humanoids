@@ -236,6 +236,7 @@
     },
     {
       "id": 87,
+      "swing_sound": true,
       "name": "Schwert (Holz)",
       "color": "#bc8450",
       "stack": 1,

@@ -247,3 +247,7 @@ Generator 6 halbiert nach der Artenwahl ausschließlich natürliche Brombeeren m
 Auf Gras mit höchstens einer Stufe Höhenunterschied klassifiziert der Generator geeignete Gebirgshänge ab sieben Blöcken über dem Meer als Bergwiesen und höheres Hügelland ab sechs Blöcken als Hochland. Die bestehenden Abstands- und Dichtefilter wählen die Baumstandorte. Auf diesen Plätzen ersetzt eine Fichte gelegentlich die Rotbuche. Der Laubwald ist immer ausgeschlossen. Bis acht Geländeeinheiten vom Rand eines Flusslaufs hat die Wiesenfichte Vorrang (5 %). Sonst gelten in Bergwiesen 8 % Bergfichte, im Hügelland 6 % Waldfichte und im Hochland 7 % Wiesenfichte. Außerhalb dieser Bereiche entstehen keine natürlichen Fichten.
 
 Die Modelle und Texturen erzeugt `node Source/next/spruce.mjs` aus den drei Formen in `spruce.js`. Die Objektart Baum bleibt 0. Das gespeicherte Feld `state.spruce` kennzeichnet Fichten und `state.form` speichert Wiesen-, Wald- oder Bergfichte (0 bis 2). Fehlendes `spruce` bedeutet Rotbuche.
+
+### Schwung und Kontakt
+
+Werkzeuge bleiben beim Schwingen stumm. Nur Waffen mit eigenem Schwungklang erhalten im Katalog `swing_sound: true`. Ihr Grundpegel beträgt lokal 0,06 und für Mitspieler 0,075. Materialtreffer erklingen am Kontaktpunkt. Die Spitzhacke wechselt auf Fels zwischen vier Granitklängen (Pegel 0,39).

@@ -1,6 +1,7 @@
 extends Node3D
 ## A session owns all positional audio. No sound source survives a world change.
 const LIMIT := 18
+const GRANITE := ["granit1","granit2","granit3","granit4"]
 const CHOPS := ["kernholz1","kernholz2","kernholz3","kernholz4"]
 const NEIGHBORS := [Vector2i.ZERO,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]
 var game
@@ -17,6 +18,7 @@ var bank := Vector3.ZERO
 var probe := 0.0
 var call_in := 9.0
 var eaten := ""
+var stone := 0
 var chop := 0
 var axe_swing := false
 var missed := false
@@ -59,7 +61,7 @@ func emit_at(key: String, where: Vector3, level: float, ambient := false) -> voi
 	player.bus = "ambient" if ambient else "effects"
 	player.unit_size = 5.0 if ambient else 2.3
 	player.max_distance = 56.0 if ambient else 24.0
-	var pitch := 1.0 if key in CHOPS else rng.randf_range(0.935,1.065)
+	var pitch := 1.0 if key in CHOPS or key in GRANITE else rng.randf_range(0.935,1.065)
 	player.pitch_scale = pitch*(0.72 if game.weather.depth>0.6 else 1.0)
 	player.max_db = linear_to_db(level)
 	player.volume_db = linear_to_db(level)
@@ -85,8 +87,11 @@ func stroke(action: String, contact: bool) -> void:
 	var eye: Vector3 = game.eyes.position
 	if not contact:
 		axe_swing = action=="mine" and game.bag.hand()==Contract.catalog.ids.axe
-		missed = axe_swing and aim.is_empty()
-		emit_at("swish",eye-game.eyes.global_basis.z,0.06 if axe_swing else 0.12)
+		missed = aim.is_empty()
+		if action=="build":
+			emit_at("swish",eye-game.eyes.global_basis.z,0.12)
+		elif Contract.items[game.bag.hand()].get("swing_sound",false):
+			emit_at("swish",eye-game.eyes.global_basis.z,0.06)
 	elif not missed and not aim.is_empty():
 		if axe_swing and aim.has("target") and aim.tree.kind==0:
 			# A fallen log can be several blocks away from the original root cell.
@@ -95,7 +100,10 @@ func stroke(action: String, contact: bool) -> void:
 			chop = (chop+1)%CHOPS.size()
 			return
 		var key := _material(int(aim.block))
-		if aim.has("target"):
+		if action=="mine" and aim.block==Contract.catalog.ids.rock and game.bag.hand()==Contract.catalog.ids.pick:
+			key = GRANITE[stone]
+			stone = (stone+1)%GRANITE.size()
+		elif aim.has("target"):
 			key = "stone" if aim.part==-5 else "wood"
 		emit_at(key,Vector3(aim.cell)+Vector3.ONE*0.5,0.39)
 
@@ -114,8 +122,10 @@ func _walk(id: String, p: Vector3, ground: bool, slow: bool, work: String, start
 		emit_at(key,p+Vector3.UP*0.12,0.072 if slow else 0.16)
 		record.stride = 0.0
 	if record.start!=started and work in ["mine","swing","eat"]:
-		var axe: bool = work!="eat" and hand==Contract.catalog.ids.axe
-		emit_at("bite" if work=="eat" else "swish",p+Vector3.UP,0.075 if axe else 0.15)
+		if work=="eat":
+			emit_at("bite",p+Vector3.UP,0.15)
+		elif Contract.items[hand].get("swing_sound",false):
+			emit_at("swish",p+Vector3.UP,0.075)
 	record.start = started
 	record.p = p
 	tracks[id] = record
