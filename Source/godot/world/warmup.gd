@@ -81,6 +81,7 @@ func _world_samples(root: Node3D, rain) -> void:
 	var drizzle := MultiMeshInstance3D.new()
 	drizzle.multimesh = MultiMesh.new()
 	drizzle.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	drizzle.multimesh.use_custom_data = true
 	drizzle.multimesh.mesh = rain.particles.mesh
 	drizzle.multimesh.instance_count = 1
 	drizzle.multimesh.set_instance_transform(0,Transform3D(Basis.IDENTITY,Vector3(0,0,-1)))

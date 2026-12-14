@@ -55,12 +55,16 @@ void fragment() {
 	}
 	float exposure = clamp(UV.y,0.0,1.0) * smoothstep(0.16,0.79,sky);
 	tint = mix(tint,vec3(0.89,0.93,0.99),top*exposure*min(1.0,snow*(0.78+0.38*scatter+0.26*grain)));
-	tint *= 1.0-wetness*exposure*(0.17+top*0.08);
+	float wet = wetness*exposure*(1.0-snow);
+	tint *= 1.0-wet*(0.19+top*0.12);
 	tint *= 1.0-0.08*flank;
 	ALBEDO = tint*(0.20+0.80*sky);
 	EMISSION = tint*vec3(0.05,0.065,0.11)*(1.0-sky);
 	vec4 haze = ground_mist(world,CAMERA_POSITION_WORLD,sky);
 	ALBEDO *= 1.0-haze.a;
+	// Broad grazing glints survive overcast skies, with no shine indoors.
+	float glint = pow(1.0-abs(dot(NORMAL,VIEW)),3.0);
+	EMISSION += wet*top*vec3(0.11,0.14,0.19)*glint*(0.8+0.2*grain);
 	EMISSION = mix(EMISSION,haze.rgb,haze.a);
 	ROUGHNESS = 1.0;
 }

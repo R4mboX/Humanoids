@@ -80,6 +80,7 @@ vec3 dome(vec3 ray, vec3 origin) {
 			grad += (billow.ba-0.5)*0.42*detail;
 		}
 		float opacity = mix(smoothstep(-0.07,0.108,density),smoothstep(-0.014,0.055,density),0.72);
+		opacity = mix(opacity,1.0,0.87*smoothstep(0.82,1.0,cloud_cover));
 		float light = dot(grad,normalize(mix(to_sun.xz,to_moon.xz,night)+vec2(0.001)));
 		float edge = clamp(0.91-2.85*density+0.72*light+0.14*y,0.0,1.0);
 		vec3 shade = mix(vec3(0.65,0.735,0.875),vec3(1.0,0.992,0.955),edge);
@@ -90,16 +91,25 @@ vec3 dome(vec3 ray, vec3 origin) {
 		sky_color = mix(sky_color,shade,opacity*smoothstep(0.005,0.21,y)*smoothstep(0.0,0.11,cloud_cover));
 	}
 	// The eight server probes start in the east and turn toward +Z.
-	if (y<0.44 && ray.y>0.0) {
+	if (y<0.58 && ray.y>-0.095) {
 		float sector = mod(atan(ray.z,ray.x)*1.27323954,8.0);
 		int i = int(sector);
 		int j = (i+1)%8;
 		float h1 = i<4 ? horizon_a[i] : horizon_b[i-4];
 		float h2 = j<4 ? horizon_a[j] : horizon_b[j-4];
 		float rain = mix(h1,h2,smoothstep(0.0,1.0,fract(sector)));
-		float streaks = puff((ray.xz+ray.y*0.16)*58.0+drift*0.007);
-		float veil = (1.0-smoothstep(0.015,0.25+streaks*0.15,y))*min(1.0,rain);
-		sky_color = mix(sky_color,mix(vec3(0.35,0.46,0.58),vec3(0.09,0.12,0.24),night),veil*0.74);
+		if (rain>0.005) {
+			vec2 bearing = normalize(ray.xz);
+			vec2 sheet = (bearing+y*0.11)*58.0-drift*0.026;
+			float bands = puff(sheet)+0.25*puff(sheet*3.1);
+			float base = 0.21+0.12*puff(bearing*14.0-drift*0.008);
+			float veil = (1.0-smoothstep(0.0,base,y))*clamp(0.44+0.56*bands,0.0,1.0);
+			float bank = smoothstep(0.04,base,y)*(1.0-smoothstep(base,0.58,y));
+			float amount = clamp((veil+bank*0.89)*rain,0.0,1.0);
+			vec3 wall = mix(vec3(0.40,0.50,0.63),vec3(0.092,0.12,0.24),night);
+			wall *= 1.0-0.31*bank-0.16*smoothstep(0.9,1.75,rain);
+			sky_color = mix(sky_color,wall,amount*0.89*smoothstep(-0.095,0.0,ray.y));
+		}
 	}
 	if (shower>0.02 && to_sun.y>0.0 && to_sun.y<0.69) {
 		float band = (dot(ray,-to_sun)-0.742)*28.0;

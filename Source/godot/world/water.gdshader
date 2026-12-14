@@ -39,12 +39,14 @@ void fragment() {
 	vec2 p = world.xz;
 	// Bounded scrolling with two overlapping phases avoids stretching at bends.
 	float phase = fract(time_s*0.25);
-	vec2 velocity = 1.84*stream+0.56*wind;
+	float front = dot(p-drift,vec2(0.27,0.19));
+	float gust = 0.83+0.36*sin(front)+0.19*sin(front*2.35+1.47);
+	vec2 velocity = 1.84*stream+0.56*wind*gust;
 	vec2 a = p-velocity*phase;
 	vec2 b = p-velocity*fract(phase+0.5);
 	float wave = mix(puff(2.3*a),puff(2.3*b),abs(2.0*phase-1.0));
 	vec2 slopes = vec2(sin(2.4*p.x+1.6*p.y+time_s*1.52),cos(3.2*p.y-1.6*p.x-time_s*1.25));
-	slopes *= 0.019+0.027*length(wind);
+	slopes *= 0.019+0.027*length(wind)*gust;
 	slopes += (wave-0.5)*vec2(0.096,-0.065);
 	float near_view = 1.0-smoothstep(11.0,28.0,dist);
 	float foam = 0.0;

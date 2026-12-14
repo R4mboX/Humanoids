@@ -37,7 +37,9 @@ func accept(packet: Dictionary, now: int) -> void:
 	var r: Dictionary = packet.region
 	if not packet.reset and not region.is_empty() and r.now < region.now:
 		return
-	if packet.reset or region.is_empty():
+	# On live control changes and day boundaries the server also resets
+	# its frames. Preserve the local sample so the front can fade in.
+	if region.is_empty() or r.now<region.now:
 		current.clear()
 		horizon = PackedFloat64Array(r.horizon)
 	region = r
@@ -67,7 +69,7 @@ func update(p: Array, now: int, delta: float) -> void:
 	var j := mini(1, floori(b))
 	var k := j * 3 + i
 	var t := minf(elapsed / 6000.0, 1)
-	var weight := 1.0 if current.is_empty() else 1.0 - exp(-delta * 3.2)
+	var weight := 1.0 if current.is_empty() else 1.0 - exp(-delta * 1.65)
 	current.resize(11)
 	for n in current.size():
 		var from := _sample(region.frames[0], k, n, a-i, b-j)

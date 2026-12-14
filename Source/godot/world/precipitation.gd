@@ -6,7 +6,7 @@ const LIMIT := 540
 const PERIOD := 14700
 var particles := MultiMesh.new()
 var seeds := PackedVector3Array()
-var streak := StandardMaterial3D.new()
+var streak := ShaderMaterial.new()
 var thunder := AudioStreamPlayer3D.new()
 var event := -1
 var sound_at := -1
@@ -16,14 +16,13 @@ var strike := Vector2.ZERO
 
 
 func _ready() -> void:
-	streak.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	streak.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	streak.cull_mode = BaseMaterial3D.CULL_DISABLED
+	streak.shader = preload("res://world/rain.gdshader")
 	streak.render_priority = 2
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	quad.material = streak
 	particles.transform_format = MultiMesh.TRANSFORM_3D
+	particles.use_custom_data = true
 	particles.mesh = quad
 	particles.instance_count = LIMIT
 	particles.visible_instance_count = 0
@@ -54,29 +53,42 @@ func update(terrain, weather, camera: Camera3D, now: int) -> float:
 	var count := roundi(budget*sqrt(clampf(weather.rain,0,1)))
 	var visible_count := 0
 	if count>0 and weather.depth<0.7:
-		var tint := Color(0.96,0.98,1.0,0.77) if snow else Color(0.74,0.84,0.98,0.42)
-		streak.albedo_color = tint.darkened(0.38*(1.0-weather.light))
+		var tint := Color.WHITE.darkened(0.4*(1.0-weather.light))
+		streak.set_shader_parameter("light_tint",tint)
 		var t: float = weather.motion_time
 		var wind: Vector2 = weather.wind
-		var fall := Vector3(wind.x*3,-1.7 if snow else -14.5,wind.y*3)
+		var field := Vector2(eye.x,eye.z)-Vector2(weather.drift)
+		var front := field.dot(Vector2(0.27,0.19))
+		var gust := 0.83+0.36*sin(front)+0.19*sin(front*2.35+1.47)
 		var right := camera.global_basis.x
-		var up := camera.global_basis.y if snow else -fall.normalized()
 		var base := eye-Vector3(9,5,9)
+		var force := smoothstep(0.05,0.88,weather.rain)
 		for i in count:
-			var p := seeds[i]+fall*t
+			var seed_value := seeds[i]
+			var variant := seed_value.x/18.0
+			var speed := 0.78+0.43*variant
+			# Integrate the wind once per frame in Weather. Multiplying the
+			# current wind by a long session time teleports every drop.
+			var drift: Vector2 = weather.drift*(1.18 if snow else 1.0)*speed
+			var fall := (1.64 if snow else 14.5)*speed
+			var p := seed_value+Vector3(drift.x,-t*fall,drift.y)
 			if snow:
 				p += Vector3(sin(1.6*t+i),sin(t+2*i)*0.37,cos(t+i))*0.56
 			p = base+(p-base).posmodv(Vector3(18,12,18))
 			var d := eye.distance_squared_to(p)
-			if d<0.75 or d>83:
+			if d<0.3 or d>81:
 				continue
 			var floor_y: float = terrain.light.rain_floor(floori(p.x),floori(p.z))
-			var size := (0.036 if snow else 0.013)*(1.0+0.12*(i%4))
-			var h := size if snow else 0.22+0.04*(i%5)
+			var size := (0.078 if snow else 0.022+0.01*force)*speed
+			var h := size if snow else (0.11+0.28*force)*speed
 			if floor_y<0 or p.y-h*0.5<floor_y:
 				continue
+			var slant := -wind*(0.16+0.13*variant)*gust
+			var up := camera.global_basis.y if snow else Vector3(slant.x,1,slant.y).normalized()
 			var basis := Basis(right*size,up*h,right.cross(up))
+			var alpha := smoothstep(0.3,2.4,d)*(1.0-smoothstep(38,81,d))*(0.48+0.52*variant)
 			particles.set_instance_transform(visible_count,Transform3D(basis,p))
+			particles.set_instance_custom_data(visible_count,Color(float(snow),alpha,0,1))
 			visible_count += 1
 	particles.visible_instance_count = visible_count
 	return _storm(weather,eye,now)

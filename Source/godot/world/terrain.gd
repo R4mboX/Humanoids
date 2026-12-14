@@ -287,6 +287,7 @@ func pending_meshes() -> int:
 func apply_settings() -> void:
 	var reach: float = Prefs.values.grass if Prefs.values.grass else Prefs.radius()*4.0
 	meadow.configure(reach)
+	grass.set_shader_parameter("motion",Prefs.values.motion)
 	woodland.material.set_shader_parameter("motion",Prefs.values.motion)
 	woodland.last_eye = Vector3.INF
 	foliage.set_shader_parameter("motion",Prefs.values.motion)

@@ -61,6 +61,7 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	if terrain:
 		for material in [terrain.grass,terrain.foliage,terrain.woodland.material]:
 			material.set_shader_parameter("wind",weather.wind)
+			material.set_shader_parameter("drift",weather.drift)
 			material.set_shader_parameter("time_s",weather.motion_time)
 		var camera := sun.get_viewport().get_camera_3d()
 		if camera:
@@ -110,7 +111,7 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	env.fog_light_color = rim.lerp(underwater,weather.depth)
 	env.fog_depth_begin = 2.0*(1.0-weather.depth)
 	env.fog_sky_affect = weather.depth*0.56
-	var distance := maxf(24,16.0*r-5)/(1.0+maxf(0,weather.mist)*0.68)
+	var distance: float = maxf(24,16.0*r-5)/(1.0+maxf(0,weather.mist)*0.84+weather.rain*(0.96 if weather.snow else 0.62))
 	env.fog_depth_end = lerpf(distance,12.0,smoothstep(0.0,0.6,weather.depth))
 	env.fog_density = 1.0
 	env.ambient_light_color = Color("768de3").lerp(Color("d4e5ff"),noon).lerp(Color("debbc6"),dusk*0.35)
@@ -120,7 +121,7 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	direction.y = maxf(0.22,direction.y)
 	sun.global_basis = Basis.looking_at(-direction.normalized(),Vector3.UP)
 	sun.light_color = Color("91a5f4").lerp(Color("fff1cb"),noon).lerp(gold,dusk)
-	sun.light_energy = (0.29+0.32*noon+0.29*dusk+flash)*brightness*(1-clouds*0.38)
+	sun.light_energy = (0.29+0.32*noon+0.29*dusk+flash)*brightness*(1-clouds*0.38-weather.rain*0.29)
 	sun.shadow_opacity = (0.87-clouds*0.35)*(1.0-0.69*sin(PI*night))
 	if terrain:
 		var color: Color = GRASS[(weather.season+3)%4].lerp(GRASS[weather.season],weather.blend)
