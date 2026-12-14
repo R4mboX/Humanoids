@@ -31,13 +31,15 @@ void fragment() {
 	vec2 fw = max(fwidth(plane),vec2(0.0001));
 	float span = max(fw.x,fw.y);
 	float close_up = 1.0 - smoothstep(0.035,0.17,span);
-	float scatter = speckle(cell);
+	// Vary the pigment continuously across adjacent faces and chunk borders.
+	float scatter = 0.5 + 0.5 * sin(dot(surface,vec3(0.83,0.55,0.31)))
+		* cos(dot(surface,vec3(-0.41,0.76,0.94)));
 	float grain = speckle(floor(inner * 8.0));
 	float broad = sin(surface.x * 0.29 + surface.z * 0.23) * cos(surface.z * 0.34 - surface.x * 0.04);
 	vec3 tint = COLOR.rgb;
 	if (abs(UV.x-3.0)<0.2) {
-		float seam = speckle(floor(vec3(inner.x*8.0,cell.y,inner.z*8.0)));
-		float rim = step(0.72+0.08*scatter+(seam-0.5)*0.13*close_up,fract(inner.y));
+		float roots = speckle(floor(vec3(inner.x*8.0,cell.y,inner.z*8.0)));
+		float rim = step(0.72+0.08*scatter+(roots-0.5)*0.13*close_up,fract(inner.y));
 		tint = mix(vec3(0.535,0.32,0.209),meadow,max(top,flank*rim));
 		tint += vec3(0.038,0.028,-0.01)*broad;
 	} else if (abs(UV.x-1.0)<0.2) {
@@ -51,12 +53,6 @@ void fragment() {
 		tint = mix(vec3(0.66,0.77,0.89),vec3(0.865,0.91,0.99),top);
 		tint += 0.035*grain;
 	}
-	// Filter narrow seams and small flecks when they become subpixel.
-	vec2 gap = min(fract(plane),1.0-fract(plane));
-	vec2 edge = 1.0-smoothstep(vec2(0.0),max(vec2(0.014),fw*1.25),gap);
-	float seam = max(edge.x,edge.y);
-	tint *= 1.0-(0.105+0.072*flank)*seam*close_up;
-	tint *= 1.0-0.12*flank*(1.0-smoothstep(0.0,0.16,fract(inner.y)))*close_up;
 	tint *= 0.95+0.1*scatter + (grain-0.5)*0.13*close_up;
 	if (UV.y<0.0) {
 		float submerged = min(1.0,0.28-UV.y*0.105);
