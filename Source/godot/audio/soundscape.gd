@@ -165,7 +165,7 @@ func _loop(key: String, where: Vector3, target: float, delta: float) -> void:
 		return
 	p.volume_db = linear_to_db(gain)
 	p.pitch_scale = lerpf(1.0,0.56,game.weather.depth)
-	if not p.playing or key=="wind":
+	if not p.playing or key!="brook":
 		p.global_position = where
 	else:
 		p.global_position = p.global_position.lerp(where,weight)
