@@ -58,7 +58,7 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	# Moving the clouds changes only their sampling point.
 	sky.set_shader_parameter("drift",weather.drift)
 	if terrain:
-		for material in [terrain.grass,terrain.foliage]:
+		for material in [terrain.grass,terrain.foliage,terrain.woodland.material]:
 			material.set_shader_parameter("wind",weather.wind)
 			material.set_shader_parameter("time_s",weather.motion_time)
 		var camera := sun.get_viewport().get_camera_3d()
@@ -124,11 +124,14 @@ func paint(terrain, weather, flash := 0.0) -> void:
 		var previous: int = (weather.season+3)%4
 		var density := [1.0,1.0,1.0,0.0]
 		var fruit := [0.85,1.0,0.86,0.0]
-		terrain.foliage.set_shader_parameter("crown_a",LEAVES[previous].lerp(LEAVES[weather.season],weather.blend))
-		terrain.foliage.set_shader_parameter("crown_b",TIPS[previous].lerp(TIPS[weather.season],weather.blend))
-		terrain.foliage.set_shader_parameter("leaves",lerpf(density[previous],density[weather.season],weather.blend))
+		var leaves := lerpf(density[previous],density[weather.season],weather.blend)
+		terrain.woodland.shadow.set_shader_parameter("leaves",leaves)
+		for material in [terrain.woodland.material,terrain.foliage]:
+			material.set_shader_parameter("crown_a",LEAVES[previous].lerp(LEAVES[weather.season],weather.blend))
+			material.set_shader_parameter("crown_b",TIPS[previous].lerp(TIPS[weather.season],weather.blend))
+			material.set_shader_parameter("leaves",leaves)
 		terrain.foliage.set_shader_parameter("orchard",lerpf(fruit[previous],fruit[weather.season],weather.blend))
-		for material in [terrain.grass,terrain.foliage]:
+		for material in [terrain.grass,terrain.foliage,terrain.woodland.material]:
 			material.set_shader_parameter("cover",weather.cover)
 			material.set_shader_parameter("damp",weather.wet)
 		terrain.grass.set_shader_parameter("meadow",color)
@@ -137,6 +140,6 @@ func paint(terrain, weather, flash := 0.0) -> void:
 		terrain.ground.set_shader_parameter("snow",clampf(weather.cover,0,1))
 		mist = {"mist_color":Color("6685df").lerp(rim,1-night),
 				"mist_amount":0.41*night+0.29*dusk+0.32*weather.mist,"shore":terrain.sea+0.88}
-		for material in [terrain.ground,terrain.foliage,terrain.water,terrain.grass]:
+		for material in [terrain.ground,terrain.foliage,terrain.water,terrain.grass,terrain.woodland.material]:
 			for name in mist:
 				material.set_shader_parameter(name,mist[name])

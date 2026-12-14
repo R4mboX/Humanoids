@@ -1,0 +1,73 @@
+shader_type spatial;
+render_mode cull_disabled, specular_disabled, vertex_lighting, world_vertex_coords;
+#include "res://world/breeze.gdshaderinc"
+#include "res://world/mist.gdshaderinc"
+
+uniform sampler2D bark : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D rings : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D worn : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D sprig : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D vein : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec3 crown_a : source_color;
+uniform vec3 crown_b : source_color;
+uniform float leaves = 1.0;
+varying vec3 world;
+varying vec4 haze;
+varying float top;
+varying flat int surface;
+varying vec2 coord;
+
+void vertex() {
+	// See next/botany.mjs. Every triangle has a single texture index.
+	surface = int(floor(UV.x*0.5+0.08));
+	coord = UV-vec2(2.0*float(surface),0.0);
+	COLOR.rgb *= 2.0;
+	NORMAL = normalize(NORMAL);
+	top = max(0.0,NORMAL.y);
+	if (surface>=4) {
+		NORMAL = vec3(0.0,1.0,0.0);
+		top = 0.86;
+		vec3 anchor = MODEL_MATRIX[3].xyz;
+		float d = distance(anchor,CAMERA_POSITION_WORLD);
+		float lightness = COLOR.g;
+		float t = clamp(0.65*lightness+0.38*INSTANCE_CUSTOM.r-0.18,0.0,1.0);
+		vec3 hue = mix(crown_a,crown_b,t);
+		// Preserve the generator's blue shade and warm sunlit leaf tips.
+		vec3 shade = mix(vec3(0.29,0.51,0.61),vec3(1.11,1.05,0.67),lightness);
+		COLOR.rgb = hue*shade*(0.29+0.94*lightness);
+		if (leaves<=0.0) {
+			VERTEX = anchor;
+		} else {
+			vec2 sway = breeze(VERTEX,1.0-smoothstep(8.0,37.0,d));
+			VERTEX.xz += sway*clamp((VERTEX.y-anchor.y)*0.019,0.0,0.16);
+		}
+	} else if (surface==0) {
+		COLOR.rgb *= 0.83;
+	}
+	world = VERTEX;
+	haze = ground_mist(world,CAMERA_POSITION_WORLD,1.0);
+}
+
+void fragment() {
+	vec3 tint = COLOR.rgb;
+	if (surface==4) {
+		vec4 spray = texture(sprig,coord);
+		if (spray.a<0.39) { discard; }
+		tint *= spray.rgb;
+	} else if (surface==5) {
+		tint *= texture(vein,coord).rgb;
+	} else if (surface==0) {
+		tint *= texture(bark,coord).rgb;
+	} else if (surface==1) {
+		tint *= texture(rings,coord).rgb;
+	} else if (surface==2) {
+		tint *= texture(worn,coord).rgb;
+	} else if (tint.g>tint.r) {
+		tint *= 0.65+0.64*texture(bark,world.xz*1.6).g;
+	}
+	if (surface>=4 && leaves<1.0 && 0.5+0.5*sin(dot(world,vec3(2.7,1.0,1.9)))>leaves) { discard; }
+	tint = mix(tint*(1.0-damp*0.13),vec3(0.87,0.91,0.99),top*cover*0.74);
+	ALBEDO = tint*(1.0-haze.a);
+	EMISSION = haze.rgb*haze.a+tint*(surface==0 ? 0.015 : 0.085)*(1.0-haze.a);
+	ROUGHNESS = 1.0;
+}

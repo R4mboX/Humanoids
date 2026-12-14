@@ -23,17 +23,12 @@ void vertex() {
 	vec3 bend = vec3(0.0);
 	highlight = 0.0;
 	vegetation = 0.0;
-	if (kind==1 || kind==2 || kind==3 || kind==5) {
+	if (kind==2 || kind==3 || kind==5) {
 		vegetation = 1.0;
 		vec2 sway = breeze(center,1.0-smoothstep(8.0,37.0,d));
-		if (kind==1 || kind==3) {
-			size *= smoothstep(0.02,0.65+variation*0.34,leaves);
+		if (kind==3) {
+			size *= orchard*smoothstep(0.02,0.65+variation*0.34,leaves);
 			bend.xz = sway*0.114;
-			if (kind==1) {
-				COLOR.rgb = mix(crown_a,crown_b,variation)*(0.28+COLOR.g*1.16);
-			} else {
-				size *= orchard;
-			}
 		} else if (kind==2) {
 			bend.xz = sway*0.038*clamp((VERTEX.y-center.y)*2.0+0.5,0.0,1.0);
 			COLOR.rgb = mix(COLOR.rgb,mix(crown_a,crown_b,variation),0.19);

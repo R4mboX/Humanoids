@@ -1,6 +1,7 @@
 extends RefCounted
 
 var patches := {}
+var clearings := {}
 var layers: Array[MultiMesh] = []
 var last_eye := Vector3.INF
 var reach := 0.0
@@ -82,14 +83,19 @@ func _near(key: Vector2i, eye: Vector3) -> bool:
 
 
 func forget(key: Vector2i) -> void:
+	clearings.erase(key)
 	if patches.erase(key) and _near(key,last_eye):
 		last_eye = Vector3.INF
 
 
 func batch(key: Vector2i, points: PackedVector3Array, objects: Array) -> void:
 	var covered := {}
+	var low := PackedVector3Array()
 	for t in objects:
 		covered[Vector2i(floori(t.x),floori(t.z))] = true
+		if t.kind in [1,2,3] or (t.kind==0 and t.get("age",INF)<Contract.catalog.timing.tree_ms[0]):
+			low.append(Vector3(t.x,t.y,t.z))
+	clearings[key] = low
 	var origin := Vector3(key.x*16,0,key.y*16)
 	var roots := PackedVector3Array()
 	for local in points:
@@ -109,9 +115,18 @@ func update(eye: Vector3) -> void:
 	last_eye = eye
 	var groups := [PackedVector3Array(),PackedVector3Array(),PackedVector3Array()]
 	var radius2 := (reach+1.0)*(reach+1.0)
+	# Keep short grass around deadwood and seedlings even if the adjacent
+	# grass belongs to another chunk. Only the exact footprint stays bare.
+	var shorter := {}
 	for key: Vector2i in patches:
 		if not _near(key,eye):
 			continue
+		for p: Vector3 in clearings[key]:
+			if p.distance_squared_to(eye)<radius2:
+				for dx in range(-1,2):
+					for dz in range(-1,2):
+						var cell := Vector3i(p.floor())+Vector3i(dx,0,dz)
+						shorter[cell] = maxf(shorter.get(cell,0.0),0.38 if dx*dz else 0.72)
 		for point: Vector3 in patches[key]:
 			var d2 := eye.distance_squared_to(point)
 			if d2<radius2:
@@ -126,7 +141,8 @@ func update(eye: Vector3) -> void:
 			var id := hash(p)
 			var orientation := Basis(Vector3.UP,(id&3)*PI*0.5)
 			instances.set_instance_transform(j,Transform3D(orientation,p))
-			instances.set_instance_custom_data(j,Color(((id>>2)&255)/255.0,((id>>10)&255)/255.0,0,1))
+			var low: float = shorter.get(Vector3i(p.floor()),0.0)
+			instances.set_instance_custom_data(j,Color(((id>>2)&255)/255.0,((id>>10)&255)/255.0,low,1))
 		instances.visible_instance_count = points.size()
 
 

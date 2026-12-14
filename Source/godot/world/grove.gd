@@ -4,12 +4,11 @@ extends RefCounted
 const WOOD := Color("75432a")
 const PALE := Color("d69253")
 const BARK := Color("755341")
-const MOSS := Color("66933b")
-const LEAF := Color("538f3c")
+var models := []
 var transforms := []
 var colors := []
 # Per-instance attributes keep bark rigid and let each type share the shader.
-enum Style { STATIC, CROWN, SHRUB, ORCHARD, GATHER, BERRY }
+enum Style { STATIC, SHRUB = 2, ORCHARD, GATHER, BERRY }
 var styles := []
 var detail := []
 var variation := 0.0
@@ -29,53 +28,33 @@ func _box(center: Vector3, extent: Vector3, color: Color, rotation := Basis.IDEN
 		detail.append(transforms.size()-1)
 
 
-func _tree(t: Dictionary) -> void:
+func _model(name: String, radius: float, reach: float, offset := Vector3.ZERO, basis := Basis.IDENTITY) -> void:
+	var pose := Transform3D(frame*basis*scale,point+frame*offset*scale)
+	models.append({"model":name,"transform":pose,"radius":radius*scale,
+			"detail":reach,"tint":Color(variation,0,0,1)})
+
+
+func _tree(t: Dictionary, woodland) -> void:
 	var age: float = t.get("age", INF)
 	var times: Array = Contract.catalog.timing.tree_ms
-	if age < times[0]:
-		_box(Vector3(0,0.22,0),Vector3(0.08,0.44,0.08),WOOD)
-		style = Style.SHRUB
-		_box(Vector3(0,0.52,0),Vector3(0.42,0.34,0.35),LEAF)
-		_box(Vector3(0.08,0.71,0.05),Vector3(0.24,0.16,0.2),Color("8ac348"))
-		return
-	if age < times[1]:
-		_box(Vector3(0,1.53,0),Vector3(0.35,3.06,0.35),BARK)
-		style = Style.CROWN
-		_box(Vector3(0,2.77,0),Vector3(1.7,1.4,1.8),LEAF)
-		_box(Vector3(-0.2,3.6,0.1),Vector3(1.3,1,1.3),Color("75ad44"))
-		return
-	var form := int(t.get("form",0))
-	_box(Vector3(0,3.6,0),Vector3(0.94,7.2,0.94),BARK)
-	_box(Vector3(0,0.32,0),Vector3(1.12,0.64,1.12),Color("614634"))
-	var green := LEAF.lerp(Color("80a329"),0.09*form)
-	for i in 4:
-		var turn := Basis(Vector3.UP,i*PI/2)
-		var dy := 0.39*((i+form)%3)
-		style = Style.STATIC
-		_box(turn*Vector3(1.06,4.35+dy,0),Vector3(2.2,0.45,0.47),BARK,turn*Basis(Vector3.BACK,0.63))
-		_box(turn*Vector3(2.01,5.76+dy,0.22),Vector3(0.28,1.95,0.26),BARK,turn*Basis(Vector3.BACK,-0.36))
-		_box(turn*Vector3(1.02,7.36+dy,0),Vector3(2.53,0.25,0.23),BARK,turn*Basis(Vector3.BACK,0.92),51.0)
-		_box(turn*Vector3(2.27,6.45+dy,-0.27),Vector3(0.14,0.17,1.6),BARK,turn*Basis(Vector3.RIGHT,0.71),43.0)
-		style = Style.CROWN
-		_box(turn*Vector3(1.89,6.51+dy,0.41),Vector3(2.53,2.65,3.6),green.darkened(0.04*i),turn)
-		_box(turn*Vector3(2.83,6.84+dy,-0.73),Vector3(1.43,1.78,1.24),green.lightened(0.13),turn,47.0)
-		_box(turn*Vector3(1.76,8.65+dy,1.41),Vector3(2.16,1.83,2.37),green.lightened(0.07),turn,55.0)
-		_box(turn*Vector3(2.61,5.41+dy,1.23),Vector3(1.31,1.07,1.39),green.darkened(0.1),turn,36.0)
+	if age<times[0]:
+		_model("Seed",1.0,9.0)
+	elif age<times[1]:
+		_model("Young",4.5,15.0)
+	else:
+		var name := "Beech%d"%(int(t.get("form",0))%6)
+		_model(name,8.5,18.0)
 		if t.get("fruit",false):
 			style = Style.ORCHARD
-			for j in 4:
-				var fruit := Vector3(3.21,6.1+dy+0.6*sin(i+3*j),j*0.83-0.8)
-				_box(turn*fruit,Vector3.ONE*0.28,Color("d8423e") if j%2 else Color("f49e3c"),Basis.IDENTITY,39.0)
-				_box(turn*(fruit+Vector3(0,0.18,0)),Vector3(0.06,0.13,0.06),WOOD,Basis.IDENTITY,31.0)
-	style = Style.CROWN
-	_box(Vector3(0,8.48,0),Vector3(5,2.56,4.73),green.lightened(0.06))
-	_box(Vector3(0.2,10.05,-0.1),Vector3(3.38,1.1,3.17),green.lightened(0.13))
+			for p: Vector3 in woodland.fruit_positions(name):
+				var color := Color("d8423e") if p.x>0 else Color("f49e3c")
+				_box(p,Vector3.ONE*0.28,color,Basis.IDENTITY,39.0)
+				_box(p+Vector3.UP*0.18,Vector3(0.06,0.13,0.06),WOOD,Basis.IDENTITY,31.0)
 
 
 func _fallen(t: Dictionary) -> void:
 	if t.get("stump",false):
-		_box(Vector3(0,0.26,0),Vector3(1.06,0.52,1.06),BARK)
-		_box(Vector3(0,0.54,0),Vector3(0.92,0.04,0.92),PALE)
+		_model("Stump",2.0,INF)
 	var spec: Dictionary = Contract.catalog.shapes.log
 	var slope := float(t.get("slope",0))
 	var rot := Basis(Vector3.BACK,atan(slope))
@@ -85,10 +64,8 @@ func _fallen(t: Dictionary) -> void:
 		var distance: float = spec.offset + (i+0.5)*spec.length
 		var mid := Vector3(distance,0.52+slope*distance,0)
 		var length: float = spec.length * sqrt(1+slope*slope)
-		_box(mid, Vector3(length-0.045,0.86,0.86),BARK,rot)
-		for sign_value in [-1,1]:
-			var end: Vector3 = mid+rot*Vector3(sign_value*(length*0.5-0.02),0,0)
-			_box(end,Vector3(0.032,0.67,0.67),PALE,rot)
+		var orientation := rot*Basis(Vector3.BACK,-PI*0.5)
+		_model("Log",1.6,INF,mid,orientation.scaled_local(Vector3(1,(length-0.045)/2.0,1)))
 
 
 func _berries(t: Dictionary) -> void:
@@ -126,17 +103,8 @@ func _berries(t: Dictionary) -> void:
 func _floor_item(t: Dictionary) -> void:
 	var form := int(t.get("form",0))
 	match int(t.kind):
-		1:
-			for i in 5:
-				_box(Vector3(0,0.067+i*0.067,0.1*((i%3)-1)),Vector3(1.27-i*0.05,0.105,0.13),
-						WOOD.lerp(PALE,i*0.13),Basis(Vector3.UP,(i%2-0.5)*1.44+form*0.3))
-		2:
-			_box(Vector3(0,0.28,0),Vector3(1.56,0.55,0.59),WOOD)
-			_box(Vector3(-0.18,0.59,0),Vector3(0.93,0.14,0.54),MOSS)
-			_box(Vector3(0.772,0.28,0),Vector3(0.04,0.41,0.42),PALE)
-		3:
-			_box(Vector3(0,0.12,0),Vector3(1.55,0.24,0.22),BARK)
-			_box(Vector3(0.14,0.19,-0.31),Vector3(1,0.19,0.2),WOOD,Basis(Vector3.UP,0.87))
+		1,2,3:
+			_model("Wood%d"%int(t.kind),1.2,10.0)
 		4,5:
 			_berries(t)
 		7:
@@ -160,7 +128,7 @@ func _floor_item(t: Dictionary) -> void:
 			_box(Vector3(-0.15,h*0.32,0.074),Vector3(0.13,0.44*h,0.184),Color("938d91"),Basis(Vector3.UP,0.52),23.0)
 
 
-func batch(root: Node3D, trees: Array, cube: Mesh) -> void:
+func batch(root: Node3D, trees: Array, cube: Mesh, woodland) -> void:
 	for t in trees:
 		variation = (hash(Vector2(t.x,t.z))&255)/255.0
 		style = Style.GATHER if t.kind in [1,2,3,6] else Style.STATIC
@@ -172,7 +140,9 @@ func batch(root: Node3D, trees: Array, cube: Mesh) -> void:
 		elif t.get("fallen",0):
 			_fallen(t)
 		else:
-			_tree(t)
+			_tree(t,woodland)
+	for entry in models:
+		entry.transform.origin += root.position
 	if transforms.is_empty():
 		return
 	var main := []

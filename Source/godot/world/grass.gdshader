@@ -30,7 +30,7 @@ void vertex() {
 		vec2 side = vec2(look.y,-look.x)+vec2(-lean.y,lean.x)*0.34;
 		float wave = sin(dot(root,vec2(0.82,0.46)))+sin(dot(root,vec2(-0.57,1.35)));
 		float field = 1.0+0.12*wave+0.16*sin(dot(root,vec2(0.87,-1.14)));
-		float height = (0.40+0.43*seed+0.08*offset)*field*(1.0-0.8*cover);
+		float height = (0.40+0.43*seed+0.08*offset)*field*(1.0-0.8*cover)*(1.0-INSTANCE_CUSTOM.b);
 		float width = (0.022+0.016*offset)*(1.0+1.4*smoothstep(3.0,15.0,d));
 		vec2 gust = breeze(vec3(root.x,base.y,root.y),1.0-smoothstep(6.0,21.0,d));
 		vec2 bend = lean*(0.16+0.50*seed)+gust*0.59;

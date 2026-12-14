@@ -75,6 +75,14 @@ Für die Prüfung der Windows-EXE verwenden wir dauerhaft Wine. Auf einem Server
 
 Für die Updateprobe den bisherigen Stand über den Launcher installieren und starten. Nach dem ersten Bild das Spiel mit Alt+F4 schließen und das Prozessende abwarten. Dann den installierten Launcher mit demselben Wine-Präfix erneut öffnen und das Update einspielen. Bei der Probe von 0.4.43 auf 0.4.44 bestätigten beide Versionen ihren ersten Bildaufbau. Nach erzwungenem Abbruch der lokalen Proot-Umgebung konnte Wine einmal `ntdll.dll` nicht laden. Der vollständige Durchlauf mit regulärem Schließen gelang ohne Neustart von Wine. Ein nativer Windows-Lauf war nicht Teil dieser Prüfung.
 
+## Wiesen und Rotbuchen
+
+Das Gras verwendet in der Nähe 25 Büschel mit je fünf Halmen, bei einer internen Auflösung unter 80 Prozent neun mit je vier. Drei gemeinsam genutzte Geometrien behalten dieselben Wurzeln. Der Shader blendet die zusätzlichen Halme vor dem Wechsel der Geometrie aus. Der Grasregler bestimmt die Reichweite. An Totholz und Setzlingen bleiben die Nachbarflächen niedriger, auch am Chunkrand.
+
+Die sechs Rotbuchen, zwei Wachstumsstufen, drei Totholzformen und Schnittflächen stammen aus `Source/client/botany.js`. Die fertigen Modelle und Texturen liegen in `Source/godot/world/woods/`. Nur nach Änderungen an den Vorlagen ist `node Source/next/botany.mjs` nötig. Dazu die Node-Abhängigkeiten unter `Source/` und Playwright mit Chromium unter `Temp/` wie für die Messstrecke bereitstellen. Die Importvorgaben neben den Dateien behalten.
+
+Der Konverter erhält die Verzweigungen und die Farbverläufe der früheren Modelle. Er vereinfacht entfernte Geometrie und erzeugt kleinere, geschlossene Blattsilhouetten für den Schattenwurf. `woodland.gd` gruppiert die sichtbaren Instanzen je Modell und Detailstufe. Bei Änderungen am Modellformat auch die Texturwahl in `woodland.gdshader` und `canopy_shadow.gdshader` berücksichtigen. Wachstumszeiten, Treffflächen und die fünf Stammabschnitte folgen weiter dem gemeinsamen Katalog. Auch gefällte Abschnitte im Nachbarchunk gehören zum Ursprungsbaum.
+
 ## Messwege und Abnahme
 
 - In derselben lokalen Welt drei Konten und danach ein Konto nacheinander auf allen Plattformen verwenden. Sammeln, Herstellen, Weltwechsel, Wiederbeitritt, Tabwechsel und Verbindungsabbruch mit F3 und `GET /api/status` beobachten. Dabei auf Tickspitzen, Warteschlangen, verworfene Schritte und den bestätigten Speicherstand achten.

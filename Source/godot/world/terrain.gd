@@ -29,6 +29,7 @@ var foliage := ShaderMaterial.new()
 var water := ShaderMaterial.new()
 var _currents := {}
 var _cube := BoxMesh.new()
+var woodland := preload("res://world/woodland.gd").new()
 var meadow := preload("res://world/meadow.gd").new()
 var grass := ShaderMaterial.new()
 var last_uploads := 0
@@ -46,6 +47,7 @@ func _ready() -> void:
 	foliage.shader = preload("res://world/foliage.gdshader")
 	_cube.material = foliage
 	grass.shader = preload("res://world/grass.gdshader")
+	woodland.setup(self)
 	meadow.setup(self,grass,_cube)
 	apply_settings()
 
@@ -109,6 +111,7 @@ func forget(at: Vector2i) -> void:
 	_currents.erase(at)
 	light.forget(at)
 	meadow.forget(at)
+	woodland.replace(at,[])
 	_furniture(at,[])
 	_objects.erase(at)
 	_ripening.erase(at)
@@ -148,6 +151,7 @@ func build(budget_us := 0) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera:
 		meadow.update(camera.global_position)
+		woodland.update(camera)
 	if last_uploads or busy():
 		mesh_us = Time.get_ticks_usec()-started
 
@@ -224,7 +228,8 @@ func _upload(job: Job) -> void:
 	add_child(node)
 	var grove := Grove.new()
 	grove.now = server_ms
-	grove.batch(node,_objects[key],_cube)
+	grove.batch(node,_objects[key],_cube,woodland)
+	woodland.replace(key,grove.models)
 	meadow.batch(key,job.meadow,_objects[key])
 	_ripening.erase(key)
 	if grove.next_stage > 0:
@@ -252,4 +257,6 @@ func pending_meshes() -> int:
 func apply_settings() -> void:
 	var reach: float = Prefs.values.grass if Prefs.values.grass else Prefs.radius()*4.0
 	meadow.configure(reach)
+	woodland.material.set_shader_parameter("motion",Prefs.values.motion)
+	woodland.last_eye = Vector3.INF
 	foliage.set_shader_parameter("motion",Prefs.values.motion)
