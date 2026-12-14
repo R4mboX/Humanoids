@@ -17,7 +17,7 @@ import { randomUUID, createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import { spawn, H, GEN, type World, type Config } from '../shared/world.js'
 export const dir = resolve(process.env.DATA_DIR || '../Data')
-export const codePath = resolve(process.env.PASS_FILE || '../Safe/r4craft-access.argon2')
+export const codePath = resolve(process.env.PASS_FILE || '../Safe/humanoids-legacy-access.argon2')
 export const socket = join(dir, 'control.sock')
 const backupDir = join(dir, 'backups')
 const worlds = join(dir, 'worlds')

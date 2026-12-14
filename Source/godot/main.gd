@@ -239,7 +239,7 @@ func _launcher() -> void:
 			if FileAccess.file_exists(path) and OS.create_process(path,[])>0:
 				get_tree().quit()
 				return
-	OS.shell_open("https://github.com/R4mboX/r4craft-web/releases/latest")
+	OS.shell_open("https://github.com/R4mboX/Humanoids/releases/latest")
 
 
 func _join() -> void:

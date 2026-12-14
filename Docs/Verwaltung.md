@@ -1,16 +1,16 @@
-# R4Craft Administration
+# Humanoids Administration
 
-Seit 0.5.14 verwendet die R4Craft Administration das Design **Mondlicht**. Die Navigation zu Status, Spieler, Welten, Wetter, Katalog und Protokoll steht auf breiten Bildschirmen links und auf schmalen Bildschirmen über dem Inhalt. Auf der Statusseite stehen die aktive Welt und die Serveraktionen über den Messwerten. Die Landschaft, die Symbole und die dekorativen Spielerbilder werden lokal ausgeliefert.
+Seit 0.5.14 verwendet die Humanoids Administration das Design **Mondlicht**. Die Navigation zu Status, Spieler, Welten, Wetter, Katalog und Protokoll steht auf breiten Bildschirmen links und auf schmalen Bildschirmen über dem Inhalt. Auf der Statusseite stehen die aktive Welt und die Serveraktionen über den Messwerten. Die Landschaft, die Symbole und die dekorativen Spielerbilder werden lokal ausgeliefert.
 
 ## Lokale Anbindung
 
-Der Linux-Dienst `r4craft-control.socket` aktiviert `r4craft-server control` beim ersten HTTP-Aufruf. Ausschließlich das Spielkonto und die Gruppe des Panels dürfen den Socket `/run/r4craft-control.sock` verwenden. Der Verwaltungsdienst besitzt die gleiche Datenberechtigung wie das Spiel und hält eine eigene Sperre für das Auftragsprotokoll. Das Panel erhält nur den Socket. Caddy veröffentlicht keine Verwaltungsroute.
+Der Linux-Dienst `humanoids-control.socket` aktiviert `humanoids-server control` beim ersten HTTP-Aufruf. Ausschließlich das Spielkonto und die Gruppe des Panels dürfen den Socket `/run/humanoids-control.sock` verwenden. Der Verwaltungsdienst besitzt die gleiche Datenberechtigung wie das Spiel und hält eine eigene Sperre für das Auftragsprotokoll. Das Panel erhält nur den Socket. Caddy veröffentlicht keine Verwaltungsroute.
 
-Die Linux-Anbindung unter `Source/rust/src/admin/linux.rs` kennt die Spieleinheit `r4craft-game.service`. Die Regel in `Source/deploy/49-r4craft.rules` gestattet dem Spielkonto nur Start und Stopp dieser Einheit. Ein Neustart besteht aus beiden Schritten. Für die isolierte Probe wählt die lokale Umgebung mit `R4_TEST_INSTANCE` die numerische Instanz einer eigenen Testeinheit. Dienstname, Systembefehl, Dateipfad und SQL lassen sich in keiner Anfrage vorgeben.
+Die Linux-Anbindung unter `Source/rust/src/admin/linux.rs` kennt die Spieleinheit `humanoids-game.service`. Die Regel in `Source/deploy/49-humanoids.rules` gestattet dem Spielkonto nur Start und Stopp dieser Einheit. Ein Neustart besteht aus beiden Schritten. Für die isolierte Probe wählt die lokale Umgebung mit `HUMANOIDS_TEST_INSTANCE` die numerische Instanz einer eigenen Testeinheit. Dienstname, Systembefehl, Dateipfad und SQL lassen sich in keiner Anfrage vorgeben.
 
 ## Datenhoheit
 
-Die gestartete Spieleinheit hält die exklusive Sperre der Datenablage. Sie nimmt über `R4_CONTROL` in einem privaten Laufzeitverzeichnis Anfragen der Verwaltung an. Das Spiel übergibt Aktionen an die Spielschleife und bestätigt Speicheraufträge erst nach dem Schreiben. Beim geplanten Stopp werden neue Beitritte gesperrt. Verbundene Spieler erhalten drei Sekunden Vorlauf. Danach sichert die Simulation alle Änderungen und meldet das Ergebnis zurück. Erst dann stoppt systemd den Dienst. Ein expliziter Stopp bleibt über den nächsten Systemstart erhalten. Der Startmodus `--supervised` setzt sowohl den Startwunsch als auch eine aktive Welt voraus.
+Die gestartete Spieleinheit hält die exklusive Sperre der Datenablage. Sie nimmt über `HUMANOIDS_CONTROL` in einem privaten Laufzeitverzeichnis Anfragen der Verwaltung an. Das Spiel übergibt Aktionen an die Spielschleife und bestätigt Speicheraufträge erst nach dem Schreiben. Beim geplanten Stopp werden neue Beitritte gesperrt. Verbundene Spieler erhalten drei Sekunden Vorlauf. Danach sichert die Simulation alle Änderungen und meldet das Ergebnis zurück. Erst dann stoppt systemd den Dienst. Ein expliziter Stopp bleibt über den nächsten Systemstart erhalten. Der Startmodus `--supervised` setzt sowohl den Startwunsch als auch eine aktive Welt voraus.
 
 Nur eine geladene, inaktive oder fehlgeschlagene Einheit kommt für Offlineaufgaben in Betracht. Die Verwaltung prüft den Zustand vor und nach dem exklusiven Öffnen der bestehenden Ablage. Ist der Dienst im Übergang, die Sperre belegt oder ein aktives Spiel nicht erreichbar, scheitert der Auftrag. Die Verwaltung startet in diesem Fall keinen Ersatzschreiber.
 
@@ -29,7 +29,7 @@ Die Befehle heißen `start`, `stop`, `restart`, `save`, `backup`, `motd`, `messa
 Ein lesender Aufruf auf dem Server geht so.
 
 ~~~bash
-curl --unix-socket /run/r4craft-control.sock http://localhost/v1/status
+curl --unix-socket /run/humanoids-control.sock http://localhost/v1/status
 ~~~
 
 Anfragen sind auf 8 KiB begrenzt. Bis zu acht Abfragen laufen parallel. Die einzige Schreibwarteschlange umfasst einschließlich der laufenden Aktion höchstens zwölf Aufträge. Der Fortschritt bezeichnet Arbeitsschritte. Eine bereits bekannte UUID mit gleichem Inhalt liefert das vorhandene Ergebnis. Abweichender Inhalt ergibt HTTP 409. Bei HTTP 429 ist die Warteschlange voll. HTTP 503 bezeichnet einen nicht verfügbaren Dienst oder eine gesperrte Datenablage, HTTP 504 eine Überschreitung der acht Sekunden für Abfragen.
@@ -38,7 +38,7 @@ Die Simulation bekommt drei Sekunden für Kurzbefehle, 30 Sekunden für die Spei
 
 ## Python-Panel ab 0.4.34
 
-Das Panel läuft als `r4craft-panel`. Es erhält nur die private Verbindung auf TCP 4070 von systemd und verwendet HTTPX mit einem Unix-Socket zur Rust-Steuerung. Spiel und Anmeldung laufen unabhängig vom Panel. Die Verzeichnisse der Datenablage, des internen Steuersockets und der Zugangskonfiguration sind für den Paneldienst ausgeblendet. In den Dienst gehören ausschließlich `ADMIN_HOST` und `ADMIN_PEERS` aus der bestehenden privaten Konfiguration. Die Zugangsbegrenzung über die private Netzverbindung bleibt bestehen.
+Das Panel läuft als `humanoids-panel`. Es erhält nur die private Verbindung auf TCP 4070 von systemd und verwendet HTTPX mit einem Unix-Socket zur Rust-Steuerung. Spiel und Anmeldung laufen unabhängig vom Panel. Die Verzeichnisse der Datenablage, des internen Steuersockets und der Zugangskonfiguration sind für den Paneldienst ausgeblendet. In den Dienst gehören ausschließlich `ADMIN_HOST` und `ADMIN_PEERS` aus der bestehenden privaten Konfiguration. Die Zugangsbegrenzung über die private Netzverbindung bleibt bestehen.
 
 Das Panel prüft Quellnetz, lokalen Socket, Host und bei Änderungen den exakten Ursprung der eigenen Seite. Es berücksichtigt keine weitergeleitete Clientadresse. Vor der Ausführung zeigt es Ziel und Parameter an. Die Bestätigung gilt fünf Minuten für dieselbe Quelladresse und denselben Panelprozess. Die Auftragskennung bleibt bei erneutem Absenden gleich. Bei Verbindungsverlust zuerst unter **Protokoll** nachsehen.
 
@@ -49,7 +49,7 @@ Für einen lokalen Test mit einem bereits eingerichteten isolierten Steuersocket
 ~~~bash
 python3 -m venv Temp/panel-env
 Temp/panel-env/bin/python -m pip install --only-binary=:all: --require-hashes -r Source/panel/requirements.txt
-R4_PANEL_SOCKET="$PWD/Temp/control.sock" R4_PANEL_TEST_PORT=18470 PYTHONPATH=Source Temp/panel-env/bin/python -B -m panel
+HUMANOIDS_PANEL_SOCKET="$PWD/Temp/control.sock" HUMANOIDS_PANEL_TEST_PORT=18470 PYTHONPATH=Source Temp/panel-env/bin/python -B -m panel
 ~~~
 
 Die Testadresse ist `http://127.0.0.1:18470`. Die Portwahl ist auf Loopback beschränkt. Für eine private Netzadresse ist die Systemeinheit mit der vorhandenen Schnittstellenbindung erforderlich.
@@ -76,13 +76,13 @@ Bei einem direkten Wechsel den bisherigen Weltnamen eingeben und auf der Bestät
 
 ## Sicherung und lokale Kontowartung
 
-Bei laufendem Spiel sichert Rust beim ersten fälligen Start und danach alle sechs Stunden. Bei gestopptem Spiel prüft `r4craft-backup.timer` stündlich, ob eine Sicherung fällig ist. Die letzte automatische Sicherung gilt für beide Wege. Das Panel muss dazu weder laufen noch geöffnet sein. Im Archiv steht „Vollständig“ für vorhandene Manifeste und passende Dateigrößen. Die Wiederherstellung verifiziert zusätzlich Prüfsummen, Schemas und Zuordnung der Datenbanken.
+Bei laufendem Spiel sichert Rust beim ersten fälligen Start und danach alle sechs Stunden. Bei gestopptem Spiel prüft `humanoids-backup.timer` stündlich, ob eine Sicherung fällig ist. Die letzte automatische Sicherung gilt für beide Wege. Das Panel muss dazu weder laufen noch geöffnet sein. Im Archiv steht „Vollständig“ für vorhandene Manifeste und passende Dateigrößen. Die Wiederherstellung verifiziert zusätzlich Prüfsummen, Schemas und Zuordnung der Datenbanken.
 
-Für die folgenden Befehle das Spiel über das Panel stoppen, danach Verwaltungs-Socket und -Dienst sowie Sicherungszeitgeber anhalten. Das Beispiel verwendet den [Hostpfad von Lichttal](Betrieb.md#dienste). Innerhalb der drei Dienste ist dieselbe Ablage als `/var/lib/r4craft` eingebunden. Die Befehle als Eigentümer der Ablage ausführen.
+Für die folgenden Befehle das Spiel über das Panel stoppen, danach Verwaltungs-Socket und -Dienst sowie Sicherungszeitgeber anhalten. Das Beispiel verwendet den [Hostpfad von Lichttal](Betrieb.md#dienste). Innerhalb der drei Dienste ist dieselbe Ablage als `/var/lib/humanoids` eingebunden. Die Befehle als Eigentümer der Ablage ausführen.
 
 ~~~bash
-server=/opt/r4craft/current/bin/r4craft-server
-export R4_DATA=/var/lib/r4craft-v04/data
+server=/opt/humanoids/current/bin/humanoids-server
+export HUMANOIDS_DATA=/var/lib/humanoids
 "$server" world-info
 "$server" backup
 ~~~
@@ -93,7 +93,7 @@ Für einen **vollständigen Wiederanlauf** den Ordner einer zusammengehörigen S
 
 ~~~bash
 "$server" restore-full "$kopie" "$neues_ziel"
-R4_DATA="$neues_ziel" "$server" world-info
+HUMANOIDS_DATA="$neues_ziel" "$server" world-info
 ~~~
 
 Die vollständige Kopie enthält den Kontenstand und gegebenenfalls die aktive Welt des Sicherungszeitpunkts. Vor Umschalten der Einbindung die Version, Eigentumsrechte und den Weltverweis prüfen. Zugangskonfiguration, Sicherungsarchiv und weitere Welten bleiben separat. Die neue Kopie startet ausdrücklich gestoppt und ohne frühere Sitzungen. Nach den Arbeiten die Verwaltungs-Sockets und den Sicherungszeitgeber starten, die Welt im Panel prüfen und das Spiel gezielt freigeben.

@@ -17,7 +17,7 @@ import zipfile
 from export import BUILD, SOURCE, export
 
 ROOT = SOURCE.parent
-REPO = "R4mboX/r4craft-web"
+REPO = "R4mboX/Humanoids"
 ENGINES = {
     "linux": ("Humanoids.x86_64", "b82e14a8372e07ac58abf333459175bbe2c156e2c66258390dcc7adb4900a535"),
     "windows": ("Humanoids.exe", "582330ed96d4981bc408e6db5cf2c46033c5e46c43254f229a6ab1ee1711f9eb"),

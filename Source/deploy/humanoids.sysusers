@@ -1,0 +1,3 @@
+u humanoids - "Humanoids game" /var/lib/humanoids
+u humanoids-panel - "Humanoids private panel" -
+u humanoids-web - "Humanoids HTTPS" /var/lib/humanoids-web

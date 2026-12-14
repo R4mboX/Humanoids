@@ -12,7 +12,7 @@ import legacy
 
 from desktop import REPO, SOURCE, check, sha
 
-ANCHOR = Path(os.environ.get("R4_RELEASE_PUBLIC_KEY", SOURCE / "launcher/update-key.pub")).resolve()
+ANCHOR = Path(os.environ.get("HUMANOIDS_RELEASE_PUBLIC_KEY", SOURCE / "launcher/update-key.pub")).resolve()
 STABLE = "humanoids-stable.json"
 BUNDLE = "humanoids-install.json"
 LAUNCHER = tomllib.loads((SOURCE / "launcher/Cargo.toml").read_text())["package"]["version"]

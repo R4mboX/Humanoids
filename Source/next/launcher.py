@@ -51,11 +51,11 @@ def build(folder, notes, rehearsal=None):
             env = os.environ.copy()
             if win:
                 env.pop("C_INCLUDE_PATH", None)
-            env["R4_TEST_PUBLIC_KEY" if rehearsal else "R4_RELEASE_PUBLIC_KEY"] = str(anchor)
+            env["HUMANOIDS_TEST_PUBLIC_KEY" if rehearsal else "HUMANOIDS_RELEASE_PUBLIC_KEY"] = str(anchor)
             subprocess.run(["cargo", "build", "--locked", "--release", "--target", target,
                             *(["--features", "rehearsal"] if rehearsal else [])],
                            cwd=PROJECT, env=env, check=True)
-            binary = Path(metadata["target_directory"]) / target / "release" / ("r4craft-launcher" + ext)
+            binary = Path(metadata["target_directory"]) / target / "release" / ("humanoids-launcher" + ext)
             check(anchor.read_bytes() in binary.read_bytes(), "Öffentlicher Schlüssel fehlt im Programm")
             exe = "Humanoids-Launcher" + ext
             game = next(a["file"] for a in plan["assets"] if a["platform"] == platform and a["kind"] == "game")

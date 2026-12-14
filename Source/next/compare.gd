@@ -23,12 +23,12 @@ func _ready() -> void:
 		var query: String = JavaScriptBridge.get_interface("location").search
 		if query in ["?radius=2", "?radius=4", "?radius=6"]:
 			radii = [int(query.right(1))]
-	print("R4_THREADS ", OS.has_feature("threads"))
+	print("HUMANOIDS_THREADS ", OS.has_feature("threads"))
 	for radius in radii:
 		for shot in route.shots:
 			await _sample(shot, radius, start)
 			start = Time.get_ticks_msec()
-	print("R4_DONE")
+	print("HUMANOIDS_DONE")
 	if not OS.has_feature("web"):
 		get_tree().quit()
 
@@ -91,7 +91,7 @@ func _sample(shot: Dictionary, radius: int, start: int) -> void:
 			if near_count == 9:
 				first = Time.get_ticks_msec() - start
 				if shot.name == "Einstieg":
-					print("R4_READY")
+					print("HUMANOIDS_READY")
 				$Eyes.position.x += 0.05
 	$Eyes.position = eye
 	var loaded := Time.get_ticks_msec() - start
@@ -102,7 +102,7 @@ func _sample(shot: Dictionary, radius: int, start: int) -> void:
 			samples.append((now - last) / 1000.0)
 		last = now
 	samples.sort()
-	print("R4_SHOT ", JSON.stringify({
+	print("HUMANOIDS_SHOT ", JSON.stringify({
 		"name": shot.name, "radius": radius, "first": first, "load": loaded,
 		"peak_load_ms": peak / 1000.0, "median": samples[12], "p95": samples[23],
 		"calls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),

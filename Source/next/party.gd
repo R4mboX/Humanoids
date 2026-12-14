@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 	if phase >= 2 and players.size() == 2:
 		seen_departure = true
 	if phase == 0 and players.size() == 3:
-		print("R4_TOGETHER ", player_id, " ", players.size(), " ", eyes.position)
+		print("HUMANOIDS_TOGETHER ", player_id, " ", players.size(), " ", eyes.position)
 		var sample := {"x":0, "z":-1, "yaw":0.0, "pitch":0.0, "jump":false, "run":false,
 				"slow":false, "active":true, "slot":0}
 		var now := Time.get_ticks_usec() / 1000.0
@@ -63,12 +63,12 @@ func _process(delta: float) -> void:
 		movement_seq = seq
 		phase = 1
 	elif phase == 1 and acknowledged >= movement_seq and eyes.position.z < 46.4:
-		print("R4_MOVED ", player_id, " ", eyes.position)
+		print("HUMANOIDS_MOVED ", player_id, " ", eyes.position)
 		eyes.look_at(Vector3(eyes.position.x, 46, 43.5))
 		interact(true)
 		phase = 2
 	elif phase == 2 and _wall():
-		print("R4_WALL ", player_id, " ", revisions[Vector2i(2, 2)])
+		print("HUMANOIDS_WALL ", player_id, " ", revisions[Vector2i(2, 2)])
 		if player_id == "linux":
 			phase = 3
 			deadline = Time.get_ticks_msec() + 3500
@@ -78,7 +78,7 @@ func _process(delta: float) -> void:
 	elif phase == 4:
 		if (seen_departure or player_id == "linux") and players.size() == 3 and _wall():
 			phase = 5
-			print("R4_REJOIN ", player_id, " ", players.size(), " ", revisions[Vector2i(2, 2)], " ", eyes.position)
+			print("HUMANOIDS_REJOIN ", player_id, " ", players.size(), " ", revisions[Vector2i(2, 2)], " ", eyes.position)
 			if not OS.has_feature("web") and DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png(folder.path_join(player_id + ".png"))

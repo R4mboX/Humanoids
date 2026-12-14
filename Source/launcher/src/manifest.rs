@@ -5,8 +5,8 @@ use sha2::{Digest, Sha256};
 use std::fmt;
 use std::str::FromStr;
 
-pub const CHANNEL: &str = "https://github.com/R4mboX/r4craft-web/releases/latest/download";
-pub const RELEASES: &str = "https://github.com/R4mboX/r4craft-web/releases/download";
+pub const CHANNEL: &str = "https://github.com/R4mboX/Humanoids/releases/latest/download";
+pub const RELEASES: &str = "https://github.com/R4mboX/Humanoids/releases/download";
 pub const PLATFORM: &str = std::env::consts::OS;
 pub const LIMIT: usize = 32768;
 

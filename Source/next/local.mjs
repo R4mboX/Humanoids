@@ -42,7 +42,7 @@ export async function launch({ env }) {
   const stop = () => child.kill('SIGTERM')
   process.once('exit', stop)
   for await (const line of lines) {
-    if (line.includes('R4Craft bereit ' + origin)) {
+    if (line.includes('Humanoids bereit ' + origin)) {
       return {
         origin,
         finished,

@@ -1,0 +1,12 @@
+[Unit]
+Description=Humanoids local control API
+
+[Socket]
+ListenStream=/run/humanoids-control.sock
+SocketUser=humanoids
+SocketGroup=humanoids-panel
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

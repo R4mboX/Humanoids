@@ -4,7 +4,7 @@
 )]
 mod window;
 use anyhow::{Context, Result};
-use r4craft_launcher::{
+use humanoids_launcher::{
     VERSION,
     channel::{self, Offer},
     install::{self, Finished},

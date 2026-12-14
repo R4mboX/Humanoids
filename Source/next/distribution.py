@@ -67,7 +67,7 @@ def verify(release, desktop):
         check(draft[name] == plan[name], "Abweichender Entwurf")
     check(set(draft["github"]) == public_names(plan),
           "Downloadliste im Entwurf weicht ab")
-    check({"VERSION", "web/index.html", "bin/r4craft-server", "panel/app.py"}.issubset(draft["installation"]),
+    check({"VERSION", "web/index.html", "bin/humanoids-server", "panel/app.py"}.issubset(draft["installation"]),
           "Unvollständige Installation im Entwurf")
     for folder, key in [(release, "installation"), (desktop, "github")]:
         for filename, digest in draft[key].items():

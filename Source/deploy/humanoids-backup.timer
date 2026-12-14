@@ -1,5 +1,5 @@
 [Unit]
-Description=R4Craft offline backup schedule
+Description=Humanoids offline backup schedule
 [Timer]
 OnCalendar=hourly
 Persistent=true

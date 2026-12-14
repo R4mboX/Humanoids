@@ -4,9 +4,9 @@ use std::{env, fs, path::PathBuf};
 fn main() {
     let test = env::var_os("CARGO_FEATURE_REHEARSAL").is_some();
     let name = if test {
-        "R4_TEST_PUBLIC_KEY"
+        "HUMANOIDS_TEST_PUBLIC_KEY"
     } else {
-        "R4_RELEASE_PUBLIC_KEY"
+        "HUMANOIDS_RELEASE_PUBLIC_KEY"
     };
     println!("cargo:rerun-if-env-changed={name}");
     let configured = env::var_os(name);

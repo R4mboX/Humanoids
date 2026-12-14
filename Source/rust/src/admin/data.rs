@@ -1,14 +1,14 @@
 //! Storage commands have the same semantics in the running process and
 //! with exclusive offline ownership.
 use super::*;
-use r4craft::{
+use humanoids::{
     climate::Sky,
     generator::Generator,
     storage::{Map, backup::Kind},
 };
 use rusqlite::OptionalExtension;
 
-fn site(g: Generator, [x, z]: [i32; 2]) -> Result<r4craft::generator::Site> {
+fn site(g: Generator, [x, z]: [i32; 2]) -> Result<humanoids::generator::Site> {
     ensure!(
         x.unsigned_abs() < 100000 && z.unsigned_abs() < 100000,
         "Startort außerhalb des Bereichs"
@@ -127,7 +127,7 @@ pub(super) fn invoke(store: &mut Store, op: &Op) -> Result<Value> {
                 .collect::<rusqlite::Result<Vec<Value>>>()?;
             Ok(
                 json!({"version":VERSION,"online":false,"requested":store.requested()?,"map":store.active_world()?.map(|d|d.info),
-                "modes":r4craft::climate::MODES,"motd":motd,"bans":bans,"climate":*store.climate.borrow(),"next_auto":store.next_auto()?,"players":[]}),
+                "modes":humanoids::climate::MODES,"motd":motd,"bans":bans,"climate":*store.climate.borrow(),"next_auto":store.next_auto()?,"players":[]}),
             )
         }
         Op::PlayerEvents {} => {
@@ -162,7 +162,7 @@ pub(super) fn invoke(store: &mut Store, op: &Op) -> Result<Value> {
             hours,
             reason,
         } => {
-            r4craft::auth::offline::maintain(
+            humanoids::auth::offline::maintain(
                 store,
                 "ban",
                 name,
@@ -171,7 +171,7 @@ pub(super) fn invoke(store: &mut Store, op: &Op) -> Result<Value> {
             Ok(json!({}))
         }
         Op::Unban { name } => {
-            r4craft::auth::offline::maintain(store, "unban", name, &[])?;
+            humanoids::auth::offline::maintain(store, "unban", name, &[])?;
             Ok(json!({}))
         }
         Op::Offset { minutes } => Ok(json!(store.change_weather(None, Some(*minutes))?)),

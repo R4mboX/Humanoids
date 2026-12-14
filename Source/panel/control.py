@@ -5,7 +5,7 @@ import os
 import httpx
 
 HOST = ipaddress.IPv4Address(os.getenv("ADMIN_HOST", "127.0.0.1"))
-PORT = 4070 if not HOST.is_loopback else int(os.getenv("R4_PANEL_TEST_PORT", "4070"))
+PORT = 4070 if not HOST.is_loopback else int(os.getenv("HUMANOIDS_PANEL_TEST_PORT", "4070"))
 NETWORKS = [ipaddress.IPv4Network(cidr.strip(), strict=False)
             for cidr in os.getenv("ADMIN_PEERS", "127.0.0.1/32").split(",")]
 PRIVATE = [ipaddress.IPv4Network(net) for net in
@@ -32,7 +32,7 @@ class Unavailable(Exception):
 
 
 def client():
-    path = os.getenv("R4_PANEL_SOCKET", "/run/r4craft-control.sock")
+    path = os.getenv("HUMANOIDS_PANEL_SOCKET", "/run/humanoids-control.sock")
     return httpx.AsyncClient(base_url="http://localhost/v1/", timeout=10,
                              transport=httpx.AsyncHTTPTransport(uds=path, trust_env=False),
                              trust_env=False)

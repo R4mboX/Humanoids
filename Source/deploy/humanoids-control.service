@@ -1,0 +1,23 @@
+[Unit]
+Description=Humanoids local administration
+Requires=humanoids-control.socket
+After=humanoids-control.socket
+
+[Service]
+Type=exec
+User=humanoids
+UMask=0077
+Environment=HUMANOIDS_DATA=/var/lib/humanoids
+Environment=HUMANOIDS_CONTROL=/run/humanoids-game/control.sock
+ExecStart=/opt/humanoids/current/bin/humanoids-server control
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+ReadWritePaths=/var/lib/humanoids
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+TasksMax=48
+MemoryMax=768M

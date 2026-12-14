@@ -1,8 +1,8 @@
-# R4Craft im Netzwerk
+# Humanoids im Netzwerk
 
 ## Gültigkeit
 
-Beim [Start von 0.4.44](Wechsel.md) verwendeten die drei Godot-Clients und der Rust-Server Protokoll 10 und Katalogschema 1. Die Mindestversion des Clients war 0.4.17. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://r4craft.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
+Beim [Start von 0.4.44](Wechsel.md) verwendeten die drei Godot-Clients und der Rust-Server Protokoll 10 und Katalogschema 1. Die Mindestversion des Clients war 0.4.17. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
 
 Der frühere Webclient und sein Node-Server verwendeten Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Version 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein, 0.4.13 Protokoll 9 für die Bewegungsbestätigung und 0.4.17 Protokoll 10 für serverseitige Treffer.
 

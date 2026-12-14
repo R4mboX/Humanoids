@@ -1,5 +1,5 @@
 //! An offline art study on a copy of the natural valley. No database or live server.
-use r4craft::{encode_blocks, generator::Generator};
+use humanoids::{encode_blocks, generator::Generator};
 use serde_json::{Value, json};
 use std::io;
 

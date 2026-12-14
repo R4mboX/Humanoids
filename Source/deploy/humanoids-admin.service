@@ -1,0 +1,28 @@
+[Unit]
+Description=Humanoids private panel
+Requires=humanoids-admin.socket
+After=humanoids-admin.socket humanoids-control.socket
+Wants=humanoids-control.socket
+
+[Service]
+Type=exec
+User=humanoids-panel
+Group=humanoids-panel
+WorkingDirectory=/opt/humanoids/current
+EnvironmentFile=/etc/humanoids/admin.env
+Environment=PYTHONPATH=/opt/humanoids/current/python
+ExecStart=/usr/bin/python3 -BS -m panel
+Restart=on-failure
+RestartSec=5
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=-/var/lib/humanoids -/run/humanoids-game -/run/credentials -/etc/humanoids
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+PrivateDevices=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+MemoryMax=512M
+TasksMax=48

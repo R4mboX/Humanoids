@@ -58,14 +58,14 @@ try {
     console.log(line.slice(0, 320))
     if (line.includes('OpenGL API')) results.gl = line
     if (line.includes('Build configuration')) results.mode = line
-    if (line.includes('R4_THREADS')) results.threads = line.includes('true')
-    if (!results.startupMs && line.includes('R4_READY')) results.startupMs = Math.round(performance.now() - started)
-    if (line.includes('R4_SHOT ')) {
-      const sample = JSON.parse(line.split('R4_SHOT ')[1])
+    if (line.includes('HUMANOIDS_THREADS')) results.threads = line.includes('true')
+    if (!results.startupMs && line.includes('HUMANOIDS_READY')) results.startupMs = Math.round(performance.now() - started)
+    if (line.includes('HUMANOIDS_SHOT ')) {
+      const sample = JSON.parse(line.split('HUMANOIDS_SHOT ')[1])
       if (!results.shots.length) results.untilFirstShotMs = Math.round(performance.now() - started)
       results.shots.push(sample)
     }
-    if (line.includes('R4_DONE')) done.resolve()
+    if (line.includes('HUMANOIDS_DONE')) done.resolve()
     if (line.includes('SCRIPT ERROR')) done.reject(Error(line))
   })
   await page.goto(target)

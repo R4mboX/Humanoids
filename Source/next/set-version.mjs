@@ -16,7 +16,7 @@ await writeFile(join(source, 'VERSION'), version + '\n')
 for (const name of ['Cargo.toml', 'Cargo.lock']) {
   const path = join(source, 'rust', name)
   const contents = await readFile(path, 'utf8')
-  const field = /(^name = "r4craft"\nversion = ")\d+\.\d+\.\d+"/m
+  const field = /(^name = "humanoids"\nversion = ")\d+\.\d+\.\d+"/m
   if (!field.test(contents)) throw Error('Versionsfeld fehlt in ' + name)
   await writeFile(path, contents.replace(field, (_, start) => start + version + '"'))
 }

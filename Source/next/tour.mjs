@@ -27,20 +27,20 @@ try {
   page.on('console', async (msg) => {
     try {
       const t = msg.text()
-      if (/^(R4_|OpenGL)/.test(t)) console.log(t)
+      if (/^(HUMANOIDS_|OpenGL)/.test(t)) console.log(t)
       if (/ERROR:|SCRIPT ERROR|SHADER ERROR/.test(t)) throw Error(t.slice(0, 340))
-      if (t.startsWith('R4_READY')) report.ready = performance.now() - start
-      if (t.startsWith('R4_SHOT ')) {
+      if (t.startsWith('HUMANOIDS_READY')) report.ready = performance.now() - start
+      if (t.startsWith('HUMANOIDS_SHOT ')) {
         const shot = JSON.parse(t.slice(8))
         report.shots.push(shot)
         if (mode === 'travel') readings.push(peak().then((n) => { shot.peak_KiB = n }))
       }
-      if (t.startsWith('R4_CAPTURE ')) {
+      if (t.startsWith('HUMANOIDS_CAPTURE ')) {
         const i = Number(t.split(' ')[1])
         await page.screenshot({ path: join(dir, i + '.png'), timeout: 60000 })
         await page.evaluate((i) => { location.hash = 'view' + i }, i)
       }
-      if (t === 'R4_DONE') done.resolve()
+      if (t === 'HUMANOIDS_DONE') done.resolve()
     } catch (error) { done.reject(error) }
   })
   await page.goto('https://127.0.0.1:18444/?set=' + mode)

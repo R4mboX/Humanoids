@@ -36,7 +36,7 @@ for (const item of (process.env.ADMIN_PEERS || '127.0.0.1/32').split(',')) {
   permitted.addSubnet(addr, Number(len))
 }
 const run = promisify(execFile)
-const unit = 'r4craft.service'
+const unit = 'humanoids-legacy.service'
 let pending = '',
   lastProblem = ''
 function rpc(cmd: string, v: object = {}): Promise<any> {

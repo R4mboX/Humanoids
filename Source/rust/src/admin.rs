@@ -12,7 +12,7 @@ use axum::{
     http::StatusCode,
     routing::{get, post},
 };
-use r4craft::{
+use humanoids::{
     VERSION,
     storage::{Store, now_ms},
 };

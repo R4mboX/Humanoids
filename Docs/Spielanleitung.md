@@ -2,7 +2,7 @@
 
 ## Mitspielen
 
-Öffne [R4Craft](https://r4craft.r4server.eu) und wähle **Im Browser spielen**. Du brauchst WebGL 2, WebAssembly, Maus und Tastatur. Alternativ kannst du dort das Startpaket für Windows oder Linux herunterladen. Entpacke das äußere Archiv und öffne den R4Craft-Launcher. Wähle **Installieren** und anschließend **Spielen**. [Installation und Updates](Desktop.md) erklärt auch den direkten Start.
+Öffne [Humanoids](https://humanoids.r4server.eu) und wähle **Im Browser spielen**. Du brauchst WebGL 2, WebAssembly, Maus und Tastatur. Alternativ kannst du dort das Startpaket für Windows oder Linux herunterladen. Entpacke das äußere Archiv und öffne den Humanoids-Launcher. Wähle **Installieren** und anschließend **Spielen**. [Installation und Updates](Desktop.md) erklärt auch den direkten Start.
 
 Mit 0.4 beginnt eine **neue Welt**. Name, Passwort und persönliche Einstellungen bleiben erhalten. Melde dich mit deinem bisherigen Konto einmal neu an. Alle starten ohne alte Bauten, Gegenstände, Ausrüstung, Aufträge, Erfahrung oder Kartendaten. Danach speichert der Server deinen Fortschritt wieder für alle drei Plattformen.
 

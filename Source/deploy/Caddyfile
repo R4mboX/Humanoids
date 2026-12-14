@@ -29,7 +29,7 @@ humanoids.r4server.eu, r4craft.r4server.eu {
 		path / /index.html /v/*
 	}
 	handle @web {
-		root * /opt/r4craft/web
+		root * /opt/humanoids/web
 		@entry path / /index.html
 		header @entry Cache-Control "no-store"
 		@immutable path /v/*

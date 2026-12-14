@@ -26,7 +26,7 @@ fn limited(reader: impl Read, max: usize) -> Result<Vec<u8>> {
 }
 fn request(url: &str, timeout: u64) -> Result<Box<dyn Read>> {
     #[cfg(feature = "rehearsal")]
-    if let Some(dir) = env::var_os("R4_TEST_CHANNEL") {
+    if let Some(dir) = env::var_os("HUMANOIDS_TEST_CHANNEL") {
         let name = if url.starts_with("https://humanoids.r4server.eu/") {
             "server.json"
         } else {

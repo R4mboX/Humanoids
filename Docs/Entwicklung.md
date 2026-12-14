@@ -1,4 +1,4 @@
-# R4Craft entwickeln
+# Humanoids entwickeln
 
 Für das Spiel ab 0.4 gehören das Godot-Projekt, der Rust-Server und die lokale Python-Verwaltung zusammen. Drei Exporte teilen sich Szenen, Daten und Grafik. Das Spiel läuft mit dem Compatibility-Renderer. Der reguläre Browserexport nutzt WebGL 2 und einen einzelnen Thread. Auf dem PC übernimmt ein Worker-Pool den Geländeaufbau. Alle Clients sprechen dasselbe [WebSocket-Protokoll](Protokoll.md). Der Server entscheidet über Bewegung, Sichtbereich, Aktionen und Speichern.
 
@@ -37,20 +37,20 @@ Für die erste lokale Welt eine neue Ablage erzeugen. Den Pfad für spätere Sta
 
 ~~~bash
 umask 077
-export R4_DATA="$(mktemp -d "$PWD/Temp/v04/lokal-XXXXXXXX")"
-server="$CARGO_TARGET_DIR/release/r4craft-server"
+export HUMANOIDS_DATA="$(mktemp -d "$PWD/Temp/v04/lokal-XXXXXXXX")"
+server="$CARGO_TARGET_DIR/release/humanoids-server"
 read -rs -p "Lokales Zugangspasswort mit mindestens acht Zeichen " passwort
 printf '\n'
 printf '%s\n' "$passwort" | "$server" access
 unset passwort
 "$server" world-new Testtal 13 1 28
-printf '%s\n' "$R4_DATA"
+printf '%s\n' "$HUMANOIDS_DATA"
 ~~~
 
 Der Befehl für die Welt erwartet Name, Seed, Maßstab und Meeresspiegel. Optional folgen die ganzzahligen X- und Z-Koordinaten einer geprüften Startfläche. `world-info` zeigt die gewählte Welt. Für folgende Starts dieselbe Ablage und dieselbe Binärdatei verwenden. Das Spiel allein starten und zum Beenden Strg+C drücken.
 
 ~~~bash
-export R4_BIND=127.0.0.1:18471 GAME_ORIGIN=https://127.0.0.1:18444 TRUST_LOCAL_PROXY=1
+export HUMANOIDS_BIND=127.0.0.1:18471 GAME_ORIGIN=https://127.0.0.1:18444 TRUST_LOCAL_PROXY=1
 "$server"
 ~~~
 
@@ -58,8 +58,8 @@ In einem zweiten Terminal Caddy im Projektstamm starten. Den regulären Export o
 
 ~~~bash
 export XDG_DATA_HOME="$PWD/Temp/v04/caddy/data" XDG_CONFIG_HOME="$PWD/Temp/v04/caddy/config"
-export R4_WEB="$PWD/Temp/v04/build/web"
-/opt/r4craft/caddy run --config Source/next/Caddyfile --adapter caddyfile
+export HUMANOIDS_WEB="$PWD/Temp/v04/build/web"
+/opt/humanoids/caddy run --config Source/next/Caddyfile --adapter caddyfile
 ~~~
 
 Die lokale Seite liegt unter [https://127.0.0.1:18444](https://127.0.0.1:18444). Der Browser braucht ein eigenes Testprofil mit Vertrauen in die lokale Caddy-CA. Das Zertifikat befindet sich unter `Temp/v04/caddy/data/caddy/pki/authorities/local/root.crt`. Der Desktop-Parameter `--local-ca` legt zugleich die Zieladresse auf diesen lokalen HTTPS-Dienst fest. Damit funktionieren auch WSS und ein lokaler Test des Anmeldefensters.
@@ -67,8 +67,8 @@ Die lokale Seite liegt unter [https://127.0.0.1:18444](https://127.0.0.1:18444).
 ~~~bash
 ca="$PWD/Temp/v04/caddy/data/caddy/pki/authorities/local/root.crt"
 export HOME="$PWD/Temp/v04/home" WINEPREFIX="$PWD/Temp/v04/wine"
-Temp/v04/build/linux/R4Craft.x86_64 -- --local-ca="$ca"
-wine Temp/v04/build/windows/R4Craft.exe -- --local-ca="$(winepath -w "$ca")"
+Temp/v04/build/linux/Humanoids.x86_64 -- --local-ca="$ca"
+wine Temp/v04/build/windows/Humanoids.exe -- --local-ca="$(winepath -w "$ca")"
 ~~~
 
 Für die Prüfung der Windows-EXE verwenden wir dauerhaft Wine. Auf einem Server ohne Desktop kann Xvfb mit deaktiviertem TCP-Zugriff und Mesa ein echtes Fenster bereitstellen. `--audio-driver Dummy` vor dem zweiten `--` eignet sich für lautlose Proben. Der reine Headless-Modus des Editors reicht zum Importieren und Exportieren. Die Abnahme von WebGL, Textausgabe, Bedienung und Treiberverhalten braucht eine gerenderte Szene.
@@ -114,7 +114,7 @@ Der [Desktop-Paketbau](../Source/next/desktop.py) verlangt drei dezimale Version
 
 | Version | Inhalt |
 | --- | --- |
-| [0.4.X „Eine neue Welt für Browser, Windows und Linux“](Changelogs/V0.4.X.txt) | 44 abgeschlossene Unterversionen, 179 erledigte Aufgaben und 3 bestandene Abnahmen. Mit [0.4.44](https://github.com/R4mboX/r4craft-web/releases/tag/v0.4.44) startete Lichttal auf dem Rust-Server mit drei Godot-Clients. |
+| [0.4.X „Eine neue Welt für Browser, Windows und Linux“](Changelogs/V0.4.X.txt) | 44 abgeschlossene Unterversionen, 179 erledigte Aufgaben und 3 bestandene Abnahmen. Mit [0.4.44](https://github.com/R4mboX/Humanoids/releases/tag/v0.4.44) startete Lichttal auf dem Rust-Server mit drei Godot-Clients. |
 | [0.3.X](Changelogs/V0.3.X.txt) | 29 abgeschlossene Unterversionen mit 118 erledigten Aufgaben. Letzte Spielversion dieser Reihe ist 0.3.29. |
 | [0.2.X „Direction“](Changelogs/V0.2.X.txt) | 51 abgeschlossene und 4 verworfene Unterversionen. Die letzte Spielversion dieser Reihe ist 0.2.55. |
 | [0.1.X „Boot“](Changelogs/V0.1.X.txt) | Erste spielbare Version mit Aufgaben und Abnahmen. |
@@ -148,6 +148,6 @@ godot --path Source/godot --audio-driver Dummy --script "$PWD/Source/next/block_
 godot --headless --path Source/godot --import
 ```
 
-Die freigestellten Bilder und Importdateien in `Source/godot/ui/items/` mit einchecken. Der Spieleexport packt die importierten Texturen ein. `release.py` kopiert dieselben Bilddateien in die R4Craft Administration.
+Die freigestellten Bilder und Importdateien in `Source/godot/ui/items/` mit einchecken. Der Spieleexport packt die importierten Texturen ein. `release.py` kopiert dieselben Bilddateien in die Humanoids Administration.
 
 Für jeden neuen Block die sechs Flächen und die Transparenz im Gelände, in der Hand und am Boden vergleichen. Im Inventar, in der Schnellleiste und im Katalog muss dieselbe Grafik erscheinen. Die feste orthografische Kamera zeigt die Oberseite und zwei Seitenflächen in einheitlichem Licht. Die halbe Kantenlänge gilt beim Ablegen auf allen drei Achsen. Eine optionale Drehung entfällt bei reduzierter Bewegung.

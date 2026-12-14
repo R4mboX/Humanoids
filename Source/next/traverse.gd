@@ -19,7 +19,7 @@ func run(scene) -> void:
 	RenderingServer.viewport_set_measure_render_time(viewport,true)
 	start = Time.get_ticks_msec()
 	await RenderingServer.frame_post_draw
-	print("R4_DEVICE ",RenderingServer.get_video_adapter_name()," ",DisplayServer.window_get_size())
+	print("HUMANOIDS_DEVICE ",RenderingServer.get_video_adapter_name()," ",DisplayServer.window_get_size())
 	var route := [0,1,2,3,4]
 	if view.set_name=="compact":
 		sample_count = 8
@@ -38,7 +38,7 @@ func run(scene) -> void:
 			view.get_viewport().scaling_3d_scale = 0.5
 			await _sample(n,"half",0)
 			view.get_viewport().scaling_3d_scale = 1.0
-	print("R4_DONE")
+	print("HUMANOIDS_DONE")
 	if not Prefs.web:
 		view.get_tree().quit()
 
@@ -89,14 +89,14 @@ func _visit(n: int) -> void:
 			if ready:
 				first = Time.get_ticks_msec()-start
 				camera.position.x += 0.035
-				print("R4_READY ",first)
+				print("HUMANOIDS_READY ",first)
 	camera.position = eye
 	var load_ms := (Time.get_ticks_usec()-begin)*0.001
 	await _sample(n,view.set_name,load_ms)
 	if not view.output.is_empty():
 		view.get_viewport().get_texture().get_image().save_png(view.output.path_join("%d.png"%n))
 	elif Prefs.web and view.set_name in ["profile","compact"]:
-		print("R4_CAPTURE ",n)
+		print("HUMANOIDS_CAPTURE ",n)
 		var location = JavaScriptBridge.get_interface("location")
 		while str(location.hash)!="#view"+str(n):
 			await view.get_tree().process_frame
@@ -124,7 +124,7 @@ func _sample(n: int, mode: String, load_ms: float) -> void:
 	gpu.sort()
 	var mid := sample_count>>1
 	var rs = RenderingServer
-	print("R4_SHOT ",JSON.stringify({
+	print("HUMANOIDS_SHOT ",JSON.stringify({
 		"name":view.views[n][0],"mode":mode,"radius":view.radius,"ready":first,"load":load_ms,
 		"median":times[mid],"p95":times[ceili(0.95*sample_count)-1],"peak_load":peak,"peak_mesh":mesh,
 		"cpu":cpu[mid],"gpu":gpu[mid],"loaded":count,"released":released,"live":view.terrain.blocks.size(),

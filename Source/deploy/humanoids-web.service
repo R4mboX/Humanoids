@@ -1,19 +1,20 @@
 [Unit]
-Description=R4Craft HTTPS
+Description=Humanoids HTTPS
 After=network-online.target
 Wants=network-online.target
 [Service]
 Type=notify
-User=r4web
-Group=r4web
-StateDirectory=r4web
-Environment=HOME=/var/lib/r4web
-ExecStart=/opt/r4craft/caddy run --config /etc/r4craft/Caddyfile --adapter caddyfile
+User=humanoids-web
+Group=humanoids-web
+StateDirectory=humanoids-web
+Environment=HOME=/var/lib/humanoids-web
+ExecStart=/opt/humanoids/caddy run --config /etc/humanoids/Caddyfile --adapter caddyfile
 Restart=on-failure
 RestartSec=10
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
+InaccessiblePaths=-/var/lib/humanoids -/run/humanoids-game -/run/humanoids-control.sock -/opt/humanoids/current -/opt/humanoids/releases
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE
 NoNewPrivileges=true

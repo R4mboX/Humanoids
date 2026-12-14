@@ -1,6 +1,6 @@
 {
-  "name": "r4craft",
-  "version": "0.5.16",
+  "name": "humanoids",
+  "version": "0.5.17",
   "type": "module",
   "private": true,
   "engines": {

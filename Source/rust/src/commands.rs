@@ -1,6 +1,6 @@
 //! Offline administration shares the same data-directory lock as the service.
 use anyhow::{Context, Result, bail};
-use r4craft::{
+use humanoids::{
     generator::Generator,
     storage::{GENERATOR, Map, Store},
 };
@@ -10,9 +10,9 @@ use std::path::Path;
 pub fn execute(store: &mut Store, args: &[String]) -> Result<()> {
     let (cmd, params) = args.split_first().context("Befehl fehlt")?;
     match (cmd.as_str(), params) {
-        ("access", []) => r4craft::auth::offline::access(store)?,
+        ("access", []) => humanoids::auth::offline::access(store)?,
         ("reset" | "logout" | "ban" | "unban", [name, extras @ ..]) => {
-            r4craft::auth::offline::maintain(store, cmd, name, extras)?
+            humanoids::auth::offline::maintain(store, cmd, name, extras)?
         }
         ("import-v3", [snapshot]) => {
             let (new, old) = store.import_v3(Path::new(snapshot))?;
@@ -21,8 +21,8 @@ pub fn execute(store: &mut Store, args: &[String]) -> Result<()> {
         ("backup", []) => println!("{}", store.backup()?.display()),
         ("backup", [mode]) => {
             let kind = match mode.as_str() {
-                "auto" => r4craft::storage::backup::Kind::Auto,
-                "pre" => r4craft::storage::backup::Kind::Pre,
+                "auto" => humanoids::storage::backup::Kind::Auto,
+                "pre" => humanoids::storage::backup::Kind::Pre,
                 _ => bail!("Unbekannte Sicherungsart"),
             };
             println!("{}", store.backup_as(kind)?.display());
@@ -41,10 +41,10 @@ pub fn execute(store: &mut Store, args: &[String]) -> Result<()> {
         }
         ("chart", [x, z, when @ ..]) => {
             let db = store.active_world()?.context("Keine aktive Welt")?;
-            let sky = r4craft::climate::Sky::new(&db.info, store.climate.subscribe())?;
+            let sky = humanoids::climate::Sky::new(&db.info, store.climate.subscribe())?;
             let (x, z) = (x.parse::<i32>()?, z.parse::<i32>()?);
             let now = match when {
-                [] => r4craft::storage::now_ms(),
+                [] => humanoids::storage::now_ms(),
                 [t] => t.parse()?,
                 _ => bail!("Optionalen Zeitpunkt in Millisekunden angeben"),
             };

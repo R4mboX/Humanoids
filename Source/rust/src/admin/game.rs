@@ -1,6 +1,6 @@
 //! Game-side requests run outside the axum workers and the simulation.
 use super::*;
-use r4craft::{
+use humanoids::{
     auth::Auth,
     simulation::{
         Game, Stats,

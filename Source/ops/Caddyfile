@@ -4,12 +4,12 @@
 		protocols h1 h2
 	}
 }
-r4craft.r4server.eu {
+humanoids.r4server.eu {
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
 		X-Frame-Options DENY
-		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' wss://r4craft.r4server.eu; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' wss://humanoids.r4server.eu; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 		Cache-Control "no-cache"
 	}
 	@game path /api/* /play
@@ -19,7 +19,7 @@ r4craft.r4server.eu {
 		}
 	}
 	handle {
-		root * /opt/r4craft/current/dist/web
+		root * /opt/humanoids-legacy/current/dist/web
 		encode zstd gzip
 		file_server
 	}

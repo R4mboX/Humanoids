@@ -1,3 +1,0 @@
-u r4craft - "R4Craft game" /var/lib/r4craft
-u r4craft-panel - "R4Craft private panel" -
-u r4web - "R4Craft HTTPS" /var/lib/r4web

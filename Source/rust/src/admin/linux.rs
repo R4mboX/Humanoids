@@ -130,7 +130,7 @@ pub(super) struct Host {
 
 impl Host {
     pub fn new(root: PathBuf) -> Result<Self> {
-        let socket = env::var_os("R4_CONTROL")
+        let socket = env::var_os("HUMANOIDS_CONTROL")
             .context("Interner Steuersocket fehlt")?
             .into();
         ensure!(root.join("server.sqlite").is_file(), "Serverdaten fehlen");
@@ -206,16 +206,16 @@ impl Host {
             self.offline(|s| data::invoke(s, op))?
         };
         if matches!(op, Op::Status {}) {
-            value["free_bytes"] = json!(r4craft::storage::backup::free_bytes(&self.root)?);
+            value["free_bytes"] = json!(humanoids::storage::backup::free_bytes(&self.root)?);
         }
         Ok(value)
     }
 }
 
 fn unit_name() -> Result<String> {
-    Ok(match env::var("R4_TEST_INSTANCE") {
-        Ok(n) => format!("r4craft-game@{}.service", n.parse::<u32>()?),
-        Err(_) => "r4craft-game.service".into(),
+    Ok(match env::var("HUMANOIDS_TEST_INSTANCE") {
+        Ok(n) => format!("humanoids-game@{}.service", n.parse::<u32>()?),
+        Err(_) => "humanoids-game.service".into(),
     })
 }
 fn system(args: &[&str]) -> Result<String> {

@@ -1,30 +1,30 @@
 [Unit]
-Description=R4Craft game and accounts
+Description=Humanoids game and accounts
 After=network.target
 StartLimitIntervalSec=120
 StartLimitBurst=8
 
 [Service]
 Type=exec
-User=r4craft
-Group=r4craft
+User=humanoids
+Group=humanoids
 UMask=0077
-RuntimeDirectory=r4craft-game
+RuntimeDirectory=humanoids-game
 RuntimeDirectoryMode=0700
-Environment=R4_DATA=/var/lib/r4craft
-Environment=R4_BIND=127.0.0.1:4071
+Environment=HUMANOIDS_DATA=/var/lib/humanoids
+Environment=HUMANOIDS_BIND=127.0.0.1:4071
 Environment=GAME_ORIGIN=https://humanoids.r4server.eu
 Environment=TRUST_LOCAL_PROXY=1
-Environment=R4_CONTROL=/run/r4craft-game/control.sock
+Environment=HUMANOIDS_CONTROL=/run/humanoids-game/control.sock
 Environment=PASS_FILE=%d/access
-LoadCredential=access:/etc/r4craft/access.argon2
-ExecStart=/opt/r4craft/current/bin/r4craft-server --supervised
+LoadCredential=access:/etc/humanoids/access.argon2
+ExecStart=/opt/humanoids/current/bin/humanoids-server --supervised
 Restart=on-failure
 RestartSec=8
 TimeoutStopSec=210
 ProtectSystem=strict
 ProtectHome=tmpfs
-ReadWritePaths=/var/lib/r4craft
+ReadWritePaths=/var/lib/humanoids
 PrivateTmp=true
 NoNewPrivileges=true
 ProtectKernelTunables=true

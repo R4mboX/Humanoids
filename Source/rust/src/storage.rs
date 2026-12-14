@@ -135,7 +135,7 @@ impl Store {
             .truncate(false)
             .read(true)
             .write(true)
-            .open(root.join("r4craft.lock"))?;
+            .open(root.join("humanoids.lock"))?;
         lock.try_lock()
             .context("Datenverzeichnis kann nicht gesperrt werden")?;
         let path = root.join("server.sqlite");

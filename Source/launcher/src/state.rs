@@ -123,7 +123,7 @@ pub struct Home {
 fn directory() -> Result<PathBuf> {
     #[cfg(feature = "rehearsal")]
     return Ok(PathBuf::from(
-        env::var_os("R4_TEST_HOME").context("Eigener Testordner fehlt")?,
+        env::var_os("HUMANOIDS_TEST_HOME").context("Eigener Testordner fehlt")?,
     ));
     #[cfg(not(feature = "rehearsal"))]
     {
@@ -240,7 +240,7 @@ impl Home {
             .stdout(log);
         #[cfg(feature = "rehearsal")]
         {
-            let path = env::var("R4_TEST_GAME_CA").context("Testzertifikat fehlt")?;
+            let path = env::var("HUMANOIDS_TEST_GAME_CA").context("Testzertifikat fehlt")?;
             cmd.args([
                 "--audio-driver",
                 "Dummy",

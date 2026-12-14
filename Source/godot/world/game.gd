@@ -181,7 +181,7 @@ func _disconnected(reason: String) -> void:
 	playing = false
 	pointer.release()
 	notice(reason + "   ·   Eingabetaste zum Verbinden")
-	print("R4_DISCONNECT ", reason)
+	print("HUMANOIDS_DISCONNECT ", reason)
 	ended.emit(failure_code, reason)
 
 
@@ -515,7 +515,7 @@ func _frame(m: Dictionary) -> void:
 					notice("Klick   Umsehen      ·      %s   Inventar      ·      %s   Ablegen      ·      Enter   Chat      ·      Tab   Menü" % [Prefs.label("inv"),Prefs.label("drop")])
 				else:
 					hint_until = 0
-				print("R4_PLAY ", player_id, " ", Time.get_ticks_msec() - connection.started, " ms ", connection.bytes, " Byte")
+				print("HUMANOIDS_PLAY ", player_id, " ", Time.get_ticks_msec() - connection.started, " ms ", connection.bytes, " Byte")
 		else:
 			if p.dead:
 				if figures.has(p.id):

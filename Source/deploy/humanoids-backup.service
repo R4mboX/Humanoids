@@ -1,0 +1,16 @@
+[Unit]
+Description=Humanoids backup while stopped
+After=humanoids-game.service
+[Service]
+Type=oneshot
+User=humanoids
+UMask=0077
+Environment=HUMANOIDS_DATA=/var/lib/humanoids
+ExecStart=/opt/humanoids/current/bin/humanoids-server backup-due
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+ReadWritePaths=/var/lib/humanoids
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX

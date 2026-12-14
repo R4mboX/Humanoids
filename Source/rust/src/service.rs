@@ -1,5 +1,5 @@
 //! OS integration stays out of the game library.
-use r4craft::simulation::Stats;
+use humanoids::simulation::Stats;
 use std::io;
 
 #[cfg(unix)]
@@ -33,8 +33,8 @@ pub async fn signals(_stats: &Stats) -> io::Result<()> {
     tokio::signal::ctrl_c().await
 }
 
-pub async fn backups(auth: r4craft::auth::Auth, stats: std::sync::Arc<Stats>, mut due: i64) {
-    use r4craft::storage::{
+pub async fn backups(auth: humanoids::auth::Auth, stats: std::sync::Arc<Stats>, mut due: i64) {
+    use humanoids::storage::{
         backup::{AUTO_MS, Kind},
         now_ms,
     };

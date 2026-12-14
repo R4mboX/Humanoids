@@ -161,5 +161,5 @@ process.once('SIGINT', stop)
 server.listen(Number(process.env.PORT || 4071), '127.0.0.1', () => {
   if (existsSync(socket)) unlinkSync(socket)
   control.listen(socket, () => chmodSync(socket, 0o600))
-  console.log('R4Craft bereit', origin.origin)
+  console.log('Humanoids bereit', origin.origin)
 })

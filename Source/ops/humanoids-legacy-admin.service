@@ -1,0 +1,28 @@
+[Unit]
+Description=Humanoids private management
+Requires=humanoids-legacy-admin.socket
+After=humanoids-legacy-admin.socket humanoids-legacy.service
+[Service]
+Type=simple
+User=humanoids-legacy
+WorkingDirectory=/opt/humanoids-legacy/current
+Environment=DATA_DIR=/var/lib/humanoids-legacy
+EnvironmentFile=/etc/humanoids-legacy/admin.env
+ExecStart=/opt/humanoids-node/bin/node dist/server/admin.js
+Restart=on-failure
+RestartSec=5
+UMask=0077
+ProtectSystem=strict
+ProtectHome=tmpfs
+ReadWritePaths=/var/lib/humanoids-legacy
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+PrivateDevices=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+MemoryMax=768M
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+[Install]
+WantedBy=multi-user.target

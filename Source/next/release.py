@@ -52,7 +52,7 @@ def assemble(args):
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         root = Path(tmp) / "installation"
         (root / "bin").mkdir(parents=True)
-        shutil.copy2(args.server, root / "bin/r4craft-server")
+        shutil.copy2(args.server, root / "bin/humanoids-server")
         shutil.copy2(SOURCE / "VERSION", root)
         (root / "contracts").mkdir()
         for name in ("catalog.json", "protocol.json"):

@@ -71,7 +71,7 @@ func _ready() -> void:
 				for season in (4 if set_name=="seasons" else 1):
 					weather.season = season
 					await visit(n,m)
-		print("R4_DONE")
+		print("HUMANOIDS_DONE")
 		if not Prefs.web:
 			get_tree().quit()
 	else:
@@ -136,7 +136,7 @@ func visit(n: int, m: int) -> void:
 		_contrast()
 	for i in 3:
 		await RenderingServer.frame_post_draw
-	print("R4_SCENE ",view[0]," ",m," ",terrain.blocks.size()," ",Time.get_ticks_msec()-start," ms")
+	print("HUMANOIDS_SCENE ",view[0]," ",m," ",terrain.blocks.size()," ",Time.get_ticks_msec()-start," ms")
 	if not output.is_empty():
 		var image := get_viewport().get_texture().get_image()
 		var tag := str(weather.season)+"-" if hud else ""

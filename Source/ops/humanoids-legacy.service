@@ -1,21 +1,21 @@
 [Unit]
-Description=R4Craft Game
+Description=Humanoids Game
 After=network.target
 [Service]
 Type=simple
-User=r4craft
-WorkingDirectory=/opt/r4craft/current
-Environment=DATA_DIR=/var/lib/r4craft
-EnvironmentFile=/etc/r4craft/game.env
-ExecCondition=/opt/r4craft-node/bin/node dist/server/boot.js
-ExecStart=/opt/r4craft-node/bin/node dist/server/main.js
+User=humanoids-legacy
+WorkingDirectory=/opt/humanoids-legacy/current
+Environment=DATA_DIR=/var/lib/humanoids-legacy
+EnvironmentFile=/etc/humanoids-legacy/game.env
+ExecCondition=/opt/humanoids-node/bin/node dist/server/boot.js
+ExecStart=/opt/humanoids-node/bin/node dist/server/main.js
 Restart=on-failure
 RestartSec=8
 TimeoutStopSec=30
 UMask=0077
 ProtectSystem=strict
 ProtectHome=tmpfs
-ReadWritePaths=/var/lib/r4craft
+ReadWritePaths=/var/lib/humanoids-legacy
 PrivateTmp=true
 NoNewPrivileges=true
 ProtectKernelTunables=true

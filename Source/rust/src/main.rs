@@ -2,7 +2,7 @@
 mod admin;
 mod commands;
 mod service;
-use r4craft::{
+use humanoids::{
     VERSION,
     simulation::{Game, Stats},
     storage::Store,
@@ -27,18 +27,18 @@ async fn main() -> anyhow::Result<()> {
     if let [op, src, dest] = args.as_slice()
         && op == "restore-full"
     {
-        return r4craft::storage::backup::restore_full(Path::new(src), Path::new(dest));
+        return humanoids::storage::backup::restore_full(Path::new(src), Path::new(dest));
     }
-    let bind: SocketAddr = env::var("R4_BIND")
+    let bind: SocketAddr = env::var("HUMANOIDS_BIND")
         .unwrap_or_else(|_| "127.0.0.1:4071".into())
         .parse()
-        .map_err(|_| io::Error::other("Ungültige Adresse in R4_BIND"))?;
+        .map_err(|_| io::Error::other("Ungültige Adresse in HUMANOIDS_BIND"))?;
     if !bind.ip().is_loopback() {
-        anyhow::bail!("R4_BIND muss auf Loopback liegen");
+        anyhow::bail!("HUMANOIDS_BIND muss auf Loopback liegen");
     }
-    let path = env::var_os("R4_DATA")
+    let path = env::var_os("HUMANOIDS_DATA")
         .filter(|p| !p.is_empty())
-        .ok_or_else(|| io::Error::other("Eigene Datenablage mit R4_DATA angeben"))?;
+        .ok_or_else(|| io::Error::other("Eigene Datenablage mit HUMANOIDS_DATA angeben"))?;
     #[cfg(target_os = "linux")]
     if args == ["control"] {
         return admin::serve(path.into()).await;
@@ -51,8 +51,8 @@ async fn main() -> anyhow::Result<()> {
         );
         if !admin::game_running()? {
             let store = Store::open(Path::new(&path))?;
-            if !admin::game_running()? && r4craft::storage::now_ms() >= store.next_auto()? {
-                store.backup_as(r4craft::storage::backup::Kind::Auto)?;
+            if !admin::game_running()? && humanoids::storage::now_ms() >= store.next_auto()? {
+                store.backup_as(humanoids::storage::backup::Kind::Auto)?;
                 println!("Automatische Sicherung im Stillstand bestätigt");
             }
         }
@@ -72,14 +72,14 @@ async fn main() -> anyhow::Result<()> {
     let origin = env::var("GAME_ORIGIN").unwrap_or_else(|_| format!("http://{local}"));
     let mut drops = Default::default();
     let mut sky = None;
-    let (world, accounts) = match env::var_os("R4_REFERENCE") {
+    let (world, accounts) = match env::var_os("HUMANOIDS_REFERENCE") {
         None => {
             let world = store
                 .active_world()?
                 .map(|mut db| {
                     drops = db.drops()?;
                     db.start_calendar()?;
-                    sky = Some(r4craft::climate::Sky::new(
+                    sky = Some(humanoids::climate::Sky::new(
                         &db.info,
                         store.climate.subscribe(),
                     )?);
@@ -93,7 +93,7 @@ async fn main() -> anyhow::Result<()> {
         }
         #[cfg(feature = "reference")]
         Some(folder) if origin == "https://127.0.0.1:18444" => {
-            let (world, accounts) = r4craft::reference::load(Path::new(&folder))?;
+            let (world, accounts) = humanoids::reference::load(Path::new(&folder))?;
             (Some(world), accounts)
         }
         _ => {
@@ -123,10 +123,10 @@ async fn main() -> anyhow::Result<()> {
         "GAME_ORIGIN muss ein HTTPS-Ursprung sein"
     );
     let auto = store.next_auto()?;
-    let file = r4craft::auth::offline::access_file(&store);
-    let auth = r4craft::auth::Auth::new(store, file);
+    let file = humanoids::auth::offline::access_file(&store);
+    let auth = humanoids::auth::Auth::new(store, file);
     #[cfg(target_os = "linux")]
-    if let Some(path) = env::var_os("R4_CONTROL") {
+    if let Some(path) = env::var_os("HUMANOIDS_CONTROL") {
         admin::listen(path.into(), &mut game, auth.clone(), stats.clone())?;
     }
     let backups = tokio::spawn(service::backups(auth.clone(), stats.clone(), auto));
@@ -135,7 +135,7 @@ async fn main() -> anyhow::Result<()> {
         loop {
             let auth = cleanup.clone();
             let _ =
-                tokio::task::spawn_blocking(move || r4craft::auth::expire(&auth.store()?.server))
+                tokio::task::spawn_blocking(move || humanoids::auth::expire(&auth.store()?.server))
                     .await;
             tokio::time::sleep(std::time::Duration::from_secs(60)).await;
         }
@@ -150,7 +150,7 @@ async fn main() -> anyhow::Result<()> {
             game.run(waiting, &clock);
             let _ = done.send(());
         })?;
-    println!("R4Craft {VERSION} bereit http://{local}");
+    println!("Humanoids {VERSION} bereit http://{local}");
     let state = stats.clone();
     let result = axum::serve(listener, app)
         .with_graceful_shutdown(async move {
@@ -169,7 +169,7 @@ async fn main() -> anyhow::Result<()> {
     tick.join()
         .map_err(|_| io::Error::other("Fehler in der Spielschleife"))?;
     println!(
-        "R4Craft beendet nach {} Schritten",
+        "Humanoids beendet nach {} Schritten",
         stats.tick.load(Relaxed)
     );
     result?;
