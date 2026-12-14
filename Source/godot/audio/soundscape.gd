@@ -1,6 +1,7 @@
 extends Node3D
 ## A session owns all positional audio. No sound source survives a world change.
 const LIMIT := 18
+const CHOPS := ["kernholz1","kernholz2","kernholz3","kernholz4"]
 const NEIGHBORS := [Vector2i.ZERO,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]
 var game
 var pool := []
@@ -16,6 +17,9 @@ var bank := Vector3.ZERO
 var probe := 0.0
 var call_in := 9.0
 var eaten := ""
+var chop := 0
+var axe_swing := false
+var missed := false
 var rng := RandomNumberGenerator.new()
 
 
@@ -55,7 +59,8 @@ func emit_at(key: String, where: Vector3, level: float, ambient := false) -> voi
 	player.bus = "ambient" if ambient else "effects"
 	player.unit_size = 5.0 if ambient else 2.3
 	player.max_distance = 56.0 if ambient else 24.0
-	player.pitch_scale = rng.randf_range(0.935,1.065)*(0.72 if game.weather.depth>0.6 else 1.0)
+	var pitch := 1.0 if key in CHOPS else rng.randf_range(0.935,1.065)
+	player.pitch_scale = pitch*(0.72 if game.weather.depth>0.6 else 1.0)
 	player.max_db = linear_to_db(level)
 	player.volume_db = linear_to_db(level)
 	player.global_position = where
@@ -79,15 +84,23 @@ func stroke(action: String, contact: bool) -> void:
 	var aim: Dictionary = game.aim.hit
 	var eye: Vector3 = game.eyes.position
 	if not contact:
-		emit_at("swish",eye-game.eyes.global_basis.z,0.12)
-	elif not aim.is_empty():
+		axe_swing = action=="mine" and game.bag.hand()==Contract.catalog.ids.axe
+		missed = axe_swing and aim.is_empty()
+		emit_at("swish",eye-game.eyes.global_basis.z,0.06 if axe_swing else 0.12)
+	elif not missed and not aim.is_empty():
+		if axe_swing and aim.has("target") and aim.tree.kind==0:
+			# A fallen log can be several blocks away from the original root cell.
+			var point: Vector3 = eye-game.eyes.global_basis.z*aim.distance
+			emit_at(CHOPS[chop],point,0.61)
+			chop = (chop+1)%CHOPS.size()
+			return
 		var key := _material(int(aim.block))
 		if aim.has("target"):
 			key = "stone" if aim.part==-5 else "wood"
 		emit_at(key,Vector3(aim.cell)+Vector3.ONE*0.5,0.39)
 
 
-func _walk(id: String, p: Vector3, ground: bool, slow: bool, work: String, started: int) -> void:
+func _walk(id: String, p: Vector3, ground: bool, slow: bool, work: String, started: int, hand := 0) -> void:
 	var record: Dictionary = tracks.get(id,{"p":p,"stride":0.0,"start":started})
 	var step := Vector2(p.x-record.p.x,p.z-record.p.z).length()
 	var foot := Vector3i((p+Vector3.UP*0.15).floor())
@@ -101,7 +114,8 @@ func _walk(id: String, p: Vector3, ground: bool, slow: bool, work: String, start
 		emit_at(key,p+Vector3.UP*0.12,0.072 if slow else 0.16)
 		record.stride = 0.0
 	if record.start!=started and work in ["mine","swing","eat"]:
-		emit_at("bite" if work=="eat" else "swish",p+Vector3.UP,0.15)
+		var axe: bool = work!="eat" and hand==Contract.catalog.ids.axe
+		emit_at("bite" if work=="eat" else "swish",p+Vector3.UP,0.075 if axe else 0.15)
 	record.start = started
 	record.p = p
 	tracks[id] = record
@@ -114,7 +128,7 @@ func _events() -> void:
 		var figure = game.figures[id]
 		var actor: Dictionary = figure.actor
 		if figure.visible and not actor.is_empty() and game.eyes.position.distance_squared_to(figure.position)<576:
-			_walk(id,figure.position,actor.body.ground,actor.slow,actor.work,int(actor.started))
+			_walk(id,figure.position,actor.body.ground,actor.slow,actor.work,int(actor.started),int(actor.hand))
 	for id in tracks.keys():
 		if not game.players.has(id):
 			tracks.erase(id)
