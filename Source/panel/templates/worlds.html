@@ -4,19 +4,24 @@
   <input type="hidden" name="page" value="/welten"><input type="hidden" name="op" value="{{ op }}">
   <input type="hidden" name="current" value="{{ game.map.id if game.map else '' }}">
   {% if id %}<input type="hidden" name="id" value="{{ id }}">{% endif %}
-  {% if game.map %}
+  {% if op == 'unload' %}
+    <input type="hidden" name="confirm" value="{{ game.map.name }}">
+  {% elif game.map %}
     <label>Bisherigen Namen „{{ game.map.name }}“ eingeben<input name="confirm" required maxlength="48" autocomplete="off"></label>
   {% else %}<input type="hidden" name="confirm" value="">{% endif %}
   <button class="{{ 'danger' if op == 'delete' else 'primary' }}">{{ title }}</button>
 {% endmacro %}
 {% block title %}Welten{% endblock %}
 {% block content %}
-<div class="line heading"><h1>Welten & Sicherungen</h1><a href="#archiv">Sicherungen</a></div>
+<div class="line heading"><h1>Welten & Sicherungen</h1></div>
 {% if game %}
 <section class="panel">
   <div class="line">
-    <div><small>Aktive Welt</small><h2>{{ game.map.name if game.map else 'Keine aktive Welt' }}</h2></div>
-    {{ button('backup','Sichern','primary',page='/welten') }}
+    <div><small>Aktive Welt</small><h2>{{ game.map.name if game.map else 'Keine Aktiv' }}</h2></div>
+    <div class="row">
+      {{ button('backup','Sichern','primary',page='/welten') }}
+      {% if game.map %}<form action="/pruefen" method="post">{{ confirm('unload','Entladen') }}</form>{% endif %}
+    </div>
   </div>
   {% if game.map %}
   <p>Seed {{ game.map.seed }} · Maßstab {{ game.map.scale }} · Meer {{ game.map.sea }} · Einstieg {{ game.map.spawn|join(' / ') }}</p>
@@ -75,13 +80,19 @@
 <section class="panel">
   <h2>Gespeicherte Welten</h2>
   {% for m in maps %}
-  <details>
-    <summary>{{ m.name }} · Seed {{ m.seed }}{% if game.map and game.map.id == m.id %} <span class="badge done">Aktiv</span>{% endif %}</summary>
-    <small>{{ m.id }} · {{ m.created_ms|stamp }}</small>
-    <form class="stack" action="/pruefen" method="post">
-      {% if game.map and m.id == game.map.id %}{{ confirm('delete','Welt löschen') }}{% else %}{{ confirm('switch','Welt wechseln',m.id) }}{% endif %}
-    </form>
-  </details>
+  <div class="item saved-world">
+    <div><b>{{ m.name }}</b> · Seed {{ m.seed }}
+      <small>{{ m.id }} · {{ m.created_ms|stamp }}</small>
+    </div>
+    {% if game.map and game.map.id == m.id %}
+    <span class="badge done">Aktiv</span>
+    <details><summary>Welt löschen</summary>
+      <form class="stack" action="/pruefen" method="post">{{ confirm('delete','Welt löschen') }}</form>
+    </details>
+    {% else %}
+    <form class="row" action="/pruefen" method="post">{{ confirm('switch','Welt laden',m.id) }}</form>
+    {% endif %}
+  </div>
   {% else %}<p class="empty">Keine Welten gespeichert.</p>{% endfor %}
 </section>
 <section class="panel" id="archiv">

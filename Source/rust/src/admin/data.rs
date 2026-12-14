@@ -89,6 +89,11 @@ pub(super) fn change(store: &mut Store, op: &Op) -> Result<Value> {
             before()?;
             store.activate(Some(&id.to_string()))?;
         }
+        Op::Unload { .. } => {
+            current.id.context("Keine aktive Welt")?;
+            before()?;
+            store.activate(None)?;
+        }
         Op::Delete { .. } => {
             let id = current.id.context("Keine aktive Welt")?.to_string();
             before()?;

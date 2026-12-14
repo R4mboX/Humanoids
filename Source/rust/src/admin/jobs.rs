@@ -283,7 +283,9 @@ impl Service {
                 switched = value["world"].as_str().map(str::to_owned);
                 Ok(())
             })?;
-            if running && switched.is_some() {
+            // Unloading keeps the prior start request. Respect an explicit stop.
+            let resume = previous.is_none() && requested && matches!(action, Op::Switch { .. });
+            if (running || resume) && switched.is_some() {
                 self.set(id, "running", 78, "Neue Welt starten und Spiel prüfen")?;
                 host.start()?;
                 ensure!(

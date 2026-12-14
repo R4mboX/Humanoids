@@ -182,3 +182,5 @@ details form { max-width:28rem }
   nav { flex-wrap:wrap; gap:.3rem 1.15rem }
   footer { flex-wrap:wrap; gap:.25rem }
 }
+.saved-world { flex-wrap:wrap; overflow-wrap:anywhere }
+.saved-world form { align-items:end }

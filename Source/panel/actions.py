@@ -12,7 +12,8 @@ KEY = secrets.token_bytes(32)
 LABELS = {
     "start": "Spiel starten", "restart": "Neu starten", "stop": "Spiel stoppen", "save": "Speichern",
     "message": "Nachricht senden", "motd": "Begrüßung ändern", "recall": "Zum Einstieg holen",
-    "backup": "Sicherung anlegen", "create": "Neue Welt anlegen", "switch": "Welt wechseln",
+    "backup": "Sicherung anlegen", "create": "Neue Welt anlegen", "switch": "Welt laden",
+    "unload": "Welt entladen",
     "delete": "Aktive Welt löschen", "restore": "Welt wiederherstellen",
     "climate": "Wetter ändern", "offset": "Spielzeit verschieben",
     "kick": "Verbindung trennen", "ban": "Sperren", "unban": "Entsperren",
@@ -60,7 +61,7 @@ def parse(fields):
         action.update(mode=int(fields["mode"]), speed=int(fields["speed"]))
     if op == "offset":
         action.update(minutes=int(fields["minutes"]))
-    if op in ("switch", "create", "delete", "restore"):
+    if op in ("switch", "unload", "create", "delete", "restore"):
         old = fields["current"]
         action["current"] = {"name": fields["confirm"], "id": str(uuid.UUID(old)) if old else None}
         if op == "create":

@@ -99,6 +99,9 @@ enum Op {
         current: Current,
         id: Uuid,
     },
+    Unload {
+        current: Current,
+    },
     Delete {
         current: Current,
     },
@@ -124,6 +127,7 @@ impl Op {
         match self {
             Self::Create { current, .. }
             | Self::Switch { current, .. }
+            | Self::Unload { current }
             | Self::Delete { current }
             | Self::Restore { current, .. } => Some(current),
             _ => None,
@@ -138,7 +142,7 @@ impl Op {
             | Self::Create { name, .. } => Some(name.clone()),
             Self::Message { name, .. } => name.clone(),
             Self::Switch { id, .. } | Self::Restore { id, .. } => Some(id.to_string()),
-            Self::Delete { current } => Some(current.name.clone()),
+            Self::Unload { current } | Self::Delete { current } => Some(current.name.clone()),
             _ => None,
         }
     }
