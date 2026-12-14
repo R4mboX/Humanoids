@@ -1,4 +1,8 @@
-# Lokale Verwaltung ab 0.4.33
+# R4Craft Administration
+
+Seit 0.5.14 verwendet die R4Craft Administration das Design **Mondlicht**. Die Navigation zu Status, Spieler, Welten, Wetter, Katalog und Protokoll steht auf breiten Bildschirmen links und auf schmalen Bildschirmen über dem Inhalt. Auf der Statusseite stehen die aktive Welt und die Serveraktionen über den Messwerten. Die Landschaft, die Symbole und die dekorativen Spielerbilder werden lokal ausgeliefert.
+
+## Lokale Anbindung
 
 Der Linux-Dienst `r4craft-control.socket` aktiviert `r4craft-server control` beim ersten HTTP-Aufruf. Ausschließlich das Spielkonto und die Gruppe des Panels dürfen den Socket `/run/r4craft-control.sock` verwenden. Der Verwaltungsdienst besitzt die gleiche Datenberechtigung wie das Spiel und hält eine eigene Sperre für das Auftragsprotokoll. Das Panel erhält nur den Socket. Caddy veröffentlicht keine Verwaltungsroute.
 

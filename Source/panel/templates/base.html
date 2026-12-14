@@ -9,15 +9,18 @@
   <script src="/static/panel.js" defer></script>
 </head>
 <body>
-<header><div class="shell">
-  <a class="brand" href="/"><img src="/static/mark.svg" alt="" width="31" height="34">R4Craft Administration</a>
-  <nav aria-label="Verwaltung">
-    {% for url, name in [('/', 'Status'), ('/spieler', 'Spieler'), ('/welten', 'Welten'), ('/wetter', 'Wetter'), ('/katalog', 'Katalog'), ('/protokoll', 'Protokoll')] %}
-    <a href="{{ url }}"{% if request.url.path == url %} aria-current="page"{% endif %}>{{ name }}</a>
+{% from "ui.html" import icon %}
+<header>
+  <a class="brand" href="/"><img src="/static/mark.svg" alt="" width="31" height="34"><span>R4Craft <span>Administration</span></span></a>
+  <nav aria-label="R4Craft Administration">
+    {% for url, name, symbol in [
+      ('/', 'Status', 'status'), ('/spieler', 'Spieler', 'players'), ('/welten', 'Welten', 'world'),
+      ('/wetter', 'Wetter', 'weather'), ('/katalog', 'Katalog', 'blocks'), ('/protokoll', 'Protokoll', 'log')] %}
+    <a href="{{ url }}"{% if page|default(request.url.path) == url %} aria-current="page"{% endif %}>{{ icon(symbol) }}{{ name }}</a>
     {% endfor %}
   </nav>
   <span class="version">v{{ version }}</span>
-</div></header>
+</header>
 <main class="shell">
   {% if problem and not active %}<aside class="notice error" role="alert"><b>Spielstatus unbekannt</b> {{ problem }}</aside>{% endif %}
   {% if selected %}

@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% from "ui.html" import history %}
+{% from "ui.html" import icon,history %}
 {% block title %}Protokoll{% endblock %}
 {% block content %}
-<div class="line heading"><h1>Verwaltungsprotokoll</h1><a class="refresh" href="/protokoll?filter={{ category }}" aria-label="Aktualisieren"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5v6h-6M21 11a9 9 0 10-2.5 7"/></svg></a></div>
+<div class="line heading"><h1>Verwaltungsprotokoll</h1><a class="refresh" href="/protokoll?filter={{ category }}" aria-label="Aktualisieren">{{ icon('refresh') }}</a></div>
 <section class="panel">
   <div class="row" role="group" aria-label="Protokoll filtern">
     {% for key, title in filters.items() %}

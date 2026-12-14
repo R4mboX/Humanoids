@@ -1,8 +1,12 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" width="16" height="16"><use href="/static/icons.svg#{{ name }}"/></svg>
+{%- endmacro %}
+
 {% macro button(op,title,css='',name=none,page='/') %}
 <form action="/pruefen" method="post">
   <input type="hidden" name="op" value="{{ op }}"><input type="hidden" name="page" value="{{ page }}">
   {% if name %}<input type="hidden" name="name" value="{{ name }}">{% endif %}
-  <button class="{{ css }}" type="submit">{{ title }}</button>
+  <button class="{{ css }}" type="submit">{{ icon(op) if op in ("save","start","restart","stop","backup") }}{{ title }}</button>
 </form>
 {% endmacro %}
 
@@ -10,7 +14,13 @@
 {% if jobs %}
 <ul class="history" role="list">
   {% for job in jobs %}
+  {% set symbol = 'players' if job.player is defined else {
+    'climate':'weather', 'offset':'timer', 'message':'message', 'motd':'message',
+    'ban':'players', 'kick':'players', 'recall':'players', 'unban':'players',
+    'create':'world', 'switch':'world', 'delete':'world', 'restore':'backup'
+  }.get(job.op, job.op) %}
   <li>
+    <span class="symbol">{{ icon(symbol) }}</span>
     {% if job.player is defined %}
     <div><b>{{ job.player }} · {{ job.action }}</b><small>{{ job.created|stamp }}</small></div>
     <span class="badge done">Spieler</span>
@@ -29,7 +39,7 @@
 {% endmacro %}
 
 {% macro person(player) %}
-<div class="person"><span class="initial">{{ player.name[:1] }}</span>
+<div class="person"><span class="avatar" aria-hidden="true"></span>
   <div><b>{{ player.name }}</b><small>{% if player.ready %}{{ player.hp }} LP{% else %}Welt lädt{% endif %} ·
   {% if player.ping_us %}{{ (player.ping_us/1000)|decimal }} ms{% else %}Ping ausstehend{% endif %}</small></div>
 </div>

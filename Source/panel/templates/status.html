@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% from "ui.html" import button,history,person %}
+{% from "ui.html" import icon,button,history,person %}
 {% block content %}
 <div class="line heading">
   <h1>Spielbetrieb</h1>
   <div class="row"><span class="dot {{ 'good' if control else 'bad' }}">Steuerung {{ 'erreichbar' if control else 'offline' }}</span>
-    <a class="refresh" href="/" title="Aktualisieren" aria-label="Status aktualisieren"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5v6h-6M21 11a9 9 0 10-2.5 7"/></svg></a></div>
+    <a class="refresh" href="/" title="Aktualisieren" aria-label="Status aktualisieren">{{ icon('refresh') }}</a></div>
 </div>
 {% set online = game and game.online %}
 {% set stats = game.metrics if online else {} %}
@@ -23,15 +23,15 @@
 </section>
 {% if stats.failed %}<aside class="notice error">Beim Speichern ist ein Fehler aufgetreten. Wartung bleibt aktiv.</aside>{% endif %}
 <div class="metrics">
-  {% for heading, value, unit, hint in [
-    ('Tickzeit', (stats.tick_us / 1000)|decimal if online else '–', 'ms', 'Spitze ' ~ ((stats.peak_us / 1000)|decimal) ~ ' ms' if online else 'Spielschleife'),
-    ('Arbeitsspeicher', (stats.rss_kib / 1024)|round|int if online and stats.rss_kib else '–', 'MiB', 'Spielprozess'),
-    ('Speicherdauer', (stats.save_us / 1000)|decimal if online and stats.save_us else '–', 'ms', 'Tick ' ~ stats.saved_tick if online and stats.saved_tick else 'Noch kein Messwert'),
-    ('Freier Platz', (game.free_bytes / 1073741824)|decimal if game else '–', 'GiB', 'Datenablage')] %}
-  <div><small>{{ heading }}</small><strong>{{ value }} <span>{{ unit }}</span></strong><small>{{ hint }}</small></div>
+  {% for symbol, heading, value, unit, hint in [
+    ('timer', 'Tickzeit', (stats.tick_us / 1000)|decimal if online else '–', 'ms', 'Spitze ' ~ ((stats.peak_us / 1000)|decimal) ~ ' ms' if online else 'Spielschleife'),
+    ('memory', 'Arbeitsspeicher', (stats.rss_kib / 1024)|round|int if online and stats.rss_kib else '–', 'MiB', 'Spielprozess'),
+    ('duration', 'Speicherdauer', (stats.save_us / 1000)|decimal if online and stats.save_us else '–', 'ms', 'Tick ' ~ stats.saved_tick if online and stats.saved_tick else 'Noch kein Messwert'),
+    ('disk', 'Freier Platz', (game.free_bytes / 1073741824)|decimal if game else '–', 'GiB', 'Datenablage')] %}
+  <div><small>{{ icon(symbol) }}{{ heading }}</small><strong>{{ value }} <span>{{ unit }}</span></strong><small>{{ hint }}</small></div>
   {% endfor %}
 </div>
-<div class="columns">
+<div class="columns overview">
   <div>
     <section class="panel">
       <div class="line"><h2>Spieler <span class="count">{{ game.players|length if game else '–' }}</span></h2><a href="/spieler">Verwalten<i class="arrow"></i></a></div>

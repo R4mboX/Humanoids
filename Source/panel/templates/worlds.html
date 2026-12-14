@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "ui.html" import button %}
+{% from "ui.html" import icon,button %}
 {% macro confirm(op, title, id=none) %}
   <input type="hidden" name="page" value="/welten"><input type="hidden" name="op" value="{{ op }}">
   <input type="hidden" name="current" value="{{ game.map.id if game.map else '' }}">
@@ -9,13 +9,13 @@
   {% elif game.map %}
     <label>Bisherigen Namen „{{ game.map.name }}“ eingeben<input name="confirm" required maxlength="48" autocomplete="off"></label>
   {% else %}<input type="hidden" name="confirm" value="">{% endif %}
-  <button class="{{ 'danger' if op == 'delete' else 'primary' }}">{{ title }}</button>
+  <button class="{{ 'danger' if op == 'delete' else 'primary' }}">{{ icon('unload') if op == 'unload' }}{{ title }}</button>
 {% endmacro %}
 {% block title %}Welten{% endblock %}
 {% block content %}
 <div class="line heading"><h1>Welten & Sicherungen</h1></div>
 {% if game %}
-<section class="panel">
+<section class="panel active-world">
   <div class="line">
     <div><small>Aktive Welt</small><h2>{{ game.map.name if game.map else 'Keine Aktiv' }}</h2></div>
     <div class="row">
