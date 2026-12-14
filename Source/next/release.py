@@ -61,8 +61,7 @@ def assemble(args):
         shutil.copytree(SOURCE / "panel", root / "panel", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         (root / "panel/items").mkdir()
         for item in json.loads((root / "contracts/catalog.json").read_text())["items"]:
-            if item["block"]:
-                shutil.copyfile(SOURCE / "godot/ui/items" / item["icon"], root / "panel/items" / item["icon"])
+            shutil.copyfile(SOURCE / "godot/ui/items" / item["icon"], root / "panel/items" / item["icon"])
         (root / "panel/art").mkdir()
         for name in ("light.webp", "manrope.ttf", "space-grotesk.ttf",
                      "manrope-license.txt", "space-grotesk-license.txt"):

@@ -161,7 +161,7 @@
       "info": "Aus Totholz oder Baumstämmen",
       "block": false,
       "break_ms": 950,
-      "icon": "item-80.svg"
+      "icon": "item-80.png"
     },
     {
       "id": 81,
@@ -172,7 +172,7 @@
       "info": "Werkbank · ergibt 4 Holz",
       "block": false,
       "break_ms": 2450,
-      "icon": "item-81.svg"
+      "icon": "item-81.png"
     },
     {
       "id": 82,
@@ -183,7 +183,7 @@
       "info": "Auf Grass-Blöcken einpflanzen",
       "block": false,
       "break_ms": 0,
-      "icon": "item-82.svg"
+      "icon": "item-82.png"
     },
     {
       "id": 83,
@@ -294,7 +294,7 @@
       "food": 2,
       "block": false,
       "break_ms": 0,
-      "icon": "item-92.svg"
+      "icon": "item-92.png"
     },
     {
       "id": 93,
@@ -306,7 +306,7 @@
       "food": 4,
       "block": false,
       "break_ms": 0,
-      "icon": "item-93.svg"
+      "icon": "item-93.png"
     },
     {
       "id": 94,
@@ -317,7 +317,7 @@
       "info": "Auf Gras pflanzen",
       "block": false,
       "break_ms": 0,
-      "icon": "item-94.svg"
+      "icon": "item-94.png"
     },
     {
       "id": 95,
@@ -328,7 +328,7 @@
       "info": "Auf Gras pflanzen",
       "block": false,
       "break_ms": 0,
-      "icon": "item-95.svg"
+      "icon": "item-95.png"
     },
     {
       "id": 96,
@@ -339,7 +339,7 @@
       "info": "Einzelner aufgelesener Stein",
       "block": false,
       "break_ms": 0,
-      "icon": "item-96.webp"
+      "icon": "item-96.png"
     }
   ],
   "recipes": [

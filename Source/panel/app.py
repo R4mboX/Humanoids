@@ -61,10 +61,11 @@ async def art(name: str):
     return FileResponse(ART / name)
 
 
+@app.get("/art/items/{block_id}")
 @app.get("/art/blocks/{block_id}")
 async def block_icon(block_id: int):
     item = CATALOG["items"].get(block_id)
-    if not item or not item["block"]:
+    if not item:
         return PlainTextResponse("Unbekannt", 404)
     return FileResponse(ITEMS / item["icon"])
 
@@ -279,5 +280,5 @@ async def change_weather(request: Request):
 @app.get("/katalog")
 async def reference(request: Request, q: str = ""):
     query = q.strip().casefold()
-    blocks = [b for b in CATALOG["blocks"] if query in b["name"].casefold() or query == str(b["id"])]
-    return render(request, "catalog.html", catalog=CATALOG, blocks=blocks, q=q)
+    matches = [b for b in CATALOG["items"].values() if query in b["name"].casefold() or query == str(b["id"])]
+    return render(request, "catalog.html", catalog=CATALOG, entries=matches, q=q)

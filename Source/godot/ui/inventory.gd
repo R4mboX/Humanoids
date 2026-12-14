@@ -50,6 +50,7 @@ func mouse() -> Vector2:
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	font.base_font = preload("res://ui/art/space-grotesk.ttf")

@@ -3,16 +3,16 @@
 {% block content %}
 <div class="line heading"><h1>Spielkatalog</h1></div>
 <section class="panel">
-  <h2>Blöcke <span class="count">{{ blocks|length }}</span></h2>
+  <h2>Blöcke und Gegenstände <span class="count">{{ entries|length }}</span></h2>
   <form method="get" class="row find"><input type="search" aria-label="Name oder ID" placeholder="Name oder ID" name="q" value="{{ q }}"><button>Suchen</button><a href="/katalog">Alle</a></form>
   <div class="catalog">
-  {% for b in blocks %}
+  {% for b in entries %}
     <article>
-      <div class="row"><img src="/art/blocks/{{ b.id }}" width="56" height="56" alt="">
-        <div><small>Block {{ b.id }}</small><h3>{{ b.name }}</h3></div>
+      <div class="row"><img class="{{ 'pixel' if b.id >= 80 and b.icon.endswith('.png') else '' }}" src="/art/items/{{ b.id }}" width="56" height="56" alt="">
+        <div><small>{{ 'Block' if b.block else 'Gegenstand' }} {{ b.id }}</small><h3>{{ b.name }}</h3></div>
       </div>
       {{ b.info }}<small>{{ 'Platzierbar' if b.place else 'Nicht platzierbar' }} · Stapel {{ b.stack }}</small></article>
-  {% else %}<p class="empty">Keine passenden Blöcke.</p>{% endfor %}
+  {% else %}<p class="empty">Keine passenden Einträge.</p>{% endfor %}
   </div>
 </section>
 <section class="panel" id="rezepte">
