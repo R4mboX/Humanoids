@@ -32,7 +32,7 @@ Mit 0.4 beginnt eine **neue Welt**. Name, Passwort und persönliche Einstellunge
 | Esc | Maus freigeben, Dialog schließen oder bei freier Maus das Menü öffnen |
 | F3 | Messwerte, Koordinaten und Verbindungsdaten anzeigen |
 
-**Tab → Einstellungen** öffnet Darstellung, Steuerung und Ton. Bei doppelt belegten Tasten werden die Zuordnungen getauscht. **Speichern** übernimmt die Auswahl für dein Konto. Fenstergröße und Vollbild auf dem Desktop gehören zum jeweiligen Gerät. Beim Profil **Standardgrafik** beginnt die Sichtweite bei vier Chunks mit voller 3D-Auflösung. **Sparsam** verwendet zwei Chunks und 50 Prozent Auflösung. Die Schrift bleibt scharf. Bewegte Details, Blitze und die Entfernung für Gras lassen sich separat einstellen.
+**Tab → Einstellungen** öffnet Darstellung, Steuerung und Ton. Bei doppelt belegten Tasten werden die Zuordnungen getauscht. **Speichern** übernimmt die Auswahl für dein Konto. Unter Windows und Linux startet das Spiel im Vollbild. Wenn du **Vollbild** ausschaltest, kehrst du zur letzten Fenstergröße auf diesem Gerät zurück. Beim nächsten Start ist das Vollbild wieder aktiv. Beim Profil **Standardgrafik** beginnt die Sichtweite bei vier Chunks mit voller 3D-Auflösung. **Sparsam** verwendet zwei Chunks und 50 Prozent Auflösung. Die Schrift bleibt scharf. Bewegte Details, Blitze und die Entfernung für Gras lassen sich separat einstellen.
 
 ## Inventar, Ausrüstung und Herstellung
 

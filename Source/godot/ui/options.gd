@@ -151,12 +151,12 @@ func _show_page(section: int) -> void:
 			_description(b,"Die 3D-Auflösung betrifft nur die Spielwelt. Menüs und Schrift bleiben scharf.")
 			if not Prefs.web:
 				var full := CheckBox.new()
-				full.text = "Vollbild auf diesem Gerät"
+				full.text = "Vollbild"
 				full.add_theme_font_override("font",bold)
 				full.button_pressed = Prefs.fullscreen
 				full.toggled.connect(func(_on: bool): Prefs.switch_screen())
 				b.add_child(full)
-				_description(b,"Fenstergröße und Vollbild werden direkt auf diesem Gerät gespeichert.")
+				_description(b,"Das Spiel startet im Vollbild. Die Fenstergröße bleibt auf diesem Gerät gespeichert.")
 		1:
 			hint.text = "Taste anklicken und neu belegen. Doppelte Tasten tauschen die Plätze. Esc bricht die Eingabe ab."
 			for id in ["forward","back","left","right","jump","run","sneak"]:

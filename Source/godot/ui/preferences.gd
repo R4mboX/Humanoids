@@ -163,14 +163,13 @@ func restore_window() -> void:
 	var path := WINDOW
 	if not FileAccess.file_exists(path):
 		path = OS.get_user_data_dir().get_base_dir().path_join("R4Craft/window.cfg")
+	# Start fullscreen directly via project settings. A saved window size
+	# is only applied when switching to windowed mode during this session.
 	if config.load(path)==OK:
 		var saved: Variant = config.get_value("display","size",size)
 		if saved is Vector2i:
-			size = saved.clamp(win.min_size,DisplayServer.screen_get_usable_rect().size.max(win.min_size))
-			win.size = size
-			win.move_to_center()
-		if config.get_value("display","full",false)==true:
-			win.mode = Window.MODE_FULLSCREEN
+			size = saved
+	size = size.clamp(win.min_size,DisplayServer.screen_get_usable_rect(win.current_screen).size.max(win.min_size))
 	fullscreen = win.mode in [Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
 	timer = Timer.new()
 	timer.one_shot = true
@@ -186,7 +185,8 @@ func switch_screen() -> void:
 	win.mode = Window.MODE_FULLSCREEN if fullscreen else Window.MODE_WINDOWED
 	if not fullscreen:
 		win.size = size
-	save_window()
+		win.move_to_center()
+	timer.start()
 
 
 func save_window() -> void:
@@ -198,6 +198,5 @@ func save_window() -> void:
 	fullscreen = win.mode in [Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
 	var config := ConfigFile.new()
 	config.set_value("display","size",size)
-	config.set_value("display","full",fullscreen)
 	config.save(WINDOW)
 
