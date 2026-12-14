@@ -126,22 +126,35 @@ impl Player {
             self.state.food_ms = 0;
             self.state.death.clear();
         }
-        self.cancel("");
         self.state.pain_until = 0;
+        self.relocate(p, reset, t.now);
+        Ok(())
+    }
+
+    pub(super) fn recall(&mut self, t: &Turn) -> Result<(), &'static str> {
+        if !self.state.death.is_empty() {
+            return Err("Diese Figur muss zuerst wieder einsteigen.");
+        }
+        let p = safe(t).ok_or("Kein freier Startplatz gefunden.")?;
+        self.relocate(p, false, t.now);
+        Ok(())
+    }
+
+    fn relocate(&mut self, p: Position, reset: bool, now: i64) {
+        self.cancel("");
         self.gesture = Default::default();
         self.incarnation += 1;
         self.body = Body::from_position(p);
         self.station = Default::default();
         self.bench = None;
-        self.pickup_after = t.now + 1500;
+        self.pickup_after = now + 1500;
         self.stop_motion();
         self.survival = Survival {
-            protected_until: t.now + 12000,
+            protected_until: now + 12000,
             teleport: Some(reset),
             ..Default::default()
         };
         self.snapshot();
-        Ok(())
     }
 
     fn stop_motion(&mut self) {

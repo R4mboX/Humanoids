@@ -2,6 +2,7 @@
 //! The simulation never opens a database or reads a file.
 pub mod backup;
 mod import;
+mod management;
 mod maps;
 pub mod save;
 use anyhow::{Context, Result, bail, ensure};

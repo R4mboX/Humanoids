@@ -1,3 +1,5 @@
+#[cfg(target_os = "linux")]
+mod admin;
 mod commands;
 mod service;
 use r4craft::{
@@ -37,8 +39,17 @@ async fn main() -> anyhow::Result<()> {
     let path = env::var_os("R4_DATA")
         .filter(|p| !p.is_empty())
         .ok_or_else(|| io::Error::other("Eigene Datenablage mit R4_DATA angeben"))?;
+    #[cfg(target_os = "linux")]
+    if args == ["control"] {
+        return admin::serve(path.into()).await;
+    }
     let mut store = Store::open(Path::new(&path))?;
-    if !args.is_empty() {
+    if args == ["--supervised"] {
+        if !store.requested()? || store.active_world()?.is_none() {
+            println!("Spiel bleibt auf Wunsch oder ohne aktive Welt angehalten.");
+            return Ok(());
+        }
+    } else if !args.is_empty() {
         return commands::execute(&mut store, &args);
     }
     let listener = tokio::net::TcpListener::bind(bind).await?;
@@ -99,6 +110,10 @@ async fn main() -> anyhow::Result<()> {
     let auto = store.next_auto()?;
     let file = r4craft::auth::offline::access_file(&store);
     let auth = r4craft::auth::Auth::new(store, file);
+    #[cfg(target_os = "linux")]
+    if let Some(path) = env::var_os("R4_CONTROL") {
+        admin::listen(path.into(), &mut game, auth.clone(), stats.clone())?;
+    }
     let backups = tokio::spawn(service::backups(auth.clone(), stats.clone(), auto));
     let cleanup = auth.clone();
     let expiry = tokio::spawn(async move {

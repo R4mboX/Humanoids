@@ -31,7 +31,13 @@ impl Game {
                         p.checkpoint.clone_from(&p.state);
                     }
                 }
+                let start = Instant::now();
                 stream.commit(self.tick, wait)?;
+                if wait {
+                    stats
+                        .save_us
+                        .store(start.elapsed().as_micros() as u64, Relaxed);
+                }
             } else {
                 stream.confirmed(false)?;
             }
@@ -48,7 +54,9 @@ impl Game {
         let leaving: Vec<String> = self
             .players
             .iter()
-            .filter(|(_, p)| maintenance || p.peer.stalled || p.peer.ordered.is_closed())
+            .filter(|(_, p)| {
+                maintenance || p.kicked || p.peer.stalled || p.peer.ordered.is_closed()
+            })
             .map(|(id, _)| id.clone())
             .collect();
         if !leaving.is_empty()

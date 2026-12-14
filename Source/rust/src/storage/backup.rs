@@ -43,7 +43,7 @@ fn checksum(path: &Path) -> Result<String> {
 }
 
 #[cfg(unix)]
-fn reserve(dir: &Path, bytes: u64) -> Result<()> {
+pub fn free_bytes(dir: &Path) -> Result<u64> {
     use std::{ffi::CString, mem::MaybeUninit, os::unix::ffi::OsStrExt};
     let path = CString::new(dir.as_os_str().as_bytes())?;
     let mut data = MaybeUninit::<libc::statvfs>::uninit();
@@ -56,8 +56,13 @@ fn reserve(dir: &Path, bytes: u64) -> Result<()> {
         data.assume_init()
     };
     let available = u128::from(info.f_bavail) * u128::from(info.f_frsize);
+    Ok(available.min(u128::from(u64::MAX)) as u64)
+}
+
+#[cfg(unix)]
+fn reserve(dir: &Path, bytes: u64) -> Result<()> {
     ensure!(
-        available >= u128::from(bytes) * 2 + 268435456,
+        u128::from(free_bytes(dir)?) >= u128::from(bytes) * 2 + 268435456,
         "Zu wenig freier Speicherplatz"
     );
     Ok(())
@@ -358,4 +363,61 @@ pub fn restore_full(source: &Path, target: &Path) -> Result<()> {
         let _ = fs::remove_dir_all(stage);
     }
     result
+}
+
+impl Store {
+    /// Public identifiers are run UUIDs. Paths never cross the control API.
+    pub fn backups(&self) -> Result<Vec<serde_json::Value>> {
+        use serde_json::json;
+        let root = self.root.join("backups");
+        if !root.try_exists()? {
+            return Ok(Vec::new());
+        }
+        let mut rows = Vec::new();
+        for item in root.read_dir()? {
+            let item = item?;
+            if !item.file_type()?.is_dir() || item.file_name().to_string_lossy().starts_with('.') {
+                continue;
+            }
+            let path = item.path();
+            let entry = (|| -> Result<_> {
+                let server = read(&path, "server")?;
+                let run = &server.run;
+                ensure!(
+                    path == root.join(format!("{}-{}", run.created_ms, run.id)),
+                    "Sicherungskennung"
+                );
+                ensure!(
+                    location(&path, None)?.metadata()?.len() == server.bytes,
+                    "Kontensicherung"
+                );
+                let mut world_bytes = 0;
+                if let Some(id) = &run.world {
+                    let world = read(&path, "world")?;
+                    ensure!(
+                        &world.run == run
+                            && location(&path, Some(id))?.metadata()?.len() == world.bytes,
+                        "Weltsicherung"
+                    );
+                    world_bytes = world.bytes;
+                }
+                Ok(
+                    json!({"run":run,"server_bytes":server.bytes,"world_bytes":world_bytes,"state":"complete"}),
+                )
+            })();
+            rows.push(entry.unwrap_or_else(|_| json!({"state":"invalid"})));
+        }
+        rows.sort_by_key(|r| std::cmp::Reverse(r["run"]["created_ms"].as_i64()));
+        Ok(rows)
+    }
+
+    pub fn restore_run(&mut self, id: Uuid) -> Result<Map> {
+        let runs = self.backups()?;
+        let ts = runs
+            .iter()
+            .find(|r| r["run"]["id"] == id.to_string())
+            .and_then(|r| r["run"]["created_ms"].as_i64())
+            .context("Sicherung fehlt oder ist unvollständig")?;
+        self.restore_world(&self.root.join("backups").join(format!("{ts}-{id}")))
+    }
 }

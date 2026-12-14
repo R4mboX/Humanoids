@@ -162,7 +162,10 @@ async fn upgrade(State(host): State<Host>, headers: HeaderMap, ws: WebSocketUpgr
     {
         return StatusCode::FORBIDDEN.into_response();
     }
-    if host.stats.maintenance.load(Relaxed) || host.stats.stopping.load(Relaxed) {
+    if host.stats.maintenance.load(Relaxed)
+        || host.stats.closing.load(Relaxed)
+        || host.stats.stopping.load(Relaxed)
+    {
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     }
     let Ok(visitor) = accounts::visitor(&host, &headers, true) else {
@@ -275,12 +278,14 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
     let (incoming, input) = mpsc::channel(WIRE.limits.input_window + 1);
     let (ordered, mut output) = mpsc::channel(16);
     let (bulk, mut landscape) = mpsc::channel(4);
+    let ping = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0));
     let mut parts = std::collections::VecDeque::new();
     let (latest, mut frame) = watch::channel(None);
     if host
         .waiting
         .try_send(Peer {
             account: Some(account),
+            ping: ping.clone(),
             input,
             ordered,
             bulk,
@@ -293,10 +298,22 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
         return "backpressure";
     }
     let mut last_input = Instant::now();
+    let mut probe = tokio::time::interval(Duration::from_secs(5));
+    probe.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+    let mut sent = None;
+    let mut number = 0u64;
     loop {
         tokio::select! {
             biased;
             _ = tokio::time::sleep_until(last_input + IDLE_TIMEOUT) => return "timeout",
+            _ = probe.tick() => {
+                number=number.wrapping_add(1);
+                sent=Some(Instant::now());
+                let message=Message::Ping(number.to_be_bytes().to_vec().into());
+                if !matches!(timeout(WRITE_TIMEOUT,ws.send(message)).await,Ok(Ok(()))) {
+                    return "backpressure"
+                }
+            }
             msg = output.recv() => {
                 let Some(value) = msg else {return "server"};
                 if !write(ws,value).await {return "backpressure"}
@@ -313,6 +330,9 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
                         if matches!(value,Client::Join(_)) {return "duplicate_join"}
                         if incoming.try_send(value).is_err() {return "backpressure"}
                         last_input=Instant::now();
+                    }
+                    Some(Ok(Message::Pong(echo))) if echo[..]==number.to_be_bytes() => {
+                        if let Some(start)=sent.take() {ping.store(start.elapsed().as_micros().max(1) as u64,Relaxed);}
                     }
                     Some(Ok(Message::Ping(_)|Message::Pong(_))) => {}
                     Some(Ok(Message::Binary(_))) => return "binary",

@@ -1,0 +1,12 @@
+[Unit]
+Description=R4Craft local control API
+
+[Socket]
+ListenStream=/run/r4craft-control.sock
+SocketUser=r4craft
+SocketGroup=r4craft-panel
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

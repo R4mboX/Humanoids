@@ -1,0 +1,162 @@
+//! Storage commands have the same semantics in the running process and
+//! with exclusive offline ownership.
+use super::*;
+use r4craft::{
+    climate::Sky,
+    generator::Generator,
+    storage::{Map, backup::Kind},
+};
+use rusqlite::OptionalExtension;
+
+fn site(g: Generator, [x, z]: [i32; 2]) -> Result<r4craft::generator::Site> {
+    ensure!(
+        x.unsigned_abs() < 100000 && z.unsigned_abs() < 100000,
+        "Startort außerhalb des Bereichs"
+    );
+    g.site(x, z)
+        .context("Kein sicherer Startort mit Holz, Nahrung und Wasser")
+}
+
+pub(super) fn preview(op: &Op) -> Result<Value> {
+    let &Op::Preview {
+        seed,
+        scale,
+        sea,
+        x,
+        z,
+        step,
+        site: point,
+    } = op
+    else {
+        bail!("Vorschau fehlt")
+    };
+    ensure!(
+        matches!(step, 1 | 2 | 4 | 8 | 16 | 32)
+            && x.unsigned_abs() <= 100000
+            && z.unsigned_abs() <= 100000,
+        "Ungültiger Kartenausschnitt"
+    );
+    let g = Generator::new(seed, scale, sea)?;
+    let sites = g.sites(4);
+    let selected = point.and_then(|p| site(g, p).ok());
+    let mut pixels = Vec::with_capacity(129 * 129);
+    for j in -64..=64 {
+        for i in -64..=64 {
+            let col = g.column(x + i * i32::from(step), z + j * i32::from(step));
+            pixels.push([u16::from(col.top), u16::from(col.biome), col.material]);
+        }
+    }
+    Ok(
+        json!({"seed":seed,"scale":scale,"sea":sea,"step":step,"x":x,"z":z,"sites":sites,"selected":selected,"pixels":pixels}),
+    )
+}
+
+pub(super) fn verify(store: &Store, current: &Current) -> Result<()> {
+    let map = store.active_world()?;
+    ensure!(
+        store.active_id()? == current.id.map(|v| v.to_string())
+            && map
+                .as_ref()
+                .map(|m| m.info.name.as_str())
+                .unwrap_or_default()
+                == current.name
+            && map.is_some() == current.id.is_some(),
+        "Aktive Welt stimmt nicht mit der Bestätigung überein"
+    );
+    Ok(())
+}
+
+pub(super) fn change(store: &mut Store, op: &Op) -> Result<Value> {
+    let current = op.current().context("Weltbestätigung fehlt")?;
+    verify(store, current)?;
+    let before = || store.backup_as(Kind::Pre);
+    match op {
+        Op::Create {
+            name,
+            seed,
+            scale,
+            sea,
+            site: p,
+            ..
+        } => {
+            let spawn = site(Generator::new(*seed, *scale, *sea)?, *p)?.spawn;
+            let map = Map::new(name, *seed, *scale, *sea, spawn)?;
+            before()?;
+            store.create_world(map)?;
+        }
+        Op::Switch { id, .. } => {
+            ensure!(Some(*id) != current.id, "Welt ist bereits aktiv");
+            before()?;
+            store.activate(Some(&id.to_string()))?;
+        }
+        Op::Delete { .. } => {
+            let id = current.id.context("Keine aktive Welt")?.to_string();
+            before()?;
+            store.request(false)?;
+            store.activate(None)?;
+            if let Err(e) = store.remove_inactive(&id) {
+                store.activate(Some(&id))?;
+                return Err(e);
+            }
+        }
+        Op::Restore { id, .. } => {
+            store.restore_run(*id)?;
+        }
+        _ => bail!("Weltbefehl fehlt"),
+    }
+    Ok(json!({"world":store.active_id()?}))
+}
+
+pub(super) fn invoke(store: &mut Store, op: &Op) -> Result<Value> {
+    match op {
+        Op::Status {} => {
+            let motd: String = store
+                .server
+                .query_row("SELECT v FROM meta WHERE k='motd'", [], |r| r.get(0))
+                .optional()?
+                .unwrap_or_default();
+            let bans=store.server.prepare("SELECT name,until,reason FROM users JOIN bans ON player=id WHERE until>? ORDER BY until LIMIT 500")?
+                .query_map([now_ms()],|r|Ok(json!({"name":r.get::<_,String>(0)?,"until":r.get::<_,i64>(1)?,"reason":r.get::<_,Option<String>>(2)?})))?
+                .collect::<rusqlite::Result<Vec<Value>>>()?;
+            Ok(
+                json!({"version":VERSION,"online":false,"requested":store.requested()?,"map":store.active_world()?.map(|d|d.info),
+                "motd":motd,"bans":bans,"climate":*store.climate.borrow(),"next_auto":store.next_auto()?,"players":[]}),
+            )
+        }
+        Op::Backups {} => Ok(json!({"backups":store.backups()?})),
+        Op::Worlds {} => Ok(json!({"worlds":store.worlds()?})),
+        Op::Chart { x, z } => {
+            let map = store.active_world()?.context("Keine aktive Welt")?.info;
+            let sky = Sky::new(&map, store.climate.subscribe())?;
+            Ok(sky.chart(f64::from(*x), f64::from(*z), now_ms()))
+        }
+        Op::Motd { text } => {
+            store
+                .server
+                .execute("INSERT OR REPLACE INTO meta VALUES('motd',?)", [text])?;
+            Ok(json!({}))
+        }
+        Op::Ban {
+            name,
+            hours,
+            reason,
+        } => {
+            r4craft::auth::offline::maintain(
+                store,
+                "ban",
+                name,
+                &[hours.to_string(), reason.clone()],
+            )?;
+            Ok(json!({}))
+        }
+        Op::Unban { name } => {
+            r4craft::auth::offline::maintain(store, "unban", name, &[])?;
+            Ok(json!({}))
+        }
+        Op::Offset { minutes } => Ok(json!(store.change_weather(None, Some(*minutes))?)),
+        Op::Climate { mode, speed } => {
+            Ok(json!(store.change_weather(Some((*mode, *speed)), None)?))
+        }
+        _ => bail!("Dieser Befehl benötigt einen laufenden Spielserver"),
+    }
+}

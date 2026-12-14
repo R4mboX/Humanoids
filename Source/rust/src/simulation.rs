@@ -1,6 +1,7 @@
 //! Fixed time steps on a dedicated thread. No sockets, file handles or platform signals.
 mod atlas;
 mod blocks;
+pub mod control;
 mod grove;
 mod items;
 mod social;
@@ -35,6 +36,8 @@ pub struct Stats {
     pub world_name: Option<String>,
     pub world: Option<String>,
     pub maintenance: AtomicBool,
+    pub closing: AtomicBool,
+    pub save_us: AtomicU64,
     pub stopping: AtomicBool,
     pub tick: AtomicU64,
     pub last_us: AtomicU64,
@@ -61,6 +64,7 @@ pub struct Stats {
 /// If reliable delivery becomes impossible, close the connection and resync on rejoin.
 pub struct Peer {
     pub account: Option<Identity>,
+    pub ping: std::sync::Arc<AtomicU64>,
     pub input: mpsc::Receiver<Client>,
     pub ordered: mpsc::Sender<Value>,
     pub bulk: mpsc::Sender<Packet>,
@@ -102,6 +106,7 @@ struct Player {
     checkpoint: PlayerState,
     landing: f64,
     ready: bool,
+    kicked: bool,
     radius: u8,
     view: Vec<Key>,
     known: BTreeMap<Key, u64>,
@@ -191,6 +196,7 @@ impl Player {
 #[derive(Default)]
 pub struct Game {
     tick: u64,
+    control: Option<mpsc::Receiver<control::Request>>,
     pub drops: Drops,
     world: Option<World>,
     atmosphere: Option<crate::climate::Sky>,
@@ -267,6 +273,7 @@ impl Game {
                 checkpoint,
                 landing: 0.,
                 ready: false,
+                kicked: false,
                 radius: 3,
                 known: Default::default(),
                 view: Vec::new(),
@@ -289,7 +296,8 @@ impl Game {
         self.tick += 1;
         stats.tick.store(self.tick, Relaxed);
         self.retire(stats);
-        let maintenance = stats.maintenance.load(Relaxed);
+        self.commands(stats);
+        let maintenance = stats.maintenance.load(Relaxed) || stats.closing.load(Relaxed);
         for _ in 0..4 {
             let Ok(mut peer) = waiting.try_recv() else {
                 break;
