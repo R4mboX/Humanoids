@@ -35,33 +35,8 @@ function marker(ctx, x, y, selected) {
   ctx.fill()
 }
 
-function move(canvas, data, step) {
-  let start
-  canvas.onpointerdown = event => {
-    start = [event.clientX, event.clientY]
-    canvas.setPointerCapture(event.pointerId)
-  }
-  canvas.onpointerup = event => {
-    if (!start) return
-    const box = canvas.getBoundingClientRect()
-    const dx = event.clientX - start[0], dz = event.clientY - start[1]
-    const drag = Math.hypot(dx, dz) >= 5
-    const cells = step === 64 ? 41 : 129
-    const x = data.x + Math.round((drag ? -dx : event.clientX - box.left - box.width/2) * cells / box.width) * step
-    const z = data.z + Math.round((drag ? -dz : event.clientY - box.top - box.height/2) * cells / box.height) * step
-    const params = new URLSearchParams({x,z})
-    if (canvas.id === "land") {
-      for (const k of ["seed", "scale", "sea", "step"]) params.set(k, data[k])
-      const place = drag ? data.selected?.xz : [x,z]
-      if (place) {params.set("sx", place[0]); params.set("sz", place[1])}
-    }
-    location.search = params.toString()
-  }
-  canvas.onpointercancel = () => {start = null}
-}
-
 // Keep the last complete frame while the next map is in flight.
-function panMap(canvas, data, span, load) {
+function panMap(canvas, data, cells, load, zoom = false) {
   const ctx = canvas.getContext("2d"), frame = document.createElement("canvas")
   frame.width = canvas.width
   frame.height = canvas.height
@@ -69,10 +44,12 @@ function panMap(canvas, data, span, load) {
   const status = document.querySelector("#map-status")
   const snapshot = () => frame.getContext("2d").drawImage(canvas,0,0)
   snapshot()
-  let drag, request, x = data.x, z = data.z
+  let drag, request, timer, x = data.x, z = data.z, step = data.step
   function paint() {
     ctx.clearRect(0,0,size,size)
-    ctx.drawImage(frame,(data.x-x)*size/span,(data.z-z)*size/span)
+    const width = size*data.step/step
+    const scale = size/(cells*step)
+    ctx.drawImage(frame,(size-width)/2+(data.x-x)*scale,(size-width)/2+(data.z-z)*scale,width,width)
   }
   async function update(click) {
     request?.abort()
@@ -80,7 +57,7 @@ function panMap(canvas, data, span, load) {
     request = next
     status.textContent = "Karte wird geladen …"
     try {
-      const result = await load(Math.round(x),Math.round(z),click,next.signal)
+      const result = await load(Math.round(x),Math.round(z),click,next.signal,step)
       if (next.signal.aborted) return
       result()
       snapshot()
@@ -91,12 +68,14 @@ function panMap(canvas, data, span, load) {
     }
     x = data.x
     z = data.z
+    step = data.step
     paint()
   }
   canvas.onpointerdown = e => {
     if (drag || e.button !== 0 || !e.isPrimary) return
     editing = true
     request?.abort()
+    clearTimeout(timer)
     canvas.setPointerCapture(e.pointerId)
     drag = {id:e.pointerId, left:e.clientX, top:e.clientY, x,z, moved:false}
   }
@@ -105,7 +84,7 @@ function panMap(canvas, data, span, load) {
     const dx=e.clientX-drag.left, dz=e.clientY-drag.top
     if (Math.hypot(dx,dz)>=5) drag.moved = true
     if (!drag.moved) return
-    const scale=span/canvas.getBoundingClientRect().width
+    const scale=cells*step/canvas.getBoundingClientRect().width
     x=drag.x-dx*scale
     z=drag.z-dz*scale
     paint()
@@ -116,6 +95,7 @@ function panMap(canvas, data, span, load) {
     const click = !drag.moved
     drag = null
     if (click) {
+      const span = cells*step
       const box = canvas.getBoundingClientRect()
       x += ((e.clientX-box.left)/box.width-.5)*span
       z += ((e.clientY-box.top)/box.height-.5)*span
@@ -127,9 +107,27 @@ function panMap(canvas, data, span, load) {
     drag = null
     x=data.x
     z=data.z
+    step=data.step
     paint()
     status.textContent = ""
   }
+  if (zoom) canvas.addEventListener("wheel", e => {
+    e.preventDefault()
+    if (drag || !e.deltaY) return
+    const next = Math.max(8,Math.min(256,step*(e.deltaY>0 ? 2 : .5)))
+    if (next === step) return
+    editing = true
+    request?.abort()
+    clearTimeout(timer)
+    const box = canvas.getBoundingClientRect()
+    x += ((e.clientX-box.left)/box.width-.5)*cells*(step-next)
+    z += ((e.clientY-box.top)/box.height-.5)*cells*(step-next)
+    step = next
+    paint()
+    status.textContent = "Karte wird geladen …"
+    timer = setTimeout(() => update(false),90)
+  }, {passive:false})
+  return () => {snapshot();paint()}
 }
 
 async function mapData(path, params, signal) {
@@ -149,7 +147,7 @@ function terrain(canvas) {
   const valid = () => ["seed","scale","sea","step"].every(k => inputs.elements[k].value !== "" && Number(inputs.elements[k].value) === d[k])
   inputs.oninput = () => {button.disabled = !valid()}
   paintTerrain(canvas,d)
-  panMap(canvas,d,129*d.step,async (x,z,click,signal) => {
+  panMap(canvas,d,129,async (x,z,click,signal) => {
     const params = {x,z,seed:d.seed,scale:d.scale,sea:d.sea,step:d.step}
     const selected = click ? [x,z] : site
     if (selected) [params.sx,params.sz] = selected
@@ -225,9 +223,27 @@ function weather(canvas) {
     document.querySelector("#fronts").hidden = heat
     document.querySelector("#temperature").hidden = !heat
   }
-  toggle.onclick = () => {heat=!heat;paint()}
   paint()
-  move(canvas,d,64)
+  const form = document.querySelector(".location")
+  const rows = document.querySelectorAll(".forecast")
+  const refreshFrame = panMap(canvas,d,41,async (x,z,click,signal,step) => {
+    const params = {x,z,step}
+    const result = await mapData("/wetter/karte",params,signal)
+    return () => {
+      Object.assign(d,result)
+      paint()
+      for (const [k,v] of Object.entries(params)) form.elements[k].value = v
+      const length = (41*d.step).toLocaleString("de-DE")
+      document.querySelector("#span").textContent = length+" × "+length
+      rows.forEach((row,i) => {
+        const f = d.forecast[i]
+        row.querySelector("small").textContent = f.name+" · "+f.trend
+        row.querySelector("h3").textContent = f.temp.toFixed(1).replace(".",",")+" °C"
+      })
+      history.replaceState(null,"","/wetter?"+new URLSearchParams(params))
+    }
+  },true)
+  toggle.onclick = () => {editing=true;heat=!heat;paint();refreshFrame()}
 }
 
 function drawMaps() {

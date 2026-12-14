@@ -203,6 +203,26 @@ async def worlds(request: Request):
                   backups=snapshots["backups"], kinds={"pre": "Vor Wechsel", "manual": "Manuell", "auto": "Automatisch"})
 
 
+async def weather_chart(request, origin):
+    q = request.query_params
+    x = int(q.get("x", math.floor(origin[0])))
+    z = int(q.get("z", math.floor(origin[2])))
+    step = int(q.get("step", 64))
+    if max(abs(x), abs(z)) > 10000000 or step not in (8, 16, 32, 64, 128, 256):
+        raise ValueError
+    return await control.call(request, "query", dict(op="chart", x=x, z=z, step=step))
+
+
+@app.get("/wetter/karte")
+async def weather_map(request: Request):
+    try:
+        return await weather_chart(request, (0, 0, 0))
+    except ValueError:
+        return PlainTextResponse("Ungültige Kartenwerte.", 400)
+    except control.Unavailable as error:
+        return PlainTextResponse(str(error), 503)
+
+
 @app.get("/wetter")
 async def weather(request: Request):
     info = await overview(request)
@@ -211,11 +231,9 @@ async def weather(request: Request):
     if game and game["map"]:
         origin = game["map"]["spawn"]
         try:
-            q = request.query_params
-            chart = await control.call(request, "query", dict(op="chart", x=int(q.get("x", math.floor(origin[0]))),
-                                                              z=int(q.get("z", math.floor(origin[2])))))
+            chart = await weather_chart(request, origin)
         except ValueError:
-            return render(request, "error.html", 400, message="Bitte X und Z als ganze Zahlen eingeben.")
+            return render(request, "error.html", 400, message="Bitte Koordinaten und Zoomstufe prüfen.")
         except control.Unavailable as error:
             return render(request, "error.html", 503, message=str(error))
     return render(request, "weather.html", **info, chart=chart, now=datetime.now(BERLIN).strftime("%H:%M"))

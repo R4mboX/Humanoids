@@ -66,7 +66,7 @@ Erfasst werden Kontoerstellung, erfolgreiche An- und Abmeldung, Kennwortänderun
 
 Bei einem direkten Wechsel den bisherigen Weltnamen eingeben und auf der Bestätigungsseite die Welt-ID prüfen. Der Server vergleicht beides vor der Ankündigung und im Stillstand erneut unter der Datensperre. Vor dem Ersetzen legt er eine Sicherung an. Andere Welten bleiben über **Gespeicherte Welten** erreichbar. **Welt löschen** entfernt die aktive Welt nach der Sicherung und hält das Spiel an. **Welt wiederherstellen** erzeugt eine Kopie mit neuer ID und übernimmt die Konten des laufenden Betriebs. Scheitert der Wechsel, setzt die Steuerung Weltverweis und Startwunsch zurück. Kann sie den vorherigen Betrieb nicht bestätigen, bleibt der Fehler im Protokoll sichtbar.
 
-**Wetter** verwendet die Serverkarte mit 41 × 41 Zellen zu je 64 Blöcken. Klick oder Ziehen verschiebt den Ausschnitt und aktualisiert die Vorhersage. Die Windpfeile weisen in Strömungsrichtung. Unter **Temperatur** wechselt die Farbskala. Der Versatz der Spielzeit ist unabhängig vom Wettertempo. Mit **Automatik · 1×** kehrt die Welt zum normalen Wetterverlauf zurück.
+**Wetter** verwendet die Serverkarte mit 41 × 41 Zellen mit anfangs 64 Blöcken je Zelle. Das Mausrad zoomt am Zeiger zwischen 8 und 256 Blöcken je Zelle. Ziehen verschiebt die Karte, ein Klick zentriert den Ort. Karte, Koordinaten und Vorhersage aktualisieren sich gemeinsam. Die Windpfeile weisen in Strömungsrichtung. Unter **Temperatur** wechselt die Farbskala. Der Versatz der Spielzeit ist unabhängig vom Wettertempo. Mit **Automatik · 1×** kehrt die Welt zum normalen Wetterverlauf zurück.
 
 **Katalog** liest die mitgelieferte Datei `contracts/catalog.json`. Blocksuche, Rezepte und Forschung sind auch bei gestopptem Server verfügbar.
 

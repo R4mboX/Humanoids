@@ -275,13 +275,17 @@ impl Sky {
     }
 
     pub fn chart(&self, x: f64, z: f64, now: i64) -> Value {
+        self.chart_at_scale(x, z, now, SIZE as u16)
+    }
+
+    pub fn chart_at_scale(&self, x: f64, z: f64, now: i64, step: u16) -> Value {
         let ctrl = self.controls.borrow().clone();
         let clock = self.clock(now, &ctrl);
         let cells: Vec<_> = (0..41 * 41)
             .map(|i| {
                 let f = self.cell(
-                    x + f64::from(i % 41 - 20) * SIZE,
-                    z + f64::from(i / 41 - 20) * SIZE,
+                    x + f64::from(i % 41 - 20) * f64::from(step),
+                    z + f64::from(i / 41 - 20) * f64::from(step),
                     &ctrl,
                     now,
                     clock,
@@ -301,6 +305,6 @@ impl Sky {
             item["min"] = min.into();
             item
         });
-        json!({"x":x,"z":z,"clock":clock,"cells":cells,"forecast":forecast,"control":ctrl})
+        json!({"x":x,"z":z,"step":step,"clock":clock,"cells":cells,"forecast":forecast,"control":ctrl})
     }
 }

@@ -44,6 +44,7 @@ enum Op {
     Chart {
         x: i32,
         z: i32,
+        step: Option<u16>,
     },
     Preview {
         seed: i32,
@@ -169,9 +170,11 @@ impl Op {
                 (1..=87600).contains(hours) && clean(reason, 200),
                 "Ungültige Sperre"
             ),
-            Self::Chart { x, z } => ensure!(
-                x.unsigned_abs() <= 10000000 && z.unsigned_abs() <= 10000000,
-                "Wetterort außerhalb der Karte"
+            Self::Chart { x, z, step } => ensure!(
+                x.unsigned_abs() <= 10000000
+                    && z.unsigned_abs() <= 10000000
+                    && matches!(step, None | Some(8 | 16 | 32 | 64 | 128 | 256)),
+                "Ungültiger Wetterkartenausschnitt"
             ),
             _ => {}
         }

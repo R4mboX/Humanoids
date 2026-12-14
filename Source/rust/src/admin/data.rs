@@ -146,10 +146,10 @@ pub(super) fn invoke(store: &mut Store, op: &Op) -> Result<Value> {
         }
         Op::Backups {} => Ok(json!({"backups":store.backups()?})),
         Op::Worlds {} => Ok(json!({"worlds":store.worlds()?})),
-        Op::Chart { x, z } => {
+        Op::Chart { x, z, step } => {
             let map = store.active_world()?.context("Keine aktive Welt")?.info;
             let sky = Sky::new(&map, store.climate.subscribe())?;
-            Ok(sky.chart(f64::from(*x), f64::from(*z), now_ms()))
+            Ok(sky.chart_at_scale(f64::from(*x), f64::from(*z), now_ms(), step.unwrap_or(64)))
         }
         Op::Motd { text } => {
             store

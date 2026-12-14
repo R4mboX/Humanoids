@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Wetter{% endblock %}
 {% block content %}
-<div class="line heading"><h1>Wetter & Zeit</h1><a href="/wetter">Zum Einstieg</a></div>
+<div class="line heading"><h1>Wetter & Zeit</h1></div>
 {% if chart %}
 {% set c=chart.control %}
 <section class="panel map-grid">
@@ -10,17 +10,20 @@
     <canvas class="map" id="sky" width="820" height="820" data-weather="{{ chart|tojson|forceescape }}" aria-label="Wetterarten und Windrichtung"></canvas>
     <div class="legend" id="fronts">{% for mode in game.modes[1:] %}<span class="sky{{ loop.index }}">{{ mode }}</span>{% endfor %}</div>
     <div id="temperature" hidden>−15 °C <span></span> +30 °C</div>
-    <small>2.624 × 2.624 Blöcke · Pfeile zeigen die Windrichtung. Ein Klick zentriert die Karte.</small>
+    <small><span id="span">{% set extent = "{:,}".format(chart.step*41).replace(",",".") %}{{ extent }} × {{ extent }}</span> Blöcke · Pfeile zeigen die Windrichtung.
+      Ziehen verschiebt die Karte, das Mausrad zoomt und ein Klick zentriert den Ort.</small>
+    <small role="status" id="map-status"></small>
   </div>
   <div>
     <h2>Ortsvorhersage</h2>
     <form class="params location" method="get">
+      <input type="hidden" name="step" value="{{ chart.step }}">
       <label>X<input type="number" name="x" required min="-10000000" max="10000000" value="{{ chart.x|int }}"></label>
       <label>Z<input type="number" name="z" required min="-10000000" max="10000000" value="{{ chart.z|int }}"></label>
       <button>Anzeigen</button>
     </form>
     {% for f in chart.forecast %}
-    <div class="item"><div><b>{{ 'Jetzt' if not f.min else 'In ' ~ f.min ~ ' min' }}</b><small>{{ f.name }} · {{ f.trend }}</small></div>
+    <div class="item forecast"><div><b>{{ 'Jetzt' if not f.min else 'In ' ~ f.min ~ ' min' }}</b><small>{{ f.name }} · {{ f.trend }}</small></div>
       <h3>{{ f.temp|decimal }} °C</h3></div>
     {% endfor %}
     <small>Die Vorhersage gilt in echten Minuten bei der eingestellten Geschwindigkeit.</small>
