@@ -17,6 +17,10 @@ var paint := StandardMaterial3D.new()
 var offset_turn := 0
 var ghost := MeshInstance3D.new()
 var tint := StandardMaterial3D.new()
+var chips := MultiMesh.new()
+var chip_start := -1
+var chip_origin := Vector3.ZERO
+var chip_normal := Vector3.UP
 var drawn := []
 const STROKES := [
 	[0.51,0.44,0.41,0.46,0.37,0.34],
@@ -47,6 +51,50 @@ func _ready() -> void:
 	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ghost.hide()
 	add_child(ghost)
+	var fragments := MultiMeshInstance3D.new()
+	chips.transform_format = MultiMesh.TRANSFORM_3D
+	chips.use_colors = true
+	var cube := BoxMesh.new()
+	var pigment := StandardMaterial3D.new()
+	pigment.vertex_color_use_as_albedo = true
+	cube.material = pigment
+	chips.mesh = cube
+	chips.instance_count = 8
+	chips.visible_instance_count = 0
+	fragments.multimesh = chips
+	fragments.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(fragments)
+
+
+func impact(kind: String, contact: bool) -> void:
+	if kind!="mine" or not contact or not Prefs.values.motion or mining.is_empty() or duration<=0 or hit.is_empty():
+		return
+	var code: int = hit.block
+	var color := Color("a96d40") if not Contract.blocks.has(code) or not code else Color(Contract.blocks[code].color)
+	var ray: Vector3 = -game.eyes.global_basis.z
+	chip_origin = game._eye(game.body.p)+ray*maxf(0,hit.distance-0.045)
+	chip_normal = -ray if hit.has("target") else Vector3(hit.before-hit.cell)
+	chip_start = Time.get_ticks_msec()
+	for i in chips.instance_count:
+		chips.set_instance_color(i,color.lightened((i%3)*0.082))
+	_animate_chips()
+
+
+func _animate_chips() -> void:
+	if chip_start<0:
+		return
+	var t := (Time.get_ticks_msec()-chip_start)*0.001
+	if t>=0.32 or not Prefs.values.motion:
+		chips.visible_instance_count = 0
+		chip_start = -1
+		return
+	for i in chips.instance_count:
+		var forward := chip_normal*(0.62+0.12*(i%4))
+		var velocity := forward+Vector3(sin(i*2.4)*0.52,0.82+i*0.095,cos(i*2.4)*0.52)
+		var pos := chip_origin+velocity*t-Vector3.UP*(4.9*t*t)
+		var size := (0.023+0.009*(i%3))*(1.0-smoothstep(0.18,0.32,t))
+		chips.set_instance_transform(i,Transform3D(Basis(Vector3(0.6,0.8,0),i+9*t)*size,pos))
+	chips.visible_instance_count = chips.instance_count
 
 
 func trace(origin: Vector3, direction: Vector3) -> Dictionary:
@@ -167,6 +215,7 @@ func _clear(c: Vector3i) -> bool:
 
 
 func update(show_aim: bool) -> void:
+	_animate_chips()
 	if not eating.is_empty() and (not show_aim or game.bag.selected!=food_slot):
 		cancel()
 	var o: Vector3 = game._eye(game.body.p)
@@ -197,8 +246,19 @@ func update(show_aim: bool) -> void:
 			valid = valid and before.y==hit.cell.y+1 and _support(before) and _support(other) and _clear(other)
 		tint.albedo_color = Color("7affe94f") if valid else Color("ff513a70")
 		ghost.position = (Vector3(before)+Vector3(other))*0.5 + Vector3.ONE*0.5
-		ghost.scale = (Vector3(before)-Vector3(other)).abs()+Vector3.ONE
-	var state := [before,other,hit.cell,valid,ghost.visible,stage,edge_color(hit.cell)]
+		ghost.rotation.y = _turn()*PI*0.5 if bench else 0.0
+		if bench:
+			ghost.mesh = game.terrain.woodland.batches.Bench.mesh
+			ghost.position.y -= 0.5
+		else:
+			ghost.mesh = Contract.models.mesh(Contract.blocks[id])
+	var view_side := Vector3i.ZERO
+	if stage>0:
+		var delta := o-Vector3(hit.cell)-Vector3.ONE*0.5
+		for i in 3:
+			if absf(delta[i])>0.5:
+				view_side[i] = int(signf(delta[i]))
+	var state := [before,other,hit.cell,valid,ghost.visible,stage,view_side,edge_color(hit.cell)]
 	if drawn == state:
 		return
 	drawn = state
@@ -211,7 +271,13 @@ func update(show_aim: bool) -> void:
 			_cube(Vector3(other), Color("8affe4") if valid else Color("ff4031"))
 	lines.surface_end()
 	if stage > 0:
-		_cracks(stage,Vector3(hit.cell),Vector3(before-hit.cell))
+		for axis in 3:
+			if not view_side[axis]:
+				continue
+			var normal := Vector3i.ZERO
+			normal[axis] = view_side[axis]
+			if game.block(hit.cell+normal) in [0,Contract.catalog.ids.water]:
+				_cracks(stage,Vector3(hit.cell),Vector3(normal))
 
 
 func _cube(origin: Vector3, color: Color) -> void:
@@ -237,9 +303,13 @@ func _cracks(count: int, cell: Vector3, normal: Vector3) -> void:
 		var a: Vector3 = center + u*(path[0]-0.5) + v*(path[1]-0.5)
 		for j in range(2,path.size(),2):
 			var b: Vector3 = center + u*(path[j]-0.5) + v*(path[j+1]-0.5)
-			var w := (b-a).normalized().cross(normal) * (0.008+count*0.0008)
+			var w := (b-a).normalized().cross(normal) * (0.006+count*0.0009)
 			for point in [a-w,b-w,a+w,a+w,b-w,b+w]:
 				lines.surface_add_vertex(point)
+			if count>=4 and j==2:
+				var tip := b+(b-a)*0.44+w*(6 if i%2 else -6)
+				for point in [b-w*0.68,b+w*0.68,tip]:
+					lines.surface_add_vertex(point)
 			a = b
 	lines.surface_end()
 

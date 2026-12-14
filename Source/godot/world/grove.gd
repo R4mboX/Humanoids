@@ -2,8 +2,6 @@ extends RefCounted
 ## Compact batches per root chunk. A log crossing a boundary stays in its original batch.
 
 const WOOD := Color("75432a")
-const PALE := Color("d69253")
-const BARK := Color("755341")
 const IMPACT := 1.45
 const SETTLED := 1.55
 const END := 2.65
@@ -153,25 +151,14 @@ func _floor_item(t: Dictionary) -> void:
 			_model("Wood%d"%int(t.kind),1.2,10.0)
 		4,5:
 			_berries(t)
-		7:
-			frame = Basis(Vector3.UP,t.turn*PI/2)
-			_box(Vector3(0,0.895,0),Vector3(1,0.21,0.99),Color("bb7541"))
-			for z in [-0.38,0.38]:
-				_box(Vector3(0,0.83,z),Vector3(1,0.12,0.15),WOOD)
-				_box(Vector3(-0.33 if t.side==0 else 0.33,0.39,z),Vector3(0.18,0.78,0.17),WOOD)
-			_box(Vector3(0,0.23,0),Vector3(1,0.09,0.68),BARK)
-			for z in [-0.26,0,0.26]:
-				_box(Vector3(0,0.994,z),Vector3(1,0.025,0.015),WOOD)
-			if t.side==0:
-				_box(Vector3(-0.12,1.055,0.08),Vector3(0.41,0.1,0.32),PALE)
-			else:
-				_box(Vector3(0.21,1.055,0.19),Vector3(0.28,0.09,0.32),Color("655762"))
 		6:
-			var dim: Array = Contract.catalog.shapes.objects["6"]
-			var h: float = dim[1+form%3]
-			_box(Vector3(0,h*0.34,0),Vector3(0.32,h*0.68,0.29),Color("77727c"))
-			_box(Vector3(0.02,h*0.84,-0.02),Vector3(0.21,h*0.32,0.19),Color("bfb4ab"))
-			_box(Vector3(-0.15,h*0.32,0.074),Vector3(0.13,0.44*h,0.184),Color("938d91"),Basis(Vector3.UP,0.52),23.0)
+			_model("Rock%d"%(form%3),0.38,8.0)
+		7:
+			# Both server halves point to the same centre. Either chunk
+			# can be the first to stream in when the table straddles a seam.
+			frame = Basis(Vector3.UP,t.turn*PI/2)
+			_model("Bench",1.7,11.0,Vector3(0.5-t.side,0,0))
+			models.back().bench = t.bench
 
 
 func batch(root: Node3D, trees: Array, cube: Mesh, woodland) -> void:

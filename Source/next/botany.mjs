@@ -18,6 +18,8 @@ try {
       contents: `
         export * from './client/botany.js'
         export { plant } from './client/berries.js'
+        export { workshop } from './client/workshop.js'
+        export { stone } from './client/stone.js'
         export * as T from 'three'
         export { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
         export { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js'
@@ -148,6 +150,14 @@ try {
         [size(0.59, 0.78), size(0.64, 0.84), size(0.62, 0.81)][i], far)
       }
     }
+    for (let i = 0; i < 3; i++) {
+      const rock = art.stone(i)
+      for (const far of [false, true]) {
+        await model('Rock' + i, [[rock, 8, far ? 48 : 0]], size(1, 1), far)
+      }
+    }
+    // Up close the world and the hand share models/85.glb directly.
+    await model('Bench', [[art.workshop()[0], 8, 1600]], size(1, 1), true)
     // Keep leaf and fruit origins identical through growth and harvest.
     for (const [type, name] of ['Bramble', 'Strawberry'].entries()) {
       const { body, berries } = plant(type)

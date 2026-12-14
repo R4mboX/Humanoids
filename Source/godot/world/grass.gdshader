@@ -24,21 +24,24 @@ void vertex() {
 		float seed = fract(fract(UV.y)+offset);
 		vec2 lean = NORMAL.xz;
 		// Irregular spacing inside the cell keeps the roots off cliff edges.
-		root += (INSTANCE_CUSTOM.rg-0.5)*0.092;
+		root += (INSTANCE_CUSTOM.rg-0.5)*0.12;
+		root += 0.045*vec2(fract(seed*13.11)-0.5,fract(seed*7.37)-0.5);
 		root = clamp(root,base.xz-0.48,base.xz+0.48);
 		vec2 look = normalize(eye.xz-root+vec2(0.0001));
 		vec2 side = vec2(look.y,-look.x)+vec2(-lean.y,lean.x)*0.34;
 		float wave = sin(dot(root,vec2(0.82,0.46)))+sin(dot(root,vec2(-0.57,1.35)));
-		float field = 1.0+0.12*wave+0.16*sin(dot(root,vec2(0.87,-1.14)));
-		float height = (0.40+0.43*seed+0.08*offset)*field*(1.0-0.8*cover)*(1.0-INSTANCE_CUSTOM.b);
-		float width = (0.022+0.016*offset)*(1.0+1.4*smoothstep(3.0,15.0,d));
+		float field = 0.93+0.114*wave+0.12*sin(dot(root,vec2(0.87,-1.14)));
+		float swath = sin(root.x*0.46+sin(root.y*0.69))*cos(root.y*0.53);
+		field *= 0.93+0.17*swath;
+		float height = (0.37+0.46*seed+0.09*offset)*field*(1.0-0.8*cover)*(1.0-INSTANCE_CUSTOM.b);
+		float width = (0.017+0.015*offset)*(1.0+1.4*smoothstep(3.0,15.0,d));
 		vec2 gust = breeze(vec3(root.x,base.y,root.y),1.0-smoothstep(6.0,21.0,d));
-		vec2 bend = lean*(0.16+0.50*seed)+gust*0.59;
+		vec2 bend = lean*(0.14+0.41*seed)+gust*0.52;
 		VERTEX.xz = root + (side*width*UV.x+tip*height*bend)*fade;
 		VERTEX.y += height*tip*fade;
-		float lightness = clamp(0.40+0.14*wave+0.23*seed,0.0,1.0);
-		vec3 hue = meadow*mix(vec3(0.48,0.68,0.50),vec3(1.19,1.08,0.66),lightness);
-		herb = hue*mix(0.59,1.08,tip)+vec3(0.105,0.057,0.016)*tip*seed;
+		float lightness = clamp(0.42+0.12*wave+0.22*seed+0.21*swath,0.0,1.0);
+		vec3 hue = meadow*mix(vec3(0.43,0.65,0.68),vec3(1.26,1.06,0.63),lightness);
+		herb = hue*mix(0.54,1.03,tip)+vec3(0.093,0.054,0.012)*tip*seed;
 		herb = mix(herb,vec3(0.89,0.93,0.96),cover*tip);
 	}
 	NORMAL = vec3(0.0,1.0,0.0);

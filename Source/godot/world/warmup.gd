@@ -95,6 +95,8 @@ func _world_samples(root: Node3D, rain) -> void:
 	drops.receive(list)
 	var aim := preload("res://world/target.gd").new()
 	root.add_child(aim)
+	aim.chips.set_instance_transform(0,Transform3D(Basis.IDENTITY*0.05,Vector3(0,0,-0.65)))
+	aim.chips.visible_instance_count = 1
 	aim.ghost.position = Vector3(0,0,-1.8)
 	aim.ghost.show()
 	aim.lines.surface_begin(Mesh.PRIMITIVE_LINES,aim.paint)

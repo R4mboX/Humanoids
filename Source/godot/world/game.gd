@@ -141,6 +141,7 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 		drops.queue_free()
 	aim = Target.new()
 	add_child(aim)
+	hands.stroke_phase.connect(aim.impact)
 	bag = Inventory.new()
 	bag.pointer = pointer
 	bag.nickname = profile.get("name","")

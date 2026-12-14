@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode specular_disabled;
 #include "res://world/mist.gdshaderinc"
-uniform vec3 meadow : source_color = vec3(0.52,0.72,0.27);
+uniform vec3 meadow : source_color = vec3(0.44,0.655,0.286);
 uniform float wetness = 0.0;
 uniform float snow = 0.0;
 varying vec3 world;
@@ -36,18 +36,27 @@ void fragment() {
 	float broad = sin(surface.x * 0.29 + surface.z * 0.23) * cos(surface.z * 0.34 - surface.x * 0.04);
 	vec3 tint = COLOR.rgb;
 	if (abs(UV.x-3.0)<0.2) {
-		float rim = step(0.72 + 0.11 * scatter, fract(inner.y));
-		tint = mix(vec3(0.49,0.32,0.22),meadow,max(top,flank*rim));
+		float seam = speckle(floor(vec3(inner.x*8.0,cell.y,inner.z*8.0)));
+		float rim = step(0.72+0.08*scatter+(seam-0.5)*0.13*close_up,fract(inner.y));
+		tint = mix(vec3(0.535,0.32,0.209),meadow,max(top,flank*rim));
 		tint += vec3(0.038,0.028,-0.01)*broad;
 	} else if (abs(UV.x-1.0)<0.2) {
-		tint = vec3(0.52,0.48,0.53) + vec3(0.033,0.029,0.018)*broad;
+		tint = vec3(0.51,0.49,0.53) + vec3(0.03,0.029,0.018)*broad;
+		tint += vec3(0.07,0.068,0.055)*(speckle(floor(inner*4.0))-0.46)*close_up;
 	} else if (abs(UV.x-2.0)<0.2) {
-		tint = vec3(0.55,0.36,0.24);
+		tint = vec3(0.56,0.35,0.23)+vec3(0.063,0.04,0.028)*(grain-0.5);
+	} else if (abs(UV.x-4.0)<0.2) {
+		tint = vec3(0.845,0.718,0.482)+vec3(0.045,0.049,0.045)*broad;
+	} else if (abs(UV.x-17.0)<0.2) {
+		tint = mix(vec3(0.66,0.77,0.89),vec3(0.865,0.91,0.99),top);
+		tint += 0.035*grain;
 	}
 	// Filter narrow seams and small flecks when they become subpixel.
 	vec2 gap = min(fract(plane),1.0-fract(plane));
 	vec2 edge = 1.0-smoothstep(vec2(0.0),max(vec2(0.014),fw*1.25),gap);
-	tint *= 1.0-0.09*max(edge.x,edge.y)*close_up;
+	float seam = max(edge.x,edge.y);
+	tint *= 1.0-(0.105+0.072*flank)*seam*close_up;
+	tint *= 1.0-0.12*flank*(1.0-smoothstep(0.0,0.16,fract(inner.y)))*close_up;
 	tint *= 0.95+0.1*scatter + (grain-0.5)*0.13*close_up;
 	if (UV.y<0.0) {
 		float submerged = min(1.0,0.28-UV.y*0.105);

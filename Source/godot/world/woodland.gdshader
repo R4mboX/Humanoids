@@ -24,7 +24,9 @@ void vertex() {
 	COLOR.rgb *= 2.0;
 	NORMAL = normalize(NORMAL);
 	top = max(0.0,NORMAL.y);
-	if (surface==6 || surface==7) {
+	if (surface==8) {
+		COLOR.rgb = pow(max(COLOR.rgb,vec3(0.0)),vec3(0.48))*0.88;
+	} else if (surface==6 || surface==7) {
 		// The original vertex pigments are linear. The compatibility
 		// renderer shades these custom colours in display space.
 		COLOR.rgb = pow(max(COLOR.rgb,vec3(0.0)),vec3(0.52))*0.88;

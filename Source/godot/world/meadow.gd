@@ -92,8 +92,9 @@ func batch(key: Vector2i, points: PackedVector3Array, objects: Array) -> void:
 	var covered := {}
 	var low := PackedVector3Array()
 	for t in objects:
-		covered[Vector2i(floori(t.x),floori(t.z))] = true
-		if t.kind in [1,2,3,4,5] or (t.kind==0 and t.get("age",INF)<Contract.catalog.timing.tree_ms[0]):
+		if t.kind not in [4,5,6,7]:
+			covered[Vector2i(floori(t.x),floori(t.z))] = true
+		if t.kind in [1,2,3,4,5,6,7] or (t.kind==0 and t.get("age",INF)<Contract.catalog.timing.tree_ms[0]):
 			low.append(Vector3(t.x,t.y,t.z))
 	clearings[key] = low
 	var origin := Vector3(key.x*16,0,key.y*16)
@@ -126,7 +127,7 @@ func update(eye: Vector3) -> void:
 				for dx in range(-1,2):
 					for dz in range(-1,2):
 						var cell := Vector3i(p.floor())+Vector3i(dx,0,dz)
-						shorter[cell] = maxf(shorter.get(cell,0.0),0.38 if dx*dz else 0.72)
+						shorter[cell] = maxf(shorter.get(cell,0.0),0.945 if dx==0 and dz==0 else 0.32 if dx*dz else 0.67)
 		for point: Vector3 in patches[key]:
 			var d2 := eye.distance_squared_to(point)
 			if d2<radius2:

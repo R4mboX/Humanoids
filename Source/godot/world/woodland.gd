@@ -22,7 +22,10 @@ func setup(parent: Node3D) -> void:
 	material.set_shader_parameter("sprig",preload("res://world/woods/sprig.png"))
 	material.set_shader_parameter("vein",preload("res://world/woods/vein.png"))
 	var models := preload("res://world/woods/grove.glb").instantiate()
-	for model: MeshInstance3D in models.get_children():
+	var furniture := preload("res://world/models/85.glb").instantiate()
+	var bench: MeshInstance3D = furniture.get_child(0)
+	bench.name = "Bench"
+	for model: MeshInstance3D in models.get_children()+[bench]:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true
@@ -31,7 +34,8 @@ func setup(parent: Node3D) -> void:
 		var node := MultiMeshInstance3D.new()
 		node.name = model.name
 		node.multimesh = batch
-		node.material_override = material
+		if model!=bench:
+			node.material_override = material
 		node.extra_cull_margin = 0.26
 		if model.name.ends_with("Shadow"):
 			node.material_override = shadow
@@ -41,6 +45,7 @@ func setup(parent: Node3D) -> void:
 		parent.add_child(node)
 		batches[String(model.name)] = batch
 	models.free()
+	furniture.free()
 
 
 # In the orchard, pick low points among the actual leaf sprays.
@@ -103,6 +108,7 @@ func update(camera: Camera3D, now: int) -> void:
 	last_forward = forward
 	var planes := camera.get_frustum()
 	var groups := {}
+	var benches := {}
 	var reach := 16.0*Prefs.radius()
 	var light: bool = Prefs.values.resolution<80
 	var visible_chunks := chunks.values()
@@ -114,6 +120,10 @@ func update(camera: Camera3D, now: int) -> void:
 			var distance := p.distance_to(eye)
 			var name: String = obj.model
 			var radius: float = obj.radius
+			if name=="Bench":
+				if benches.has(obj.bench):
+					continue
+				benches[obj.bench] = true
 			if name.begins_with("Beech") or name.begins_with("Crown"):
 				# A shadow can reach the player from outside the field of view.
 				if distance<25.0:
