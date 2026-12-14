@@ -1,6 +1,9 @@
 // The sky and its reflection share one dome. Clouds sit on a horizontal
 // plane in world space. A moving eye sees parallax without dragging the sky.
 uniform sampler2D noise_grid : repeat_enable,filter_linear;
+uniform sampler2D cloud_map : repeat_enable,filter_linear_mipmap;
+uniform bool fine_clouds;
+uniform float cloud_time;
 uniform vec3 high : source_color;
 uniform vec3 rim : source_color;
 uniform float gain = 1.0;
@@ -60,23 +63,31 @@ vec3 dome(vec3 ray, vec3 origin) {
 			sky_color = mix(sky_color,ice,night*(1.0-smoothstep(0.975,1.01,length(local))));
 		}
 	}
-	if (ray.y>0.025) {
-		vec2 slope = ray.xz/y * vec2(0.0065,0.0084);
-		vec2 p = (origin.xz-drift)*vec2(0.0065,0.0084)+slope*(133.0-origin.y)+vec2(2.4,8.35);
-		float floor_layer = cloud_field(p);
-		float tower = cloud_field(p+slope*22.0);
-		vec2 summit = p+slope*52.0;
-		float crown = puff(summit)*0.71 + puff(summit*3.35+6.6)*0.24 + 0.06;
-		float field = max(floor_layer,max(tower-0.033,crown-0.135));
-		float cut=mix(0.69,0.25,cloud_cover);
-		float opacity=smoothstep(cut-0.021,cut+0.018,field)*smoothstep(0.025,0.19,y);
-		opacity *= 1.0-night*(0.6+0.39*smoothstep(0.89,0.991,disc))*(1.0-cloud_cover);
-		float edge=clamp(0.52+1.23*(tower-floor_layer)+0.92*(crown-floor_layer)+0.5*(field-cut),0.0,1.0);
-		vec3 shade = mix(vec3(0.73,0.82,0.96),vec3(1.0,0.995,0.96),edge);
-		shade = mix(shade,mix(vec3(0.54,0.32,0.60),vec3(1.0,0.78,0.59),edge),dusk);
-		shade = mix(shade,mix(vec3(0.104,0.112,0.236),vec3(0.31,0.38,0.61),edge),night);
-		shade *= 1.0-0.32*smoothstep(0.7,1.0,cloud_cover);
-		sky_color = mix(sky_color,shade,opacity);
+	if (ray.y>0.005) {
+		// Project into the same periodic map for the dome and the river.
+		// Slight shear only affects local rays, even far from the world origin.
+		vec2 p = ray.xz/(y+0.13);
+		p += 0.023*sin(cloud_time*0.022)*p.yx;
+		p += (origin.xz-drift)*0.01172;
+		vec2 uv = mat2(vec2(0.137,0.049),vec2(-0.038,0.106))*p+vec2(0.372,0.574);
+		vec4 layer = texture(cloud_map,uv);
+		float density = dot(layer.rg,vec2(0.87,0.13))-0.622+0.334*cloud_cover+0.074*shower;
+		vec2 grad = layer.ba-0.5;
+		if (fine_clouds && y>0.14) {
+			vec4 billow = texture(cloud_map,uv*3.13-drift*0.00055);
+			float detail = smoothstep(0.14,0.26,y);
+			density += (billow.r-0.5)*0.24*detail;
+			grad += (billow.ba-0.5)*0.42*detail;
+		}
+		float opacity = mix(smoothstep(-0.07,0.108,density),smoothstep(-0.014,0.055,density),0.72);
+		float light = dot(grad,normalize(mix(to_sun.xz,to_moon.xz,night)+vec2(0.001)));
+		float edge = clamp(0.91-2.85*density+0.72*light+0.14*y,0.0,1.0);
+		vec3 shade = mix(vec3(0.65,0.735,0.875),vec3(1.0,0.992,0.955),edge);
+		shade = mix(shade,mix(vec3(0.47,0.34,0.58),vec3(1.0,0.78,0.59),edge),dusk);
+		shade = mix(shade,mix(vec3(0.088,0.10,0.209),vec3(0.31,0.38,0.61),edge),night);
+		shade += edge*mix(vec3(0.26,0.18,0.11)*pow(sunlight,7.0),vec3(0.22,0.24,0.38)*pow(disc,9.0),night);
+		shade *= 1.0-0.18*smoothstep(0.65,1.0,cloud_cover)-0.25*shower;
+		sky_color = mix(sky_color,shade,opacity*smoothstep(0.005,0.21,y)*smoothstep(0.0,0.11,cloud_cover));
 	}
 	// The eight server probes start in the east and turn toward +Z.
 	if (y<0.44 && ray.y>0.0) {

@@ -57,6 +57,7 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	var r := Prefs.radius()
 	# Moving the clouds changes only their sampling point.
 	sky.set_shader_parameter("drift",weather.drift)
+	sky.set_shader_parameter("cloud_time",weather.motion_time)
 	if terrain:
 		for material in [terrain.grass,terrain.foliage,terrain.woodland.material]:
 			material.set_shader_parameter("wind",weather.wind)
@@ -65,6 +66,7 @@ func paint(terrain, weather, flash := 0.0) -> void:
 		if camera:
 			terrain.meadow.autumn(terrain,weather,camera.global_position)
 		terrain.water.set_shader_parameter("drift",weather.drift)
+		terrain.water.set_shader_parameter("cloud_time",weather.motion_time)
 		terrain.water.set_shader_parameter("time_s",weather.motion_time)
 		terrain.water.set_shader_parameter("wind",weather.wind)
 		terrain.water.set_shader_parameter("rainfall",0.0 if weather.snow else weather.rain)
@@ -75,7 +77,7 @@ func paint(terrain, weather, flash := 0.0) -> void:
 		for i in 4:
 			a[i] = weather.horizon[i]
 			b[i] = weather.horizon[i+4]
-	var signature := [terrain,snappedf(weather.hour,0.001),weather.light,weather.sun,weather.season,weather.blend,weather.autumn,
+	var signature := [terrain,Prefs.values.resolution,snappedf(weather.hour,0.001),weather.light,weather.sun,weather.season,weather.blend,weather.autumn,
 			weather.wet,weather.cover,weather.cloud,weather.mist,brightness,r,flash,weather.depth,weather.rain,weather.snow,a,b]
 	if signature==last:
 		return
@@ -95,7 +97,8 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	var phase: float = (weather.hour-12)*PI/12
 	var solar := Vector3(-sin(phase),weather.sun,0.55).normalized()
 	var lunar := Vector3(0.53-0.56*sin(phase),0.17+0.198*night,-0.83).normalized()
-	dome = {"high":high,"rim":rim,"gain":brightness*(1.0+flash*0.4),"night":night,
+	dome = {"cloud_map":preload("res://world/clouds.png"),"fine_clouds":Prefs.values.resolution>=80,
+			"high":high,"rim":rim,"gain":brightness*(1.0+flash*0.4),"night":night,
 			"dusk":dusk,"cloud_cover":clouds,"to_sun":solar,"to_moon":lunar,
 			"horizon_a":a,"horizon_b":b,"shower":0.0 if weather.snow else weather.rain,
 			"strike_dir":weather.strike,"lightning":flash}
