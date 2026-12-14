@@ -94,6 +94,8 @@ func _sound() -> AudioStreamWAV:
 
 func reset() -> void:
 	hide()
+	next_id = -1
+	last_size = Vector2.ZERO
 	amplitude = 0.0
 	started = -1
 	swapped = -1

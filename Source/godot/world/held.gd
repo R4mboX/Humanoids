@@ -12,6 +12,7 @@ const MODELS := {
 	93:preload("res://world/models/93.glb")
 }
 var current := -1
+var keep_all := false
 var palm: Node3D
 var fingers: Node3D
 var prop: Node3D
@@ -42,19 +43,37 @@ func equip(id: int) -> void:
 	prop = null
 	if not id:
 		return
-	# Keep one hotbar's worth of instances per hand. Touching a cached prop
-	# moves it to the end of the dictionary, leaving the oldest at the front.
+	# Only remote players need a bounded cache. Both local views keep every
+	# prepared model for as long as their session exists.
 	if props.has(id):
 		prop = props[id]
 		props.erase(id)
 		prop.show()
 	else:
-		if props.size() >= Contract.catalog.inventory.hotbar:
+		if not keep_all and props.size() >= Contract.catalog.inventory.hotbar:
 			var oldest: int = props.keys()[0]
 			props[oldest].queue_free()
 			props.erase(oldest)
 		_make_prop(id,hold)
 	props[id] = prop
+
+
+func prepare_all() -> void:
+	keep_all = true
+	for id in Contract.items:
+		if id:
+			equip(id)
+	# Exercise every material in a single hidden draw.
+	for model in props.values():
+		model.show()
+	palm.show()
+	fingers.show()
+
+
+func finish_preparation() -> void:
+	for model in props.values():
+		model.hide()
+	equip(0)
 
 
 func _make_prop(id: int, hold: Dictionary) -> void:

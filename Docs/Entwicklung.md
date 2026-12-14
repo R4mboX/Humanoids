@@ -147,3 +147,17 @@ godot --headless --path Source/godot --import
 Die freigestellten Bilder und Importdateien in `Source/godot/ui/items/` mit einchecken. Der Spieleexport packt die importierten Texturen ein. `release.py` kopiert dieselben Bilddateien in die Humanoids Administration.
 
 Für jeden neuen Block die sechs Flächen und die Transparenz im Gelände, in der Hand und am Boden vergleichen. Im Inventar, in der Schnellleiste und im Katalog muss dieselbe Grafik erscheinen. Die feste orthografische Kamera zeigt die Oberseite und zwei Seitenflächen in einheitlichem Licht. Die halbe Kantenlänge gilt beim Ablegen auf allen drei Achsen. Eine optionale Drehung entfällt bei reduzierter Bewegung.
+
+## Vorbereitung beim Weltbeitritt ab 0.5.20
+
+Vor der Spielfreigabe werden auf allen drei Plattformen die 26 Handmodelle in der eigenen Hand und in der Inventarvorschau aufgebaut. Beim Wechsel bleiben sie erhalten. Andere Figuren behalten ihren begrenzten Vorrat. Die Vorschau verwendet nach der Vorbereitung wieder die echten Inventardaten. Die verdeckten Testzeichnungen laufen während des Verbindungsaufbaus und senden keine Spielaktionen. Die Welt lädt weiterhin nur die benötigten Chunks.
+
+Lokale Vergleichsszene bei 960 × 540 mit Softwaregrafik. Jeweils vor und nach der Änderung, Zeit bis zum Zeichenende in Millisekunden. „Vorbereitung“ misst vom Aufbau der beiden Ansichten bis zum ersten gezeichneten Bild, ohne Programmstart, Anmeldung und Landschaft. RSS ist der höchste im Abstand von 150 ms beobachtete Wert des Spielprozesses bzw. des größten Chromium-Prozesses. Einzelmessungen auf diesem Host sind keine Zielwerte für Hardwaregrafik.
+
+| Plattform | Erstes Holz | Erstes E mit Holz | Wiederholung Holz / E danach | Vorbereitung | RSS in MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Linux | 47 → 7 | 86 → 19 | 15 / 19 | 53 → 501 | 351 → 443 |
+| Windows über Wine | 60 → 27 | 159 → 38 | 22 / 39 | 84 → 1815 | 470 → 566 |
+| Chromium | 24 → 15 | 304 → 28 | 21 / 19 | 1445 → 3368 | 392 → 420 |
+
+Im zweiten Durchgang mit neu aufgebauten Ansichten kam zuerst E mit leerer Hand, danach Holz und erneut E. Die erste Öffnung dauerte nach der Änderung 22, 77 und 22 ms in derselben Plattformreihenfolge. Nach beiden Durchgängen blieben jeweils gleich viele Knoten im Szenenbaum. In einer getrennten Linux-Probe mit lokalem Spielserver waren zweimal 26 Handmodelle, 27 Symbole und 21 Audiostreams bereit. Nach Rückkehr zum Titel waren es beide Male 53 Knoten.

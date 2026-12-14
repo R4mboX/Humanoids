@@ -35,6 +35,7 @@ func _ready() -> void:
 	rng.seed = 73812
 	for i in LIMIT:
 		seeds.append(Vector3(rng.randf()*18,rng.randf()*12,rng.randf()*18))
+	thunder.stream = _rumble()
 	thunder.bus = "ambient"
 	thunder.unit_size = 100
 	thunder.max_db = -3
@@ -98,8 +99,6 @@ func _storm(weather, eye: Vector3, now: int) -> float:
 			lightning_at = now-age
 	if sound_at>=0 and now>=sound_at:
 		if now-sound_at<1000:
-			if not thunder.stream:
-				thunder.stream = _rumble()
 			thunder.pitch_scale = 0.9+(event%5)*0.04
 			thunder.play()
 		sound_at = -1

@@ -52,7 +52,7 @@ var aimed_drop := ""
 var hint_until := 0
 var tick := -1
 var ready_sent := false
-var prepared := not OS.has_feature("web")
+var prepared := false
 var playing := false
 var initial := 0
 var prediction: Prediction
@@ -143,6 +143,7 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	add_child(aim)
 	bag = Inventory.new()
 	bag.pointer = pointer
+	bag.nickname = profile.get("name","")
 	bag.action.connect(func(kind: String,args: Dictionary): _action(kind,args,true))
 	$Hud.add_child(bag)
 	drops = Drops.new()
@@ -171,9 +172,12 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	connection.disconnected.connect(_disconnected)
 	notice("Verbinde …")
 	connection.open(url, session, trust)
-	if not prepared:
-		await preload("res://world/warmup.gd").new().run(hands,notice)
+	prepared = false
+	var joining := connection
+	await preload("res://world/warmup.gd").new().run(hands,bag,precipitation,notice)
+	if is_inside_tree() and joining == connection:
 		prepared = true
+		notice("Lade Landschaft …")
 
 
 func _disconnected(reason: String) -> void:
@@ -307,7 +311,8 @@ func _message(m: Dictionary) -> void:
 		bag.nickname = profile.get("name",player_id)
 		initial = int(m.get("initial_chunks", 1))
 		eyes.position = _eye(m.p)
-		notice("Lade Landschaft …")
+		if prepared:
+			notice("Lade Landschaft …")
 		return
 	if world.is_empty():
 		return

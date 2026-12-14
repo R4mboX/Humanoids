@@ -20,6 +20,10 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	game = get_parent()
+	for i in LIMIT:
+		var voice := AudioStreamPlayer3D.new()
+		add_child(voice)
+		pool.append(voice)
 	for key in ["wind","rustle","rain","brook"]:
 		var p := AudioStreamPlayer3D.new()
 		p.bus = "ambient"
@@ -44,11 +48,7 @@ func emit_at(key: String, where: Vector3, level: float, ambient := false) -> voi
 			player = voice
 			break
 	if not player:
-		if pool.size()>=LIMIT:
-			return
-		player = AudioStreamPlayer3D.new()
-		add_child(player)
-		pool.append(player)
+		return
 	player.stream = Sound.effect(key)
 	player.bus = "ambient" if ambient else "effects"
 	player.unit_size = 5.0 if ambient else 2.3
