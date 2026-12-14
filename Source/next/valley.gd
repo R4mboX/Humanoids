@@ -96,6 +96,7 @@ func _light() -> void:
 	weather.sun = sin(PI*(weather.hour-12+length*0.5)/length)
 	weather.light = clampf(0.17+1.6*weather.sun,0,1)
 	weather.cloud = 0.24
+	weather.wind = Vector2(0.23,-0.13)
 	weather.cover = 0.72 if weather.season==3 else 0.0
 	weather.temperature = [14.0,24.0,11.0,-3.0][weather.season]
 	lighting.paint(terrain,weather)
@@ -124,6 +125,7 @@ func visit(n: int, m: int) -> void:
 	while terrain.busy():
 		terrain.build(22000)
 		await get_tree().process_frame
+	lighting.paint(terrain,weather)
 	if hud:
 		_contrast()
 	for i in 3:

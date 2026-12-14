@@ -43,6 +43,12 @@ func _sample(shot: Dictionary, radius: int, start: int) -> void:
 		await get_tree().process_frame
 	terrain = Terrain.new()
 	add_child(terrain)
+	# This historical route has a fixed environment without a weather station.
+	terrain.grass.set_shader_parameter("meadow",Color("84bc52"))
+	terrain.foliage.set_shader_parameter("crown_a",Color("538f3c"))
+	terrain.foliage.set_shader_parameter("crown_b",Color("80a329"))
+	terrain.water.set_shader_parameter("rim",Color("9cd4ff"))
+	terrain.water.set_shader_parameter("high",Color("648edc"))
 	get_viewport().scaling_3d_scale = 0.85 if radius == 2 else 1.0
 	var p: Dictionary = shot.p
 	var eye := Vector3(p.x, p.y + Contract.catalog.shapes.player.eye, p.z)

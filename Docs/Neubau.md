@@ -491,3 +491,11 @@ Der Wasserpass kombiniert die bereits gezeichnete undurchsichtige Szene mit dem 
 Nahe der Kamera gibt es höchstens 540 Regentropfen oder 304 Schneeflocken. Bei reduzierter Bewegung oder weniger als 80 Prozent Renderauflösung halbiert sich die Zahl. Die oberste getroffene Oberfläche jeder Säule begrenzt den Niederschlag. Nässe und Schnee folgen den vom Server über die vorangegangene Wetterlage integrierten Werten. Kollision und Abbau bleiben unverändert.
 
 Der Blitzschalter betrifft auch die diffuse Aufhellung. Der Ton folgt über den Umgebungsregler nach der Entfernung geteilt durch 343 Blöcke pro Sekunde. Im lokalen Gewitterversuch blieb die Aufhellung bei deaktivierten Blitzen aus, der Donner folgte nach 570 ms. Die Vergleichsbilder umfassten auch Starkregen, Schnee, den Blick an der Wasserlinie und das Abtauchen.
+
+### Wiesen und Kronen ab 0.4.30
+
+Pro Chunk teilen sich Stämme, Zweige, Sammelobjekte, Werkbänke, Sträucher und Früchte dasselbe Würfelmesh. Die Gruppe für kleine Details endet separat und wirft keine zusätzlichen Schatten. Die Hauptform bleibt erhalten. Der Shader blendet feine Zweige, Obst und kleinere Kronenteile über ihre Größe aus. Die aus sechs Dreiecken aufgebauten Grasbüschel verlieren zuerst ihre seitlichen Halme. Der Grasregler reicht von 5 bis 40 Blöcken. Die Automatik nimmt das Vierfache des Chunkradius.
+
+Wind und Böen folgen dem lokalen Wetter. Die Wurzeln bleiben stehen. Im Herbst fallen in Kameranähe bis zu 54 Blätter. Im Winter bleiben die verzweigten Silhouetten und die Sammelobjekte erkennbar. Ausgeschaltete bewegte Details stoppen das Schwanken und das fallende Laub. Der Server verwendet in allen Jahreszeiten dieselben Treffflächen.
+
+Im lokalen Vergleich blieben diese Treffflächen bei Wind, Jahreszeiten- und Reglerwechsel gleich. In einer ebenen Probe mit 195 Grasbüscheln verdeckten ein gebauter Block und dann ein Strauch jeweils genau ein Büschel. Bei der Reife kamen zehn Fruchtteile hinzu. Nach dem Entfernen waren wieder 195 Büschel sichtbar. Das ursprüngliche Limit von 192 verursachte Lücken am Rand dichter Wiesen und ist auf eine volle Schicht von 256 angehoben.

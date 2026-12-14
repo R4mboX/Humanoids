@@ -186,9 +186,9 @@ func _slice(y: int) -> void:
 		if b == 0:
 			continue
 		var top := _blocks[i+256] if y + 1 < _end else 0
-		if b==3 and top==0 and meadow.size()<192:
+		if b==3 and top==0 and meadow.size()<256:
 			var noise := hash(Vector3i(at.x*16+(local&15),y,at.y*16+(local>>4)))
-			if noise&1:
+			if noise%5!=0:
 				meadow.append(Vector3((local&15)+0.15+((noise>>1)&255)*0.0027,y+1,(local>>4)+0.15+((noise>>9)&255)*0.0027))
 		# A shallow surface must not merge with a full-height water wall.
 		var side := -b if b == WATER and top == 0 else b

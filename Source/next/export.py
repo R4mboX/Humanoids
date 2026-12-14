@@ -77,8 +77,6 @@ def export(targets, reference=False, threads=False, party=False, valley=False):
             shutil.copyfile(BUILD.parent / "reference/route.json", project / "route.json")
             config.write_text(config.read_text().replace("res://main.tscn", "res://compare.tscn"))
             presets.write_text(presets.read_text().replace("res://main.tscn", "res://compare.tscn")
-                               .replace('export_filter="scenes"', 'export_filter="resources"')
-                               .replace('"res://compare.tscn")', '"res://compare.tscn", "res://world/terrain.gd", "res://world/chunk_job.gd", "res://world/movement.gd", "res://world/grove.gd")')
                                .replace("contracts/*.json", "contracts/*.json,route.json"))
         if valley:
             for name in ("valley.gd", "valley.tscn", "cottage.gd"):
@@ -91,12 +89,11 @@ def export(targets, reference=False, threads=False, party=False, valley=False):
             config.write_text(config.read_text().replace("res://main.tscn", "res://online.tscn"))
             scene = project / "online.tscn"
             scene.write_text(scene.read_text().replace("res://world/game.gd", "res://party.gd"))
-        if not reference:
-            # This isolated staging tree contains client data only. Include art
-            # loaded through GDScript preload() as well as scene dependencies.
-            presets.write_text(presets.read_text()
-                               .replace("contracts/*.json", "contracts/*.json,ui/art/*-license.txt")
-                               .replace('export_filter="scenes"', 'export_filter="all_resources"'))
+        # This isolated staging tree contains client data only. Include art
+        # loaded through GDScript preload() as well as scene dependencies.
+        presets.write_text(presets.read_text()
+                           .replace("contracts/*.json", "contracts/*.json,ui/art/*-license.txt")
+                           .replace('export_filter="scenes"', 'export_filter="all_resources"'))
         command = [ENGINE, "--headless", "--path", str(project)]
         subprocess.run([*command, "--import"], check=True)
         for target in targets:

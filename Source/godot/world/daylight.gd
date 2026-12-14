@@ -1,6 +1,8 @@
 extends RefCounted
 
 const GRASS := [Color("84bc52"),Color("79ab3e"),Color("b1a449"),Color("80826c")]
+const LEAVES := [Color("81be44"),Color("448e3d"),Color("c34824"),Color("975527")]
+const TIPS := [Color("a4cf56"),Color("84a637"),Color("efab29"),Color("c67f36")]
 var env := Environment.new()
 var sky := ShaderMaterial.new()
 var sun: DirectionalLight3D
@@ -12,8 +14,8 @@ var mist := {}
 func _init(source: DirectionalLight3D) -> void:
 	sun = source
 	sun.shadow_enabled = true
-	sun.shadow_bias = 0.055
-	sun.shadow_normal_bias = 1.15
+	sun.shadow_bias = 0.105
+	sun.shadow_normal_bias = 1.55
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 31.0
 	sun.directional_shadow_fade_start = 0.76
@@ -38,6 +40,12 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	# Moving the clouds changes only their sampling point.
 	sky.set_shader_parameter("drift",weather.drift)
 	if terrain:
+		for material in [terrain.grass,terrain.foliage]:
+			material.set_shader_parameter("wind",weather.wind)
+			material.set_shader_parameter("time_s",weather.motion_time)
+		var camera := sun.get_viewport().get_camera_3d()
+		if camera:
+			terrain.meadow.autumn(terrain,weather,camera.global_position)
 		terrain.water.set_shader_parameter("drift",weather.drift)
 		terrain.water.set_shader_parameter("time_s",weather.motion_time)
 		terrain.water.set_shader_parameter("wind",weather.wind)
@@ -95,11 +103,22 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	sun.shadow_opacity = (0.87-clouds*0.35)*(1.0-0.69*sin(PI*night))
 	if terrain:
 		var color: Color = GRASS[(weather.season+3)%4].lerp(GRASS[weather.season],weather.blend)
+		var previous: int = (weather.season+3)%4
+		var density := [1.0,1.0,1.0,0.0]
+		var fruit := [0.85,1.0,0.86,0.0]
+		terrain.foliage.set_shader_parameter("crown_a",LEAVES[previous].lerp(LEAVES[weather.season],weather.blend))
+		terrain.foliage.set_shader_parameter("crown_b",TIPS[previous].lerp(TIPS[weather.season],weather.blend))
+		terrain.foliage.set_shader_parameter("leaves",lerpf(density[previous],density[weather.season],weather.blend))
+		terrain.foliage.set_shader_parameter("orchard",lerpf(fruit[previous],fruit[weather.season],weather.blend))
+		for material in [terrain.grass,terrain.foliage]:
+			material.set_shader_parameter("cover",weather.cover)
+			material.set_shader_parameter("damp",weather.wet)
+		terrain.grass.set_shader_parameter("meadow",color)
 		terrain.ground.set_shader_parameter("meadow",color)
 		terrain.ground.set_shader_parameter("wetness",clampf(weather.wet,0,1))
 		terrain.ground.set_shader_parameter("snow",clampf(weather.cover,0,1))
 		mist = {"mist_color":Color("6685df").lerp(rim,1-night),
 				"mist_amount":0.41*night+0.29*dusk+0.32*weather.mist,"shore":terrain.sea+0.88}
-		for material in [terrain.ground,terrain.foliage,terrain.water]:
+		for material in [terrain.ground,terrain.foliage,terrain.water,terrain.grass]:
 			for name in mist:
 				material.set_shader_parameter(name,mist[name])
