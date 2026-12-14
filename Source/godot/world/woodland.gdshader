@@ -3,6 +3,8 @@ render_mode cull_disabled, specular_disabled, vertex_lighting, world_vertex_coor
 #include "res://world/breeze.gdshaderinc"
 #include "res://world/mist.gdshaderinc"
 
+uniform sampler2D fir_bark : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D needles : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D bark : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rings : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D worn : source_color, filter_linear_mipmap, repeat_enable;
@@ -24,7 +26,12 @@ void vertex() {
 	COLOR.rgb *= 2.0;
 	NORMAL = normalize(NORMAL);
 	top = max(0.0,NORMAL.y);
-	if (surface==8) {
+	if (surface==10) {
+		NORMAL = vec3(0.0,1.0,0.0);
+		top = 0.8;
+		vec3 anchor = MODEL_MATRIX[3].xyz;
+		VERTEX.xz += breeze(VERTEX,1.0-smoothstep(8.0,37.0,distance(anchor,CAMERA_POSITION_WORLD)))*clamp((VERTEX.y-anchor.y)*0.014,0.0,0.14);
+	} else if (surface==8) {
 		COLOR.rgb = pow(max(COLOR.rgb,vec3(0.0)),vec3(0.48))*0.88;
 	} else if (surface==6 || surface==7) {
 		// The original vertex pigments are linear. The compatibility
@@ -63,7 +70,13 @@ void vertex() {
 
 void fragment() {
 	vec3 tint = COLOR.rgb;
-	if (surface==4) {
+	if (surface==10) {
+		vec4 spray = texture(needles,coord);
+		if (spray.a<0.39) { discard; }
+		tint *= spray.rgb;
+	} else if (surface==9) {
+		tint *= texture(fir_bark,coord*vec2(2.0,1.0)).rgb;
+	} else if (surface==4) {
 		vec4 spray = texture(sprig,coord);
 		if (spray.a<0.39) { discard; }
 		tint *= spray.rgb;

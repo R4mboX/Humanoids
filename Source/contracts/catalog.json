@@ -28,7 +28,8 @@
     "strawberry": 93,
     "blackberry_seed": 94,
     "strawberry_seed": 95,
-    "rubble": 96
+    "rubble": 96,
+    "spruce_seed": 97
   },
   "reserved": [
     [
@@ -181,7 +182,7 @@
       "color": "#cf7134",
       "stack": 48,
       "place": false,
-      "info": "Auf Grass-Blöcken einpflanzen",
+      "info": "Auf Grasblöcken einpflanzen",
       "block": false,
       "hits": {},
       "icon": "item-82.png"
@@ -345,6 +346,17 @@
       "block": false,
       "hits": {},
       "icon": "item-96.png"
+    },
+    {
+      "id": 97,
+      "name": "Fichtensamen",
+      "color": "#cf7134",
+      "stack": 48,
+      "place": false,
+      "info": "Auf Grasblöcken einpflanzen",
+      "block": false,
+      "hits": {},
+      "icon": "item-97.png"
     }
   ],
   "recipes": [

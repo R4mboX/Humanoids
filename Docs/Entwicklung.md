@@ -241,3 +241,9 @@ Generator 5 verwendet in `Source/rust/src/generator/mod.rs` die Biomreihenfolge 
 Vergleich von Generator 4 und 5 auf einem Zweiergitter von −1024 bis unter 1024 in X und Z mit Maßstab 1 und Meeresspiegel 28. Bei den Seeds 13, 1458836482 und 4215 fielen auf 776.173 geprüfte Flachlandpositionen zuvor 4.703 und danach 1.137 Bäume. Das entspricht 60,6 und 14,6 Bäumen je 10.000 Positionen. Alle übrigen Biome behielten ihre Standorte.
 
 Generator 6 halbiert nach der Artenwahl ausschließlich natürliche Brombeeren mit Feld 43. Auf dem Vierergitter derselben Flächen und Seeds blieben 802 von 1.614 Sträuchern und alle 2.017 Walderdbeeren an ihren Standorten.
+
+### Fichten ab Generator 7
+
+Auf Gras mit höchstens einer Stufe Höhenunterschied klassifiziert der Generator geeignete Gebirgshänge ab sieben Blöcken über dem Meer als Bergwiesen und höheres Hügelland ab sechs Blöcken als Hochland. Die bestehenden Abstands- und Dichtefilter wählen die Baumstandorte. Auf diesen Plätzen ersetzt eine Fichte gelegentlich die Rotbuche. Der Laubwald ist immer ausgeschlossen. Bis acht Geländeeinheiten vom Rand eines Flusslaufs hat die Wiesenfichte Vorrang (5 %). Sonst gelten in Bergwiesen 8 % Bergfichte, im Hügelland 6 % Waldfichte und im Hochland 7 % Wiesenfichte. Außerhalb dieser Bereiche entstehen keine natürlichen Fichten.
+
+Die Modelle und Texturen erzeugt `node Source/next/spruce.mjs` aus den drei Formen in `spruce.js`. Die Objektart Baum bleibt 0. Das gespeicherte Feld `state.spruce` kennzeichnet Fichten und `state.form` speichert Wiesen-, Wald- oder Bergfichte (0 bis 2). Fehlendes `spruce` bedeutet Rotbuche.

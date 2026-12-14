@@ -39,7 +39,13 @@ func _model(name: String, radius: float, reach: float, offset := Vector3.ZERO, b
 func _tree(t: Dictionary, woodland) -> void:
 	var age: float = t.get("age", INF)
 	var times: Array = Contract.catalog.timing.tree_ms
-	if age<times[0]:
+	if t.get("spruce",false):
+		var stage := 0 if age<times[0] else 1 if age<times[1] else 2
+		var form := int(t.form)
+		var height: float = [13.6,16.5,10.8][form]
+		var factor: float = [0.76/height,3.8/height,1.0][stage]
+		_model("Spruce%d"%form,10.0*factor,6.0+12.0*factor,Vector3.ZERO,Basis.from_scale(Vector3.ONE*factor))
+	elif age<times[0]:
 		_model("Seed",1.0,9.0)
 	elif age<times[1]:
 		_model("Young",4.5,15.0)
@@ -105,8 +111,11 @@ func _trunk(t: Dictionary, elapsed: float) -> void:
 		var crown := rotation*Basis.from_scale(Vector3(squeeze,stretch,1))*azimuth
 		var anchor := pivot+rotation.y*(6.35*stretch)+Vector3.UP*(1.0-squeeze)*0.45
 		crown *= remain
-		_model("Crown%d"%(int(t.get("form",0))%6),12.0,18.0,anchor-crown.y*6.78,crown)
-	if elapsed>1.25 and Prefs.values.motion and t.get("age",INF)>=Contract.catalog.timing.tree_ms[1]:
+		if t.get("spruce",false):
+			_model("Spruce%d"%int(t.form),13.0,18.0,pivot-crown.y*0.56,crown)
+		else:
+			_model("Crown%d"%(int(t.get("form",0))%6),12.0,18.0,anchor-crown.y*6.78,crown)
+	if not t.get("spruce",false) and elapsed>1.25 and Prefs.values.motion and t.get("age",INF)>=Contract.catalog.timing.tree_ms[1]:
 		_scatter(elapsed,slope)
 
 

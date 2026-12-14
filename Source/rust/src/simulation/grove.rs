@@ -118,7 +118,14 @@ impl Player {
             }
         }
         let id = Uuid::new_v4().to_string();
-        let state = if tree {
+        let state = if tree && self.state.hand() == CATALOG.ids["spruce_seed"] {
+            let form = t
+                .world
+                .rivers
+                .and_then(|g| g.spruce_site(x, z, g.column(x, z).biome))
+                .map_or_else(|| (random() * 3.) as u8, |(form, _)| form);
+            json!({"spruce":true,"age":0,"form":form,"size":0.8+random()*0.33,"angle":random()*std::f64::consts::TAU})
+        } else if tree {
             json!({"age":0,"form":(random()*6.) as u8,"size":0.8+random()*0.33,"angle":random()*std::f64::consts::TAU})
         } else {
             json!({"angle":random()*std::f64::consts::TAU,"form":0,"size":1.0,
@@ -147,7 +154,7 @@ impl Player {
             -5 | -2 => Err("Zum Aufheben die Benutzen-Taste drücken."),
             -4 if tool == CATALOG.ids["sword"] => Ok(CATALOG.cut_hits["shrub"]),
             -4 => Err("Zum Entfernen brauchst du ein Holzschwert."),
-            -1 if grove::stage(s) < 2 => Err("Die Buche wächst noch."),
+            -1 if grove::stage(s) < 2 => Err("Der Baum wächst noch."),
             _ if tool != CATALOG.ids["axe"] => {
                 if tool == 0 {
                     self.injure(t.now)
@@ -187,7 +194,7 @@ impl Player {
             }
             -1 => {
                 let (angle, slope) =
-                    fall(t, &obj, self.body.p).ok_or("Die Buche hat keinen Platz zum Fallen.")?;
+                    fall(t, &obj, self.body.p).ok_or("Der Baum hat keinen Platz zum Fallen.")?;
                 let s = &mut obj["state"];
                 s["fallen"] = json!(t.now);
                 s["stump"] = json!(true);
@@ -200,7 +207,11 @@ impl Player {
                         t.drops,
                         [x, y + 1., z],
                         Stack {
-                            id: CATALOG.ids["beech_seed"],
+                            id: CATALOG.ids[if s["spruce"] == true {
+                                "spruce_seed"
+                            } else {
+                                "beech_seed"
+                            }],
                             n: 1,
                         },
                         t.now,

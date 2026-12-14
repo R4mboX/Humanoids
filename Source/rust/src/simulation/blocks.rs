@@ -237,7 +237,8 @@ impl Player {
             if hit.object.is_some() {
                 return Err("Der Platz ist belegt.");
             }
-            if self.state.hand() == CATALOG.ids["beech_seed"] {
+            if [CATALOG.ids["beech_seed"], CATALOG.ids["spruce_seed"]].contains(&self.state.hand())
+            {
                 return self.plant(t, hit, 0);
             }
             if let Some(c) = CATALOG.crops.iter().find(|c| self.state.hand() == c.seed) {

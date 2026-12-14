@@ -21,11 +21,14 @@ func setup(parent: Node3D) -> void:
 	material.set_shader_parameter("rings",preload("res://world/woods/rings.png"))
 	material.set_shader_parameter("sprig",preload("res://world/woods/sprig.png"))
 	material.set_shader_parameter("vein",preload("res://world/woods/vein.png"))
+	material.set_shader_parameter("fir_bark",preload("res://world/woods/spruce.png"))
+	material.set_shader_parameter("needles",preload("res://world/woods/needles.png"))
+	var spruces := preload("res://world/woods/spruce.glb").instantiate()
 	var models := preload("res://world/woods/grove.glb").instantiate()
 	var furniture := preload("res://world/models/85.glb").instantiate()
 	var bench: MeshInstance3D = furniture.get_child(0)
 	bench.name = "Bench"
-	for model: MeshInstance3D in models.get_children()+[bench]:
+	for model: MeshInstance3D in models.get_children()+spruces.get_children()+[bench]:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true
@@ -40,11 +43,12 @@ func setup(parent: Node3D) -> void:
 		if model.name.ends_with("Shadow"):
 			node.material_override = shadow
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		elif model.name.ends_with("Far") or model.name.begins_with("Beech") or model.name.begins_with("Crown"):
+		elif model.name.ends_with("Far") or model.name.begins_with("Beech") or model.name.begins_with("Crown") or model.name.begins_with("Spruce"):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(node)
 		batches[String(model.name)] = batch
 	models.free()
+	spruces.free()
 	furniture.free()
 
 
@@ -124,7 +128,7 @@ func update(camera: Camera3D, now: int) -> void:
 				if benches.has(obj.bench):
 					continue
 				benches[obj.bench] = true
-			if name.begins_with("Beech") or name.begins_with("Crown"):
+			if name.begins_with("Spruce") or name.begins_with("Beech") or name.begins_with("Crown"):
 				# A shadow can reach the player from outside the field of view.
 				if distance<25.0:
 					var caster := name+"Shadow"

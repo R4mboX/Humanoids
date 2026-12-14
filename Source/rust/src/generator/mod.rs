@@ -228,6 +228,36 @@ impl Generator {
         None
     }
 
+    // Site index 8 denotes the land strip by a flowing reach. Lakes alone
+    // are not enough, and forest overrides even a qualifying reach.
+    pub fn spruce_site(self, x: i32, z: i32, biome: u8) -> Option<(u8, u8)> {
+        const PERCENT: [u8; 13] = [0, 6, 8, 0, 7, 0, 0, 0, 5, 0, 0, 0, 0];
+        if biome == 10 {
+            return None;
+        }
+        let (u, v) = self.landscape_point(x, z);
+        let site = if self.version >= 2 && self.surface(u, v).1.river_bank {
+            8
+        } else {
+            biome
+        };
+        let form = match site {
+            1 => 1,
+            2 => 2,
+            4 | 8 => 0,
+            _ => return None,
+        };
+        Some((form, PERCENT[site as usize]))
+    }
+
+    pub fn spruce(self, x: i32, z: i32, col: Column) -> Option<u8> {
+        if self.version < 7 || col.object != Some(0) {
+            return None;
+        }
+        let (form, rate) = self.spruce_site(x, z, col.biome)?;
+        (self.random(x, z, 44) * 100. < f64::from(rate)).then_some(form)
+    }
+
     pub fn chunk(self, at: Key) -> Chunk {
         let w = CATALOG.world.width;
         let mut blocks = vec![0; chunk_len()];
@@ -240,9 +270,13 @@ impl Generator {
             if let Some(kind) = col.object {
                 let pos = [x as f64 + 0.5, f64::from(col.top) + 1., z as f64 + 0.5];
                 let forms = if kind == 6 { 3. } else { 6. };
-                objects.push(json!({"id":format!("g{x}_{z}"),"kind":kind,"p":pos,
-                    "state":{"form":(self.random(x,z,27)*forms) as u8,
-                    "angle":self.random(x,z,28)*std::f64::consts::TAU,"size":if kind==0 {0.84+0.32*self.random(x,z,29)}else{1.}}}));
+                let mut state = json!({"form":(self.random(x,z,27)*forms) as u8,
+                    "angle":self.random(x,z,28)*std::f64::consts::TAU,"size":if kind==0 {0.84+0.32*self.random(x,z,29)}else{1.}});
+                if let Some(form) = self.spruce(x, z, col) {
+                    state["spruce"] = json!(true);
+                    state["form"] = json!(form);
+                }
+                objects.push(json!({"id":format!("g{x}_{z}"),"kind":kind,"p":pos,"state":state}));
             }
         }
         let mut chunk = Chunk::new(Arc::from(blocks), objects, 1);

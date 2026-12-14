@@ -104,7 +104,7 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 				var mid := Vector3((i-1)*0.089 if id==80 else 0,0.08+log_size*0.5,0)
 				_box(mid,Vector3(log_size,log_size,0.36),color)
 				_box(mid+Vector3.BACK*0.18,Vector3(log_size*0.81,log_size*0.81,0.006),Color("efb16b"))
-		82,94,95:
+		82,94,95,97:
 			for i in range(-1,2):
 				_box(Vector3(0.058*i,0.095,0.018*i),Vector3(0.053,0.046,0.073),Color("bc7c3f"))
 			_box(Vector3(0,0.155,0),Vector3(0.023,0.097,0.023),Color("769948"))

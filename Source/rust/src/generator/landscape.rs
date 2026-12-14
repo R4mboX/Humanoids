@@ -1,4 +1,4 @@
-//! Generators 2–4. First choose the scale and relief of a region, then its ground
+//! Generators since version 2. First choose the scale and relief of a region, then its ground
 //! cover. A patch of exposed stone must not turn a plain into a mountain.
 use super::{Column, Generator, noise::smooth};
 
@@ -163,6 +163,12 @@ impl Generator {
         } else if land.mountains > 0.32 {
             if temperature < 1. && slope < 3 {
                 (5, 17)
+            } else if self.version >= 7
+                && slope <= 1
+                && land.mountains <= 0.68
+                && top >= self.sea + 7
+            {
+                (2, 3)
             } else {
                 (
                     12,
@@ -178,7 +184,11 @@ impl Generator {
         } else if water.wetness > 0.7 {
             (3, 3)
         } else if land.mountains > PLAIN_MOUNTAINS || land.hills > PLAIN_HILLS {
-            (1, 3)
+            if self.version >= 7 && top >= self.sea + 6 && slope <= 1 {
+                (4, 3)
+            } else {
+                (1, 3)
+            }
         } else if self.version >= 4 && top == self.sea + 1 {
             // Keep the last step down to the sea on the beach.
             (6, 4)

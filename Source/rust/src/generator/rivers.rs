@@ -176,6 +176,7 @@ impl Tile {
 pub(super) struct Water {
     pub biome: u8,
     pub wetness: f64,
+    pub river_bank: bool,
     flow: [f64; 2],
 }
 
@@ -222,6 +223,9 @@ impl Reach {
         water.wetness = water.wetness.max(1. - smooth(0., 20., distance));
         if bed <= -0.5 && (lake || water.biome != 7) {
             water.biome = if lake { 7 } else { 8 };
+        }
+        if !lake && distance <= 8. {
+            water.river_bank = true;
         }
         if !lake && distance < 4. {
             let slope = 8. * across * (1. - 2. * t) * self.bend / self.length;
