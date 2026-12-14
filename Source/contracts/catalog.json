@@ -10,6 +10,7 @@
     "water": 5,
     "gravel": 6,
     "clay": 7,
+    "coal_ore": 8,
     "snow": 17,
     "base": 18,
     "wood": 80,
@@ -29,11 +30,12 @@
     "blackberry_seed": 94,
     "strawberry_seed": 95,
     "rubble": 96,
-    "spruce_seed": 97
+    "spruce_seed": 97,
+    "coal": 98
   },
   "reserved": [
     [
-      8,
+      9,
       16
     ],
     [
@@ -131,6 +133,18 @@
       "block": true,
       "hits": {"0": 2, "83": 2, "84": 2, "86": 1, "87": 2},
       "icon": "item-7.png"
+    },
+    {
+      "id": 8,
+      "name": "Kohleerz",
+      "color": "#59585b",
+      "stack": 48,
+      "place": true,
+      "info": "Mit der Spitzhacke abbauen · ergibt 5–10 Kohle",
+      "block": true,
+      "hits": {"84": 5},
+      "drop": 98,
+      "icon": "item-8.png"
     },
     {
       "id": 17,
@@ -358,6 +372,17 @@
       "block": false,
       "hits": {},
       "icon": "item-97.png"
+    },
+    {
+      "id": 98,
+      "name": "Kohle",
+      "color": "#34343a",
+      "stack": 48,
+      "place": false,
+      "info": "Aus Kohleadern",
+      "block": false,
+      "hits": {},
+      "icon": "item-98.png"
     }
   ],
   "recipes": [

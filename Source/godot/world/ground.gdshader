@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode specular_disabled;
 #include "res://world/mist.gdshaderinc"
 uniform vec3 meadow : source_color = vec3(0.44,0.655,0.286);
+uniform sampler2D ore_faces : source_color, filter_nearest, repeat_disable;
 uniform float wetness = 0.0;
 uniform float snow = 0.0;
 varying vec3 world;
@@ -37,7 +38,11 @@ void fragment() {
 	float grain = speckle(floor(inner * 8.0));
 	float broad = sin(surface.x * 0.29 + surface.z * 0.23) * cos(surface.z * 0.34 - surface.x * 0.04);
 	vec3 tint = COLOR.rgb;
-	if (abs(UV.x-3.0)<0.2) {
+	if (abs(UV.x-8.0)<0.2) {
+		float face = side.y>0.5 ? 0.0 : side.y< -0.5 ? 1.0 : side.z>0.5 ? 2.0 : side.z< -0.5 ? 3.0 : side.x>0.5 ? 4.0 : 5.0;
+		vec2 local = fract(plane*vec2(side.x>0.5 || side.z< -0.5 ? -1.0 : 1.0,side.y>0.5 ? 1.0 : -1.0));
+		tint = texture(ore_faces,vec2((face+local.x)/6.0,local.y)).rgb;
+	} else if (abs(UV.x-3.0)<0.2) {
 		float roots = speckle(floor(vec3(inner.x*8.0,cell.y,inner.z*8.0)));
 		float rim = step(0.72+0.08*scatter+(roots-0.5)*0.13*close_up,fract(inner.y));
 		tint = mix(vec3(0.535,0.32,0.209),meadow,max(top,flank*rim));

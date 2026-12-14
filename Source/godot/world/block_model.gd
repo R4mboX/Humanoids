@@ -8,6 +8,7 @@ var water := ShaderMaterial.new()
 
 func _init() -> void:
 	ground.shader = preload("res://world/ground.gdshader")
+	ground.set_shader_parameter("ore_faces",preload("res://world/coal.png"))
 	water.shader = preload("res://world/water.gdshader")
 	water.set_shader_parameter("isolated",true)
 	water.set_shader_parameter("noise_grid",preload("res://world/daylight.gd").noise_texture())

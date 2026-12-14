@@ -71,7 +71,7 @@ func emit_at(key: String, where: Vector3, level: float, ambient := false) -> voi
 
 func _material(id: int) -> String:
 	match id:
-		1,18: return "stone"
+		1,8,18: return "stone"
 		3: return "grass"
 		4,6: return "sand"
 		5: return "splash"
@@ -100,7 +100,7 @@ func stroke(action: String, contact: bool) -> void:
 			chop = (chop+1)%CHOPS.size()
 			return
 		var key := _material(int(aim.block))
-		if action=="mine" and aim.block==Contract.catalog.ids.rock and game.bag.hand()==Contract.catalog.ids.pick:
+		if action=="mine" and aim.block in [Contract.catalog.ids.rock,Contract.catalog.ids.coal_ore] and game.bag.hand()==Contract.catalog.ids.pick:
 			key = GRANITE[stone]
 			stone = (stone+1)%GRANITE.size()
 		elif aim.has("target"):

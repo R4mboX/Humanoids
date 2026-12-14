@@ -362,7 +362,11 @@ impl Player {
         }
         let stack = Stack {
             id: item(hit.block).and_then(|i| i.drop).unwrap_or(hit.block),
-            n: 1,
+            n: if hit.block == CATALOG.ids["coal_ore"] {
+                5 + (super::grove::random() * 6.) as u16
+            } else {
+                1
+            },
         };
         t.world.spawn_drop(
             t.drops,

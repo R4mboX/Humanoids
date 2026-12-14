@@ -113,7 +113,7 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 		96:
 			_box(Vector3(0,0.125,0),Vector3(0.19,0.104,0.15),color)
 			_box(Vector3(-0.022,0.196,-0.011),Vector3(0.13,0.038,0.109),color.lightened(0.16))
-		88,89,90,91:
+		88,89,90,91,98:
 			var sprite := Sprite3D.new()
 			sprite.texture = Contract.icon(id)
 			sprite.pixel_size = 0.29/sprite.texture.get_width()

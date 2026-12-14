@@ -1,6 +1,7 @@
 //! The saved generator version selects terrain for the map, climate and every chunk.
 mod landscape;
 mod noise;
+mod ore;
 mod rivers;
 mod spawn;
 
@@ -278,6 +279,9 @@ impl Generator {
                 }
                 objects.push(json!({"id":format!("g{x}_{z}"),"kind":kind,"p":pos,"state":state}));
             }
+        }
+        if self.version >= 8 {
+            self.coal(at, &mut blocks);
         }
         let mut chunk = Chunk::new(Arc::from(blocks), objects, 1);
         // Nine shared world-space samples. Adjacent chunks compute identical
