@@ -1,0 +1,126 @@
+//! Version 2. First choose the scale and relief of a region, then its ground
+//! cover. A patch of exposed stone must not turn a plain into a mountain.
+use super::{Column, Generator, noise::smooth};
+
+pub(super) struct Land {
+    pub elevation: f64,
+    pub mountains: f64,
+    pub hills: f64,
+}
+
+impl Generator {
+    // All distances here are in unscaled blocks. Distort the coordinates of
+    // the whole landscape, rather than picking a new origin for each chunk.
+    pub(super) fn landscape_point(self, x: i32, z: i32) -> (f64, f64) {
+        let (x, z) = (x as f64 / self.scale, z as f64 / self.scale);
+        let warp = |a, b, s| {
+            39. * self.field(a, b, 264., s)
+                + 11. * self.field(a, b, 76., s + 1)
+                + 2.5 * self.field(a, b, 21., s + 2)
+        };
+        (x + warp(x, z, 101), z + warp(x, z, 104))
+    }
+
+    pub(super) fn land(self, x: f64, z: f64) -> Land {
+        let n = |size, salt| self.field(x, z, size, salt);
+        // Shifting the shoreline across the shelf changes the land area
+        // without submerging all the lowland at the highest sea setting.
+        let continent = 0.23
+            + n(870., 107)
+            + 0.47 * n(385., 108)
+            + 0.19 * n(140., 109)
+            + 0.064 * n(51., 110)
+            + 0.024 * n(18., 111)
+            + (28. - f64::from(self.sea)) * 0.036;
+        if continent < 0. {
+            return Land {
+                elevation: (continent * 28.).max(4. - f64::from(self.sea)),
+                mountains: 0.,
+                hills: 0.,
+            };
+        }
+        let inland = smooth(0., 0.22, continent);
+        let mountains = smooth(
+            0.23,
+            0.83,
+            n(445., 112) + 0.36 * n(184., 113) + 0.14 * n(75., 114),
+        ) * smooth(0.01, 0.32, continent);
+        let hills = smooth(0.02, 0.79, n(292., 115) + 0.23 * n(98., 116)) * (1. - mountains);
+        let plain = 3.6 + 1.15 * n(175., 117) + 0.66 * n(72., 118) + 0.22 * n(27., 119);
+        let rolling = hills * (10. + 3.6 * n(92., 120) + 1.4 * n(41., 121));
+        let ridge = (n(102., 122) + 0.34 * n(44., 123)).abs().min(1.);
+        let peaks = mountains * (17. + 25. * (1. - ridge) + 4.2 * n(32., 124) + 1.2 * n(12., 125));
+        let elevation = inland * (plain + rolling) + 1.65 * continent + peaks;
+        Land {
+            elevation,
+            mountains,
+            hills,
+        }
+    }
+
+    fn landscape_height(self, land: &Land) -> u8 {
+        (f64::from(self.sea) + land.elevation)
+            .round()
+            .clamp(5., 87.) as u8
+    }
+
+    pub(super) fn landscape_column(self, x: i32, z: i32) -> Column {
+        let (u, v) = self.landscape_point(x, z);
+        let land = self.land(u, v);
+        let top = self.landscape_height(&land);
+        let slope = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+            .into_iter()
+            .map(|(i, j)| {
+                let (a, b) = self.landscape_point(x + i, z + j);
+                self.landscape_height(&self.land(a, b)).abs_diff(top)
+            })
+            .max()
+            .unwrap();
+        let n = |size, salt| self.field(u, v, size, salt);
+        let moisture = (0.45
+            + 0.32 * n(158., 126)
+            + 0.13 * n(65., 127)
+            + 0.07 * n(24., 128)
+            + 0.10 * (1. - smooth(0., 3., land.elevation)))
+        .clamp(0., 1.);
+        let temperature = 19. + 4.5 * n(215., 129) - 0.47 * land.elevation - 2. * moisture;
+        let forest = smooth(0.42, 0.69, moisture + 0.11 * n(86., 130))
+            * smooth(1., 8., temperature)
+            * (1. - smooth(0.22, 0.64, land.mountains));
+        let (biome, material) = if top < self.sea {
+            (9, if land.elevation < -9. { 6 } else { 4 })
+        } else if top == self.sea {
+            (6, if slope >= 3 { 1 } else { 4 })
+        } else if land.mountains > 0.32 {
+            if temperature < 1. && slope < 3 {
+                (5, 17)
+            } else {
+                (
+                    12,
+                    if slope >= 2 || land.mountains > 0.68 {
+                        1
+                    } else {
+                        3
+                    },
+                )
+            }
+        } else if forest > 0.55 {
+            (10, 3)
+        } else if land.mountains > 0.10 || land.hills > 0.23 {
+            (1, 3)
+        } else {
+            (11, 3)
+        };
+        let mut col = Column {
+            top,
+            slope,
+            biome,
+            material,
+            moisture,
+            temperature,
+            object: None,
+        };
+        col.object = self.vegetation(x, z, col, forest);
+        col
+    }
+}

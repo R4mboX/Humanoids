@@ -116,7 +116,7 @@ fn field(seed: i32, x: f64, z: f64, elapsed: i64, sky: Calendar, mode: usize) ->
 }
 
 fn temperature(base: f64, place: Column, mode: usize, sky: Calendar) -> f64 {
-    // Generator 1 already includes elevation and moisture in its local temperature.
+    // The generator already includes elevation and moisture in its local temperature.
     let raw = base + (sky.sun - 0.15) * 3. + (place.temperature - 14.) * 0.72;
     match mode {
         0 => raw,

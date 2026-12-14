@@ -1,10 +1,11 @@
-//! Terrain version 1. Sampling, map previews and actual chunks use the same columns.
+//! The saved generator version selects terrain for the map, climate and every chunk.
+mod landscape;
 mod noise;
 mod spawn;
 
 use crate::{
     CATALOG, chunk_len,
-    storage::Map,
+    storage::{GENERATOR, Map},
     world::{Chunk, Key},
 };
 use anyhow::{Result, ensure};
@@ -16,6 +17,7 @@ use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct Generator {
+    version: u32,
     seed: i32,
     scale: f64,
     sea: u8,
@@ -40,16 +42,29 @@ struct Relief {
 
 impl Generator {
     pub fn new(seed: i32, scale: f64, sea: u8) -> Result<Self> {
+        Self::versioned(GENERATOR, seed, scale, sea)
+    }
+
+    pub fn versioned(version: u32, seed: i32, scale: f64, sea: u8) -> Result<Self> {
+        ensure!(
+            matches!(version, 1 | 2),
+            "Unbekannte Generatorversion {version}"
+        );
         ensure!(
             (0.7..=2.).contains(&scale) && (21..=36).contains(&sea),
             "Maßstab oder Meeresspiegel außerhalb des Bereichs"
         );
-        Ok(Self { seed, scale, sea })
+        Ok(Self {
+            version,
+            seed,
+            scale,
+            sea,
+        })
     }
 
     pub fn from_map(map: &Map) -> Result<Self> {
         map.validate()?;
-        Self::new(map.seed, map.scale, map.sea)
+        Self::versioned(map.generator, map.seed, map.scale, map.sea)
     }
 
     fn bend(self, valley: f64, z: f64) -> f64 {
@@ -95,6 +110,9 @@ impl Generator {
     }
 
     pub fn column(self, x: i32, z: i32) -> Column {
+        if self.version == 2 {
+            return self.landscape_column(x, z);
+        }
         let r = self.relief(x, z);
         let top = r.ground;
         let slope = [(1, 0), (-1, 0), (0, 1), (0, -1)]
@@ -211,6 +229,9 @@ impl Generator {
             }
         }
         let mut chunk = Chunk::new(Arc::from(blocks), objects, 1);
+        if self.version == 2 {
+            return chunk;
+        }
         // Nine shared world-space samples. Adjacent chunks compute identical
         // vectors on their common edge, even at negative coordinates.
         chunk.current = std::array::from_fn(|i| {

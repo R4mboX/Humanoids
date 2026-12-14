@@ -56,7 +56,7 @@ impl Map {
         );
         ensure!(self.schema == SCHEMA, "Unbekanntes Weltformat");
         ensure!(
-            self.generator == GENERATOR,
+            matches!(self.generator, 1 | 2),
             "Unbekannte Generatorversion {}. Die Welt bleibt unverändert.",
             self.generator
         );

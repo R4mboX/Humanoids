@@ -569,7 +569,9 @@
       "See",
       "Fluss",
       "Ozean",
-      "Laubwald"
+      "Laubwald",
+      "Flachland",
+      "Gebirge"
     ]
   },
   "motion": {
