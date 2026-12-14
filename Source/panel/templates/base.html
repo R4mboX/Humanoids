@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Status{% endblock %} · R4Craft</title>
+  <title>{% block title %}Status{% endblock %} · R4Craft Administration</title>
   <link rel="icon" href="/static/mark.svg">
   <link rel="stylesheet" href="/static/panel.css">
   <script src="/static/panel.js" defer></script>
 </head>
 <body>
 <header><div class="shell">
-  <a class="brand" href="/"><img src="/static/mark.svg" alt="" width="31" height="34">R4Craft</a>
+  <a class="brand" href="/"><img src="/static/mark.svg" alt="" width="31" height="34">R4Craft Administration</a>
   <nav aria-label="Verwaltung">
     {% for url, name in [('/', 'Status'), ('/spieler', 'Spieler'), ('/welten', 'Welten'), ('/wetter', 'Wetter'), ('/katalog', 'Katalog'), ('/protokoll', 'Protokoll')] %}
     <a href="{{ url }}"{% if request.url.path == url %} aria-current="page"{% endif %}>{{ name }}</a>
@@ -30,7 +30,7 @@
   {% endif %}
   {% block content %}{% endblock %}
 </main>
-<footer class="shell">R4Craft &nbsp; / &nbsp; Serververwaltung
+<footer class="shell">R4Craft Administration
 {% if updated %}<span>Stand {{ updated }} Uhr</span>{% endif %}
 </footer>
 </body></html>

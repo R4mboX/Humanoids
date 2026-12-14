@@ -101,10 +101,12 @@ input,select,textarea { color:inherit; font:500 1rem Manrope,sans-serif; backgro
 .confirm h1 { margin:.5rem 0 1.5rem }
 .confirm form { margin-top:2rem }
 footer { font-size:.88rem; color:var(--muted); padding:2rem 0 }
-@media(max-width:850px) {
+@media(max-width:1050px) {
   header .shell { gap:1rem; flex-wrap:wrap; padding-top:.9rem }
   nav { order:3; width:100%; gap:1.25rem }
   nav a { padding:.1rem 0 .75rem }
+}
+@media(max-width:850px) {
   .metrics div { padding:.3rem .9rem }
 }
 @media(max-width:690px) {
@@ -160,7 +162,7 @@ details form { max-width:28rem }
 @media(max-width:980px) {
   .map-grid { gap:1.1rem }
   .params { grid-template-columns:1fr 1fr }
-  header .shell { gap:1.5rem }
+  header .shell { gap:.8rem }
   nav { gap:1.2rem }
 }
 @media(max-width:760px) {
@@ -173,3 +175,10 @@ details form { max-width:28rem }
 [hidden] { display:none !important }
 .map { user-select:none; background:#e4ecdf }
 #map-status { min-height:1.6em; display:block }
+
+@media(max-width:480px) {
+  .brand { font-size:clamp(1.05rem,4.7vw,1.4rem); gap:.4rem }
+  .brand img { width:1.65rem; height:auto }
+  nav { flex-wrap:wrap; gap:.3rem 1.15rem }
+  footer { flex-wrap:wrap; gap:.25rem }
+}
