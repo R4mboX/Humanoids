@@ -61,6 +61,7 @@ pub fn load(folder: &Path) -> io::Result<(World, BTreeMap<String, Identity>)> {
     }
     Ok((
         World {
+            sea: 42,
             name: "Referenz".into(),
             id: "referenz".into(),
             chunks,

@@ -14,6 +14,7 @@ var parts := {}
 var benches := {}
 var _objects := {}
 var server_ms := 0
+var sea := 28
 var _ripening := {}
 var _visible := {}
 var _revisions := {}
@@ -23,7 +24,7 @@ var _job: Job
 var _workers := {}
 var parallel := OS.has_feature("threads")
 var _palette := {}
-var _solid := StandardMaterial3D.new()
+var foliage := ShaderMaterial.new()
 var _liquid := StandardMaterial3D.new()
 var _cube := BoxMesh.new()
 var blade := BoxMesh.new()
@@ -38,11 +39,11 @@ func _ready() -> void:
 		if id == 5:
 			color.a = 0.78
 		_palette[id] = color
-	for mat in [_solid, _liquid]:
-		mat.vertex_color_use_as_albedo = true
-		mat.vertex_color_is_srgb = true
+	_liquid.vertex_color_use_as_albedo = true
+	_liquid.vertex_color_is_srgb = true
 	ground.shader = preload("res://world/ground.gdshader")
-	_cube.material = _solid
+	foliage.shader = preload("res://world/foliage.gdshader")
+	_cube.material = foliage
 	blade.material = grass
 	grass.shader = preload("res://world/grass.gdshader")
 	apply_settings()

@@ -280,6 +280,7 @@ func _message(m: Dictionary) -> void:
 			connection.close("Das Konto oder die Welt hat sich geändert. Bitte erneut verbinden.")
 			return
 		stats.server = m.version
+		terrain.sea = int(m.get("sea",28))
 		world = m.world
 		terrain.server_ms = int(m.now)
 		player_id = m.self

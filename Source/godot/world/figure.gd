@@ -32,6 +32,9 @@ func _box(parent: Node3D, center: Vector3, size: Vector3, color: Color, layer :=
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = color
 		mat.roughness = 0.86
+		mat.emission_enabled = true
+		mat.emission = color
+		mat.emission_energy_multiplier = 0.105
 		paints[color] = mat
 	shape.material = paints[color]
 	part.mesh = shape
@@ -101,6 +104,8 @@ func setup(nickname: String, named := true) -> void:
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.position.y = 2.08
 		label.pixel_size = 0.005
+		label.outline_modulate = Color("101127")
+		label.outline_size = 10
 		add_child(label)
 
 

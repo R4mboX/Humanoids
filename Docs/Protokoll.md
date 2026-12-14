@@ -133,3 +133,5 @@ Die Eingabe `chat` sendet eine Nachrichtenkennung und Text. Der Server verwendet
 `POST /api/settings` benötigt die bestehende Anmeldung, `protocol` und das vollständige Objekt `settings`. Die Namen, Grenzen und Voreinstellungen stehen in `Source/contracts/preferences.json`. Tasten verwenden physische DOM-Codes, beispielsweise `KeyW` oder `ControlLeft`. Der Server lehnt doppelte oder reservierte Belegungen, zusätzliche Felder und Werte außerhalb der Grenzen ab. Das gespeicherte Konto bleibt bei einer Ablehnung unverändert. `status` und die Anmeldung liefern die Einstellungen wieder aus.
 
 Die tatsächlich nutzbare Sichtweite wird zusätzlich im Client begrenzt und mit `view` übermittelt. Diese lokale Begrenzung verändert den gespeicherten Wunschwert nicht. Angaben zum Desktopfenster bleiben lokal.
+
+Die Begrüßung enthält zusätzlich `sea` als ganzzahlige Meereshöhe des Generators. Der Client verwendet sie als Bezug für den Bodennebel. Die tatsächliche Wasseroberfläche ergibt sich weiterhin aus dem lokalen Blockbestand.

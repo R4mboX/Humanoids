@@ -477,3 +477,9 @@ Temp/v04/build/valley/linux/R4Craft.x86_64 -- --set=album --output="$PWD/Temp/v0
 Ohne Zusatzargumente wechseln 1 bis 5 zwischen Wiese, Fenster, Ufer, Wald und Höhle. Die Leertaste wechselt die Lichtstimmung. `--set=title` rendert die Titelbilder in der gewählten Fensterauflösung. `--radius=4` ist der Standard. Die Testdaten befinden sich nur in `Temp/v04/build/valley/`. Die normale Auslieferung erfolgt ohne `--valley`.
 
 Das Gelände verwendet auf WebGL 2 und Desktop denselben Shader. Er variiert Material und Farbe anhand der Weltposition und blendet feine Muster anhand des Pixelabstands aus. Die vier angrenzenden Spalten bestimmen die Helligkeit jeder Blockecke. Beim Chunkwechsel bekommt der Meshaufbau eine eigene Kopie des Randes und der Schatten benachbarter Baumkronen. Nach Änderungen aktualisiert der Client den betroffenen Bereich. Das gerichtete Licht verwendet zwei Schattenbereiche bis 31 Blöcke.
+
+### Licht und Lesbarkeit
+
+Die Sonnenhöhe, Tageslänge und Saison kommen vom Server. Der Himmel tastet die Wolken in Weltkoordinaten ab. Wind bewegt die Wolkenschichten, bei reduzierter Bewegung ruht der Windversatz. Bei tief stehender Sonne unterscheiden sich der rosa Morgen und die orangeviolette Abenddämmerung. Der Mond übernimmt schrittweise die Richtung der einzigen Schattenquelle. Nachts liegen blaue Nebelschichten bevorzugt über tieferen, offenen Flächen. In der Testhütte sitzen drei kleine, schattenlose Leuchten an den Fenstern.
+
+Mit `--set=seasons` anstelle von `--set=album` rendert die lokale Bildreferenz 60 Vergleichsbilder. Die Dateinamen beginnen mit Jahreszeit, Blickpunkt und Tagesphase, jeweils ab null. Für diesen Durchgang stehen eine Figur und ein markierter Block vor der Kamera. Am Fenster sieht die Kamera leicht nach unten auf einen zusätzlichen Felsblock. Die Bilder dienen der Lesbarkeitsprüfung. Für die spätere Messroute gelten die unveränderten Kameras ohne diese Hilfen.

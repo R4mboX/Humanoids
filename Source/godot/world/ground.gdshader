@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_disabled;
+#include "res://world/mist.gdshaderinc"
 uniform vec3 meadow : source_color = vec3(0.52,0.72,0.27);
 uniform float wetness = 0.0;
 uniform float snow = 0.0;
@@ -52,6 +53,9 @@ void fragment() {
 	tint *= 1.0-0.08*flank;
 	ALBEDO = tint*(0.20+0.80*sky);
 	EMISSION = tint*vec3(0.05,0.065,0.11)*(1.0-sky);
+	vec4 haze = ground_mist(world,CAMERA_POSITION_WORLD,sky);
+	ALBEDO *= 1.0-haze.a;
+	EMISSION = mix(EMISSION,haze.rgb,haze.a);
 	ROUGHNESS = 1.0;
 }
 

@@ -5,6 +5,8 @@ var env := Environment.new()
 var sky := ShaderMaterial.new()
 var sun: DirectionalLight3D
 var last := []
+var dome := {}
+var mist := {}
 
 
 func _init(source: DirectionalLight3D) -> void:
@@ -33,34 +35,49 @@ func _init(source: DirectionalLight3D) -> void:
 func paint(terrain, weather, flash := 0.0) -> void:
 	var brightness: float = Prefs.values.brightness
 	var r := Prefs.radius()
-	var signature := [terrain,weather.hour,weather.light,weather.sun,weather.season,weather.blend,
+	# Moving the clouds changes only their sampling point.
+	sky.set_shader_parameter("drift",weather.drift)
+	var signature := [terrain,snappedf(weather.hour,0.001),weather.light,weather.sun,weather.season,weather.blend,
 			weather.wet,weather.cover,weather.cloud,weather.mist,brightness,r,flash]
 	if signature==last:
 		return
 	last = signature
-	var noon: float = smoothstep(-0.15,0.54,weather.sun)
+	var noon := smoothstep(-0.15,0.54,weather.sun)
+	var night := 1.0-smoothstep(-0.36,0.02,weather.sun)
 	var dusk := 1.0-smoothstep(0.0,0.35,absf(weather.sun))
 	var clouds := clampf(weather.cloud,0,1)
 	var morning: bool = weather.hour<12
-	var gold := Color("ffd2c6") if morning else Color("ffab6e")
-	var rim := Color("373f70").lerp(Color("c1e8fe"),noon).lerp(gold,dusk*0.88)
-	var high := Color("111034").lerp(Color("2866d7"),noon).lerp(Color("6550ac"),0.54*dusk)
-	high = high.lerp(rim,clouds*0.34)
-	sky.set_shader_parameter("high",high)
-	sky.set_shader_parameter("rim",rim)
-	sky.set_shader_parameter("gain",brightness)
+	var gold := Color("ffc5cb") if morning else Color("ff9358")
+	var rim := Color("414778").lerp(Color("b2e3ff"),noon).lerp(gold,dusk*0.94)
+	var high := Color("100f31").lerp(Color("124cc6"),noon).lerp(Color("6849ac"),0.84*dusk)
+	high = high.lerp(rim,clouds*0.28)
+	var phase: float = (weather.hour-12)*PI/12
+	var solar := Vector3(-sin(phase),weather.sun,0.55).normalized()
+	var lunar := Vector3(0.53-0.56*sin(phase),0.17+0.198*night,-0.83).normalized()
+	dome = {"high":high,"rim":rim,"gain":brightness*(1.0+flash*0.4),"night":night,
+			"dusk":dusk,"cloud_cover":clouds,"to_sun":solar,"to_moon":lunar}
+	for name in dome:
+		sky.set_shader_parameter(name,dome[name])
 	env.fog_light_color = rim
 	env.fog_depth_begin = 2.0
 	env.fog_depth_end = maxf(24,16.0*r-5)/(1.0+maxf(0,weather.mist)*0.68)
 	env.fog_density = 1.0
-	env.ambient_light_color = Color("7486da").lerp(Color("d4e5ff"),noon).lerp(Color("debbc6"),dusk*0.35)
-	env.ambient_light_energy = (0.27+0.13*noon+flash)*brightness
-	sun.rotation_degrees = Vector3(-23-noon*28,lerpf(62,-65,clampf((weather.hour-6.0)/13,0,1)),0)
-	sun.light_color = Color("788edf").lerp(Color("fff1cb"),noon).lerp(gold,dusk)
-	sun.light_energy = (0.26+0.35*noon+0.21*dusk+flash)*brightness*(1-clouds*0.38)
-	sun.shadow_opacity = 0.85-clouds*0.35
+	env.ambient_light_color = Color("768de3").lerp(Color("d4e5ff"),noon).lerp(Color("debbc6"),dusk*0.35)
+	env.ambient_light_energy = (0.25+0.15*noon+flash)*brightness
+	# Rotate just one shadow map through the change of light.
+	var direction := solar.lerp(lunar,night)
+	direction.y = maxf(0.22,direction.y)
+	sun.global_basis = Basis.looking_at(-direction.normalized(),Vector3.UP)
+	sun.light_color = Color("91a5f4").lerp(Color("fff1cb"),noon).lerp(gold,dusk)
+	sun.light_energy = (0.29+0.32*noon+0.29*dusk+flash)*brightness*(1-clouds*0.38)
+	sun.shadow_opacity = (0.87-clouds*0.35)*(1.0-0.69*sin(PI*night))
 	if terrain:
 		var color: Color = GRASS[(weather.season+3)%4].lerp(GRASS[weather.season],weather.blend)
 		terrain.ground.set_shader_parameter("meadow",color)
 		terrain.ground.set_shader_parameter("wetness",clampf(weather.wet,0,1))
 		terrain.ground.set_shader_parameter("snow",clampf(weather.cover,0,1))
+		mist = {"mist_color":Color("6685df").lerp(rim,1-night),
+				"mist_amount":0.41*night+0.29*dusk+0.32*weather.mist,"shore":terrain.sea+0.88}
+		for material in [terrain.ground,terrain.foliage]:
+			for name in mist:
+				material.set_shader_parameter(name,mist[name])

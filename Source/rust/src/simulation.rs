@@ -245,7 +245,7 @@ impl Game {
         }
         let p = state.p;
         peer.send(
-            json!({"t":"welcome","now":now_ms(),"initial_chunks":crate::world::stream::FIRST,"world":world.id,"self":id,"p":p,"tick":self.tick,
+            json!({"t":"welcome","sea":world.sea,"now":now_ms(),"initial_chunks":crate::world::stream::FIRST,"world":world.id,"self":id,"p":p,"tick":self.tick,
             "version":VERSION,"protocol":WIRE.protocol,"catalog":WIRE.catalog}),
         );
         self.players.insert(

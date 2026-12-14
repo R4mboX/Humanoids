@@ -22,6 +22,7 @@ pub struct Chunk {
 }
 
 pub struct World {
+    pub sea: u8,
     pub name: String,
     pub id: String,
     pub chunks: BTreeMap<Key, Chunk>,

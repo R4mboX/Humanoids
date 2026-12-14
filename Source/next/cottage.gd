@@ -106,3 +106,20 @@ func _ready() -> void:
 	var batch := MultiMeshInstance3D.new()
 	batch.multimesh = model
 	add_child(batch)
+	for p in [Vector3(-2.85,2.1,4.0),Vector3(2.85,2.1,4.0),Vector3(-5.4,2.2,-0.05)]:
+		var lamp := OmniLight3D.new()
+		lamp.position = p
+		lamp.omni_range = 6.7
+		lamp.omni_attenuation = 0.94
+		lamp.light_color = Color("ffa34b")
+		lamp.shadow_enabled = false
+		add_child(lamp)
+		lamps.append(lamp)
+
+
+func light(day: float) -> void:
+	var warmth := 1.0-smoothstep(0.0,0.85,day)
+	lit.albedo_color = Color("ffebbf").lerp(Color("ffbd51"),warmth)
+	for lamp in lamps:
+		lamp.light_energy = 1.24*warmth
+		lamp.visible = warmth>0.01

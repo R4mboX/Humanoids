@@ -105,10 +105,16 @@ func _nearest(o: Vector3, v: Vector3) -> Dictionary:
 	return result
 
 
+func edge_color(cell: Vector3i) -> Color:
+	var roof: int = game.terrain.light.roof_at(cell.x,cell.z)
+	var dark: bool = game.weather.light<0.44 or roof>cell.y+2
+	return Color("ffe6a9") if dark else Color("362335")
+
+
 func _mark_object(stage: int) -> void:
 	ghost.hide()
 	var bounds: Array = hit.bounds
-	var state := [hit.target,hit.part,bounds[0],bounds[1],bounds[2],bounds[4],stage]
+	var state := [hit.target,hit.part,bounds[0],bounds[1],bounds[2],bounds[4],stage,edge_color(hit.cell)]
 	if drawn == state:
 		return
 	drawn = state
@@ -125,7 +131,7 @@ func _mark_object(stage: int) -> void:
 		rotation = Basis(Vector3.UP,-tree.angle)*Basis(Vector3.BACK,atan(slope))
 	lines.clear_surfaces()
 	lines.surface_begin(Mesh.PRIMITIVE_LINES,paint)
-	lines.surface_set_color(Color("37243b") if not stage else Color("ffc569"))
+	lines.surface_set_color(edge_color(hit.cell) if not stage else Color("ffc569"))
 	for axis in 3:
 		for i in 4:
 			var a := -extent*0.5
@@ -192,13 +198,13 @@ func update(show_aim: bool) -> void:
 		tint.albedo_color = Color("7affe94f") if valid else Color("ff513a70")
 		ghost.position = (Vector3(before)+Vector3(other))*0.5 + Vector3.ONE*0.5
 		ghost.scale = (Vector3(before)-Vector3(other)).abs()+Vector3.ONE
-	var state := [before,other,hit.cell,valid,ghost.visible,stage]
+	var state := [before,other,hit.cell,valid,ghost.visible,stage,edge_color(hit.cell)]
 	if drawn == state:
 		return
 	drawn = state
 	lines.clear_surfaces()
 	lines.surface_begin(Mesh.PRIMITIVE_LINES,paint)
-	_cube(Vector3(hit.cell), Color("362335"))
+	_cube(Vector3(hit.cell),edge_color(hit.cell))
 	if ghost.visible:
 		_cube(Vector3(before), Color("8affe4") if valid else Color("ff4031"))
 		if other != before:
@@ -225,7 +231,7 @@ func _cracks(count: int, cell: Vector3, normal: Vector3) -> void:
 	var u := Vector3.RIGHT if absf(normal.y)>0.5 else Vector3.UP
 	var v := normal.cross(u)
 	lines.surface_begin(Mesh.PRIMITIVE_TRIANGLES,paint)
-	lines.surface_set_color(Color("231e2b"))
+	lines.surface_set_color(edge_color(Vector3i(cell)))
 	for i in count:
 		var path: Array = STROKES[i]
 		var a: Vector3 = center + u*(path[0]-0.5) + v*(path[1]-0.5)

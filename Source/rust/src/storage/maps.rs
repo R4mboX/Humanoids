@@ -299,6 +299,7 @@ impl WorldDb {
 
     pub fn start(self) -> Result<crate::world::World> {
         Ok(crate::world::World {
+            sea: self.info.sea,
             name: self.info.name.clone(),
             id: self.info.id.clone(),
             spawn: self.info.spawn,
