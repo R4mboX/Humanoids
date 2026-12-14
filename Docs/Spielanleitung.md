@@ -59,7 +59,7 @@ Halte das Fadenkreuz beim Abbau auf dem Ziel. Loslassen oder Wegschauen bricht d
 
 Ernte mit **F** fünf Brombeeren oder zwei Walderdbeeren an einer reifen Pflanze. Nach einer Stunde trägt sie wieder Früchte. Jede Brombeere gibt zwei Nahrungspunkte, jede Walderdbeere vier. Mit dem Holzschwert kannst du die Pflanze entfernen. Bei jeder vierten Entfernung ist im Durchschnitt ein Samen dabei. Für neue Pflanzen brauchst du freie Wiese.
 
-Deine Figur beginnt mit 100 Leben und 100 Nahrung. Im Spiel kostet dich jede Viertelminute einen Nahrungspunkt. Bei leerem Balken wirst du langsamer und die Heilung pausiert. Mit Nahrung und ausreichend Luft erholst du dich nach der Schutzzeit um einen Lebenspunkt alle zehn Sekunden. Unter Wasser zeigt ein eigener Balken den Luftvorrat. Meide tiefe Stürze und tauche rechtzeitig auf.
+Oben links zeigt das Herz dein Leben und der Apfel deine Nahrung. Beide Werte beginnen bei 100. Im Spiel kostet dich jede Viertelminute einen Nahrungspunkt. Bei leerem Balken wirst du langsamer und die Heilung pausiert. Mit Nahrung und ausreichend Luft erholst du dich nach der Schutzzeit um einen Lebenspunkt alle zehn Sekunden. Unter Wasser zeigt ein eigener Balken den Luftvorrat. Meide tiefe Stürze und tauche rechtzeitig auf.
 
 Nach dem Tod bleiben deine Gegenstände und deine Karte erhalten. Bestätige den Wiedereinstieg am Startplatz. **Tab → Charakter zurücksetzen …** hat weitreichendere Folgen. Erst nach der Bestätigung gehen dein Inventar, Ausrüstung, persönliche Aufträge, Erfahrung und Erkundung in dieser Welt verloren. Konto, Einstellungen und gemeinsame Welt bleiben erhalten.
 

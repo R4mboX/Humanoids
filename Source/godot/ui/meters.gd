@@ -1,5 +1,9 @@
 extends Control
 
+const SYMBOLS := preload("res://ui/art/vitals.svg")
+const STEP := 35
+var track := StyleBoxFlat.new()
+var fill := StyleBoxFlat.new()
 var food := 100
 var air := 100
 var hp := 100
@@ -12,12 +16,15 @@ var left := 0
 
 
 func _ready() -> void:
-	position = Vector2(24,56)
-	size = Vector2(194,172)
+	position = Vector2(24,22)
+	size = Vector2(185,62)
 	font.base_font = preload("res://ui/art/space-grotesk.ttf")
 	font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"):700}
-	background.bg_color = Color("191d38ed")
-	background.set_corner_radius_all(18)
+	background.bg_color = Color("151627cf")
+	background.set_corner_radius_all(14)
+	track.bg_color = Color("ffffff28")
+	track.set_corner_radius_all(4)
+	fill.set_corner_radius_all(4)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hide()
 
@@ -47,22 +54,27 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
-func _meter(y: int, title: String, value: int, accent: Color) -> void:
-	var color := Color("ff776c") if value<20 else accent
-	draw_style_box(background,Rect2(0,y,194,36))
-	draw_string(font, Vector2(16,y+19),title,HORIZONTAL_ALIGNMENT_LEFT,110,15,Color("fff3dc"))
-	draw_string(font, Vector2(120,y+19),str(value),HORIZONTAL_ALIGNMENT_RIGHT,55,15,color)
-	draw_rect(Rect2(18,y+24,157,5),Color("454a69"))
-	draw_rect(Rect2(18,y+24,value*1.57,5),color)
+func _meter(row: int, value: int, accent: Color) -> void:
+	var y := row*STEP
+	var critical := value<20
+	fill.bg_color = Color("ff776c") if critical else accent
+	draw_style_box(background,Rect2(0,y,185,27))
+	draw_texture_rect_region(SYMBOLS,Rect2(12,y+6,15,15),Rect2(row*24,0,24,24),accent)
+	draw_style_box(track,Rect2(36,y+10,104,7))
+	if value>0:
+		draw_style_box(fill,Rect2(36,y+10,1.04*mini(value,100),7))
+	draw_string(font,Vector2(145,y+18),str(value),HORIZONTAL_ALIGNMENT_RIGHT,28,14,
+			Color("ff9889") if critical else Color.WHITE)
 
 
 func _draw() -> void:
-	_meter(0,"Leben",hp,Color("ff949c"))
-	_meter(41,"Nahrung" if food else "Hungrig",food,Color("ffcf74"))
+	_meter(0,hp,Color("ff817a"))
+	_meter(1,food,Color("ffd37a"))
 	if air<100:
-		_meter(82,"Atem",air,Color("90dff8"))
+		_meter(2,air,Color("7bdfed"))
 	if not damage.is_empty() or left>0:
-		var y := 123 if air<100 else 82
-		draw_style_box(background,Rect2(0,y,194,32))
+		var y := STEP*(3 if air<100 else 2)
+		draw_style_box(background,Rect2(0,y,185,27))
 		var text := damage if damage else "Geschützt   ·   %d s" % left
-		draw_string(font, Vector2(6,y+22),text,HORIZONTAL_ALIGNMENT_CENTER,182,16,Color("ff9889") if damage else Color("98ebc0"))
+		draw_string(font,Vector2(6,y+18),text,HORIZONTAL_ALIGNMENT_CENTER,173,14,
+				Color("ff9889") if damage else Color("98ebc0"))
