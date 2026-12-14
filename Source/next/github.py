@@ -1,5 +1,7 @@
 """Publish only the named desktop assets to a GitHub Releases draft."""
+import argparse
 from http.client import HTTPSConnection
+from manifest import approved, STABLE
 import json
 from pathlib import Path
 from urllib.parse import quote
@@ -35,10 +37,12 @@ class GitHub:
         finally:
             conn.close()
 
-    def draft(self, plan, notes, files):
+    def draft(self, folder, notes):
+        plan = verify_source(folder)
+        files = approved(folder, notes)
         # A failed upload may be resumed with the identical package set. Never
         # replace an existing asset or mutate a published release here.
-        allowed = {entry["file"] for entry in plan["assets"]}
+        allowed = {entry["file"] for entry in plan["assets"]} | {STABLE, Path(STABLE).with_suffix(".sig").name}
         check(not plan["trial"] and notes.strip() and {f.name for f in files} == allowed,
               "Nur vollständige Veröffentlichungsdateien zulässig")
         for entry in plan["assets"]:
@@ -84,3 +88,21 @@ def verify_source(folder: Path):
     key = "refs/tags/" + plan["tag"]
     check(refs.get(key + "^{}", refs.get(key, plan["commit"])) == plan["commit"], "Remote-Tag weicht ab")
     return plan
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("folder", type=Path)
+    cli.add_argument("--notes", type=Path, required=True)
+    cli.add_argument("--draft", action="store_true")
+    cli.add_argument("--token-file", type=Path)
+    args = cli.parse_args()
+    notes = args.notes.read_text().strip()
+    if args.draft:
+        check(args.token_file, "Lokale Zugangskonfiguration für den Entwurf angeben")
+        draft = GitHub(args.token_file).draft(args.folder, notes)
+        print(draft["id"], "·", draft["html_url"])
+    else:
+        verify_source(args.folder)
+        for file in approved(args.folder, notes):
+            print(file.name, sha(file))

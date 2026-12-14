@@ -16,3 +16,4 @@
 /Source/godot/*.tmp
 /Source/rust/target/
 __pycache__/
+/Source/launcher/target/
