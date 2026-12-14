@@ -10,6 +10,8 @@ var game: Game
 var options := preload("res://ui/options.gd").new()
 var page := ""
 var username := ""
+const LOGIN_AUDIO := "user://login-audio.cfg"
+var login_audio := false
 var progress: Label
 
 
@@ -57,6 +59,10 @@ func _toggle_sound(on: bool) -> void:
 	if menu.busy:
 		_sound()
 		return
+	if login_audio:
+		var file := FileAccess.open(LOGIN_AUDIO,FileAccess.WRITE)
+		if file:
+			file.store_8(int(on))
 	Prefs.values.volume = 0.6 if on else 0.0
 	Prefs.apply()
 	if on:
@@ -75,6 +81,12 @@ func _toggle_sound(on: bool) -> void:
 func _form(where: String, message := "") -> void:
 	if menu.fields.has("name"):
 		username = menu.fields.name.text
+	if where=="login" and not login_audio:
+		login_audio = true
+		var file := FileAccess.open(LOGIN_AUDIO,FileAccess.READ)
+		Prefs.install(null)
+		Prefs.values.volume = 0.6 if not file or file.get_8()!=0 else 0.0
+		Prefs.apply()
 	page = where
 	menu.begin_form({"login":"Anmelden", "register":"Konto erstellen",
 			"reset":"Passwort zurücksetzen", "password":"Passwort ändern"}[where])
@@ -159,9 +171,8 @@ func _request(op: String, data := {}, join := false) -> void:
 			menu.failure(message)
 		return
 	menu.server("Server online", Color("91efa1"))
-	if op=="logout":
-		Prefs.install(null)
 	if not account.profile.is_empty():
+		login_audio = false
 		username = account.profile.name
 		Prefs.install(account.profile.get("settings"))
 		if join and account.profile.world:
