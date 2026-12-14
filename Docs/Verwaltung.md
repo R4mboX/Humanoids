@@ -31,3 +31,21 @@ curl --unix-socket /run/r4craft-control.sock http://localhost/v1/status
 Anfragen sind auf 8 KiB begrenzt. Bis zu acht Abfragen laufen parallel. Die einzige Schreibwarteschlange umfasst einschließlich der laufenden Aktion höchstens zwölf Aufträge. Der Fortschritt bezeichnet Arbeitsschritte. Eine bereits bekannte UUID mit gleichem Inhalt liefert das vorhandene Ergebnis. Abweichender Inhalt ergibt HTTP 409. Bei HTTP 429 ist die Warteschlange voll. HTTP 503 bezeichnet einen nicht verfügbaren Dienst oder eine gesperrte Datenablage, HTTP 504 eine Überschreitung der acht Sekunden für Abfragen.
 
 Die Simulation bekommt drei Sekunden für Kurzbefehle, 30 Sekunden für die Speicherbestätigung und 180 Sekunden für die Sicherung. Ein systemd-Aufruf darf bis zu 90 Sekunden dauern. Bei unklarer Rückmeldung den Zustand und den bisherigen Auftrag prüfen. Unterbrochene Aufträge bleiben nach einem Neustart als Fehler sichtbar. Die Verwaltung führt sie nie automatisch erneut aus. Die atomar ersetzte Datei `control.json` enthält keine Nachrichteninhalte oder Kennwörter. Sie speichert Zeit, Ziel, Aktion, Ergebnis und einen internen Prüfsummenwert für die Wiederholungserkennung. Die Erkennung gilt innerhalb des auf 128 Einträge begrenzten Protokolls.
+
+## Python-Panel ab 0.4.34
+
+Das Panel läuft als `r4craft-panel`. Es erhält nur die private Verbindung auf TCP 4070 von systemd und verwendet HTTPX mit einem Unix-Socket zur Rust-Steuerung. Spiel und Anmeldung laufen unabhängig vom Panel. Die Verzeichnisse der Datenablage, des internen Steuersockets und der Zugangskonfiguration sind für den Paneldienst ausgeblendet. In den Dienst gehören ausschließlich `ADMIN_HOST` und `ADMIN_PEERS` aus der bestehenden privaten Konfiguration. Die Zugangsbegrenzung über die private Netzverbindung bleibt bestehen.
+
+Das Panel prüft Quellnetz, lokalen Socket, Host und bei Änderungen den exakten Ursprung der eigenen Seite. Es berücksichtigt keine weitergeleitete Clientadresse. Vor der Ausführung zeigt es Ziel und Parameter an. Die Bestätigung gilt fünf Minuten für dieselbe Quelladresse und denselben Panelprozess. Die Auftragskennung bleibt bei erneutem Absenden gleich. Bei Verbindungsverlust zuerst unter **Protokoll** nachsehen.
+
+**Status** zeigt getrennt, ob die Steuerung erreichbar ist und ob das Spiel läuft. Tickzeit und Ping sind in Millisekunden angegeben. Die Speicherdauer erfasst den letzten bestätigten Schreibvorgang. **Spieler** fasst Nachrichten, Begrüßung und Moderation zusammen. Das Zurückholen sucht einen freien Ort am Einstieg und erhält den Fortschritt. Bei einer Sperre wird die Anmeldung ungültig. Eine einfache Trennung erlaubt einen erneuten Beitritt.
+
+Für einen lokalen Test mit einem bereits eingerichteten isolierten Steuersocket unter `Temp/` die folgenden Befehle mit Python 3.13 auf Linux x86_64 ausführen. Die Schriften und das Titelbild kommen aus den vorhandenen Godot-Ressourcen.
+
+~~~bash
+python3 -m venv Temp/panel-env
+Temp/panel-env/bin/python -m pip install --only-binary=:all: --require-hashes -r Source/panel/requirements.txt
+R4_PANEL_SOCKET="$PWD/Temp/control.sock" R4_PANEL_TEST_PORT=18470 PYTHONPATH=Source Temp/panel-env/bin/python -B -m panel
+~~~
+
+Die Testadresse ist `http://127.0.0.1:18470`. Die Portwahl ist auf Loopback beschränkt. Für eine private Netzadresse ist die Systemeinheit mit der vorhandenen Schnittstellenbindung erforderlich.

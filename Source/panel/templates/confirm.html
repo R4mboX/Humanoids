@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Auftrag prüfen{% endblock %}
+{% block content %}
+<section class="panel confirm">
+  <small>Auftrag prüfen</small>
+  <h1>{{ labels[action.op] }}</h1>
+  {% if action.op in ('stop','restart') %}<p>Alle Spieler erhalten vor dem Speichern eine Ankündigung und werden anschließend getrennt.</p>{% endif %}
+  {% if action|length > 1 %}
+  <dl>{% for key,value in action.items() if key != 'op' %}
+    <dt>{{ fields.get(key,key) }}</dt><dd>{{ 'Alle im Spiel' if value is none else (value if value != '' else 'Leer') }}</dd>
+  {% endfor %}</dl>
+  {% endif %}
+  <form class="line" action="/ausfuehren" method="post">
+    <input type="hidden" name="token" value="{{ token }}">
+    <a href="{{ page }}">Abbrechen</a>
+    <button class="{{ 'danger' if action.op in ('stop','ban','kick','delete') else 'primary' }}">Jetzt bestätigen</button>
+  </form>
+</section>
+{% endblock %}

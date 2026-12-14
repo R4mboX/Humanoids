@@ -1,0 +1,14 @@
+[Unit]
+Description=R4Craft private socket
+DefaultDependencies=no
+Before=shutdown.target
+Wants=wg-quick@PRIVATE_INTERFACE.service
+After=wg-quick@PRIVATE_INTERFACE.service
+Conflicts=shutdown.target
+[Socket]
+ListenStream=PRIVATE_IPV4:4070
+BindToDevice=PRIVATE_INTERFACE
+FreeBind=yes
+
+[Install]
+WantedBy=sockets.target

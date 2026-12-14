@@ -1,0 +1,72 @@
+"""Confirm the exact operation, target and arguments shown to this peer."""
+import base64
+import hashlib
+import hmac
+import json
+import secrets
+import time
+import uuid
+from urllib.parse import parse_qsl
+
+KEY = secrets.token_bytes(32)
+LABELS = {
+    "start": "Spiel starten", "restart": "Neu starten", "stop": "Spiel stoppen", "save": "Speichern",
+    "message": "Nachricht senden", "motd": "Begrüßung ändern", "recall": "Zum Einstieg holen",
+    "kick": "Verbindung trennen", "ban": "Sperren", "unban": "Entsperren",
+}
+STATES = {"queued": "Vorgemerkt", "running": "Läuft", "done": "Erledigt", "error": "Fehler"}
+FIELDS = {"name": "Spieler", "text": "Text", "reason": "Grund", "hours": "Dauer in Stunden"}
+
+
+async def form(request):
+    if request.headers.get("content-type", "").split(";")[0] != "application/x-www-form-urlencoded":
+        raise ValueError
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > 16384:
+            raise ValueError
+        body.extend(chunk)
+    pairs = parse_qsl(body.decode(), keep_blank_values=True, strict_parsing=True, max_num_fields=24)
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError
+    return dict(pairs)
+
+
+def parse(fields):
+    op = fields["op"]
+    if op not in LABELS:
+        raise ValueError
+    action = {"op": op}
+    if op in ("message", "motd"):
+        text = fields["text"].strip()
+        if len(text.encode("utf-16-le")) > 480 or (not text and op == "message"):
+            raise ValueError
+        action["text"] = text
+    if op in ("message", "recall", "kick", "ban", "unban"):
+        name = fields["name"].strip()
+        if len(name) > 48 or (not name and op != "message"):
+            raise ValueError
+        action["name"] = name or None
+    if op == "ban":
+        action.update(hours=int(fields["hours"]), reason=fields["reason"].strip())
+        if not 1 <= action["hours"] <= 87600 or len(action["reason"]) > 200:
+            raise ValueError
+    return action
+
+
+def sign(request, action, page):
+    if page not in ("/", "/spieler"):
+        raise ValueError
+    body = json.dumps([request.client.host, int(time.time()) + 300, page,
+                       {"id": str(uuid.uuid4()), "action": action}], ensure_ascii=False).encode()
+    return base64.urlsafe_b64encode(hmac.digest(KEY, body, hashlib.sha256) + body).decode()
+
+
+def verify(request, token):
+    raw = base64.b64decode(token, altchars=b"-_", validate=True)
+    if not hmac.compare_digest(raw[:32], hmac.digest(KEY, raw[32:], hashlib.sha256)):
+        raise ValueError
+    peer, expires, page, job = json.loads(raw[32:])
+    if peer != request.client.host or time.time() > expires:
+        raise ValueError
+    return page, job

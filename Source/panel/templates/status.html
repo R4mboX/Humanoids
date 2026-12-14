@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "ui.html" import button,history,person %}
+{% block content %}
+<div class="line heading">
+  <h1>Spielbetrieb</h1>
+  <div class="row"><span class="dot {{ 'good' if control else 'bad' }}">Steuerung {{ 'erreichbar' if control else 'offline' }}</span>
+    <a class="refresh" href="/" title="Aktualisieren" aria-label="Status aktualisieren"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5v6h-6M21 11a9 9 0 10-2.5 7"/></svg></a></div>
+</div>
+{% set online = game and game.online %}
+{% set stats = game.metrics if online else {} %}
+<section class="hero">
+  <div class="row"><span class="dot {{ 'good' if online and not stats.maintenance and not stats.closing else 'wait' }}">
+    {% if not game %}Zustand unbekannt{% elif not online %}Spiel gestoppt{% elif stats.closing %}Spiel hält an{% elif stats.maintenance %}Wartung{% else %}Spiel läuft{% endif %}</span>
+    {% if game %}<span>Server {{ game.version }}</span>{% endif %}</div>
+  <h2>{{ game.map.name if game and game.map else ('Keine aktive Welt' if game else 'R4Craft') }}</h2>
+  {% if game %}<p>{% if online %}Laufzeit {{ stats.uptime|duration }} &nbsp; · &nbsp; {{ game.players|length }} im Spiel
+    {% elif game.requested %}Automatischer Start gewünscht{% else %}Automatischer Start aus{% endif %}</p>
+  <div class="row">
+    {% if online %}
+    {{ button('save','Speichern','primary') }}{{ button('restart','Neu starten') }}{{ button('stop','Stoppen','stop') }}
+    {% elif game.map %}{{ button('start','Spiel starten','primary') }}{% endif %}
+  </div>{% endif %}
+</section>
+{% if stats.failed %}<aside class="notice error">Beim Speichern ist ein Fehler aufgetreten. Wartung bleibt aktiv.</aside>{% endif %}
+<div class="metrics">
+  {% for heading, value, unit, hint in [
+    ('Tickzeit', (stats.tick_us / 1000)|decimal if online else '–', 'ms', 'Spitze ' ~ ((stats.peak_us / 1000)|decimal) ~ ' ms' if online else 'Spielschleife'),
+    ('Arbeitsspeicher', (stats.rss_kib / 1024)|round|int if online and stats.rss_kib else '–', 'MiB', 'Spielprozess'),
+    ('Speicherdauer', (stats.save_us / 1000)|decimal if online and stats.save_us else '–', 'ms', 'Tick ' ~ stats.saved_tick if online and stats.saved_tick else 'Noch kein Messwert'),
+    ('Freier Platz', (game.free_bytes / 1073741824)|decimal if game else '–', 'GiB', 'Datenablage')] %}
+  <div><small>{{ heading }}</small><strong>{{ value }} <span>{{ unit }}</span></strong><small>{{ hint }}</small></div>
+  {% endfor %}
+</div>
+<div class="columns">
+  <div>
+    <section class="panel">
+      <div class="line"><h2>Spieler <span class="count">{{ game.players|length if game else '–' }}</span></h2><a href="/spieler">Verwalten<i class="arrow"></i></a></div>
+      {% for p in game.players if game %}<div class="item">{{ person(p) }}<small>{{ p.p|map('round')|map('int')|join(' / ') }}</small></div>
+      {% else %}<p class="empty">{{ 'Niemand ist verbunden.' if game else 'Spielerliste nicht verfügbar.' }}</p>{% endfor %}
+    </section>
+    <section class="panel">
+      <h2>Offene Arbeiten</h2>
+      <dl>
+        <dt>Verwaltungsaufträge</dt><dd>{{ active|length if control else '–' }}</dd>
+        <dt>Geländeaufträge</dt><dd>{{ stats.jobs if online else '–' }}</dd>
+        <dt>Geladene Chunks</dt><dd>{{ stats.chunks if online else '–' }}</dd>
+        <dt>Handwerk der Spieler</dt><dd>{{ game.players|sum(attribute='jobs') if online else '–' }}</dd>
+      </dl>
+    </section>
+  </div>
+  <section class="panel">
+    <div class="line"><h2>Letzte Aufträge</h2><a href="/protokoll">Protokoll<i class="arrow"></i></a></div>
+    {{ history(jobs[:4]) }}
+    {% if latest %}<p class="last-error">Letzter Fehler · {{ latest.updated|stamp }}<br>{{ labels.get(latest.op,latest.op) }}{% if latest.target %} · {{ latest.target }}{% endif %} · {{ latest.detail }}</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

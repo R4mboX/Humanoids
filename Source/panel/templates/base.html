@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Status{% endblock %} · R4Craft</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/panel.css">
+  <script src="/static/panel.js" defer></script>
+</head>
+<body>
+<header><div class="shell">
+  <a class="brand" href="/"><img src="/static/mark.svg" alt="" width="31" height="34">R4Craft</a>
+  <nav aria-label="Verwaltung">
+    {% for url, name in [('/', 'Status'), ('/spieler', 'Spieler'), ('/protokoll', 'Protokoll')] %}
+    <a href="{{ url }}"{% if request.url.path == url %} aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </nav>
+  <span class="version">v{{ version }}</span>
+</div></header>
+<main class="shell">
+  {% if problem and not active %}<aside class="notice error" role="alert"><b>Spielstatus unbekannt</b> {{ problem }}</aside>{% endif %}
+  {% if selected %}
+    <aside data-job class="notice {{ selected.state }}" role="status">
+      <b>{{ labels.get(selected.op,selected.op) }}{% if selected.target %} · {{ selected.target }}{% endif %}</b>
+      {{ selected.detail }}
+      {% if selected.state in ('queued','running') %}<progress max="100" value="{{ selected.progress }}"></progress>{% endif %}
+      <a href="{{ request.url.path }}">Schließen</a>
+    </aside>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="shell">R4Craft &nbsp; / &nbsp; Serververwaltung
+{% if updated %}<span>Stand {{ updated }} Uhr</span>{% endif %}
+</footer>
+</body></html>

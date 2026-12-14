@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "ui.html" import button,person %}
+{% block title %}Spieler{% endblock %}
+{% block content %}
+<div class="line heading"><h1>Spieler & Nachrichten</h1><a href="/spieler" class="refresh" aria-label="Aktualisieren"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5v6h-6M21 11a9 9 0 10-2.5 7"/></svg></a></div>
+{% if game %}
+<div class="columns">
+  <div>
+    <section class="panel">
+      <h2>Im Spiel <span class="count">{{ game.players|length }}</span></h2>
+      {% for p in game.players %}
+        <div class="entry">{{ person(p) }}
+          <div class="row">{{ button('recall','Zum Einstieg','',p.name,'/spieler') }}{{ button('kick','Trennen','danger',p.name,'/spieler') }}</div>
+        </div>
+      {% else %}<p class="empty">Niemand ist verbunden.</p>{% endfor %}
+    </section>
+    <section class="panel">
+      <h2>Nachricht senden</h2>
+      <form class="stack" action="/pruefen" method="post">
+        <input type="hidden" name="page" value="/spieler"><input type="hidden" name="op" value="message">
+        <label>Empfänger<select name="name"><option value="">Alle im Spiel</option>{% for p in game.players %}<option>{{ p.name }}</option>{% endfor %}</select></label>
+        <label>Nachricht<input name="text" required maxlength="240" autocomplete="off"></label>
+        <button class="primary" {% if not game.players %}disabled{% endif %}>Nachricht prüfen</button>
+      </form>
+    </section>
+    <section class="panel"><h2>Begrüßung beim Login</h2>
+      <form class="stack" action="/pruefen" method="post">
+        <input type="hidden" name="page" value="/spieler"><input type="hidden" name="op" value="motd">
+        <label>Nachricht des Tages<input name="text" value="{{ game.motd }}" maxlength="240" autocomplete="off"></label>
+        <button>Begrüßung ändern</button>
+      </form>
+    </section>
+  </div>
+  <div>
+    <section class="panel">
+      <h2>Spieler sperren</h2>
+      <form class="stack" action="/pruefen" method="post">
+        <input type="hidden" name="page" value="/spieler"><input type="hidden" name="op" value="ban">
+        <label>Spielername<input list="names" name="name" required maxlength="48" autocomplete="off"></label>
+        <datalist id="names">{% for p in game.players %}<option value="{{ p.name }}">{% endfor %}</datalist>
+        <label>Dauer in Stunden<input type="number" min="1" max="87600" name="hours" value="1" required></label>
+        <label>Grund<input name="reason" maxlength="200"></label>
+        <button class="danger">Sperre prüfen</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Aktive Sperren <span class="count">{{ game.bans|length }}</span></h2>
+      {% for b in game.bans %}<div class="entry"><b>{{ b.name }}</b><small>Bis {{ b.until|stamp }} Uhr</small>
+        <p>{{ b.reason or 'Kein Grund hinterlegt.' }}</p>{{ button('unban','Entsperren','',b.name,'/spieler') }}</div>
+      {% else %}<p class="empty">Keine aktiven Sperren.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

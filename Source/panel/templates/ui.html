@@ -1,0 +1,31 @@
+{% macro button(op,title,css='',name=none,page='/') %}
+<form action="/pruefen" method="post">
+  <input type="hidden" name="op" value="{{ op }}"><input type="hidden" name="page" value="{{ page }}">
+  {% if name %}<input type="hidden" name="name" value="{{ name }}">{% endif %}
+  <button class="{{ css }}" type="submit">{{ title }}</button>
+</form>
+{% endmacro %}
+
+{% macro history(jobs,full=false) %}
+{% if jobs %}
+<ul class="history" role="list">
+  {% for job in jobs %}
+  <li>
+    <div><b>{{ labels.get(job.op,job.op) }}{% if job.target %} · {{ job.target }}{% endif %}</b>
+      <small>{{ job.created|stamp }} {% if full %} · {{ job.id[:8] }}{% endif %}</small>
+    </div>
+    <span class="badge {{ job.state }}">{{ states[job.state] }}</span>
+    {% if full or job.state != 'done' %}<div class="detail">{{ job.detail }}</div>{% endif %}
+    {% if job.state in ('running','queued') %}<progress max="100" value="{{ job.progress }}"></progress>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="empty">Keine Aufträge vorhanden.</p>{% endif %}
+{% endmacro %}
+
+{% macro person(player) %}
+<div class="person"><span class="initial">{{ player.name[:1] }}</span>
+  <div><b>{{ player.name }}</b><small>{% if player.ready %}{{ player.hp }} LP{% else %}Welt lädt{% endif %} ·
+  {% if player.ping_us %}{{ (player.ping_us/1000)|decimal }} ms{% else %}Ping ausstehend{% endif %}</small></div>
+</div>
+{% endmacro %}
