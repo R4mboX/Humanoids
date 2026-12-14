@@ -11,6 +11,7 @@ func _init() -> void:
 	water.shader = preload("res://world/water.gdshader")
 	water.set_shader_parameter("isolated",true)
 	water.set_shader_parameter("noise_grid",preload("res://world/daylight.gd").noise_texture())
+	water.set_shader_parameter("cloud_map",preload("res://world/clouds.png"))
 	water.set_shader_parameter("high",Color("72a6e3"))
 	water.set_shader_parameter("rim",Color("e2f5ff"))
 	water.set_shader_parameter("to_sun",Vector3(-0.6,0.8,0))

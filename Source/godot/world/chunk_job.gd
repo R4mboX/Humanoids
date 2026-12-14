@@ -31,7 +31,9 @@ class Surface:
 			if id==WATER:
 				var flow: Vector2 = job.current(p)
 				flows.append(flow)
-				info.append(job.water_info(p))
+				var surface: Vector3 = job.water_info(p)
+				info.append(Vector2(surface.x,surface.y))
+				color.g = surface.z
 				color.r = maxf(0,open)
 			else:
 				info.append(Vector2(id,open))
@@ -116,13 +118,14 @@ func current(p: Vector3) -> Vector2:
 	return _flow[k].lerp(_flow[k+1],t).lerp(_flow[k+3].lerp(_flow[k+4],t),p.z*0.125-j)
 
 
-func water_info(p: Vector3) -> Vector2:
+func water_info(p: Vector3) -> Vector3:
 	# A corner samples the same four columns in all jobs, including diagonals.
 	var key := Vector3i(p.floor())
 	if _depth.has(key):
 		return _depth[key]
 	var sum := 0
 	var banks := 0
+	var falls := 0
 	for z in [key.z-1,key.z]:
 		for x in [key.x-1,key.x]:
 			var data: PackedByteArray = _edge[Vector2i(x>>4,z>>4)]
@@ -134,10 +137,12 @@ func water_info(p: Vector3) -> Vector2:
 				depth += 1
 				i -= 256
 			var above: int = (x&15)+(z&15)*16+(key.y+1)*256
-			if depth==0 or (above<data.size() and data[above]==WATER):
+			if depth==0:
 				banks += 1
+			elif above<data.size() and data[above]==WATER:
+				falls += 1
 			sum += depth
-	var sample := Vector2(sum*0.25,minf(1.0,banks*0.54))
+	var sample := Vector3(sum*0.25,minf(1.0,banks*0.54),minf(1.0,falls*0.57))
 	_depth[key] = sample
 	return sample
 
