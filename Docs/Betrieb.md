@@ -4,7 +4,7 @@ Alle Shell-Beispiele beginnen im Projektstamm auf dem Linux-Server. Wartungsbefe
 
 ## Linux-Betrieb ab 0.4
 
-Die Vorlagen für den neuen Betrieb stehen in `Source/deploy/`. Der [vorige Gesamtstand](Betrieb-0.3.md) bleibt für eine Rückkehr separat erhalten.
+Die Vorlagen für den neuen Betrieb stehen in `Source/deploy/`. Der [vorige Gesamtstand](Betrieb-0.3.md) bleibt für eine Rückkehr separat erhalten. Für den einmaligen [Weltwechsel in Lichttal](Wechsel.md) gelten eigene Schritte für die Sicherung, die Kontoübernahme und die Freigabe.
 
 | Zugang | Aufgabe | Reichweite |
 | --- | --- | --- |
