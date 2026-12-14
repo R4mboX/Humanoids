@@ -346,7 +346,8 @@ func _message(m: Dictionary) -> void:
 			if m.has("id"):
 				drops.pick(m.id,eyes if own else figures.get(m.player),own)
 		"damage":
-			sound.emit_at("tss",eyes.position-eyes.global_basis.z,0.42)
+			var key := "riss" if m.cause=="Sturz" and m.amount>0 else "tss"
+			sound.emit_at(key,eyes.position-eyes.global_basis.z,0.42)
 			$Hud.meters.hurt(m.cause,int(m.amount))
 		"weather":
 			if m.world == world:

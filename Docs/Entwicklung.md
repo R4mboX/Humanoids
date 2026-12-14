@@ -251,3 +251,5 @@ Die Modelle und Texturen erzeugt `node Source/next/spruce.mjs` aus den drei Form
 ### Schwung und Kontakt
 
 Werkzeuge bleiben beim Schwingen stumm. Nur Waffen mit eigenem Schwungklang erhalten im Katalog `swing_sound: true`. Ihr Grundpegel beträgt lokal 0,06 und für Mitspieler 0,075. Materialtreffer erklingen am Kontaktpunkt. Die Spitzhacke wechselt auf Fels zwischen vier Granitklängen (Pegel 0,39).
+
+Der Effekt „Riss“ für bestätigten Fallschaden in `Source/godot/audio/riss.wav` verwendet bearbeitete Ausschnitte von Zane Little Music unter CC0 aus [Deep Bone Crack/Break SFX](https://opengameart.org/content/deep-bone-crackbreak-sfx) und [Fleshy Bone Break/Snap SFX](https://opengameart.org/content/fleshy-bone-breaksnap-sfx). Der Schnitt enthält keinen zusätzlichen Aufprall.
