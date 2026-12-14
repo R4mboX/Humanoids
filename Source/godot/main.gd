@@ -195,7 +195,7 @@ func _problem(code: String, text: String) -> void:
 			menu.action("Spiel neu laden", func(): JavaScriptBridge.get_interface("location").reload(), true)
 		else:
 			menu.note("Aktualisiere R4Craft vor dem nächsten Start.")
-			menu.action("Spiel beenden", get_tree().quit, true)
+			menu.action("Zum Launcher", _launcher, true)
 	elif code in ["login", "replaced"]:
 		menu.action("Erneut anmelden", _request.bind("status"), true)
 	elif code in ["maintenance", "offline", "no_world"]:
@@ -205,6 +205,22 @@ func _problem(code: String, text: String) -> void:
 		menu.back = _request.bind("status")
 		menu.action("Zum Titel", menu.back)
 	menu.finish()
+
+
+func _launcher() -> void:
+	var folder := OS.get_executable_path().get_base_dir()
+	var root := folder.get_base_dir().get_base_dir()
+	var marker := root.path_join("state/launcher.txt")
+	if folder.get_base_dir().get_file()=="versions" and FileAccess.file_exists(marker):
+		var version := FileAccess.get_file_as_string(marker).strip_edges()
+		var parts := version.split(".")
+		if parts.size()==3 and parts[0].is_valid_int() and parts[1].is_valid_int() and parts[2].is_valid_int():
+			var exe := "R4Craft-Launcher.exe" if OS.has_feature("windows") else "R4Craft-Launcher"
+			var path := root.path_join("launcher").path_join(version).path_join(exe)
+			if FileAccess.file_exists(path) and OS.create_process(path,[])>0:
+				get_tree().quit()
+				return
+	OS.shell_open("https://github.com/R4mboX/r4craft-web/releases/latest")
 
 
 func _join() -> void:

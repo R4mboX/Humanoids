@@ -100,7 +100,7 @@ async fn post_status(host: State<Host>, headers: HeaderMap, body: axum::body::By
 async fn status(State(host): State<Host>) -> Json<Value> {
     let s = &host.stats;
     Json(json!({
-        "version": VERSION, "protocol":WIRE.protocol, "catalog":WIRE.catalog,
+        "version": VERSION, "protocol":WIRE.protocol, "minimum":WIRE.minimum_client, "catalog":WIRE.catalog,
         "world":s.world, "maintenance":s.maintenance.load(Relaxed), "stopping":s.stopping.load(Relaxed),
         "save_tick":s.saved_tick.load(Relaxed),"save_failed":s.failed.load(Relaxed),
         "backup_ms":s.last_backup.load(Relaxed),"tick":s.tick.load(Relaxed), "tick_us":s.last_us.load(Relaxed),

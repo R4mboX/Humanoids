@@ -1,0 +1,148 @@
+use crate::{
+    channel::Offer,
+    state::{GAME, Game, Home},
+};
+use anyhow::{Context, Result, bail, ensure};
+use sha2::{Digest, Sha256};
+use std::{
+    fs::{self, File},
+    io::{self, Read, Write},
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicBool, Ordering},
+};
+
+pub enum Finished {
+    Game(Game),
+    Starter(PathBuf),
+}
+const LIMIT: u64 = 384 * 1024 * 1024;
+
+fn unpack(dir: &Path, archive: &Path) -> Result<()> {
+    let mut remaining = LIMIT;
+    let mut entry = |name: &str, len: u64, file: &mut dyn Read| -> Result<()> {
+        ensure!(
+            matches!(
+                name,
+                GAME | "build.json" | "Lizenzen.txt" | "Start.txt" | "R4Craft.pck"
+            ) || cfg!(windows) && name == "R4Vault.exe",
+            "Unerwartete Datei im Paket"
+        );
+        ensure!(len > 0 && len <= remaining, "Unzulässige Paketgröße");
+        let mut output = File::create_new(dir.join(name))?;
+        ensure!(
+            io::copy(&mut file.take(len + 1), &mut output)? == len,
+            "Dateigröße stimmt nicht"
+        );
+        remaining -= len;
+        #[cfg(unix)]
+        if name == GAME {
+            use std::os::unix::fs::PermissionsExt;
+            output.set_permissions(fs::Permissions::from_mode(0o755))?;
+        }
+        output.sync_all()?;
+        Ok(())
+    };
+    #[cfg(windows)]
+    {
+        let mut zip = zip::ZipArchive::new(File::open(archive)?)?;
+        ensure!(zip.len() == 6, "Unvollständiges Windows-Paket");
+        for i in 0..zip.len() {
+            let mut item = zip.by_index(i)?;
+            ensure!(item.is_file() && !item.is_symlink(), "Unzulässige Datei");
+            let name = item.name().to_owned();
+            entry(&name, item.size(), &mut item)?;
+        }
+    }
+    #[cfg(unix)]
+    {
+        let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(File::open(archive)?));
+        for file in tar.entries()? {
+            let mut file = file?;
+            ensure!(file.header().entry_type().is_file(), "Unzulässige Datei");
+            let name = String::from_utf8(file.path_bytes().into_owned())?;
+            entry(&name, file.size(), &mut file)?;
+        }
+    }
+    Ok(())
+}
+
+pub fn install(
+    home: &Home,
+    offer: &Offer,
+    starter: bool,
+    cancel: &AtomicBool,
+    progress: impl Fn(u64, u64),
+) -> Result<Finished> {
+    let info = &offer.info;
+    let asset = info.asset(if starter { "starter" } else { "game" })?;
+    let staging = home.root.join("versions/.install");
+    if staging.try_exists()? {
+        fs::remove_dir_all(&staging)?;
+    }
+    fs::create_dir(&staging)?;
+    let needed = asset.size + if starter { 0 } else { LIMIT };
+    ensure!(
+        fs2::available_space(&staging)? > needed + 8 * 1024 * 1024,
+        "Zu wenig freier Speicherplatz"
+    );
+    let archive = staging.join("package.part");
+    let mut source = offer.reader(asset)?;
+    let mut output = File::create_new(&archive)?;
+    let mut sum = Sha256::new();
+    let mut buf = vec![0; 128 * 1024];
+    let mut size = 0;
+    loop {
+        if cancel.load(Ordering::Relaxed) {
+            bail!("Installation abgebrochen")
+        }
+        let n = source
+            .read(&mut buf)
+            .context("Fehler beim Laden des Pakets")?;
+        if n == 0 {
+            break;
+        }
+        size += n as u64;
+        ensure!(size <= asset.size, "Paket größer als angegeben");
+        sum.update(&buf[..n]);
+        output.write_all(&buf[..n])?;
+        progress(size, asset.size);
+    }
+    ensure!(
+        size == asset.size && format!("{:x}", sum.finalize()) == asset.sha256,
+        "Prüfsumme oder Größe stimmt nicht"
+    );
+    output.sync_all()?;
+    drop(output);
+    if starter {
+        let folder = home.root.join("Startpakete");
+        fs::create_dir_all(&folder)?;
+        let dest = folder.join(asset.file());
+        fs::rename(archive, &dest)?;
+        return Ok(Finished::Starter(folder));
+    }
+    let dir = staging.join("new");
+    fs::create_dir(&dir)?;
+    unpack(&dir, &archive).context("Spielpaket konnte nicht entpackt werden")?;
+    let game = Game::read(&dir)?;
+    ensure!(
+        game.version == info.version
+            && game.protocols == info.protocols
+            && game.commit == info.commit,
+        "Falsche Version im Spielpaket"
+    );
+    if cancel.load(Ordering::Relaxed) {
+        bail!("Installation abgebrochen")
+    }
+    let target = home.folder(game.version);
+    if target.try_exists()? {
+        ensure!(
+            Game::read(&target)? == game,
+            "Versionsverzeichnis bereits belegt"
+        );
+        fs::rename(&target, staging.join("incomplete"))?;
+    }
+    fs::rename(&dir, &target)?;
+    #[cfg(unix)]
+    File::open(target.parent().unwrap())?.sync_all()?;
+    Ok(Finished::Game(game))
+}
