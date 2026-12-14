@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Wetter{% endblock %}
+{% block content %}
+<div class="line heading"><h1>Wetter & Zeit</h1><a href="/wetter">Zum Einstieg</a></div>
+{% if chart %}
+{% set c=chart.control %}
+<section class="panel map-grid">
+  <div>
+    <div class="line"><h2>Wetterkarte</h2><button id="layer" type="button">Temperatur</button></div>
+    <canvas class="map" id="sky" width="820" height="820" data-weather="{{ chart|tojson|forceescape }}" aria-label="Wetterarten und Windrichtung"></canvas>
+    <div class="legend" id="fronts">{% for mode in game.modes[1:] %}<span class="sky{{ loop.index }}">{{ mode }}</span>{% endfor %}</div>
+    <div id="temperature" hidden>−15 °C <span></span> +30 °C</div>
+    <small>2.624 × 2.624 Blöcke · Pfeile zeigen die Windrichtung. Ein Klick zentriert die Karte.</small>
+  </div>
+  <div>
+    <h2>Ortsvorhersage</h2>
+    <form class="params location" method="get">
+      <label>X<input type="number" name="x" required min="-10000000" max="10000000" value="{{ chart.x|int }}"></label>
+      <label>Z<input type="number" name="z" required min="-10000000" max="10000000" value="{{ chart.z|int }}"></label>
+      <button>Anzeigen</button>
+    </form>
+    {% for f in chart.forecast %}
+    <div class="item"><div><b>{{ 'Jetzt' if not f.min else 'In ' ~ f.min ~ ' min' }}</b><small>{{ f.name }} · {{ f.trend }}</small></div>
+      <h3>{{ f.temp|decimal }} °C</h3></div>
+    {% endfor %}
+    <small>Die Vorhersage gilt in echten Minuten bei der eingestellten Geschwindigkeit.</small>
+  </div>
+</section>
+<div class="columns settings">
+  <section class="panel"><h2>Wettersteuerung</h2>
+    <form class="stack" action="/pruefen" method="post">
+      <input type="hidden" name="page" value="/wetter"><input type="hidden" name="op" value="climate">
+      <label>Wetterart<select name="mode">{% for mode in game.modes %}<option value="{{ loop.index0 }}" {% if c.mode == loop.index0 %}selected{% endif %}>{{ mode }}</option>{% endfor %}</select></label>
+      <label>Tempo<select name="speed">{% for rate in [0,1,5,20,60] %}<option value="{{ rate }}" {% if c.speed == rate %}selected{% endif %}>{{ rate ~ '×' if rate else 'Pause' }}</option>{% endfor %}</select></label>
+      <button class="primary">Wetter ändern</button>
+    </form>
+    <form action="/pruefen" method="post" class="stack">
+      <input type="hidden" name="page" value="/wetter"><input type="hidden" name="op" value="climate">
+      <input type="hidden" name="mode" value="0"><input type="hidden" name="speed" value="1">
+      <button>Automatik · 1×</button>
+    </form>
+  </section>
+  <section class="panel"><h2>Spielzeit</h2>
+    <dl><dt>Serverzeit Berlin</dt><dd>{{ now }} Uhr</dd><dt>Spielzeit</dt><dd>{{ "%02d:%02d"|format(chart.clock.time[0],chart.clock.time[1]) }} Uhr</dd>
+    <dt>Tag {{ chart.clock.server_day }}</dt><dd>{{ ['Frühling','Sommer','Herbst','Winter'][chart.clock.season] }}</dd></dl>
+    <form class="stack" action="/pruefen" method="post">
+      <input type="hidden" name="page" value="/wetter"><input type="hidden" name="op" value="offset">
+      <label>Versatz in Minuten<input type="number" name="minutes" min="-1439" max="1439" value="{{ c.offset }}" required></label>
+      <button>Spielzeit verschieben</button>
+    </form>
+  </section>
+</div>
+{% elif game %}<p class="empty">Die Wetterkarte benötigt eine aktive Welt.</p>{% endif %}
+{% endblock %}

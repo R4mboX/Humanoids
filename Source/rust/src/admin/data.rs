@@ -98,6 +98,8 @@ pub(super) fn change(store: &mut Store, op: &Op) -> Result<Value> {
                 store.activate(Some(&id))?;
                 return Err(e);
             }
+            // No fallible work after actually removing the file.
+            return Ok(json!({"world":null}));
         }
         Op::Restore { id, .. } => {
             store.restore_run(*id)?;
@@ -120,7 +122,7 @@ pub(super) fn invoke(store: &mut Store, op: &Op) -> Result<Value> {
                 .collect::<rusqlite::Result<Vec<Value>>>()?;
             Ok(
                 json!({"version":VERSION,"online":false,"requested":store.requested()?,"map":store.active_world()?.map(|d|d.info),
-                "motd":motd,"bans":bans,"climate":*store.climate.borrow(),"next_auto":store.next_auto()?,"players":[]}),
+                "modes":r4craft::climate::MODES,"motd":motd,"bans":bans,"climate":*store.climate.borrow(),"next_auto":store.next_auto()?,"players":[]}),
             )
         }
         Op::Backups {} => Ok(json!({"backups":store.backups()?})),

@@ -43,6 +43,21 @@ async fn main() -> anyhow::Result<()> {
     if args == ["control"] {
         return admin::serve(path.into()).await;
     }
+    #[cfg(target_os = "linux")]
+    if args == ["backup-due"] {
+        anyhow::ensure!(
+            Path::new(&path).join("server.sqlite").is_file(),
+            "Serverdaten fehlen"
+        );
+        if !admin::game_running()? {
+            let store = Store::open(Path::new(&path))?;
+            if !admin::game_running()? && r4craft::storage::now_ms() >= store.next_auto()? {
+                store.backup_as(r4craft::storage::backup::Kind::Auto)?;
+                println!("Automatische Sicherung im Stillstand bestätigt");
+            }
+        }
+        return Ok(());
+    }
     let mut store = Store::open(Path::new(&path))?;
     if args == ["--supervised"] {
         if !store.requested()? || store.active_world()?.is_none() {

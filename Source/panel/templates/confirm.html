@@ -5,9 +5,21 @@
   <small>Auftrag prüfen</small>
   <h1>{{ labels[action.op] }}</h1>
   {% if action.op in ('stop','restart') %}<p>Alle Spieler erhalten vor dem Speichern eine Ankündigung und werden anschließend getrennt.</p>{% endif %}
+  {% if action.current %}
+    <p>Der Server sichert vor dem Wechsel den bisherigen Stand. Alle Konten bleiben erhalten.</p>
+    {% if action.op == 'delete' %}<p>Die aktive Welt und ihr Fortschritt werden gelöscht. Der Server bleibt gestoppt.</p>
+    {% elif action.op == 'restore' %}<p>Die Sicherung wird als neue Weltkopie aktiv.</p>
+    {% elif action.op == 'create' %}<p>Alle Spieler beginnen in der neuen Welt mit leerem Inventar.</p>{% endif %}
+  {% endif %}
   {% if action|length > 1 %}
   <dl>{% for key,value in action.items() if key != 'op' %}
-    <dt>{{ fields.get(key,key) }}</dt><dd>{{ 'Alle im Spiel' if value is none else (value if value != '' else 'Leer') }}</dd>
+    {% if key == 'current' %}
+    <dt>Bisherige Welt</dt><dd>{{ value.name or 'Keine' }}<small>{{ value.id or '' }}</small></dd>
+    {% else %}
+    <dt>{{ 'Neue Welt' if key == 'name' and action.op == 'create' else fields.get(key,key) }}</dt>
+    <dd>{% if key == 'mode' %}{{ modes[value] }}{% elif key == 'site' %}{{ value|join(' / ') }}{% elif key == 'speed' %}{{ value ~ '×' if value else 'Pause' }}
+    {% else %}{{ 'Alle im Spiel' if value is none else (value if value != '' else 'Leer') }}{% endif %}</dd>
+    {% endif %}
   {% endfor %}</dl>
   {% endif %}
   <form class="line" action="/ausfuehren" method="post">

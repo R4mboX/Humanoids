@@ -23,6 +23,10 @@ use uuid::Uuid;
 
 pub use game::listen;
 
+pub fn game_running() -> Result<bool> {
+    linux::running()
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Current {

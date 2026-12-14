@@ -195,9 +195,7 @@ impl Service {
                 }
             }
             _ if action.current().is_some() => {
-                ensure!(!running, "Spiel vor dem Weltwechsel anhalten");
-                progress(30, "Welt prüfen, sichern und umschalten")?;
-                host.offline(|store| data::change(store, &action))?;
+                self.change_world(id, &action, running)?;
             }
             _ if running => {
                 progress(
@@ -248,4 +246,80 @@ pub(super) async fn submit(State(s): State<Service>, Json(body): Json<Submission
                 "Auftragsannahme unterbrochen",
             )
         })?
+}
+
+impl Service {
+    fn change_world(&self, id: Uuid, action: &Op, running: bool) -> Result<()> {
+        let host = &self.host;
+        let current = action.current().context("Weltbestätigung fehlt")?;
+        let previous = current.id.map(|v| v.to_string());
+        let status = host.query(&Op::Status {})?;
+        ensure!(
+            status["online"] == running
+                && status["map"]["id"].as_str() == previous.as_deref()
+                && status["map"]["name"].as_str().unwrap_or_default() == current.name,
+            "Aktive Welt stimmt nicht mit der Bestätigung überein"
+        );
+        let requested = status["requested"]
+            .as_bool()
+            .context("Startwunsch unbekannt")?;
+        if running {
+            self.set(id, "running", 15, "Spieler informieren und Spiel speichern")?;
+            // Restart drains without cancelling the persistent start request.
+            host.live(&Op::Restart {})?;
+            host.stop()?;
+        }
+        let mut switched = None;
+        let result = (|| -> Result<()> {
+            self.set(
+                id,
+                "running",
+                40,
+                "Bisherigen Stand sichern und Welt wechseln",
+            )?;
+            host.offline(|store| {
+                // Check the identity again under the actual write lock.
+                let value = data::change(store, action)?;
+                switched = value["world"].as_str().map(str::to_owned);
+                Ok(())
+            })?;
+            if running && switched.is_some() {
+                self.set(id, "running", 78, "Neue Welt starten und Spiel prüfen")?;
+                host.start()?;
+                ensure!(
+                    host.live(&Op::Status {})?["map"]["id"].as_str() == switched.as_deref(),
+                    "Unerwartete Welt nach Spielstart"
+                );
+            }
+            Ok(())
+        })();
+        if let Err(cause) = result {
+            let _ = self.set(id, "running", 92, "Vorigen Zustand wiederherstellen");
+            let recover = (|| -> Result<()> {
+                if switched.is_some() {
+                    host.stop()?;
+                }
+                host.offline(|store| {
+                    let active = store.active_id()?;
+                    if active != previous {
+                        ensure!(
+                            active == switched || active.is_none(),
+                            "Welt wurde zwischenzeitlich geändert"
+                        );
+                        store.activate(previous.as_deref())?;
+                    }
+                    store.request(requested)
+                })?;
+                if running {
+                    host.start()?;
+                }
+                Ok(())
+            })();
+            if let Err(e) = recover {
+                bail!("{cause}. Rückkehr nicht bestätigt, Dienst prüfen ({e})")
+            }
+            bail!("{cause}. Voriger Stand wiederhergestellt")
+        }
+        Ok(())
+    }
 }

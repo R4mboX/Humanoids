@@ -49,3 +49,37 @@ R4_PANEL_SOCKET="$PWD/Temp/control.sock" R4_PANEL_TEST_PORT=18470 PYTHONPATH=Sou
 ~~~
 
 Die Testadresse ist `http://127.0.0.1:18470`. Die Portwahl ist auf Loopback beschränkt. Für eine private Netzadresse ist die Systemeinheit mit der vorhandenen Schnittstellenbindung erforderlich.
+
+## Welten und Wetter ab 0.4.35
+
+**Welten** zeigt die aktive Welt mit ID und den gespeicherten Generatorparametern. Mit demselben Seed und denselben Parametern entsteht wieder dieselbe Landschaft. **Zufälliger Seed** lädt eine neue Vorschau. Die Karte lässt sich ziehen. Ein Klick prüft die gewählte Stelle und ein orangefarbener Punkt markiert einen geeigneten Einstieg. Die benachbarten Ressourcen und die genaue Höhe stehen neben der Karte. Nach einer Änderung der Parameter die Vorschau neu laden. Die Erstellung prüft die ausgewählte X/Z-Spalte nochmals am Generator.
+
+Bei einem Wechsel den bisherigen Weltnamen eingeben und auf der Bestätigungsseite die Welt-ID prüfen. Der Server vergleicht beides vor der Ankündigung und im Stillstand erneut unter der Datensperre. Vor dem Ersetzen legt er eine Sicherung an. Andere Welten bleiben über **Gespeicherte Welten** erreichbar. **Welt löschen** entfernt die aktive Welt nach der Sicherung und hält das Spiel an. **Welt wiederherstellen** erzeugt eine Kopie mit neuer ID und übernimmt die Konten des laufenden Betriebs. Scheitert der Wechsel, setzt die Steuerung Weltverweis und Startwunsch zurück. Kann sie den vorherigen Betrieb nicht bestätigen, bleibt der Fehler im Protokoll sichtbar.
+
+**Wetter** verwendet die Serverkarte mit 41 × 41 Zellen zu je 64 Blöcken. Klick oder Ziehen verschiebt den Ausschnitt und aktualisiert die Vorhersage. Die Windpfeile weisen in Strömungsrichtung. Unter **Temperatur** wechselt die Farbskala. Der Versatz der Spielzeit ist unabhängig vom Wettertempo. Mit **Automatik · 1×** kehrt die Welt zum normalen Wetterverlauf zurück.
+
+**Katalog** liest die mitgelieferte Datei `contracts/catalog.json`. Blocksuche, Rezepte und Forschung sind auch bei gestopptem Server verfügbar.
+
+## Sicherung und lokale Kontowartung
+
+Bei laufendem Spiel sichert Rust beim ersten fälligen Start und danach alle sechs Stunden. Bei gestopptem Spiel prüft `r4craft-backup.timer` stündlich, ob eine Sicherung fällig ist. Die letzte automatische Sicherung gilt für beide Wege. Das Panel muss dazu weder laufen noch geöffnet sein. Im Archiv steht „Vollständig“ für vorhandene Manifeste und passende Dateigrößen. Die Wiederherstellung verifiziert zusätzlich Prüfsummen, Schemas und Zuordnung der Datenbanken.
+
+Für die folgenden Befehle das Spiel über das Panel stoppen, danach Verwaltungs-Socket und -Dienst sowie Sicherungszeitgeber anhalten. Auf dem Host das tatsächliche Datenverzeichnis angeben, falls der Dienst es über eine Einbindung erhält. Die Befehle als Eigentümer der Ablage ausführen.
+
+~~~bash
+server=/opt/r4craft/current/bin/r4craft-server
+export R4_DATA=/var/lib/r4craft
+"$server" world-info
+"$server" backup
+~~~
+
+`reset NAME` erzeugt einen einmaligen Code für zehn Minuten. Die Ausgabe nur der betroffenen Person nach Identitätsprüfung zugänglich machen. `logout NAME` beendet die Sitzung. `ban NAME STUNDEN GRUND` setzt eine zeitliche Sperre und `unban NAME` entfernt sie. Den gemeinsamen Zugang getrennt von den Konten aufbewahren. Keinen Code oder Zugang in ein Protokoll übernehmen.
+
+Für einen **vollständigen Wiederanlauf** den Ordner einer zusammengehörigen Sicherung und ein noch nicht vorhandenes Ziel im selben Dateisystem wie die künftige Ablage auswählen. Das übergeordnete Verzeichnis muss beschreibbar sein. Die bestehende Ablage einschließlich Journalen separat erhalten.
+
+~~~bash
+"$server" restore-full "$kopie" "$neues_ziel"
+R4_DATA="$neues_ziel" "$server" world-info
+~~~
+
+Die vollständige Kopie enthält den Kontenstand und gegebenenfalls die aktive Welt des Sicherungszeitpunkts. Vor Umschalten der Einbindung die Version, Eigentumsrechte und den Weltverweis prüfen. Zugangskonfiguration, Sicherungsarchiv und weitere Welten bleiben separat. Die neue Kopie startet ausdrücklich gestoppt und ohne frühere Sitzungen. Nach den Arbeiten die Verwaltungs-Sockets und den Sicherungszeitgeber starten, die Welt im Panel prüfen und das Spiel gezielt freigeben.

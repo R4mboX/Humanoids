@@ -124,17 +124,12 @@ pub(super) fn listen(
 pub(super) struct Host {
     pub root: PathBuf,
     socket: PathBuf,
-    unit: String,
     offline: Mutex<()>,
     _owner: fs::File,
 }
 
 impl Host {
     pub fn new(root: PathBuf) -> Result<Self> {
-        let unit = match env::var("R4_TEST_INSTANCE") {
-            Ok(n) => format!("r4craft-game@{}.service", n.parse::<u32>()?),
-            Err(_) => "r4craft-game.service".into(),
-        };
         let socket = env::var_os("R4_CONTROL")
             .context("Interner Steuersocket fehlt")?
             .into();
@@ -149,44 +144,13 @@ impl Host {
             .context("Eine Verwaltung ist bereits aktiv")?;
         Ok(Self {
             _owner: owner,
-            unit,
             socket,
             root,
             offline: Mutex::new(()),
         })
     }
-    fn system(&self, args: &[&str]) -> Result<String> {
-        let timeout = if args[0] == "show" { "3" } else { "90" };
-        let out = Command::new("/usr/bin/timeout")
-            .args([
-                timeout,
-                "/usr/bin/systemctl",
-                "--no-ask-password",
-                "--no-pager",
-            ])
-            .args(args)
-            .arg(&self.unit)
-            .output()?;
-        ensure!(
-            out.status.success(),
-            "systemd konnte die Spieleinheit nicht verwalten. Dienststatus und Rechte prüfen"
-        );
-        Ok(String::from_utf8(out.stdout)?.trim().to_string())
-    }
     pub fn running(&self) -> Result<bool> {
-        let state = self.system(&["show", "--property=LoadState,ActiveState"])?;
-        ensure!(
-            state.lines().any(|line| line == "LoadState=loaded"),
-            "Spieleinheit ist nicht geladen"
-        );
-        match state
-            .lines()
-            .find_map(|line| line.strip_prefix("ActiveState="))
-        {
-            Some("active") => Ok(true),
-            Some("inactive" | "failed") => Ok(false),
-            _ => bail!("Dienst noch im Übergang. Änderungen sind gesperrt"),
-        }
+        running()
     }
     pub fn offline<T>(&self, action: impl FnOnce(&mut Store) -> Result<T>) -> Result<T> {
         let _owned = self
@@ -214,12 +178,12 @@ impl Host {
         result.map_err(anyhow::Error::msg)
     }
     pub fn stop(&self) -> Result<()> {
-        self.system(&["stop"])?;
+        system(&["stop"])?;
         ensure!(!self.running()?, "Dienst läuft noch");
         Ok(())
     }
     pub fn start(&self) -> Result<()> {
-        self.system(&["start"])?;
+        system(&["start"])?;
         let deadline = Instant::now() + Duration::from_secs(14);
         while Instant::now() < deadline {
             if let Ok(status) = self.live(&Op::Status {})
@@ -245,5 +209,45 @@ impl Host {
             value["free_bytes"] = json!(r4craft::storage::backup::free_bytes(&self.root)?);
         }
         Ok(value)
+    }
+}
+
+fn unit_name() -> Result<String> {
+    Ok(match env::var("R4_TEST_INSTANCE") {
+        Ok(n) => format!("r4craft-game@{}.service", n.parse::<u32>()?),
+        Err(_) => "r4craft-game.service".into(),
+    })
+}
+fn system(args: &[&str]) -> Result<String> {
+    let timeout = if args[0] == "show" { "3" } else { "90" };
+    let out = Command::new("/usr/bin/timeout")
+        .args([
+            timeout,
+            "/usr/bin/systemctl",
+            "--no-ask-password",
+            "--no-pager",
+        ])
+        .args(args)
+        .arg(unit_name()?)
+        .output()?;
+    ensure!(
+        out.status.success(),
+        "systemd konnte die Spieleinheit nicht verwalten. Dienststatus und Rechte prüfen"
+    );
+    Ok(String::from_utf8(out.stdout)?.trim().to_string())
+}
+pub(super) fn running() -> Result<bool> {
+    let state = system(&["show", "--property=LoadState,ActiveState"])?;
+    ensure!(
+        state.lines().any(|line| line == "LoadState=loaded"),
+        "Spieleinheit ist nicht geladen"
+    );
+    match state
+        .lines()
+        .find_map(|line| line.strip_prefix("ActiveState="))
+    {
+        Some("active") => Ok(true),
+        Some("inactive" | "failed") => Ok(false),
+        _ => bail!("Dienst noch im Übergang. Änderungen sind gesperrt"),
     }
 }

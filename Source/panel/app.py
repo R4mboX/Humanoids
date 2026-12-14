@@ -1,4 +1,6 @@
 import asyncio
+import math
+import secrets
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
@@ -9,11 +11,12 @@ from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import actions, control
+from . import actions, control, catalog
 
 ROOT = Path(__file__).resolve().parent
 VERSION = (ROOT.parent / "VERSION").read_text().strip()
 ART = ROOT / "art" if (ROOT / "art").is_dir() else ROOT.parent / "godot/ui/art"
+CATALOG = catalog.load_catalog()
 BERLIN = ZoneInfo("Europe/Berlin")
 pages = Jinja2Templates(directory=ROOT / "templates")
 pages.env.globals.update(version=VERSION, labels=actions.LABELS, states=actions.STATES,
@@ -89,9 +92,20 @@ async def review(request: Request):
         action = actions.parse(data)
         page = data.get("page", "/")
         token = actions.sign(request, action, page)
+        modes = []
+        if "current" in action or action["op"] == "climate":
+            status = await control.call(request, "status")
+            current = status["map"] or {"id": None, "name": ""}
+            if "current" in action and any(action["current"][k] != current[k] for k in ("id", "name")):
+                return render(request, "error.html", 409, message="Name oder ID passen nicht zur aktiven Welt.")
+            modes = status["modes"]
+            if "mode" in action and not 0 <= action["mode"] < len(modes):
+                raise ValueError
+    except control.Unavailable as error:
+        return render(request, "error.html", 503, message=str(error))
     except (ValueError, KeyError):
         return render(request, "error.html", 400, message="Bitte prüfe die Eingaben.")
-    return render(request, "confirm.html", action=action, page=page, token=token)
+    return render(request, "confirm.html", action=action, page=page, token=token, modes=modes)
 
 
 @app.post("/ausfuehren")
@@ -106,3 +120,66 @@ async def execute(request: Request):
     except control.Unavailable as error:
         return render(request, "error.html", 503, message=str(error))
     return RedirectResponse(f"{page}?auftrag={job['id']}", status_code=303)
+
+
+def parameters(request, world):
+    q = request.query_params
+    seed = int(q.get("seed", world.get("seed", 13)))
+    step = int(q.get("step", 2))
+    scale = float(q.get("scale", world.get("scale", 1)))
+    sea = int(q.get("sea", world.get("sea", 28)))
+    if not (-2**31 <= seed < 2**31 and step in (1, 2, 4, 8, 16, 32)
+            and 0.7 <= scale <= 2 and 21 <= sea <= 36):
+        raise ValueError
+    point = [int(q["sx"]), int(q["sz"])] if "sx" in q and "sz" in q else None
+    return dict(seed=seed, scale=scale, sea=sea, step=step, x=int(q.get("x", 0)),
+                z=int(q.get("z", 0)), site=point, op="preview")
+
+
+@app.get("/welten")
+async def worlds(request: Request):
+    info = await overview(request)
+    game = info["game"]
+    if not game:
+        return render(request, "worlds.html", **info)
+    if "zufall" in request.query_params:
+        return RedirectResponse("/welten?seed=" + str(secrets.randbelow(2**32) - 2**31), 303)
+    try:
+        args = parameters(request, game["map"] or {})
+        preview, maps, snapshots = await asyncio.gather(*(
+            control.call(request, "query", op) for op in (args, {"op": "worlds"}, {"op": "backups"})))
+        if args["site"] is None and preview["sites"]:
+            preview["selected"] = preview["sites"][0]
+        for item in preview["sites"] + ([preview["selected"]] if preview["selected"] else []):
+            item["xz"] = [math.floor(item["spawn"][i]) for i in (0, 2)]
+    except ValueError:
+        return render(request, "error.html", 400, message="Die Kartenwerte sind ungültig.")
+    except control.Unavailable as error:
+        return render(request, "error.html", 503, message=str(error))
+    return render(request, "worlds.html", **info, preview=preview, maps=maps["worlds"],
+                  backups=snapshots["backups"], kinds={"pre": "Vor Wechsel", "manual": "Manuell", "auto": "Automatisch"})
+
+
+@app.get("/wetter")
+async def weather(request: Request):
+    info = await overview(request)
+    game = info["game"]
+    chart = None
+    if game and game["map"]:
+        origin = game["map"]["spawn"]
+        try:
+            q = request.query_params
+            chart = await control.call(request, "query", dict(op="chart", x=int(q.get("x", math.floor(origin[0]))),
+                                                              z=int(q.get("z", math.floor(origin[2])))))
+        except ValueError:
+            return render(request, "error.html", 400, message="Bitte X und Z als ganze Zahlen eingeben.")
+        except control.Unavailable as error:
+            return render(request, "error.html", 503, message=str(error))
+    return render(request, "weather.html", **info, chart=chart, now=datetime.now(BERLIN).strftime("%H:%M"))
+
+
+@app.get("/katalog")
+async def reference(request: Request, q: str = ""):
+    query = q.strip().casefold()
+    blocks = [b for b in CATALOG["blocks"] if query in b["name"].casefold() or query == str(b["id"])]
+    return render(request, "catalog.html", catalog=CATALOG, blocks=blocks, q=q)

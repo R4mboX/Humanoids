@@ -12,10 +12,15 @@ KEY = secrets.token_bytes(32)
 LABELS = {
     "start": "Spiel starten", "restart": "Neu starten", "stop": "Spiel stoppen", "save": "Speichern",
     "message": "Nachricht senden", "motd": "Begrüßung ändern", "recall": "Zum Einstieg holen",
+    "backup": "Sicherung anlegen", "create": "Neue Welt anlegen", "switch": "Welt wechseln",
+    "delete": "Aktive Welt löschen", "restore": "Welt wiederherstellen",
+    "climate": "Wetter ändern", "offset": "Spielzeit verschieben",
     "kick": "Verbindung trennen", "ban": "Sperren", "unban": "Entsperren",
 }
 STATES = {"queued": "Vorgemerkt", "running": "Läuft", "done": "Erledigt", "error": "Fehler"}
-FIELDS = {"name": "Spieler", "text": "Text", "reason": "Grund", "hours": "Dauer in Stunden"}
+FIELDS = {"seed": "Seed", "scale": "Maßstab", "sea": "Meeresspiegel", "site": "Einstieg X / Z",
+          "id": "Ziel-ID", "minutes": "Versatz in Minuten", "mode": "Wetter", "speed": "Tempo",
+          "name": "Spieler", "text": "Text", "reason": "Grund", "hours": "Dauer in Stunden"}
 
 
 async def form(request):
@@ -51,11 +56,26 @@ def parse(fields):
         action.update(hours=int(fields["hours"]), reason=fields["reason"].strip())
         if not 1 <= action["hours"] <= 87600 or len(action["reason"]) > 200:
             raise ValueError
+    if op == "climate":
+        action.update(mode=int(fields["mode"]), speed=int(fields["speed"]))
+    if op == "offset":
+        action.update(minutes=int(fields["minutes"]))
+    if op in ("switch", "create", "delete", "restore"):
+        old = fields["current"]
+        action["current"] = {"name": fields["confirm"], "id": str(uuid.UUID(old)) if old else None}
+        if op == "create":
+            action.update(name=fields["name"].strip(), seed=int(fields["seed"]),
+                          scale=float(fields["scale"]), sea=int(fields["sea"]),
+                          site=[int(fields["sx"]), int(fields["sz"])])
+            if not action["name"] or not 0.7 <= action["scale"] <= 2:
+                raise ValueError
+        if op in ("restore", "switch"):
+            action["id"] = str(uuid.UUID(fields["id"]))
     return action
 
 
 def sign(request, action, page):
-    if page not in ("/", "/spieler"):
+    if page not in ("/", "/spieler", "/welten", "/wetter"):
         raise ValueError
     body = json.dumps([request.client.host, int(time.time()) + 300, page,
                        {"id": str(uuid.uuid4()), "action": action}], ensure_ascii=False).encode()
