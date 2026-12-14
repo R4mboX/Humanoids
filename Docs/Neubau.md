@@ -418,3 +418,11 @@ Werkzeuge dauern im Rucksack zehn, auf der Bank fünf Sekunden. Axt, Schaufel un
 K zeigt Erfahrung, Stufe und Rezepte. Ein vollständig zerlegter Stammabschnitt bringt einen Punkt. Bei 20 Punkten ist Stufe 1 erreicht. Die vier Holzrüstungen lassen sich dann an der Werkbank herstellen.
 
 Im Rucksack mit E ein Teil auf seinen Ausrüstungsplatz ziehen oder den Platz anklicken. „Alle ablegen“ füllt die freien Plätze, der Rest bleibt angelegt. Ziehen dreht die Figur, das Mausrad vergrößert oder verkleinert die Vorschau. Die angelegten Teile sind für andere sichtbar. Die Anzeige reicht bis sechs Rüstungspunkte. Diese haben wie bisher keinen Einfluss auf den erlittenen Schaden.
+
+### Beeren und Nahrung
+
+Auf milden, ausreichend feuchten Wiesen wachsen Brombeeren und Walderdbeeren. Dunkle Früchte am hohen Strauch und rote Früchte am Boden zeigen die Reife. F erntet fünf Brombeeren oder zwei Walderdbeeren. Beim Entfernen mit dem Holzschwert fällt mit 25 Prozent Wahrscheinlichkeit ein Samen. Mit Rechtsklick auf freies Gras pflanzen. Eine Stunde nach dem Pflanzen oder Ernten sind wieder Früchte da, auch wenn zwischendurch niemand spielt.
+
+Ein Rechtsklick isst eine Beere. Vor einer Werkbank öffnet er deren Menü. Die linke Maustaste für mehrere Bissen halten. Pro Sekunde bringt eine Brombeere zwei, eine Walderdbeere vier Nahrung. Loslassen beim fortlaufenden Essen, ein Wechsel des Platzes oder ein geöffnetes Menü bricht den aktuellen Bissen ab.
+
+Eine Figur startet mit 100 Nahrung und verbraucht alle 15 Sekunden im Spiel einen Punkt. Der Rest des Intervalls bleibt beim Ausloggen gespeichert. Ohne Nahrung halbiert sich das Bewegungstempo und die natürliche Heilung pausiert.

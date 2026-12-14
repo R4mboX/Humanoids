@@ -47,6 +47,10 @@ pub struct Timing {
     pub snapshot_ms: u64,
     pub max_backlog_ms: u64,
     pub save_ticks: u64,
+    pub regrow_ms: i64,
+    pub eat_ms: u32,
+    pub food_ms: u64,
+    pub heal_ms: u64,
     pub hand_lock_ms: i64,
     pub drop_ms: i64,
     pub forecast_ms: u64,
@@ -120,7 +124,17 @@ pub struct ArmorPiece {
 }
 
 #[derive(Deserialize)]
+pub struct Crop {
+    pub kind: u8,
+    pub fruit: u16,
+    pub seed: u16,
+    #[serde(rename = "yield")]
+    pub count: u16,
+}
+
+#[derive(Deserialize)]
 pub struct Catalog {
+    pub crops: Vec<Crop>,
     pub armor: [ArmorPiece; 4],
     pub logging_level_one: u32,
     pub seed_chance: std::collections::HashMap<String, f64>,

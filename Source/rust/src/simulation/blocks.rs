@@ -16,12 +16,30 @@ pub(super) struct Turn<'a> {
     pub changes: Vec<(Key, Value)>,
 }
 
-pub(super) struct Mine {
+pub(super) enum Work {
+    Break(Hit),
+    Eat(u8),
+}
+
+pub(super) struct Task {
     pub uid: String,
-    pub hit: Hit,
+    pub work: Work,
     slot: u8,
     tool: u16,
     end: i64,
+}
+
+impl Task {
+    pub(super) fn valid(&self, player: &Player, world: &World) -> bool {
+        self.slot == player.state.selected
+            && self.tool == player.state.hand()
+            && match &self.work {
+                Work::Break(hit) => player.aimed(world).as_ref() == Some(hit),
+                Work::Eat(_) => {
+                    player.clock.keys.active && player.state.food < 100 && player.bench.is_none()
+                }
+            }
+    }
 }
 
 impl Player {
@@ -35,7 +53,7 @@ impl Player {
     }
 
     pub(super) fn cancel(&mut self, reason: &str) {
-        if let Some(task) = self.mining.take() {
+        if let Some(task) = self.task.take() {
             self.result(task.uid, Err(reason));
         }
     }
@@ -45,24 +63,31 @@ impl Player {
             self.replies.push(reply.clone());
             return;
         }
-        if self.mining.as_ref().is_some_and(|m| m.uid == uid) {
+        if self.task.as_ref().is_some_and(|m| m.uid == uid) {
             return;
         }
         if kind == "cancel" {
-            if self.mining.as_ref().is_some_and(|m| m.uid == a["target"]) {
+            if self.task.as_ref().is_some_and(|m| m.uid == a["target"]) {
                 self.cancel("")
             }
             self.result(uid, Ok(()));
             return;
         }
-        let outcome = if self.state.pain_until > t.now
+        let outcome = if !self.state.death.is_empty() {
+            Err("Steige zuerst wieder ein.")
+        } else if self.state.pain_until > t.now
             && matches!(
                 kind,
                 "build" | "mine" | "pickup" | "drop" | "eat" | "collect" | "harvest"
-            ) {
+            )
+        {
             Err("Deine Hand schmerzt noch.")
         } else if matches!(kind, "use" | "craft" | "withdraw" | "cancel_job") {
             self.workshop(t, kind, a)
+        } else if kind == "eat" {
+            self.eat(t, &uid, a)
+        } else if kind == "harvest" {
+            self.harvest(t, a)
         } else if kind == "collect" {
             self.collect_stone(t, a)
         } else if matches!(kind, "build" | "mine") {
@@ -70,7 +95,7 @@ impl Player {
         } else {
             self.inventory_action(t.world, t.drops, kind, a, t.now)
         };
-        if self.mining.as_ref().is_none_or(|m| m.uid != uid) {
+        if self.task.as_ref().is_none_or(|m| m.uid != uid) {
             self.result(uid, outcome)
         }
     }
@@ -85,6 +110,39 @@ impl Player {
             .then_some(hit)
     }
 
+    fn eat(&mut self, t: &Turn, uid: &str, a: &Value) -> Result<(), &'static str> {
+        let tool = self.state.hand();
+        if self.task.is_some()
+            || !self.clock.keys.active
+            || self.bench.is_some()
+            || self.state.inv_rev != a["rev"]
+            || self.state.selected != a["slot"]
+            || tool != a["item"]
+        {
+            return Err("Der Bissen wurde abgebrochen.");
+        }
+        if self.state.food >= 100 {
+            return Err("Du bist satt.");
+        }
+        let food = item(tool)
+            .and_then(|i| i.food)
+            .ok_or("Wähle etwas Essbares.")?;
+        self.begin(t.now, uid, Work::Eat(food), CATALOG.timing.eat_ms);
+        Ok(())
+    }
+
+    fn begin(&mut self, now: i64, uid: &str, work: Work, duration: u32) {
+        self.task = Some(Task {
+            uid: uid.into(),
+            work,
+            slot: self.state.selected,
+            tool: self.state.hand(),
+            end: now + i64::from(duration),
+        });
+        self.peer
+            .send(json!({"t":"progress","uid":uid,"duration":duration}));
+    }
+
     fn block_action(
         &mut self,
         t: &mut Turn,
@@ -92,7 +150,7 @@ impl Player {
         kind: &str,
         a: &Value,
     ) -> Result<(), &'static str> {
-        if self.mining.is_some() {
+        if self.task.is_some() {
             return Err("Der Abbau läuft bereits.");
         }
         if a["rev"] != self.state.inv_rev {
@@ -132,6 +190,9 @@ impl Player {
             if self.state.hand() == CATALOG.ids["beech_seed"] {
                 return self.plant(t, hit, 0);
             }
+            if let Some(c) = CATALOG.crops.iter().find(|c| self.state.hand() == c.seed) {
+                return self.plant(t, hit, c.kind);
+            }
             return self.place(t, hit);
         }
         let tool = self.state.hand();
@@ -150,15 +211,7 @@ impl Player {
             }
             duration
         };
-        self.mining = Some(Mine {
-            uid: uid.into(),
-            hit,
-            slot: self.state.selected,
-            tool,
-            end: t.now + i64::from(duration),
-        });
-        self.peer
-            .send(json!({"t":"progress","uid":uid,"duration":duration}));
+        self.begin(t.now, uid, Work::Break(hit), duration);
         Ok(())
     }
 
@@ -202,38 +255,46 @@ impl Player {
         Ok(())
     }
 
-    pub(super) fn finish_mine(&mut self, t: &mut Turn) {
-        let Some(m) = &self.mining else { return };
-        if m.slot != self.state.selected
-            || m.tool != self.state.hand()
-            || t.now - self.last_input > 750
-            || self.aimed(t.world).as_ref() != Some(&m.hit)
-        {
+    pub(super) fn finish_task(&mut self, t: &mut Turn) {
+        let Some(m) = &self.task else { return };
+        if !m.valid(self, t.world) || t.now - self.last_input > 750 || self.peer.input.is_closed() {
             self.cancel("");
             return;
         }
         if t.now < m.end {
             return;
         }
-        let m = self.mining.take().unwrap();
-        if let Some(obj) = m.hit.object {
+        let m = self.task.take().unwrap();
+        let hit = match m.work {
+            Work::Eat(points) => {
+                if self.state.take(m.slot.into(), 1).is_none() {
+                    self.result(m.uid, Err("Der Vorrat ist leer."));
+                    return;
+                }
+                self.state.food = (self.state.food + points).min(100);
+                self.body.starving = false;
+                self.state.inv_rev += 1;
+                self.result(m.uid, Ok(()));
+                return;
+            }
+            Work::Break(hit) => hit,
+        };
+        if let Some(obj) = hit.object {
             let outcome = self.cut(t, &obj);
             self.result(m.uid, outcome);
             return;
         }
-        if m.hit.block == CATALOG.ids["workbench"] {
-            self.result(m.uid, t.remove_bench(m.hit.cell));
+        if hit.block == CATALOG.ids["workbench"] {
+            self.result(m.uid, t.remove_bench(hit.cell));
             return;
         }
-        let [x, y, z] = m.hit.cell;
-        if t.world.occupied([x, y + 1, z]) || !t.world.change(m.hit.cell, 0, &mut t.changes) {
+        let [x, y, z] = hit.cell;
+        if t.world.occupied([x, y + 1, z]) || !t.world.change(hit.cell, 0, &mut t.changes) {
             self.result(m.uid, Err("Der Block ist belegt."));
             return;
         }
         let stack = Stack {
-            id: item(m.hit.block)
-                .and_then(|i| i.drop)
-                .unwrap_or(m.hit.block),
+            id: item(hit.block).and_then(|i| i.drop).unwrap_or(hit.block),
             n: 1,
         };
         t.world.spawn_drop(

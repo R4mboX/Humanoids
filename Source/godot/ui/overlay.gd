@@ -2,7 +2,7 @@ extends CanvasLayer
 
 var clock = preload("res://ui/star_clock.gd").new()
 var hint: Label
-var air: Label
+var meters = preload("res://ui/meters.gd").new()
 
 
 func _label(text: String, size: int) -> Label:
@@ -21,9 +21,7 @@ func _ready() -> void:
 	add_child(clock)
 	var version := _label("R4Craft   /   " + Contract.version, 18)
 	version.position = Vector2(26, 20)
-	air = _label("", 19)
-	air.position = Vector2(26, 52)
-	air.hide()
+	add_child(meters)
 	var cursor := _label("+", 24)
 	cursor.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	hint = _label("Klicken zum Umsehen   ·   WASD zum Gehen   ·   Leertaste zum Springen   ·   Esc für den Mauszeiger", 18)
@@ -33,10 +31,3 @@ func _ready() -> void:
 
 func hide_hint() -> void:
 	hint.hide()
-
-
-func show_air(value: float) -> void:
-	air.visible = value < 100
-	if air.visible:
-		air.text = "Luft   %d %%" % ceili(value)
-		air.add_theme_color_override("font_color", Color("ff996b") if value < 20 else Color("daffff"))

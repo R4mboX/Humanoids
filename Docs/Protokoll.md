@@ -99,3 +99,9 @@ Die beiden Werkbankhälften gehören als Objekte der Art 7 zu ihren jeweiligen C
 ### Ausrüstung
 
 `inventory` enthält `xp` für Holzfällen, die vier `gear`-Plätze in Katalogreihenfolge und die vom Server berechnete Summe `armor`. Die Aktion `equip` benötigt den Ausrüstungsplatz `slot`, den Inventarplatz `place` und `remove` für die Richtung. `equip_all` verwendet nur die Richtung und die übliche Inventarrevision. Andere Spieler erhalten die sichtbaren Teile über `gear` im Bewegungsbild.
+
+### Ernte und Essen
+
+`welcome` und `frame` enthalten die reale Serverzeit `now` in Millisekunden. Bei Beerenpflanzen geben `state.planted` und `state.ripeAt` die Zeitpunkte für Aussaat und Reife an. Eine fehlende Reifezeit bedeutet erntereif. `harvest` übergibt Ziel und Inventarrevision. Die vollständige Ernte muss in den Rucksack passen.
+
+`eat` belegt wie der Abbau die laufende Aktion. Platz, Gegenstand und Inventarrevision müssen stimmen. `progress` startet die Anzeige. Nach einem erfolgreichen `result` kann der nächste Bissen beginnen. Der Server meldet `vitals` bei Änderungen an Leben, Atem, Nahrung oder Todesort. `body.starving` bestimmt den Tempofaktor der Simulation und der Vorhersage.

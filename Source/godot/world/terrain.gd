@@ -10,6 +10,8 @@ var cylinders := {}
 var parts := {}
 var benches := {}
 var _objects := {}
+var server_ms := 0
+var _ripening := {}
 var _visible := {}
 var _revisions := {}
 var _dirty := {}
@@ -82,6 +84,7 @@ func forget(at: Vector2i) -> void:
 	blocks.erase(at)
 	_furniture(at,[])
 	_objects.erase(at)
+	_ripening.erase(at)
 	cylinders.erase(at)
 	parts.erase(at)
 	_revisions.erase(at)
@@ -102,6 +105,10 @@ func busy() -> bool:
 
 
 func build(budget_us := 0) -> void:
+	for key in _ripening.keys():
+		if server_ms >= _ripening[key]:
+			_ripening.erase(key)
+			_mark(key)
 	# Roughly one quarter of a frame, bounded even when the browser is suspended.
 	if budget_us <= 0:
 		budget_us = clampi(int(get_process_delta_time() * 250000), 3500, 25000)
@@ -165,7 +172,12 @@ func _upload(job: Job) -> void:
 	node.position = Vector3(key.x * 16, 0, key.y * 16)
 	_visible[key] = node
 	add_child(node)
-	Grove.new().batch(node,_objects[key],_cube)
+	var grove := Grove.new()
+	grove.now = server_ms
+	grove.batch(node,_objects[key],_cube)
+	_ripening.erase(key)
+	if grove.next_stage > 0:
+		_ripening[key] = grove.next_stage
 
 func change_object(at: Vector2i, id: String, replacement: Dictionary) -> void:
 	var list: Array = _objects[at].filter(func(t: Dictionary) -> bool: return t.id != id)

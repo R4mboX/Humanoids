@@ -5,6 +5,9 @@ extends Node3D
 var game
 var hit := {}
 var mining := ""
+var eating := ""
+var repeat_bite := false
+var food_slot := -1
 var start := 0
 var duration := 0
 var hurt_until := 0
@@ -158,6 +161,8 @@ func _clear(c: Vector3i) -> bool:
 
 
 func update(show_aim: bool) -> void:
+	if not eating.is_empty() and (not show_aim or game.bag.selected!=food_slot):
+		cancel()
 	var o: Vector3 = game._eye(game.body.p)
 	var next := _nearest(o,-game.eyes.global_basis.z) if show_aim else {}
 	if not mining.is_empty() and (next.is_empty() or next.cell!=hit.cell or next.block!=hit.block or next.get("part")!=hit.get("part")):
@@ -167,7 +172,7 @@ func update(show_aim: bool) -> void:
 	if not visible:
 		return
 	var stage := 0
-	if duration > 0:
+	if duration > 0 and not mining.is_empty():
 		stage = clampi(1 + floori((Time.get_ticks_msec()-start)*9.0/duration),1,9)
 	if hit.has("target"):
 		_mark_object(stage)
@@ -263,12 +268,22 @@ func open_bench() -> void:
 
 func interact(build: bool) -> void:
 	update(true)
-	if hit.is_empty() or not mining.is_empty() or game.bag.waiting:
+	if not mining.is_empty() or not eating.is_empty() or game.bag.waiting:
 		return
-	var c: Vector3i = hit.cell
-	if build and hit.block==Contract.catalog.ids.workbench:
+	if build and hit.get("block")==Contract.catalog.ids.workbench:
 		open_bench()
 		return
+	if Contract.items[game.bag.hand()].get("food",0):
+		if game.food>=100:
+			game.notice("Du bist satt.")
+			return
+		repeat_bite = not build
+		food_slot = game.bag.selected
+		_eat()
+		return
+	if hit.is_empty():
+		return
+	var c: Vector3i = hit.cell
 	var turn := _turn()
 	var args := {"cell":[c.x,c.y,c.z],"block":hit.block,"rev":game.bag.rev,"turn":turn}
 	if hit.has("target"):
@@ -282,20 +297,34 @@ func interact(build: bool) -> void:
 		mining = game._action("mine",args)
 
 
+func _eat() -> void:
+	eating = game._action("eat",{"rev":game.bag.rev,"slot":food_slot,"item":game.bag.hand()})
+
+
 func cancel() -> void:
-	if not mining.is_empty():
-		game._action("cancel",{"target":mining})
-		mining = ""
-		duration = 0
+	for uid in [mining,eating]:
+		if not uid.is_empty():
+			game._action("cancel",{"target":uid})
+	mining = ""
+	eating = ""
+	repeat_bite = false
+	duration = 0
 
 
 func receive(m: Dictionary) -> void:
 	if m.t == "hurt":
 		hurt_until = Time.get_ticks_msec()+int(m.remaining)
-	elif m.uid == mining:
+	elif m.uid == mining or m.uid == eating:
 		if m.t == "progress":
 			start = Time.get_ticks_msec()
 			duration = int(m.duration)
+			return
+		duration = 0
+		mining = ""
+		eating = ""
+		if m.ok and repeat_bite and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and game.focused \
+				and not game.bag.opened and not game.bag.waiting and game.bag.selected==food_slot \
+				and game.food<100 and Contract.items[game.bag.hand()].get("food",0):
+			_eat()
 		else:
-			mining = ""
-			duration = 0
+			repeat_bite = false

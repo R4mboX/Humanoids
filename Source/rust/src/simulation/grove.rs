@@ -36,6 +36,39 @@ impl Player {
         Ok(())
     }
 
+    pub(super) fn harvest(&mut self, t: &mut Turn, a: &Value) -> Result<(), &'static str> {
+        if self.state.inv_rev != a["rev"] {
+            return Err("Inventar wurde inzwischen geändert.");
+        }
+        let target = self
+            .aimed(t.world)
+            .and_then(|h| h.object)
+            .filter(|o| o.part == -4 && o.id == a["target"])
+            .ok_or("Keine Beeren in Reichweite.")?;
+        let mut obj = t.world.object(&target).ok_or(GONE)?.clone();
+        let crop = CATALOG
+            .crops
+            .iter()
+            .find(|c| c.kind == obj["kind"])
+            .ok_or(GONE)?;
+        let state = &mut obj["state"];
+        if state["ripeAt"].as_i64().unwrap_or(0) > t.now {
+            return Err("Noch nicht reif.");
+        }
+        if !self.state.give(Stack {
+            id: crop.fruit,
+            n: crop.count,
+        }) {
+            return Err("Kein Platz für die Ernte.");
+        }
+        state.as_object_mut().unwrap().remove("planted");
+        state["ripeAt"] = json!(t.now + CATALOG.timing.regrow_ms);
+        t.world
+            .set_object(target.key, &target.id, Some(obj), &mut t.changes);
+        self.state.inv_rev += 1;
+        Ok(())
+    }
+
     pub(super) fn plant(&mut self, t: &mut Turn, hit: Hit, kind: u8) -> Result<(), &'static str> {
         let [x, y, z] = hit.before;
         if hit.block != CATALOG.ids["grass"] || hit.cell != [x, y - 1, z] {
@@ -48,7 +81,7 @@ impl Player {
         if tree && (p[0] - spawn[0]).hypot(p[2] - spawn[2]) < 3. {
             return Err("Zu nah am Einstieg.");
         }
-        if (0..if tree { 15 } else { 2 }).any(|h| t.world.get([x, y + h, z]) != Some(0))
+        if (0..if tree { 15 } else { 1 }).any(|h| t.world.get([x, y + h, z]) != Some(0))
             || t.positions.iter().any(|&v| touches(v, hit.before))
             || t.world.occupied(hit.before)
         {
@@ -68,7 +101,12 @@ impl Player {
             }
         }
         let id = Uuid::new_v4().to_string();
-        let state = json!({"age":0,"form":(random()*6.) as u8,"size":0.8+random()*0.33,"angle":random()*std::f64::consts::TAU});
+        let state = if tree {
+            json!({"age":0,"form":(random()*6.) as u8,"size":0.8+random()*0.33,"angle":random()*std::f64::consts::TAU})
+        } else {
+            json!({"angle":random()*std::f64::consts::TAU,"form":0,"size":1.0,
+                    "planted":t.now,"ripeAt":t.now+CATALOG.timing.regrow_ms})
+        };
         t.world.set_object(
             key,
             &id,
@@ -90,7 +128,8 @@ impl Player {
         let s = &obj["state"];
         match o.part {
             -5 => Err("Mit F einsammeln."),
-            -4 => Err("Eine Beerenpflanze."),
+            -4 if tool == CATALOG.ids["sword"] => Ok(1000),
+            -4 => Err("Zum Entfernen brauchst du ein Holzschwert."),
             -2 if tool == 0 => Ok(1000),
             -2 => Err("Zum Sammeln brauchst du freie Hände."),
             -1 if grove::stage(s) < 2 => Err("Die Buche wächst noch."),
@@ -111,6 +150,25 @@ impl Player {
         let [x, y, z] = grove::pos(&obj);
         let mut keep = true;
         match o.part {
+            -4 => {
+                if random() < CATALOG.seed_chance["shrub"] {
+                    let crop = CATALOG
+                        .crops
+                        .iter()
+                        .find(|c| c.kind == obj["kind"])
+                        .ok_or(GONE)?;
+                    t.world.spawn_drop(
+                        t.drops,
+                        [x, y + 0.4, z],
+                        Stack {
+                            id: crop.seed,
+                            n: 1,
+                        },
+                        t.now,
+                    );
+                }
+                keep = false;
+            }
             -2 => {
                 let kind = obj["kind"].as_u64().ok_or(GONE)? as usize;
                 let n = [0, 1, 3, 2][kind] + (random() * if kind == 2 { 3. } else { 2. }) as u16;

@@ -93,6 +93,8 @@ pub struct PlayerState {
     pub hp: u8,
     pub air: f64,
     pub food: u8,
+    #[serde(default)]
+    pub food_ms: u64,
     pub death: String,
     #[serde(default)]
     pub pain_until: i64,
@@ -117,6 +119,7 @@ impl PlayerState {
             hp: 100,
             air: 100.,
             food: 100,
+            food_ms: 0,
             death: String::new(),
             pain_until: 0,
             selected: 0,

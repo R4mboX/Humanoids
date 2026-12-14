@@ -2,8 +2,9 @@
 mod blocks;
 mod grove;
 mod items;
+mod survival;
 mod workshop;
-use blocks::{Mine, Turn};
+use blocks::{Task, Turn, Work};
 mod save;
 mod terrain;
 mod weather;
@@ -106,8 +107,9 @@ struct Player {
     sent_rev: Option<u64>,
     replies: Vec<Value>,
     pickup_after: i64,
-    mining: Option<Mine>,
+    task: Option<Task>,
     last_input: i64,
+    survival: survival::Survival,
 }
 
 impl Player {
@@ -137,9 +139,9 @@ impl Player {
                     self.body.yaw = self.clock.keys.yaw;
                     self.body.pitch = self.clock.keys.pitch;
                     if self
-                        .mining
+                        .task
                         .as_ref()
-                        .is_some_and(|m| i.reset || self.aimed(t.world).as_ref() != Some(&m.hit))
+                        .is_some_and(|m| i.reset || !i.active || !m.valid(self, t.world))
                     {
                         self.cancel("");
                     }
@@ -210,7 +212,7 @@ impl Game {
         }
         let p = state.p;
         peer.send(
-            json!({"t":"welcome","initial_chunks":crate::world::stream::FIRST,"world":world.id,"self":id,"p":p,"tick":self.tick,
+            json!({"t":"welcome","now":now_ms(),"initial_chunks":crate::world::stream::FIRST,"world":world.id,"self":id,"p":p,"tick":self.tick,
             "version":VERSION,"protocol":WIRE.protocol,"catalog":WIRE.catalog}),
         );
         self.players.insert(
@@ -221,6 +223,7 @@ impl Game {
                 peer,
                 name: identity.name,
                 body: Body {
+                    starving: state.food == 0,
                     yaw: state.yaw,
                     pitch: state.pitch,
                     ..Body::from_position(p)
@@ -238,8 +241,9 @@ impl Game {
                 sent_rev: None,
                 replies: Vec::new(),
                 pickup_after: 0,
-                mining: None,
+                task: None,
                 last_input: 0,
+                survival: Default::default(),
             },
         );
     }
@@ -287,7 +291,12 @@ impl Game {
         for player in self.players.values_mut() {
             player.input(&mut t)
         }
-        for player in self.players.values_mut().filter(|p| p.ready) {
+        for player in self
+            .players
+            .values_mut()
+            .filter(|p| p.ready && p.state.death.is_empty())
+        {
+            player.hunger();
             player.landing =
                 player
                     .clock
@@ -300,7 +309,8 @@ impl Game {
                 };
                 player.state.air = (player.state.air + delta).clamp(0., 100.);
             }
-            player.finish_mine(&mut t);
+            player.finish_task(&mut t);
+            player.regenerate();
         }
         t.world.grow(
             self.players
@@ -337,6 +347,7 @@ impl Game {
             return;
         }
         for p in self.players.values_mut() {
+            p.vitals();
             p.publish();
             if let Some(world) = &self.world {
                 p.bench_update(world, now)
@@ -354,7 +365,7 @@ impl Game {
             .map(|(id, p)| {
                 json!({
                     "id":id, "name":p.name,"body":p.body,"air":p.state.air,
-                    "hand":p.state.hand(),"gear":p.state.gear
+                    "eating":matches!(p.task.as_ref().map(|m|&m.work), Some(Work::Eat(_))),"hand":p.state.hand(),"gear":p.state.gear
                 })
             })
             .collect();
@@ -362,7 +373,7 @@ impl Game {
         for p in self.players.values_mut().filter(|p| p.ready) {
             let drops = p.local_drops(&self.drops, now);
             p.peer
-                .send(json!({"t":"frame","drops":drops,"tick":self.tick,"seq":p.clock.confirmed,"discarded":p.clock.discarded,"players":players}));
+                .send(json!({"t":"frame","now":now,"drops":drops,"tick":self.tick,"seq":p.clock.confirmed,"discarded":p.clock.discarded,"players":players}));
         }
     }
 

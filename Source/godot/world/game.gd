@@ -43,6 +43,7 @@ var prediction: Prediction
 var body := {}
 var focused := true
 var air := 100.0
+var food := 100
 var weather := Weather.new()
 var acknowledged := 0
 var status: Label
@@ -149,12 +150,25 @@ func _process(delta: float) -> void:
 		eyes.position = _eye(prediction.camera(body, delta))
 		aim.update(focused and not bag.opened)
 		aimed_drop = drops.target(eyes.position,-eyes.global_basis.z,block)
-		if not aimed_drop.is_empty():
+		if not aim.eating.is_empty():
+			var percent := clampi(int((Time.get_ticks_msec()-aim.start)*100.0/maxi(aim.duration,1)),0,100) if aim.duration else 0
+			notice("Essen   ·   %d %%" % percent)
+			hint_until = Time.get_ticks_msec()+120
+		elif not aimed_drop.is_empty():
 			var stack: Dictionary = drops.records[aimed_drop].stack
 			notice("F    %s × %d aufheben" % [Contract.items[int(stack.id)].name, stack.n])
 			hint_until = Time.get_ticks_msec() + 120
 		elif aim.hit.get("block") == Contract.catalog.ids.workbench:
 			notice("F    Werkbank öffnen")
+			hint_until = Time.get_ticks_msec()+120
+		elif aim.hit.get("part")==-4:
+			var tree: Dictionary = aim.hit.tree
+			var fruit: Dictionary = Contract.catalog.crops[int(tree.kind)-4]
+			var left: int = int(tree.get("ripeAt",0))-terrain.server_ms
+			if left<=0:
+				notice("F    %s ernten   × %d" % [fruit.name,fruit["yield"]])
+			else:
+				notice("%s   ·   Reif in %d min" % [fruit.name, ceili(left/60000.0)])
 			hint_until = Time.get_ticks_msec()+120
 		elif bag.hand() == Contract.catalog.ids.workbench:
 			notice("R    Werkbank drehen")
@@ -217,6 +231,7 @@ func _message(m: Dictionary) -> void:
 			connection.close("Das Konto oder die Welt hat sich geändert. Bitte erneut verbinden.")
 			return
 		world = m.world
+		terrain.server_ms = int(m.now)
 		player_id = m.self
 		bag.owner_id = player_id
 		bag.nickname = profile.get("name",player_id)
@@ -236,6 +251,9 @@ func _message(m: Dictionary) -> void:
 			bag.receive(m)
 			if unlocked:
 				notice("Holzfällen   ·   Stufe 1 erreicht   ·   Holzrüstung freigeschaltet")
+		"vitals":
+			food = int(m.food)
+			$Hud.meters.update_values(m)
 		"weather":
 			if m.world == world:
 				weather.accept(m, Time.get_ticks_msec())
@@ -250,6 +268,7 @@ func _message(m: Dictionary) -> void:
 				eyes.position = _eye(body.p)
 				eyes.rotation = Vector3(body.pitch, body.yaw, 0)
 		"frame":
+			terrain.server_ms = int(m.now)
 			_frame(m)
 		"progress", "hurt":
 			aim.receive(m)
@@ -373,7 +392,6 @@ func _frame(m: Dictionary) -> void:
 		var point := _eye(p.body.p)
 		if p.id == player_id:
 			air = p.air
-			$Hud.show_air(air)
 			if playing:
 				prediction.acknowledge(p.body, acknowledged, int(m.discarded))
 			else:
@@ -445,6 +463,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		focused = false
 		if playing and players.has(player_id):
+			aim.cancel()
 			_motion({"x":0, "z":0, "jump":false, "slow":false, "run":false, "yaw":eyes.rotation.y,
 					"pitch":eyes.rotation.x, "active":false, "slot":bag.selected}, Time.get_ticks_usec() / 1000.0, true)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -454,7 +473,8 @@ func _notification(what: int) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if playing and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		aim.cancel()
+		if aim.eating.is_empty() or aim.repeat_bite:
+			aim.cancel()
 	if playing and not bag.opened and event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_R and bag.hand()==Contract.catalog.ids.workbench:
 			aim.offset_turn = (aim.offset_turn+1)%4
@@ -473,9 +493,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_sync_look()
 			bag.request("pickup", {"target":aimed_drop})
 			return
-		if event.pressed and event.physical_keycode == KEY_F and aim.hit.get("part") == -5:
+		if event.pressed and event.physical_keycode == KEY_F and aim.hit.get("part") in [-5,-4]:
 			_sync_look()
-			bag.request("collect",{"target":aim.hit.target})
+			bag.request("harvest" if aim.hit.part==-4 else "collect",{"target":aim.hit.target})
 			return
 		_controls(Time.get_ticks_usec() / 1000.0)
 	if event.is_action_pressed("ui_cancel"):
