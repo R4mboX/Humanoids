@@ -130,6 +130,20 @@ fn blocked(db: &Connection, ip: &str, now: i64) -> Result<i64> {
     Ok(fails)
 }
 
+// Record only successful changes, in the same transaction as the account.
+fn player_event(db: &Connection, name: &str, action: &'static str) -> Result<()> {
+    db.execute(
+        "INSERT INTO audit(ts,src,action,target,result) VALUES(?,'player',?,?,'done')",
+        params![now_ms(), action, name],
+    )?;
+    db.execute(
+        "DELETE FROM audit WHERE src='player' AND rowid <=
+         (SELECT rowid FROM audit WHERE src='player' ORDER BY rowid DESC LIMIT 1 OFFSET 500)",
+        [],
+    )?;
+    Ok(())
+}
+
 pub fn expire(db: &Connection) -> Result<()> {
     let now = now_ms();
     db.execute(
@@ -257,7 +271,10 @@ impl Auth {
             "logout" => {
                 let mut store = self.store()?;
                 let tx = store.server.transaction()?;
-                tx.execute("DELETE FROM sessions WHERE token=?", [&sid])?;
+                if let Some(user) = lookup(&tx, &sid)? {
+                    tx.execute("DELETE FROM sessions WHERE token=?", [&sid])?;
+                    player_event(&tx, &user.name, "Abgemeldet")?;
+                }
                 tx.execute(
                     "DELETE FROM permits WHERE token=?",
                     [visitor.key(&visitor.permit)],
@@ -376,6 +393,7 @@ impl Auth {
             bail!(Denied(401, "Bitte neu anmelden.", 0));
         }
         tx.execute("DELETE FROM resets WHERE player=?", [&who.id])?;
+        player_event(&tx, &who.name, "Kennwort geändert")?;
         let info = profile(&tx, &who)?;
         tx.commit()?;
         Ok(Reply::new(info))
@@ -474,6 +492,15 @@ impl Auth {
                 |r| r.get(0),
             )
             .optional()?;
+        if previous.is_some() {
+            player_event(&tx, &who.name, "Vorige Sitzung abgemeldet")?;
+        }
+        match op {
+            "register" => player_event(&tx, &who.name, "Konto erstellt")?,
+            "reset" => player_event(&tx, &who.name, "Kennwort zurückgesetzt")?,
+            _ => {}
+        }
+        player_event(&tx, &who.name, "Angemeldet")?;
         tx.execute("DELETE FROM permits WHERE token=?", [v.key(&v.permit)])?;
         tx.execute(
             "INSERT OR REPLACE INTO sessions VALUES(?,?,0)",

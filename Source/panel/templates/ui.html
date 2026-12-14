@@ -11,16 +11,21 @@
 <ul class="history" role="list">
   {% for job in jobs %}
   <li>
+    {% if job.player is defined %}
+    <div><b>{{ job.player }} · {{ job.action }}</b><small>{{ job.created|stamp }}</small></div>
+    <span class="badge done">Spieler</span>
+    {% else %}
     <div><b>{{ labels.get(job.op,job.op) }}{% if job.target %} · {{ job.target }}{% endif %}</b>
       <small>{{ job.created|stamp }} {% if full %} · {{ job.id[:8] }}{% endif %}</small>
     </div>
     <span class="badge {{ job.state }}">{{ states[job.state] }}</span>
     {% if full or job.state != 'done' %}<div class="detail">{{ job.detail }}</div>{% endif %}
     {% if job.state in ('running','queued') %}<progress max="100" value="{{ job.progress }}"></progress>{% endif %}
+    {% endif %}
   </li>
   {% endfor %}
 </ul>
-{% else %}<p class="empty">Keine Aufträge vorhanden.</p>{% endif %}
+{% else %}<p class="empty">{{ 'Keine Einträge für diesen Filter.' if full else 'Keine Aufträge vorhanden.' }}</p>{% endif %}
 {% endmacro %}
 
 {% macro person(player) %}

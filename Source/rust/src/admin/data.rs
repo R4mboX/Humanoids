@@ -125,6 +125,20 @@ pub(super) fn invoke(store: &mut Store, op: &Op) -> Result<Value> {
                 "modes":r4craft::climate::MODES,"motd":motd,"bans":bans,"climate":*store.climate.borrow(),"next_auto":store.next_auto()?,"players":[]}),
             )
         }
+        Op::PlayerEvents {} => {
+            let mut query = store.server.prepare(
+                "SELECT ts, target, action FROM audit WHERE src='player' ORDER BY ts DESC, rowid DESC LIMIT 500"
+            )?;
+            let events = query
+                .query_map([], |row| {
+                    Ok(
+                        json!({"created":row.get::<_,i64>(0)?, "player":row.get::<_,String>(1)?,
+                          "action":row.get::<_,String>(2)?}),
+                    )
+                })?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            Ok(json!({"events":events}))
+        }
         Op::Backups {} => Ok(json!({"backups":store.backups()?})),
         Op::Worlds {} => Ok(json!({"worlds":store.worlds()?})),
         Op::Chart { x, z } => {

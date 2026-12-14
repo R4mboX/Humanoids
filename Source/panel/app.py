@@ -82,7 +82,22 @@ async def overview(request):
 @app.get("/protokoll")
 async def dashboard(request: Request):
     template = {"/": "status", "/spieler": "players", "/protokoll": "log"}[request.url.path]
-    return render(request, template + ".html", **await overview(request))
+    info = await overview(request)
+    if template == "log":
+        filters = {"alle": "Alle", "verwaltung": "Verwaltung", "spieler": "Spieler"}
+        category = request.query_params.get("filter", "alle")
+        if category not in filters:
+            category = "alle"
+        entries = [] if category == "spieler" else info["jobs"].copy()
+        if category != "verwaltung":
+            try:
+                result = await control.call(request, "query", {"op": "player_events"})
+                entries.extend(result["events"])
+            except control.Unavailable as error:
+                info["problem"] = str(error)
+        entries.sort(key=lambda item: item["created"], reverse=True)
+        info.update(entries=entries, category=category, filters=filters)
+    return render(request, template + ".html", **info)
 
 
 @app.post("/pruefen")

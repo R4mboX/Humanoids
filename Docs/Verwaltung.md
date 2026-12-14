@@ -15,7 +15,7 @@ Nur eine geladene, inaktive oder fehlgeschlagene Einheit kommt für Offlineaufga
 | Methode und Pfad | Inhalt |
 | --- | --- |
 | `GET /v1/status` | Spielzustand, Startwunsch, Welt, Spieler, Sperren, Messwerte und freier Platz |
-| `POST /v1/query` | Lesender JSON-Aufruf mit `op` aus `status`, `worlds`, `backups`, `preview`, `chart` |
+| `POST /v1/query` | Lesender JSON-Aufruf mit `op` aus `status`, `worlds`, `backups`, `preview`, `chart`, `player_events` |
 | `POST /v1/jobs` | JSON mit einer UUID in `id` und dem Befehl in `action` |
 | `GET /v1/jobs` | Version der Steuerung und die jüngsten 128 Aufträge, neueste zuerst |
 | `GET /v1/jobs/{id}` | Ziel, Zustand, Fortschritt, Zeit und Ergebnis eines Auftrags |
@@ -49,6 +49,12 @@ R4_PANEL_SOCKET="$PWD/Temp/control.sock" R4_PANEL_TEST_PORT=18470 PYTHONPATH=Sou
 ~~~
 
 Die Testadresse ist `http://127.0.0.1:18470`. Die Portwahl ist auf Loopback beschränkt. Für eine private Netzadresse ist die Systemeinheit mit der vorhandenen Schnittstellenbindung erforderlich.
+
+## Spielerprotokoll
+
+Unter **Protokoll** zeigt **Alle** Verwaltungsaufträge und Spielerereignisse nach Zeit sortiert. **Verwaltung** und **Spieler** trennen die beiden Verläufe. Die Zeiten gelten für Berlin. Ab 0.5.5 hält die Kontendatenbank separat die letzten 500 Spielerereignisse vor. Die lokale Abfrage `player_events` liefert nur Zeitpunkt, Spielername und Aktion.
+
+Erfasst werden Kontoerstellung, erfolgreiche An- und Abmeldung, Kennwortänderung, abgeschlossene Rücksetzung, Sperre und Entsperrung. Eine erneute Anmeldung beendet die vorige Sitzung. Eine erzwungene Abmeldung steht im Protokoll, wenn eine Sitzung widerrufen wurde. Eine getrennte Spielverbindung bei weiter gültiger Anmeldung erzeugt keinen Abmeldeeintrag.
 
 ## Welten und Wetter ab 0.4.35
 

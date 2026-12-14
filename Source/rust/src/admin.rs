@@ -40,6 +40,7 @@ enum Op {
     Status {},
     Worlds {},
     Backups {},
+    PlayerEvents {},
     Chart {
         x: i32,
         z: i32,
@@ -114,6 +115,7 @@ impl Op {
             Self::Status {}
                 | Self::Worlds {}
                 | Self::Backups {}
+                | Self::PlayerEvents {}
                 | Self::Chart { .. }
                 | Self::Preview { .. }
         )
