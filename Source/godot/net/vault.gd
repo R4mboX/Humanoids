@@ -23,7 +23,7 @@ func _run(op: String, key := "") -> String:
 	if OS.get_name() == "Linux":
 		if op == "store":
 			args.append("--label=Humanoids")
-		args.append_array(["application", "r4craft", "server", scope])
+		args.append_array(["application", "humanoids", "server", scope])
 	else:
 		args.append(scope)
 	var child := OS.execute_with_pipe(program, args)

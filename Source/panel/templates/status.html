@@ -12,7 +12,7 @@
   <div class="row"><span class="dot {{ 'good' if online and not stats.maintenance and not stats.closing else 'wait' }}">
     {% if not game %}Zustand unbekannt{% elif not online %}Spiel gestoppt{% elif stats.closing %}Spiel hält an{% elif stats.maintenance %}Wartung{% else %}Spiel läuft{% endif %}</span>
     {% if game %}<span>Server {{ game.version }}</span>{% endif %}</div>
-  <h2>{{ game.map.name if game and game.map else ('Keine aktive Welt' if game else 'R4Craft') }}</h2>
+  <h2>{{ game.map.name if game and game.map else ('Keine aktive Welt' if game else 'Humanoids') }}</h2>
   {% if game %}<p>{% if online %}Laufzeit {{ stats.uptime|duration }} &nbsp; · &nbsp; {{ game.players|length }} im Spiel
     {% elif game.requested %}Automatischer Start gewünscht{% else %}Automatischer Start aus{% endif %}</p>
   <div class="row">

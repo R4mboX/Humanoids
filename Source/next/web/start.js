@@ -78,7 +78,7 @@ function enter() {
   overlay.hidden = false
   start().catch((error) => {
     console.error(error)
-    if (!lost) notice('R4Craft konnte nicht starten. Prüfe deine Verbindung und versuche es erneut.', true)
+    if (!lost) notice('Humanoids konnte nicht starten. Prüfe deine Verbindung und versuche es erneut.', true)
   })
 }
 const arrival = document.querySelector('#arrival')

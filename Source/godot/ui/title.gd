@@ -113,7 +113,7 @@ func _ready() -> void:
 	logo.custom_minimum_size.y = 100
 	stack.add_child(form)
 	form.add_theme_constant_override("separation", 11)
-	var version := _text("R4Craft   /   " + Contract.version + "   ·   Alpha", 16, PALE, bold)
+	var version := _text("Humanoids   /   " + Contract.version + "   ·   Alpha", 16, PALE, bold)
 	add_child(version)
 	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	version.position += Vector2(56, -28)

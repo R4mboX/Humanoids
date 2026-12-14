@@ -1,1 +1,1 @@
-"""Private R4Craft server panel."""
+"""Private Humanoids server panel."""

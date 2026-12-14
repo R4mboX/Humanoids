@@ -279,6 +279,9 @@ details form { max-width:28rem }
   footer { font-size:.8rem; gap:.4rem }
   .params { gap:.7rem }
 }
+@media(max-width:340px) {
+  .brand span span { display:block; font-size:.84rem }
+}
 @media(pointer:coarse) {
   nav a,.button,button,.refresh,summary { min-height:44px }
   .refresh { min-width:44px }

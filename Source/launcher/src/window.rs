@@ -60,7 +60,7 @@ fn button(i: usize) -> (usize, usize) {
 impl Display {
     pub fn new() -> Result<Self> {
         let mut window = Window::new(
-            "R4Craft · Launcher",
+            "Humanoids · Launcher",
             WIDTH,
             HEIGHT,
             WindowOptions::default(),
@@ -102,7 +102,7 @@ impl Display {
             }
         }
         app.text(30, 53, "L I C H T T A L", 15, 0xffdc90, true);
-        app.text(28, 114, "R4Craft", 54, 0xfff7df, true);
+        app.text(28, 114, "Humanoids", 54, 0xfff7df, true);
         Ok(app)
     }
     fn text(&mut self, left: usize, base: usize, s: &str, size: u16, color: u32, bold: bool) {

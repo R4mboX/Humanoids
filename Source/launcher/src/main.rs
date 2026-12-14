@@ -158,7 +158,7 @@ impl Launcher {
             ),
             notes: offer.map_or_else(
                 || {
-                    "Neue Versionen findest du in den R4Craft-Veröffentlichungen auf GitHub."
+                    "Neue Versionen findest du in den Humanoids-Veröffentlichungen auf GitHub."
                         .to_owned()
                 },
                 |m| m.notes.clone(),
@@ -258,7 +258,7 @@ impl Launcher {
             Action::Retry => self.check(),
             Action::Shortcut => {
                 self.home.shortcut()?;
-                self.message = "R4Craft ist jetzt im Anwendungsmenü verfügbar.".into();
+                self.message = "Humanoids ist jetzt im Anwendungsmenü verfügbar.".into();
             }
             Action::Exit | Action::Cancel => {
                 if let Some(t) = &self.transfer {

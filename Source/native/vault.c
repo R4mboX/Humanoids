@@ -10,7 +10,7 @@ enum { KEY_LENGTH = 64 };
 
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
-    wchar_t *target = !strcmp(argv[2], "local") ? L"R4Craft/local-test" : L"R4Craft/r4craft.r4server.eu";
+    wchar_t *target = !strcmp(argv[2], "local") ? L"Humanoids/local-test" : L"Humanoids/humanoids.r4server.eu";
     if (!strcmp(argv[1], "lookup")) {
         PCREDENTIALW item;
         if (!CredReadW(target, CRED_TYPE_GENERIC, 0, &item))
@@ -27,7 +27,7 @@ int main(int argc, char **argv) {
     if (fread(data, 1, KEY_LENGTH, stdin) != KEY_LENGTH ||
         strspn(data, "0123456789abcdef") != KEY_LENGTH) return 2;
     CREDENTIALW item = {
-        .Type = CRED_TYPE_GENERIC, .TargetName = target, .UserName = L"R4Craft",
+        .Type = CRED_TYPE_GENERIC, .TargetName = target, .UserName = L"Humanoids",
         .CredentialBlob = (LPBYTE)data, .CredentialBlobSize = KEY_LENGTH,
         .Persist = CRED_PERSIST_LOCAL_MACHINE
     };

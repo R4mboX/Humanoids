@@ -223,7 +223,7 @@ func _parallel_build(until: int) -> void:
 		var at: Vector2i = _dirty.keys()[0]
 		_dirty.erase(at)
 		var job := Job.new(at, _revisions[at], blocks, _palette, light.sample(at), _currents[at])
-		var task := WorkerThreadPool.add_task(job.advance.bind(int(Contract.catalog.world.height)), false, "R4Craft terrain")
+		var task := WorkerThreadPool.add_task(job.advance.bind(int(Contract.catalog.world.height)), false, "Humanoids terrain")
 		_workers[task] = job
 
 

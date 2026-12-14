@@ -20,7 +20,7 @@ class GitHub:
     def send(self, method, route, payload=None, upload=None):
         host = "uploads.github.com" if upload else "api.github.com"
         conn = HTTPSConnection(host, timeout=120)
-        headers = {"Accept": "application/vnd.github+json", "User-Agent": "R4Craft-release",
+        headers = {"Accept": "application/vnd.github+json", "User-Agent": "Humanoids-release",
                    "Authorization": "Bearer " + self._token}
         body = json.dumps(payload).encode() if payload is not None else None
         headers["Content-Type"] = "application/json"
@@ -56,7 +56,7 @@ class GitHub:
         existing = [r for r in self.send("GET", "?per_page=100") if r["tag_name"] == tag]
         check(len(existing) < 2, "Mehrere Veröffentlichungen mit demselben Tag")
         draft = existing[0] if existing else self.send("POST", "", {
-            "tag_name": tag, "target_commitish": plan["commit"], "name": "R4Craft " + plan["version"],
+            "tag_name": tag, "target_commitish": plan["commit"], "name": "Humanoids " + plan["version"],
             "draft": True, "prerelease": False, "body": notes})
         check_draft(draft, plan, notes)
         route = "/" + str(int(draft["id"]))
@@ -86,7 +86,7 @@ class GitHub:
 
 def check_draft(release, plan, notes):
     check(release["draft"] and not release["prerelease"] and release["tag_name"] == plan["tag"]
-          and release["target_commitish"] == plan["commit"] and release["name"] == "R4Craft " + plan["version"]
+          and release["target_commitish"] == plan["commit"] and release["name"] == "Humanoids " + plan["version"]
           and release["body"].replace("\r\n", "\n") == notes, "Veröffentlichung existiert bereits oder weicht ab")
 
 

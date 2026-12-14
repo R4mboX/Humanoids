@@ -89,3 +89,5 @@ a, small { color: #bce3e1; margin-top: 1rem }
   .meadow p { font-size: .96rem }
   .logo { margin-bottom: .6rem }
 }
+
+.systems small { overflow-wrap: anywhere }

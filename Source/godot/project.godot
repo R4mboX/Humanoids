@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 
-config/name="R4Craft"
+config/name="Humanoids"
 config/icon="res://icon.svg"
 config/version="Entwicklung"
 config/features=PackedStringArray("4.8", "GL Compatibility")

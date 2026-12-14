@@ -3,7 +3,7 @@ extends HTTPRequest
 const Vault = preload("res://net/vault.gd")
 var vault := Vault.new()
 var web := OS.has_feature("web")
-var origin := "https://r4craft.r4server.eu"
+var origin := "https://humanoids.r4server.eu"
 var trust: X509Certificate
 var profile := {}
 var session := ""

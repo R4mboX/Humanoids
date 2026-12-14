@@ -75,7 +75,7 @@ func _process(_delta: float) -> void:
 	var method := RenderingServer.get_current_rendering_method()
 	var system := Performance.get_monitor(Performance.MEMORY_STATIC)
 	var gpu := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
-	var line := "R4Craft  %s    ·    Server  %s    ·    Protokoll  %d" % [Contract.version,server,Contract.wire.protocol]
+	var line := "Humanoids  %s    ·    Server  %s    ·    Protokoll  %d" % [Contract.version,server,Contract.wire.protocol]
 	line += "\n%s  ·  %s / %s  ·  %s" % [web,method,driver,mode]
 	line += "\n%.1f FPS    ·    Bildzeit  %d ms    ·    P95  %d ms" % [Engine.get_frames_per_second(),samples[-1],sorted[ceili(sorted.size()*0.95)-1]]
 	line += "\nX  %.2f     Y  %.2f     Z  %.2f     ·     Sicht  %d Chunks" % [pos[0],pos[1],pos[2],Prefs.radius()]

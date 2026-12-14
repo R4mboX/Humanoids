@@ -12,6 +12,11 @@ humanoids.r4server.eu, r4craft.r4server.eu {
 		X-Frame-Options DENY
 		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' wss://{http.request.host}; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'"
 	}
+	@previous {
+		host r4craft.r4server.eu
+		not path /api/* /play /v/*
+	}
+	redir @previous https://humanoids.r4server.eu{uri} 308
 	@game path /api/* /play
 	handle @game {
 		header Cache-Control no-store

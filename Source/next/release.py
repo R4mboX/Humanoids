@@ -37,7 +37,7 @@ def assemble(args):
     if version != subprocess.check_output([args.server, "--version"], text=True).strip():
         raise SystemExit("Abweichende Serverversion")
     entry = (args.web / "index.html").read_text()
-    if f"<title>R4Craft · {version}</title>" not in entry or (args.web / "parallel.js").exists():
+    if f"<title>Humanoids · {version}</title>" not in entry or (args.web / "parallel.js").exists():
         raise SystemExit("Regulären Webexport ohne Threads für diese Spielversion verwenden")
     draft = None
     if args.desktop:
@@ -86,7 +86,7 @@ def assemble(args):
         if draft:
             distribution.finish(root, draft, build)
         root.rename(dest)
-    print(f"R4Craft {version} · {dest} · {build}")
+    print(f"Humanoids {version} · {dest} · {build}")
 
 
 def activate(args):

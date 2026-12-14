@@ -66,7 +66,7 @@ func _add(text: String, callback: Callable, primary := false) -> Button:
 
 
 func pause_game() -> void:
-	_page("pause",game.profile.get("world_name","R4Craft"))
+	_page("pause",game.profile.get("world_name","Humanoids"))
 	_note("Die Welt läuft weiter.")
 	_add("Weiterspielen",close,true).grab_focus()
 	_add("Einstellungen",game.options_requested.emit.bind(0))

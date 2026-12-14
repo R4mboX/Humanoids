@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Status{% endblock %} · R4Craft Administration</title>
+  <title>{% block title %}Status{% endblock %} · Humanoids Administration</title>
   <link rel="icon" href="/static/mark.svg">
   <link rel="stylesheet" href="/static/panel.css">
   <script src="/static/panel.js" defer></script>
@@ -11,8 +11,8 @@
 <body>
 {% from "ui.html" import icon %}
 <header>
-  <a class="brand" href="/"><img src="/static/mark.svg" alt="" width="31" height="34"><span>R4Craft <span>Administration</span></span></a>
-  <nav aria-label="R4Craft Administration">
+  <a class="brand" href="/"><img src="/static/mark.svg" alt="" width="31" height="34"><span>Humanoids <span>Administration</span></span></a>
+  <nav aria-label="Humanoids Administration">
     {% for url, name, symbol in [
       ('/', 'Status', 'status'), ('/spieler', 'Spieler', 'players'), ('/welten', 'Welten', 'world'),
       ('/wetter', 'Wetter', 'weather'), ('/katalog', 'Katalog', 'blocks'), ('/protokoll', 'Protokoll', 'log')] %}
@@ -33,7 +33,7 @@
   {% endif %}
   {% block content %}{% endblock %}
 </main>
-<footer class="shell">R4Craft Administration
+<footer class="shell">Humanoids Administration
 {% if updated %}<span>Stand {{ updated }} Uhr</span>{% endif %}
 </footer>
 </body></html>
