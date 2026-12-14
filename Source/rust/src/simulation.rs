@@ -119,12 +119,14 @@ impl Player {
                 break;
             };
             match command {
-                Client::Ready { world: id } if id == t.world.id && terrain::entry_loaded(self) => {
-                    if !self.ready && self.state.pain_until > t.now {
+                Client::Ready { world: id }
+                    if !self.ready && id == t.world.id && terrain::entry_loaded(self) =>
+                {
+                    if self.state.pain_until > t.now {
                         self.peer
                             .send(json!({"t":"hurt","remaining":self.state.pain_until-t.now}));
                     }
-                    self.ready = true
+                    self.enter(t)
                 }
                 Client::Ping { seq } => self.peer.send(json!({"t":"pong","seq":seq})),
                 Client::View { radius } => self.radius = radius,
@@ -133,7 +135,7 @@ impl Player {
                         *rev = 0;
                     }
                 }
-                Client::Input(i) if self.ready => {
+                Client::Input(i) if self.ready && self.state.death.is_empty() => {
                     self.clock.record(i);
                     self.last_input = t.now;
                     self.body.yaw = self.clock.keys.yaw;
@@ -284,7 +286,7 @@ impl Game {
             positions: self
                 .players
                 .values()
-                .filter(|p| p.state.death.is_empty())
+                .filter(|p| p.ready && p.state.death.is_empty())
                 .map(|p| p.body.p)
                 .collect(),
         };
@@ -301,6 +303,9 @@ impl Game {
                 player
                     .clock
                     .step(&mut player.body, t.world, CATALOG.timing.step_ms as f64);
+            if player.landing > 13.7 {
+                player.damage(t.now, ((player.landing - 13.) * 4.).round() as u8, "Sturz");
+            }
             if self.tick.is_multiple_of(CATALOG.motion.air_steps) {
                 let delta = if player.body.underwater(t.world) {
                     -CATALOG.motion.air_cost
@@ -308,9 +313,14 @@ impl Game {
                     CATALOG.motion.air_recovery
                 };
                 player.state.air = (player.state.air + delta).clamp(0., 100.);
+                if player.state.air <= 0. {
+                    player.damage(t.now, 7, "Keine Luft");
+                }
             }
-            player.finish_task(&mut t);
-            player.regenerate();
+            if player.state.death.is_empty() {
+                player.finish_task(&mut t);
+                player.regenerate(t.now);
+            }
         }
         t.world.grow(
             self.players
@@ -336,10 +346,12 @@ impl Game {
             }
         }
         let confirm = production
-            || self
-                .players
-                .values()
-                .any(|p| !p.replies.is_empty() || p.state.inv_rev != p.checkpoint.inv_rev);
+            || self.players.values().any(|p| {
+                !p.replies.is_empty()
+                    || p.state.inv_rev != p.checkpoint.inv_rev
+                    || p.state.death != p.checkpoint.death
+                    || p.survival.teleport.is_some()
+            });
         if !stats.failed.load(Relaxed)
             && let Err(err) = self.save(stats, confirm)
         {
@@ -347,7 +359,9 @@ impl Game {
             return;
         }
         for p in self.players.values_mut() {
-            p.vitals();
+            if let Some(world) = &self.world {
+                p.vitals(world, self.tick, now);
+            }
             p.publish();
             if let Some(world) = &self.world {
                 p.bench_update(world, now)
@@ -364,7 +378,7 @@ impl Game {
             .filter(|(_, p)| p.ready)
             .map(|(id, p)| {
                 json!({
-                    "id":id, "name":p.name,"body":p.body,"air":p.state.air,
+                    "id":id, "name":p.name,"body":p.body,"dead":!p.state.death.is_empty(),"air":p.state.air,
                     "eating":matches!(p.task.as_ref().map(|m|&m.work), Some(Work::Eat(_))),"hand":p.state.hand(),"gear":p.state.gear
                 })
             })

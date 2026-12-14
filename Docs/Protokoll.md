@@ -105,3 +105,9 @@ Die beiden Werkbankhälften gehören als Objekte der Art 7 zu ihren jeweiligen C
 `welcome` und `frame` enthalten die reale Serverzeit `now` in Millisekunden. Bei Beerenpflanzen geben `state.planted` und `state.ripeAt` die Zeitpunkte für Aussaat und Reife an. Eine fehlende Reifezeit bedeutet erntereif. `harvest` übergibt Ziel und Inventarrevision. Die vollständige Ernte muss in den Rucksack passen.
 
 `eat` belegt wie der Abbau die laufende Aktion. Platz, Gegenstand und Inventarrevision müssen stimmen. `progress` startet die Anzeige. Nach einem erfolgreichen `result` kann der nächste Bissen beginnen. Der Server meldet `vitals` bei Änderungen an Leben, Atem, Nahrung oder Todesort. `body.starving` bestimmt den Tempofaktor der Simulation und der Vorhersage.
+
+### Tod und Neustart
+
+`vitals.protection` enthält die verbleibende Zeit in Millisekunden. `damage` nennt Ursache und Schaden. Das Feld `dead` im Bewegungsbild blendet verstorbene Figuren für andere aus. Während des Todes wartet der Server auf `respawn`. Bei lebenden Figuren benötigt `reset` die aktuelle Inventarrevision und eine ausdrückliche Bestätigung.
+
+Erst nach Speicherung meldet der Server den neuen Zustand mit `teleport`. Bewegungsfolgen bis einschließlich `seq` sind erledigt. Die Darstellung verwirft die bisherige Vorhersage und ältere Bewegungsbilder. Nur bei `reset=true` wird die Erkundung verworfen.

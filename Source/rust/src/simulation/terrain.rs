@@ -80,7 +80,7 @@ impl Game {
         let Some(world) = self.world.as_mut() else {
             return;
         };
-        let limit = CACHE_LIMIT / self.players.len().max(1);
+        let limit = (CACHE_LIMIT - FIRST) / self.players.len().max(1);
         let mut demand = BTreeMap::new();
         for player in self.players.values_mut() {
             let center = stream::center(player.body.p);
@@ -95,6 +95,12 @@ impl Game {
                 let score = stream::priority(center, at, player.body.yaw);
                 let best = demand.entry(at).or_insert(score);
                 *best = (*best).min(score);
+            }
+        }
+        // The spawn neighborhood must be ready even if everyone is far away.
+        if !self.players.is_empty() && world.stream.is_some() {
+            for at in stream::around(stream::center(world.spawn), 1, 0., FIRST) {
+                demand.insert(at, (-1, 0));
             }
         }
         if let Some(worker) = &mut world.stream {

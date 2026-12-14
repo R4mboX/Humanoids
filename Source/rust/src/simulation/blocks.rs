@@ -73,7 +73,9 @@ impl Player {
             self.result(uid, Ok(()));
             return;
         }
-        let outcome = if !self.state.death.is_empty() {
+        let outcome = if matches!(kind, "respawn" | "reset") {
+            self.restart(t, kind == "reset", a)
+        } else if !self.state.death.is_empty() {
             Err("Steige zuerst wieder ein.")
         } else if self.state.pain_until > t.now
             && matches!(

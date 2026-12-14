@@ -351,7 +351,7 @@ Der Desktop verbindet sich mit `https://r4craft.r4server.eu`. Für den isolierte
 
 „Angemeldet bleiben“ speichert auf Wunsch nur den widerrufbaren Sitzungsschlüssel. Windows verwendet [Credential Manager](https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credwritew), Linux [secret-tool](https://manpages.debian.org/trixie/libsecret-tools/secret-tool.1.en.html) mit dem Secret Service der Desktopsitzung. [Godot übergibt den Schlüssel über eine Pipe](https://docs.godotengine.org/en/stable/classes/class_os.html#class-os-method-execute-with-pipe). Fehlt der Dienst oder scheitert die Speicherung, bleibt die Anmeldung auf den laufenden Prozess beschränkt. Abmelden widerruft die Sitzung auf dem Server und entfernt den gespeicherten Eintrag.
 
-Eingabe führt zum nächsten Feld oder sendet die Angaben. Tab wechselt das Bedienelement. Esc führt aus Formularen zurück. Im Spiel löst Esc die Maus und mit freiem Mauszeiger führt Esc zum Titel. Erst nach Bestätigung von Welt und eigener Figur verschwindet die Ladeansicht.
+Eingabe führt zum nächsten Feld oder sendet die Angaben. Tab wechselt das Bedienelement. Esc führt aus Formularen zurück. Im Spiel öffnet Esc das Menü. Dort führt „Zum Titel“ zurück. Erst nach Bestätigung von Welt und eigener Figur verschwindet die Ladeansicht.
 
 ## Streaming im lokalen Test
 
@@ -426,3 +426,11 @@ Auf milden, ausreichend feuchten Wiesen wachsen Brombeeren und Walderdbeeren. Du
 Ein Rechtsklick isst eine Beere. Vor einer Werkbank öffnet er deren Menü. Die linke Maustaste für mehrere Bissen halten. Pro Sekunde bringt eine Brombeere zwei, eine Walderdbeere vier Nahrung. Loslassen beim fortlaufenden Essen, ein Wechsel des Platzes oder ein geöffnetes Menü bricht den aktuellen Bissen ab.
 
 Eine Figur startet mit 100 Nahrung und verbraucht alle 15 Sekunden im Spiel einen Punkt. Der Rest des Intervalls bleibt beim Ausloggen gespeichert. Ohne Nahrung halbiert sich das Bewegungstempo und die natürliche Heilung pausiert.
+
+### Überleben und Wiedereinstieg
+
+Die Balken links oben zeigen Leben, Nahrung und beim Tauchen den verbleibenden Atem. Stürze und Luftmangel verursachen Schaden. Bei ausreichender Nahrung und Luft heilt alle zehn Sekunden ein Punkt. Die Anzeige unter den Balken zählt den Schutz beim Einstieg herunter. Beim Beitritt gilt er für 9,5 Sekunden, nach dem Tod und nach einem Reset für zwölf Sekunden. Währenddessen pausiert die Heilung.
+
+Am Todesort siehst du die Ursache sowie X, Y und Z. Erst „Wieder einsteigen“ bringt dich zu einem freien Platz. Deine Gegenstände und deine Karte bleiben erhalten. Bei einem normalen Beitritt prüft der Server die letzte Position auf festen Boden, freien Platz und Luft.
+
+Esc öffnet das Spielmenü. Die Onlinewelt läuft dabei weiter. „Charakter zurücksetzen …“ erfordert eine zweite Bestätigung. Sie löscht in dieser Welt den Rucksack, die angelegte Ausrüstung, die persönlichen Aufträge, die Erfahrung und die Erkundung der eigenen Figur. Werkbänke und deren gemeinsame Aufträge gehören zur Welt. Das Konto und seine Einstellungen bleiben erhalten.

@@ -42,7 +42,7 @@ pub fn around(origin: Key, radius: u8, yaw: f64, limit: usize) -> Vec<Key> {
 
 enum Task {
     Load(Key, u64),
-    Save(Changes, mpsc::Sender<anyhow::Result<()>>),
+    Save(Box<Changes>, mpsc::Sender<anyhow::Result<()>>),
 }
 type ResultChunk = anyhow::Result<(Key, u64, Chunk)>;
 
@@ -131,7 +131,7 @@ impl Stream {
             self.jobs
                 .as_ref()
                 .unwrap()
-                .try_send(Task::Save(batch, done))
+                .try_send(Task::Save(Box::new(batch), done))
                 .map_err(|_| anyhow::anyhow!("Speicherauftrag nicht angenommen"))?;
             self.saves.push_back((tick, result));
         }

@@ -185,6 +185,7 @@ func _join() -> void:
 	game = Scene.instantiate()
 	game.profile = account.profile
 	add_child(game)
+	game.leave.connect(_leave, CONNECT_DEFERRED)
 	game.progress.connect(func(text: String):
 		if page == "joining":
 			progress.text = text)
@@ -213,12 +214,6 @@ func _ended(code: String, reason: String) -> void:
 	if code in ["replaced", "login"]:
 		await account.clear()
 	_problem(code, reason)
-
-
-func _input(event: InputEvent) -> void:
-	if page == "play" and not game.bag.opened and event.is_action_pressed("ui_cancel") and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
-		get_viewport().set_input_as_handled()
-		_leave()
 
 
 func _make_chime() -> AudioStreamWAV:

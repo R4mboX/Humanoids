@@ -12,6 +12,7 @@ const Figure = preload("res://world/figure.gd")
 
 @onready var eyes: Camera3D = $Eyes
 signal ended(code: String, reason: String)
+signal leave
 signal entered
 signal progress(text: String)
 
@@ -44,6 +45,7 @@ var body := {}
 var focused := true
 var air := 100.0
 var food := 100
+var dialog := preload("res://ui/pause.gd").new()
 var weather := Weather.new()
 var acknowledged := 0
 var status: Label
@@ -60,6 +62,7 @@ func _ready() -> void:
 	env.fog_density = 0.044
 	env.fog_light_color = env.background_color
 	get_viewport().world_3d.environment = env
+	add_child(dialog)
 	status = $Hud.hint
 	notice("Verbinde …")
 
@@ -109,6 +112,8 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	prediction = null
 	weather = Weather.new()
 	$Hud.clock.hide()
+	dialog.hide()
+	$Hud.meters.hide()
 	body.clear()
 	ready_sent = false
 	playing = false
@@ -148,7 +153,7 @@ func _process(delta: float) -> void:
 		_controls(now)
 		body = prediction.draw(now)
 		eyes.position = _eye(prediction.camera(body, delta))
-		aim.update(focused and not bag.opened)
+		aim.update(focused and not bag.opened and not dialog.visible)
 		aimed_drop = drops.target(eyes.position,-eyes.global_basis.z,block)
 		if not aim.eating.is_empty():
 			var percent := clampi(int((Time.get_ticks_msec()-aim.start)*100.0/maxi(aim.duration,1)),0,100) if aim.duration else 0
@@ -180,7 +185,7 @@ func _process(delta: float) -> void:
 		if pain > 0:
 			notice("Hand verletzt   ·   Noch %d s" % ceili(pain/1000.0))
 			hint_until = aim.hurt_until
-		status.visible = not bag.opened and Time.get_ticks_msec() < hint_until
+		status.visible = not bag.opened and not dialog.visible and Time.get_ticks_msec() < hint_until
 		if not weather.region.is_empty():
 			weather.update(body.p, Time.get_ticks_msec(), delta)
 			$Hud.clock.show_sky(weather)
@@ -188,7 +193,7 @@ func _process(delta: float) -> void:
 
 
 func _controls(now: float) -> void:
-	var active := focused and not bag.opened
+	var active := focused and not bag.opened and not dialog.visible
 	var move := Input.get_vector("left", "right", "forward", "back") if active else Vector2.ZERO
 	var input := {"x":roundi(move.x), "z":roundi(move.y), "yaw":float(eyes.rotation.y),
 			"pitch":float(eyes.rotation.x), "jump":active and Input.is_action_pressed("jump"),
@@ -254,11 +259,19 @@ func _message(m: Dictionary) -> void:
 		"vitals":
 			food = int(m.food)
 			$Hud.meters.update_values(m)
+			if not m.death.is_empty():
+				dialog.death(m.death)
+		"damage":
+			$Hud.meters.hurt(m.cause,int(m.amount))
 		"weather":
 			if m.world == world:
 				weather.accept(m, Time.get_ticks_msec())
 		"teleport":
 			if playing and m.world == world:
+				dialog.close(false)
+				aim.cancel()
+				aim.hurt_until = 0
+				tick = maxi(tick,int(m.tick)-1)
 				prediction.reset(m.body)
 				weather.region.clear()
 				$Hud.clock.hide()
@@ -273,6 +286,7 @@ func _message(m: Dictionary) -> void:
 		"progress", "hurt":
 			aim.receive(m)
 		"result":
+			dialog.result(m)
 			aim.receive(m)
 			if pending.get(m.uid,false):
 				bag.complete(m.reason)
@@ -401,14 +415,19 @@ func _frame(m: Dictionary) -> void:
 				prediction = Prediction.new(terrain, p.body)
 				playing = true
 				entered.emit()
-				notice("WASD   Gehen      ·      E   Inventar      ·      Q   Ablegen      ·      Esc   Mauszeiger")
+				notice("WASD   Gehen      ·      E   Inventar      ·      Q   Ablegen      ·      Esc   Menü")
 				print("R4_PLAY ", player_id, " ", Time.get_ticks_msec() - connection.started, " ms ", connection.bytes, " Byte")
 		else:
+			if p.dead:
+				if figures.has(p.id):
+					figures[p.id].hide()
+				continue
 			if not figures.has(p.id):
 				var figure := Figure.new()
 				add_child(figure)
 				figure.setup(p.name)
 				figures[p.id] = figure
+			figures[p.id].show()
 			figures[p.id].position = point - Vector3.UP * float(Contract.catalog.shapes.player.eye)
 			figures[p.id].rotation.y = p.body.yaw
 			figures[p.id].dress(p.gear)
@@ -472,6 +491,11 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if playing and dialog.visible:
+		if event.is_action_pressed("ui_cancel"):
+			dialog.back()
+		get_viewport().set_input_as_handled()
+		return
 	if playing and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		if aim.eating.is_empty() or aim.repeat_bite:
 			aim.cancel()
@@ -500,8 +524,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_controls(Time.get_ticks_usec() / 1000.0)
 	if event.is_action_pressed("ui_cancel"):
 		if playing:
-			aim.cancel()
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			dialog.pause_game()
+			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and playing:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
