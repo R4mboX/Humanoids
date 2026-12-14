@@ -52,7 +52,10 @@ fn request(url: &str, timeout: u64) -> Result<Box<dyn Read>> {
 }
 
 pub fn server() -> Result<Server> {
-    let bytes = limited(request("https://r4craft.r4server.eu/api/status", 8)?, LIMIT)?;
+    let bytes = limited(
+        request("https://r4craft.r4server.eu/api/compatibility", 8)?,
+        LIMIT,
+    )?;
     Ok(serde_json::from_slice(&bytes)?)
 }
 impl Offer {

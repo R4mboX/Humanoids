@@ -76,11 +76,14 @@ impl Protocol {
         }
     }
 
+    pub fn accepts_version(&self, version: &str) -> bool {
+        release(version).is_some_and(|v| v >= release(&self.minimum_client).unwrap())
+    }
+
     pub fn negotiate(&self, offer: &Join) -> Result<u16, &'static str> {
         if offer.protocols.contains(&self.protocol)
             && offer.catalog == self.catalog
-            && release(&offer.version)
-                .is_some_and(|version| version >= release(&self.minimum_client).unwrap())
+            && self.accepts_version(&offer.version)
         {
             return Ok(self.protocol);
         }

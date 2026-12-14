@@ -13,7 +13,7 @@ import time
 SOURCE = Path(__file__).resolve().parents[1]
 ASSETS = ("index.js", "index.wasm", "index.pck", "index.icon.png", "index.apple-touch-icon.png",
           "index.audio.position.worklet.js", "index.audio.worklet.js", "start.css", "start.js",
-          "manrope.woff2", "manrope-license.txt", "licenses.txt")
+          "manrope.woff2", "manrope-license.txt", "licenses.txt", "title.svg", "light.webp")
 BUILD = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+-[a-f0-9]{16}")
 
 
@@ -38,6 +38,12 @@ def assemble(args):
     entry = (args.web / "index.html").read_text()
     if f"<title>R4Craft · {version}</title>" not in entry or (args.web / "parallel.js").exists():
         raise SystemExit("Regulären Webexport ohne Threads für diese Spielversion verwenden")
+    draft = None
+    if args.desktop:
+        import distribution
+        entry, draft = distribution.portal(args, entry)
+    elif args.rehearsal or args.notes:
+        raise SystemExit("Desktop-Pakete fehlen")
     dest = args.target.absolute()
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists():
@@ -72,6 +78,8 @@ def assemble(args):
         entry = entry.replace('<html lang="de">', f'<html lang="de" data-build="{build}">')
         entry = entry.replace("<head>", f'<head>\n  <base href="/v/{build}/">')
         (public / "index.html").write_text(entry)
+        if draft:
+            distribution.finish(root, draft, build)
         root.rename(dest)
     print(f"R4Craft {version} · {dest} · {build}")
 
@@ -128,6 +136,8 @@ if __name__ == "__main__":
     build = commands.add_parser("assemble")
     for option in ("web", "server", "wheels", "target"):
         build.add_argument("--" + option, type=Path, required=True)
+    for option in ("desktop", "notes", "rehearsal"):
+        build.add_argument("--" + option, type=Path)
     build.set_defaults(run=assemble)
     publish = commands.add_parser("activate-web")
     publish.add_argument("release", type=Path)

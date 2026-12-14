@@ -11,7 +11,7 @@ function notice(text, desktop = false) {
   message.textContent = text
   progress.hidden = true
   retry.hidden = false
-  document.querySelector('a').hidden = !desktop
+  overlay.querySelector('a').hidden = !desktop
 }
 retry.addEventListener('click', () => location.reload())
 canvas.addEventListener('webglcontextlost', (event) => {
@@ -25,7 +25,7 @@ canvas.addEventListener('webglcontextrestored', () => {
 })
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && document.pointerLockElement) document.exitPointerLock()
-  if (!document.hidden && !lost && overlay.hidden) {
+  if (!document.hidden && !lost && overlay.hidden && (!arrival || arrival.hidden)) {
     canvas.focus()
     window.dispatchEvent(new Event('resize'))
   }
@@ -70,10 +70,26 @@ async function start() {
   })
   if (!lost) overlay.hidden = true
 }
-start().catch((error) => {
-  console.error(error)
-  if (!lost) notice('R4Craft konnte nicht starten. Prüfe deine Verbindung und versuche es erneut.', true)
-})
+function enter() {
+  if (arrival) {
+    arrival.hidden = true
+    history.replaceState(null, '', '/?spielen')
+  }
+  overlay.hidden = false
+  start().catch((error) => {
+    console.error(error)
+    if (!lost) notice('R4Craft konnte nicht starten. Prüfe deine Verbindung und versuche es erneut.', true)
+  })
+}
+const arrival = document.querySelector('#arrival')
+if (arrival && !new URLSearchParams(location.search).has('spielen')) {
+  overlay.hidden = true
+  canvas.tabIndex = -1
+  arrival.querySelector('#play').addEventListener('click', () => {
+    canvas.tabIndex = 0
+    enter()
+  }, { once: true })
+} else enter()
 
 // An old tab may finish its download or keep playing until the user reloads.
 // Compare the entry document, even while the game server is stopped.

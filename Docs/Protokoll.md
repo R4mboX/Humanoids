@@ -143,3 +143,7 @@ Nur Teil null eines `chunk` darf `current` enthalten. Neun Paare aus vorzeichenb
 `weather.region.paused` hält die Wolken- und Niederschlagsbewegung an und verhindert neue Gewitterereignisse. `horizon` enthält acht Proben aus Regenmenge und Ladung in 415 Blöcken Entfernung. Die erste liegt in Richtung +X, die dritte in Richtung +Z.
 
 `picked` meldet die letzte Position `p` eines aufgenommenen Stapels an den erfolgreichen Empfänger. Eine manuelle oder automatische Aufnahme erzeugt das Geräusch erst nach dem Speichern. Ein konkurrierender fehlgeschlagener Versuch oder das bloße Umordnen des Inventars bleibt stumm.
+
+## Kompatibilitätsabfrage
+
+`GET /api/compatibility` meldet ohne Anmeldung ausschließlich `version`, `minimum`, `protocol` und `catalog` als JSON. Der Launcher merkt sich die letzte erreichbare Antwort. Seit 0.4.41 sendet der Client bei den Kontoanfragen auch `version`. Die Antwort 409 fordert bei einem veralteten Stand zum Neuladen im Browser bzw. zum Öffnen des Launchers auf. Frühere Clients ohne Versionsfeld werden weiterhin beim Beitritt vollständig geprüft. Eine höhere Wartungsnummer allein erzwingt kein Update. Beim Spielbeitritt sind das gemeinsame Protokoll, die passende Katalogfassung und die numerische Mindestversion ausschlaggebend.

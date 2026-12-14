@@ -65,6 +65,8 @@ def web_page(folder, command, presets, threads, version):
     web = SOURCE / "next/web"
     for asset in ("start.css", "manrope.woff2", "manrope-license.txt"):
         shutil.copyfile(web / asset, folder / asset)
+    for asset in ("light.webp", "title.svg"):
+        shutil.copyfile(SOURCE / "godot/ui/art" / asset, folder / asset)
     (folder / "index.html").write_text((web / "index.html").read_text().replace("@VERSION@", version))
     (folder / "start.js").write_text("const variants = " + json.dumps(variants) + "\n" + (web / "start.js").read_text())
 

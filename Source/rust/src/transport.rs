@@ -76,6 +76,7 @@ pub fn routes(
     };
     let connections = Connections(host.slots.clone());
     let router = Router::new()
+        .route("/api/compatibility", get(compatibility))
         .route("/api/status", get(status).post(post_status))
         .route("/api/{action}", axum::routing::post(accounts::handle))
         .route("/play", get(upgrade));
@@ -85,6 +86,12 @@ pub fn routes(
         .layer(DefaultBodyLimit::max(WIRE.limits.client_bytes))
         .with_state(host);
     (router, connections)
+}
+
+async fn compatibility() -> Json<Value> {
+    Json(
+        json!({"version":VERSION,"minimum":WIRE.minimum_client,"protocol":WIRE.protocol,"catalog":WIRE.catalog}),
+    )
 }
 
 async fn post_status(host: State<Host>, headers: HeaderMap, body: axum::body::Bytes) -> Response {

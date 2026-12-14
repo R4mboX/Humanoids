@@ -41,6 +41,8 @@ pub struct Auth {
 pub struct Request {
     pub protocol: u16,
     #[serde(default)]
+    pub version: Option<String>,
+    #[serde(default)]
     pub password: Option<String>,
     #[serde(default)]
     pub name: String,
@@ -206,7 +208,12 @@ impl Auth {
     }
 
     pub fn execute(&self, visitor: Visitor, op: &str, data: Request) -> Result<Reply> {
-        if data.protocol != WIRE.protocol {
+        if data.protocol != WIRE.protocol
+            || data
+                .version
+                .as_deref()
+                .is_some_and(|v| !WIRE.accepts_version(v))
+        {
             bail!(Denied(
                 409,
                 "Bitte Spiel aktualisieren oder im Browser neu laden.",

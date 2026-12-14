@@ -94,11 +94,16 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("folder", type=Path)
     cli.add_argument("--notes", type=Path, required=True)
+    cli.add_argument("--installation", type=Path)
     cli.add_argument("--draft", action="store_true")
     cli.add_argument("--token-file", type=Path)
     args = cli.parse_args()
     notes = args.notes.read_text().strip()
+    if args.installation:
+        from distribution import verify
+        verify(args.installation, args.folder)
     if args.draft:
+        check(args.installation, "Gemeinsamen Entwurf mit --installation angeben")
         check(args.token_file, "Lokale Zugangskonfiguration für den Entwurf angeben")
         draft = GitHub(args.token_file).draft(args.folder, notes)
         print(draft["id"], "·", draft["html_url"])

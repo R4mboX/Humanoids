@@ -42,3 +42,50 @@ a, small { color: #bce3e1; margin-top: 1rem }
   color:#fff9e4; border:1px solid #e6ca82; border-radius:.65rem; padding:.6rem 1rem;
 }
 #update button { margin-left:.5rem }
+
+#arrival:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background:
+    linear-gradient(90deg, #0b1c2af7 0%, #112338da 29%, #122a4233 65%, transparent 100%),
+    linear-gradient(0deg, #0b202bcc, transparent 56%),
+    url("light.webp") 63% 50% / cover no-repeat;
+  color: #fff9e8;
+  display: grid;
+  align-items: safe center;
+}
+.meadow {
+  padding: clamp(1.3rem, 5vh, 3.5rem) clamp(1.25rem, 7vw, 8rem);
+  max-width: 32rem;
+}
+.edition { display: flex; align-items: center; gap: .85rem; font-size: .9rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #ffe2aa }
+.edition span { text-transform: none; font-weight: 600; letter-spacing: 0; color: #fff9e8; border-left: 1px solid #fff9e87d; padding-left: .85rem }
+.logo { display: block; width: min(100%, 28rem); height: auto; margin: .85rem 0 1.1rem -.55rem; filter: drop-shadow(0 .3rem .6rem #08182c75) }
+.meadow h2 { font-size: clamp(1.55rem, 2.4vw, 2rem); margin: 0; letter-spacing: -.025em }
+.meadow p { font-size: 1.05rem; line-height: 1.6; max-width: 28rem; text-wrap: pretty; color: #f0f5ff }
+#play, .systems a { display: inline-flex; gap: .7rem; align-items: center; font-weight: 800; border-radius: .65rem; min-height: 3.3rem; padding: 0 1.3rem; box-sizing: border-box }
+#play { font-size: 1.1rem; background: #ffda84; color: #182b36; box-shadow: inset 0 -3px #d3974d, 0 .4rem 1rem #12272e47 }
+#play:hover { background: #ffe7b0 }
+#arrival :focus-visible { outline: 3px solid white; outline-offset: 4px }
+#arrival svg { width: 1.15rem; height: 1.15rem; flex-shrink: 0 }
+.downloads { margin-top: clamp(1.6rem, 5vh, 3rem); max-width: 31rem }
+.downloads h3 { font-size: .96rem; font-weight: 700; margin: 0 0 .65rem }
+.systems { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem }
+.systems a { color: #fff9e8; margin: 0; text-decoration: none; border: 1px solid #cfe8e388; min-height: 2.85rem; padding: 0 .9rem; width: 100%; background: #16323ed9 }
+.systems a:hover { background: #24515c }
+.systems svg { stroke: #b6edd3; stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round }
+.systems span { font-size: .81rem; font-weight: 500; margin-left: auto; color: #e0eee9 }
+.systems small { display: block; margin-top: .5rem; color: #edf3fa; line-height: 1.55 }
+.systems b { font-weight: 700; white-space: nowrap }
+.downloads footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem; color: #deecf1; font-size: .78rem; margin-top: 1.6rem }
+.downloads footer a { margin: 0; color: inherit; text-underline-offset: .15em }
+@media (max-width: 840px) {
+  #arrival:not([hidden]) { background-image: linear-gradient(95deg,#0d1d2ff5,#0d1d2f99),url("light.webp"); background-size: cover; background-position: 63% 50% }
+}
+@media (max-width: 550px) {
+  .systems { grid-template-columns: 1fr }
+  #play { width: 100%; justify-content: center }
+  .meadow p { font-size: .96rem }
+  .logo { margin-bottom: .6rem }
+}

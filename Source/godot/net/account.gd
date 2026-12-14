@@ -53,6 +53,7 @@ func call_api(op: String, data := {}) -> Dictionary:
 		if not key.is_empty():
 			headers.append("Authorization: Bearer " + key)
 	data.protocol = int(Contract.wire.protocol)
+	data.version = Contract.version
 	var offline := {"offline":true, "error":"Spielserver nicht erreichbar. Prüfe deine Verbindung oder versuche es später erneut."}
 	if request(origin + "/api/" + op, headers, HTTPClient.METHOD_POST, JSON.stringify(data)) != OK:
 		return offline

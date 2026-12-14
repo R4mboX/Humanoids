@@ -84,13 +84,15 @@ def prepare(folder, notes, channel, anchor=ANCHOR):
     return doc
 
 
-def approved(folder, notes):
+def approved(folder, notes, *, rehearsal=None):
     plan = json.loads((folder / "release.json").read_text())
-    check(not plan["trial"], "Keine Testpakete im stabilen Kanal")
+    check(plan["trial"] == bool(rehearsal), "Keine Testpakete im stabilen Kanal")
+    anchor = rehearsal.resolve() if rehearsal else ANCHOR
+    check(not rehearsal or anchor != ANCHOR, "Proben nur mit getrenntem Prüfschlüssel")
     files = []
     for name, channel in ((STABLE, "stable"), (BUNDLE, "bundle")):
         path = folder / name
-        verify(path)
+        verify(path, anchor)
         message = json.loads(path.read_bytes())
         check(message == payload(plan, folder, notes, channel, message["issued"]), "Versionsdaten passen nicht zum Paket")
         check(message["issued"] <= time.time()+600 and message["expires"] > time.time(), "Versionsdaten abgelaufen")
