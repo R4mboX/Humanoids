@@ -219,6 +219,7 @@ func _message(m: Dictionary) -> void:
 		world = m.world
 		player_id = m.self
 		bag.owner_id = player_id
+		bag.nickname = profile.get("name",player_id)
 		initial = int(m.get("initial_chunks", 1))
 		eyes.position = _eye(m.p)
 		notice("Lade Landschaft …")
@@ -231,7 +232,10 @@ func _message(m: Dictionary) -> void:
 		"station":
 			bag.station(m)
 		"inventory":
+			var unlocked: bool = bag.rev>=0 and bag.level()==0 and m.xp>=Contract.catalog.logging_level_one
 			bag.receive(m)
+			if unlocked:
+				notice("Holzfällen   ·   Stufe 1 erreicht   ·   Holzrüstung freigeschaltet")
 		"weather":
 			if m.world == world:
 				weather.accept(m, Time.get_ticks_msec())
@@ -389,6 +393,7 @@ func _frame(m: Dictionary) -> void:
 				figures[p.id] = figure
 			figures[p.id].position = point - Vector3.UP * float(Contract.catalog.shapes.player.eye)
 			figures[p.id].rotation.y = p.body.yaw
+			figures[p.id].dress(p.gear)
 	for id in figures.keys():
 		if not players.has(id):
 			figures[id].queue_free()

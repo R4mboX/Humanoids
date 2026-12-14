@@ -52,7 +52,7 @@
     "progress": "uid:id duration:u32",
     "hurt": "remaining:u32",
     "result": "uid:id ok:bool reason:string",
-    "inventory": "now:u53 xp:u32 rev:u53 selected:u8 slots:stack[] gear:stack[] jobs:job[]",
+    "inventory": "now:u53 xp:u32 armor:u8 rev:u53 selected:u8 slots:stack[] gear:stack[] jobs:job[]",
     "station": "id:id now:u53 closed:bool rev:u53 jobs:job[] output:stack[]",
     "map": "tiles:tile[]",
     "weather": "world:id reset:bool region:region",
@@ -74,7 +74,8 @@
     "craft": "station:id bench_rev:u53 recipe:u16 rev:u53",
     "cancel_job": "station:id bench_rev:u53 target:id rev:u53",
     "withdraw": "station:id bench_rev:u53 slot:u8 rev:u53",
-    "equip": "slot:u8 place:u8 remove:bool",
+    "equip": "rev:u53 slot:u8 place:u8 remove:bool",
+    "equip_all": "rev:u53 remove:bool",
     "respawn": "",
     "reset": "confirmed:bool"
   },

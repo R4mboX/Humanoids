@@ -485,6 +485,7 @@
     }
   ],
   "research": [],
+  "logging_level_one": 20,
   "armor": [
     {
       "id": 88,

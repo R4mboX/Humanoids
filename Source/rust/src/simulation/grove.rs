@@ -153,6 +153,10 @@ impl Player {
                     return Err(GONE);
                 }
                 obj["state"]["cuts"] = json!(cuts | (1 << i));
+                if self.state.level() == 0 {
+                    self.state.xp += 1;
+                    self.state.inv_rev += 1;
+                }
                 t.world.spawn_drop(
                     t.drops,
                     grove::log_point(&obj, i),

@@ -412,3 +412,9 @@ C öffnet die Herstellung im Rucksack, E das Inventar. Vier Holz ergeben in 20 S
 Rucksack und Werkbank haben je fünf Auftragsplätze. Zutaten werden beim Einstellen abgezogen. Ein Klick auf einen eigenen laufenden oder wartenden Auftrag gibt die Zutaten zurück, Überschüsse fallen zu Boden. Fertige Produkte landen im Rucksack oder in den neun gemeinsam genutzten Ausgabefächern. Fehlt dort Platz, wartet der erste fertige Auftrag. Der Abbau setzt eine leere Bank voraus.
 
 Werkzeuge dauern im Rucksack zehn, auf der Bank fünf Sekunden. Axt, Schaufel und Schwert kosten je zwei Holz, die Spitzhacke drei. Aus einem Stamm werden an der Bank vier Holz. Beim Wiederbeitritt wertet der Server gespeicherte Endzeiten aus. Die Warteschlange bleibt auch an einer gerade nicht sichtbaren Bank aktiv.
+
+### Holzfällen und Ausrüstung
+
+K zeigt Erfahrung, Stufe und Rezepte. Ein vollständig zerlegter Stammabschnitt bringt einen Punkt. Bei 20 Punkten ist Stufe 1 erreicht. Die vier Holzrüstungen lassen sich dann an der Werkbank herstellen.
+
+Im Rucksack mit E ein Teil auf seinen Ausrüstungsplatz ziehen oder den Platz anklicken. „Alle ablegen“ füllt die freien Plätze, der Rest bleibt angelegt. Ziehen dreht die Figur, das Mausrad vergrößert oder verkleinert die Vorschau. Die angelegten Teile sind für andere sichtbar. Die Anzeige reicht bis sechs Rüstungspunkte. Diese haben wie bisher keinen Einfluss auf den erlittenen Schaden.

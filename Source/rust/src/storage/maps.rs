@@ -165,6 +165,11 @@ impl WorldDb {
         };
         ensure!(
             state.selected <= CATALOG.inventory.empty_hand
+                && state
+                    .gear
+                    .iter()
+                    .zip(&CATALOG.armor)
+                    .all(|(s, a)| s.is_none_or(|s| s.id == a.id && s.n == 1))
                 && state.slots.len() == CATALOG.inventory.slots
                 && state
                     .slots

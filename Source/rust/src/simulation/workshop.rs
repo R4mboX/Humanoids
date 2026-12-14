@@ -199,6 +199,7 @@ impl Player {
             return Err("Inventar wurde inzwischen geändert.");
         }
         let id = a["station"].as_str().ok_or(RANGE)?;
+        let level = self.state.level();
         let bench = !id.is_empty();
         let (jobs, output) = if bench {
             if !self.looking_at(t.world, id) || self.bench.as_ref().is_none_or(|(key, _)| key != id)
@@ -220,7 +221,7 @@ impl Player {
                     .iter()
                     .find(|r| r.code == a["recipe"])
                     .ok_or("Unbekanntes Rezept.")?;
-                if recipe.level > u8::from(self.state.xp >= 20) {
+                if recipe.level > level {
                     return Err("Dafür brauchst du Holzfällen auf Stufe 1.");
                 }
                 crafting::enqueue(

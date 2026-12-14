@@ -114,7 +114,15 @@ pub struct Inventory {
 }
 
 #[derive(Deserialize)]
+pub struct ArmorPiece {
+    pub id: u16,
+    pub points: u8,
+}
+
+#[derive(Deserialize)]
 pub struct Catalog {
+    pub armor: [ArmorPiece; 4],
+    pub logging_level_one: u32,
     pub seed_chance: std::collections::HashMap<String, f64>,
     pub inventory: Inventory,
     pub motion: Motion,

@@ -48,7 +48,7 @@ impl Player {
         let state = &self.state;
         if self.sent_rev != Some(state.inv_rev) {
             self.peer.send(
-                json!({"t":"inventory","now":now_ms(),"xp":state.xp,"rev":state.inv_rev,"selected":state.selected,
+                json!({"t":"inventory","now":now_ms(),"xp":state.xp,"armor":state.armor(),"rev":state.inv_rev,"selected":state.selected,
                 "slots":state.slots,"gear":state.gear,"jobs":state.jobs}),
             );
             self.sent_rev = Some(state.inv_rev);
@@ -123,6 +123,16 @@ impl Player {
         };
         let index = |k: &str| number(k).map(usize::from);
         let ok = match kind {
+            "equip" | "equip_all" => {
+                let remove = a["remove"]
+                    .as_bool()
+                    .ok_or("Ungültige Ausrüstungsaktion.")?;
+                if kind == "equip_all" {
+                    self.state.equip_all(remove)
+                } else {
+                    self.state.equip(index("slot")?, index("place")?, remove)
+                }
+            }
             "select" => {
                 let slot = number("slot")?;
                 if slot > u16::from(CATALOG.inventory.empty_hand) {

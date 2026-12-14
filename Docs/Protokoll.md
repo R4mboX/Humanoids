@@ -95,3 +95,7 @@ Bei einem Objekttreffer enthält `mine` die Ursprungskachel in `cell`, Block 0, 
 ### Werkbänke und Aufträge
 
 Die beiden Werkbankhälften gehören als Objekte der Art 7 zu ihren jeweiligen Chunks. Sie teilen sich eine Werkbankkennung. `use` öffnet die anvisierte Bank, ein leeres Ziel beendet die Ansicht. `station` liefert die Revision, die Warteschlange und die neun Ausgaben. Bei Verlust des Zugriffs wird das Fenster mit `closed` geschlossen. `craft`, `cancel_job` und `withdraw` prüfen die Inventarrevision sowie an der Bank `bench_rev`. Eine leere Stationskennung und Revision 0 bezeichnen den Rucksack. Für die Zeitanzeige verwenden beide Ansichten die mitgelieferte Serverzeit und die eigene monotone Uhr.
+
+### Ausrüstung
+
+`inventory` enthält `xp` für Holzfällen, die vier `gear`-Plätze in Katalogreihenfolge und die vom Server berechnete Summe `armor`. Die Aktion `equip` benötigt den Ausrüstungsplatz `slot`, den Inventarplatz `place` und `remove` für die Richtung. `equip_all` verwendet nur die Richtung und die übliche Inventarrevision. Andere Spieler erhalten die sichtbaren Teile über `gear` im Bewegungsbild.

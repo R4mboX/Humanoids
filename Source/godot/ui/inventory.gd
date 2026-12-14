@@ -16,6 +16,11 @@ var rev := -1
 var owner_id := ""
 var crafting := false
 var workshop = preload("res://ui/workshop.gd").new()
+var nickname := ""
+var gear := []
+var armor := 0
+var skills := false
+var wardrobe = preload("res://ui/wardrobe.gd").new()
 var xp := 0
 var last_display := 0
 var opened := false
@@ -44,6 +49,10 @@ func receive(m: Dictionary) -> void:
 	rev = int(m.rev)
 	slots = m.slots
 	xp = int(m.xp)
+	gear = m.gear
+	armor = int(m.armor)
+	if wardrobe.viewport:
+		wardrobe.refresh(self)
 	workshop.jobs = m.jobs
 	workshop.clock_delta = int(m.now)-Time.get_ticks_msec()
 	if carrying >= 0:
@@ -64,7 +73,7 @@ func _cancel() -> void:
 
 
 func level() -> int:
-	return int(xp>=20)
+	return int(xp>=Contract.catalog.logging_level_one)
 
 
 func _process(_delta: float) -> void:
@@ -103,6 +112,8 @@ func toggle() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
 		close_station()
+		skills = false
+		wardrobe.dragging = false
 		crafting = false
 		if was_captured:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -119,7 +130,7 @@ func hand() -> int:
 
 
 func _origin() -> Vector2:
-	return (size * 0.5 - Vector2(320, 264)).floor()
+	return (size * 0.5 - Vector2(150, 264)).floor()
 
 
 func _pos(i: int) -> Vector2:
@@ -152,6 +163,31 @@ func request(kind: String, args: Dictionary) -> void:
 
 
 func handle(event: InputEvent) -> bool:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_K:
+		if skills:
+			toggle()
+		else:
+			if not opened:
+				toggle()
+			close_station()
+			crafting = false
+			skills = true
+			_cancel()
+			queue_redraw()
+		return true
+	if skills:
+		if event.is_action_pressed("ui_cancel"):
+			toggle()
+		elif event is InputEventKey and event.pressed and event.physical_keycode==KEY_E:
+			skills = false
+			queue_redraw()
+		elif event is InputEventMouseButton and event.pressed:
+			var p := get_local_mouse_position()-size*0.5
+			if Rect2(226,-218,82,80).has_point(p):
+				toggle()
+		return true
+	if opened and not crafting and wardrobe.viewport and wardrobe.handle(self,event,_origin()-Vector2(340,0)):
+		return true
 	if crafting:
 		workshop.handle(self,event)
 		return true
@@ -249,6 +285,9 @@ func _stack(p: Vector2, id: int, n: int) -> void:
 func _draw() -> void:
 	if slots.is_empty():
 		return
+	if skills:
+		wardrobe.draw_skills(self)
+		return
 	if crafting:
 		workshop.draw(self)
 		return
@@ -256,6 +295,7 @@ func _draw() -> void:
 	var hot := int(Contract.catalog.inventory.hotbar)
 	if opened:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("10162d94"))
+		wardrobe.draw(self,o-Vector2(340,0))
 		_box(o + Vector2(0,7), Vector2(640,528), Color("10122c80"), 25)
 		_box(o, Vector2(640,528), INK, 25, Color("626486"), 2)
 		_text(o+Vector2(34,51), "Inventar", 31)

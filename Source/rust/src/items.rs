@@ -218,3 +218,57 @@ impl Loose {
         true
     }
 }
+
+impl PlayerState {
+    pub fn level(&self) -> u8 {
+        u8::from(self.xp >= CATALOG.logging_level_one)
+    }
+
+    pub fn armor(&self) -> u8 {
+        self.gear
+            .iter()
+            .zip(&CATALOG.armor)
+            .filter(|(s, piece)| s.is_some_and(|s| s.id == piece.id))
+            .map(|(_, piece)| piece.points)
+            .sum::<u8>()
+            .min(6)
+    }
+
+    pub fn equip(&mut self, slot: usize, place: usize, remove: bool) -> bool {
+        let Some(gear) = self.gear.get_mut(slot) else {
+            return false;
+        };
+        let Some(stack) = self.slots.get_mut(place) else {
+            return false;
+        };
+        let matching =
+            |s: Option<Stack>| s.is_some_and(|s| s.id == CATALOG.armor[slot].id && s.n == 1);
+        let allowed = if remove {
+            matching(*gear) && stack.is_none()
+        } else {
+            matching(*stack) && gear.is_none()
+        };
+        if !allowed {
+            return false;
+        }
+        std::mem::swap(gear, stack);
+        true
+    }
+
+    pub fn equip_all(&mut self, remove: bool) -> bool {
+        let mut changed = false;
+        for (i, piece) in CATALOG.armor.iter().enumerate() {
+            let place = self.slots.iter().position(|s| {
+                if remove {
+                    s.is_none()
+                } else {
+                    s.is_some_and(|s| s.id == piece.id)
+                }
+            });
+            if let Some(j) = place {
+                changed |= self.equip(i, j, remove)
+            }
+        }
+        changed
+    }
+}
