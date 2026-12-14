@@ -16,6 +16,13 @@ use serde_json::json;
 pub use spawn::Site;
 use std::sync::Arc;
 
+// Percentage of eligible, already spaced tree sites retained per biome.
+// Indices follow world.biomes in the catalog. Only new generator revisions
+// may change a published distribution.
+const BEECH_PERCENT: [u8; 13] = [
+    100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 25, 100,
+];
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct Generator {
     version: u32,
@@ -197,6 +204,11 @@ impl Generator {
         if tree < 0.003 + forest * 0.065
             && (-2..=2).all(|dx| (-2..=2).all(|dz| tree <= self.random(x + dx, z + dz, 24)))
         {
+            if self.version >= 5
+                && self.random(x, z, 42) * 100. >= f64::from(BEECH_PERCENT[c.biome as usize])
+            {
+                return None;
+            }
             return Some(0);
         }
         if pick < 0.028 + 0.009 * forest {

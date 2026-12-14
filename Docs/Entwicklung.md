@@ -233,3 +233,9 @@ Beim zweiten Durchlauf unter Linux sank die Ladespitze von 0.5.35 in Sparsam von
 - `world/moon.png` ist die Farbtextur für Himmel und Wasser. Der Ausschnitt in `world/sky_color.gdshaderinc` berücksichtigt den Rand der Aufnahme. Die Szene am Flussbogen mit `--set=title` in 1920 × 1080 rendern. Das erzeugte `night.webp` unter `Source/godot/ui/art/` wird auch beim Bau des Launchers eingebettet.
 - Der Titelspieler im Autoload `Sound` verwendet `audio/alien_cave.ogg`. Die Verstärkung um 6,02 dB gilt zentral für den Musikbus. Die vier Einzelaufnahmen `audio/kernholz1.wav` bis `kernholz4.wav` gehören zum Vorladen der Effekte und werden beim Kontakt der Axt ausgelöst.
 - Regen und Blätterrauschen folgen der Kamera in zwei und vier Blöcken Höhe. Nur der Bach behält eine geglättete Position in der Welt. Um die Dämpfung durch Bewegung zu messen, denselben konstanten Ton pro Quelle im Stand und beim Laufen vergleichen. Die natürlichen Aufnahmen selbst schwanken im Pegel.
+
+## Vegetation ab 0.6
+
+Generator 5 verwendet in `Source/rust/src/generator/mod.rs` die Biomreihenfolge aus dem Katalog. `BEECH_PERCENT` bezeichnet den Anteil erhaltener Rotbuchen nach den bisherigen Standort- und Abstandsregeln. Im Flachland gelten 25 %, sonst 100 %. Der zusätzliche Wurf verwendet Feld 42. Ausgeschiedene Standorte bleiben frei. Pflanzungen und die Generatoren 1 bis 4 bleiben unverändert.
+
+Vergleich von Generator 4 und 5 auf einem Zweiergitter von −1024 bis unter 1024 in X und Z mit Maßstab 1 und Meeresspiegel 28. Bei den Seeds 13, 1458836482 und 4215 fielen auf 776.173 geprüfte Flachlandpositionen zuvor 4.703 und danach 1.137 Bäume. Das entspricht 60,6 und 14,6 Bäumen je 10.000 Positionen. Alle übrigen Biome behielten ihre Standorte.
