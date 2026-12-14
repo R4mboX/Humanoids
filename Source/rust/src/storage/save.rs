@@ -171,7 +171,10 @@ impl WorldDb {
             ensure!(
                 b.id == r.get::<_, String>(0)?
                     && b.turn < 4
-                    && b.output.len() == spec.output
+                    && b.output.len() == if b.fire.is_some() { 4 } else { spec.output }
+                    && b.fire.as_ref().is_none_or(|f| f.wood <= 20
+                        && (1..=180000).contains(&f.left)
+                        && b.jobs.is_empty())
                     && b.jobs.len() <= spec.jobs
                     && b.footprint().iter().all(|c| !all.cells.contains_key(c)),
                 "Ungültige Werkbank"

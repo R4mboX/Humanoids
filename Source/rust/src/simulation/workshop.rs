@@ -8,7 +8,7 @@ use crate::{
         target::{Hit, touches},
     },
 };
-const RANGE: &str = "Die Werkbank ist außer Reichweite.";
+const RANGE: &str = "Die Station ist außer Reichweite.";
 const PLACE: &str = "Die Werkbank benötigt zwei freie Plätze mit festem Boden.";
 
 impl World {
@@ -23,7 +23,11 @@ impl World {
     pub(super) fn production(&mut self, now: i64) -> bool {
         let mut changed = false;
         for (id, b) in &mut self.workshops.all {
-            if crafting::complete(&mut b.jobs, &mut b.output, now, crate::items::deposit) {
+            if b.fire
+                .as_mut()
+                .is_some_and(|f| f.advance(&mut b.output, now))
+                || crafting::complete(&mut b.jobs, &mut b.output, now, crate::items::deposit)
+            {
                 b.rev += 1;
                 if let Some(stream) = &mut self.stream {
                     stream.dirty.benches.insert(id.clone(), Some(b.clone()));
@@ -75,7 +79,7 @@ impl Turn<'_> {
             let id = format!("{}-{side}", b.id);
             let data = (!remove).then(|| {
                 json!({"id":id,"kind":7,"p":[x+0.5,y,z+0.5],
-                "state":{"bench":b.id,"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
+                "state":{"bench":b.id,"fire_until":b.fire.as_ref().map(|f|f.until(&b.output)),"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
             });
             self.world
                 .set_object(address(cell).unwrap().0, &id, data, &mut self.changes);
@@ -87,6 +91,11 @@ impl Turn<'_> {
     pub(super) fn remove_bench(&mut self, cell: Cell) -> Result<(), &'static str> {
         let id = self.world.workshops.cells.get(&cell).ok_or(RANGE)?.clone();
         let b = &self.world.workshops.all[&id];
+        if let Some(f) = &b.fire
+            && (f.due > 0 || f.left != 180_000)
+        {
+            return Err("Lass das angebrochene Holz zuerst vollständig abbrennen.");
+        }
         if !b.empty() {
             return Err("Leere zuerst die Warteschlange und die Ausgabe.");
         }
@@ -99,13 +108,26 @@ impl Turn<'_> {
         }
         self.halves(&bench, true);
         let [x, y, z] = cell.map(f64::from);
+        let item = if let Some(f) = bench.fire {
+            if f.wood > 0 {
+                self.world.spawn_drop(
+                    self.drops,
+                    [x + 0.5, y + 0.45, z + 0.5],
+                    Stack {
+                        id: CATALOG.ids["wood"],
+                        n: f.wood,
+                    },
+                    self.now,
+                );
+            }
+            CATALOG.ids["hearth"]
+        } else {
+            CATALOG.ids["workbench"]
+        };
         self.world.spawn_drop(
             self.drops,
             [x + 0.5, y + 0.45, z + 0.5],
-            Stack {
-                id: CATALOG.ids["workbench"],
-                n: 1,
-            },
+            Stack { id: item, n: 1 },
             self.now,
         );
         Ok(())
@@ -119,10 +141,21 @@ impl Player {
         hit: Hit,
         turn: usize,
     ) -> Result<(), &'static str> {
+        let hand = self.state.hand();
+        let fire = hand != CATALOG.ids["workbench"];
+        let place = if fire {
+            "Das Lagerfeuer braucht freien Platz auf festem Boden."
+        } else {
+            PLACE
+        };
         if hit.before[1] != hit.cell[1] + 1 {
-            return Err(PLACE);
+            return Err(place);
         }
-        let bench = Bench::new(hit.before, turn);
+        let bench = if fire {
+            Bench::campfire(hit.before, hand == CATALOG.ids["campfire"])
+        } else {
+            Bench::new(hit.before, turn)
+        };
         let eye = self.body.eye();
         for c in bench.footprint() {
             let d2 = (0..3)
@@ -137,7 +170,7 @@ impl Player {
                 || !t.world.bench_space(c)
                 || t.positions.iter().any(|p| touches(*p, c))
             {
-                return Err(PLACE);
+                return Err(place);
             }
         }
         t.world.workshops.insert(bench.clone());
@@ -168,7 +201,7 @@ impl Player {
             && self.looking_at(world, id)
         {
             if b.rev != *last {
-                self.peer.send(json!({"t":"station","now":now,"closed":false,"id":id,"rev":b.rev,"jobs":b.jobs,"output":b.output}));
+                self.peer.send(json!({"t":"station","now":now,"closed":false,"id":id,"rev":b.rev,"jobs":b.jobs,"output":b.output,"fire":b.fire}));
                 self.bench = Some((id.clone(), b.rev));
             }
         } else {
@@ -208,7 +241,17 @@ impl Player {
             }
             let b = t.world.workshops.all.get_mut(id).ok_or(RANGE)?;
             if a["bench_rev"] != b.rev {
-                return Err("Die Werkbank wurde inzwischen benutzt.");
+                return Err("Die Station wurde inzwischen benutzt.");
+            }
+            if let Some(f) = &mut b.fire
+                && kind != "withdraw"
+            {
+                f.action(kind, &mut self.state.slots, &b.output, t.now)?;
+                b.rev += 1;
+                self.state.inv_rev += 1;
+                let station = b.clone();
+                t.halves(&station, false);
+                return Ok(());
             }
             (&mut b.jobs, Some(&mut b.output))
         } else {
@@ -262,7 +305,12 @@ impl Player {
         self.state.inv_rev += 1;
         if let Some(b) = t.world.workshops.all.get_mut(id) {
             b.rev += 1;
-            t.world.record_bench(id)
+            if b.fire.is_some() {
+                let station = b.clone();
+                t.halves(&station, false);
+            } else {
+                t.world.record_bench(id)
+            }
         }
         Ok(())
     }

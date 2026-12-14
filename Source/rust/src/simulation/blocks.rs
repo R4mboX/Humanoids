@@ -111,7 +111,10 @@ impl Player {
             )
         {
             Err("Deine Hand schmerzt noch.")
-        } else if matches!(kind, "use" | "craft" | "withdraw" | "cancel_job") {
+        } else if matches!(
+            kind,
+            "use" | "craft" | "withdraw" | "cancel_job" | "ignite" | "extinguish" | "fuel"
+        ) {
             self.workshop(t, kind, a)
         } else if kind == "eat" {
             self.eat(t, &uid, a)
@@ -228,7 +231,14 @@ impl Player {
                 .as_u64()
                 .filter(|n| *n < 4)
                 .ok_or("Ungültige Ausrichtung.")?;
-            if self.state.hand() == CATALOG.ids["workbench"] && hit.object.is_none() {
+            if [
+                CATALOG.ids["workbench"],
+                CATALOG.ids["campfire"],
+                CATALOG.ids["hearth"],
+            ]
+            .contains(&self.state.hand())
+                && hit.object.is_none()
+            {
                 return self.place_bench(t, hit, turn as usize);
             }
             if turn != self.body.turn() {
@@ -356,7 +366,10 @@ impl Player {
             return;
         }
         let [x, y, z] = hit.cell;
-        if t.world.occupied([x, y + 1, z]) || !t.world.change(hit.cell, 0, &mut t.changes) {
+        if t.world.workshops.cells.contains_key(&[x, y + 1, z])
+            || t.world.occupied([x, y + 1, z])
+            || !t.world.change(hit.cell, 0, &mut t.changes)
+        {
             self.result(m.uid, Err("Der Block ist belegt."));
             return;
         }

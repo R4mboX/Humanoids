@@ -2,6 +2,8 @@ extends Node3D
 ## Shared palm origin and local grip axes for both cameras and the wardrobe.
 const FINGERS = preload("res://world/models/fingers.glb")
 const MODELS := {
+	99:preload("res://world/models/99.glb"),
+	100:preload("res://world/models/99.glb"),
 	83:preload("res://world/models/83.glb"),
 	84:preload("res://world/models/84.glb"),
 	85:preload("res://world/models/85.glb"),
@@ -79,6 +81,10 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 			prop.rotation = Vector3(0,hold.turn,PI/2 if hold.get("crossbar",false) else 0)
 			prop.position = prop.basis*Vector3(0,-hold.grip*ratio,0)
 			prop.scale = Vector3.ONE*ratio
+		elif id in [99,100]:
+			prop.scale = Vector3.ONE*0.34
+			prop.position.y = 0.09
+			prop.rotation.y = -0.46
 		elif id==Contract.catalog.ids.workbench:
 			prop.scale = Vector3.ONE*0.17
 			prop.position.y = 0.085

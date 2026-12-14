@@ -64,6 +64,9 @@ func handle(bag, event: InputEvent) -> void:
 		return
 	var mouse: Vector2 = bag.mouse()-_origin(bag)
 	bag.message = ""
+	if station.get("fire")!=null:
+		_fire_click(bag,mouse)
+		return
 	var rows := visible_recipes(bag)
 	for i in rows.size():
 		if Rect2(_row(i),Vector2(333,41)).has_point(mouse):
@@ -90,6 +93,9 @@ func handle(bag, event: InputEvent) -> void:
 func draw(bag) -> void:
 	var o := _origin(bag)
 	var mouse: Vector2 = bag.mouse()-o
+	if station.get("fire")!=null:
+		_fire(bag,o,mouse)
+		return
 	bag._text(o+Vector2(26,46),"Rezepte",21,GOLD)
 	bag._text(o+Vector2(400,46),"Rucksack" if station.is_empty() else "Werkbank",21,GOLD)
 	bag.draw_line(o+Vector2(377,28),o+Vector2(377,549),bag.EDGE,1)
@@ -182,3 +188,63 @@ func _details(bag,o: Vector2,mouse: Vector2,list: Array,chosen: Dictionary) -> v
 	var glow := Rect2(400,218,573,50).has_point(mouse)
 	bag._box(o+Vector2(400,218),Vector2(573,50),(Color("ffecaf") if glow else GOLD) if valid else Color("30493b"),12)
 	bag._text(o+Vector2(400,250),label,19,INK if valid else MUTED,573,HORIZONTAL_ALIGNMENT_CENTER)
+
+const FUEL := Rect2(400,136,573,78)
+const IGNITE := Rect2(400,336,276,51)
+const STOP := Rect2(697,336,276,51)
+
+
+func _fire_click(bag, mouse: Vector2) -> void:
+	var args := _arguments()
+	if FUEL.has_point(mouse):
+		bag.request("fuel",args)
+	elif IGNITE.has_point(mouse) and not station.fire.due:
+		bag.request("ignite",args)
+	elif STOP.has_point(mouse) and station.fire.due:
+		bag.request("extinguish",args)
+	else:
+		for i in station.output.size():
+			if station.output[i] and Rect2(_slot(i),bag.CELL).has_point(mouse):
+				args.slot = i
+				bag.request("withdraw",args)
+
+
+func _fire(bag, o: Vector2, mouse: Vector2) -> void:
+	var fire: Dictionary = station.fire
+	var on: bool = fire.due>0
+	var wood := int(fire.wood)
+	var remain := maxi(0,int(fire.due)-Time.get_ticks_msec()-clock_delta) if on else int(fire.left)
+	var total := ceili((remain+(wood-1)*180000)/1000.0) if wood else 0
+	bag._text(o+Vector2(26,46),"Kochen",21,GOLD)
+	bag._box(o+Vector2(26,65),Vector2(333,465),Color("10211f"),5)
+	bag.draw_texture_rect(Contract.icon(99),Rect2(o+Vector2(96,123),Vector2(190,190)),false)
+	bag._text(o+Vector2(26,351),"Noch keine Kochrezepte verfügbar.",16,MUTED,333,HORIZONTAL_ALIGNMENT_CENTER)
+	bag.draw_line(o+Vector2(377,28),o+Vector2(377,549),bag.EDGE,1)
+	bag._text(o+Vector2(400,46),"Lagerfeuer",21,GOLD)
+	bag._text(o+Vector2(400,46),"Brennt" if on else "Erloschen",18,GREEN if on else MUTED,573,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._text(o+Vector2(400,112),"Brennstoff",18,WHITE)
+	bag._text(o+Vector2(400,112),"%d Holz im Inventar"%_count(bag.slots,80),16,MUTED,573,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._box(o+FUEL.position,FUEL.size,Color("355542") if FUEL.has_point(mouse) else Color("10211f"),5)
+	bag._box(o+FUEL.position+Vector2(9,9),bag.CELL,INK,4)
+	if wood:
+		bag._stack(o+FUEL.position+Vector2(9,9),80,wood)
+	bag._text(o+Vector2(490,184),"%d / 20 Holz"%wood,20)
+	bag._text(o+Vector2(490,183),"Holz nachlegen   +",18,GOLD,460,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._text(o+Vector2(400,256),"Restbrenndauer",18)
+	bag._text(o+Vector2(400,256),"%02d:%02d" % [floori(total/60.0),total%60],20,GOLD,573,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._box(o+Vector2(400,274),Vector2(573,6),INK,2)
+	if wood and remain>0:
+		bag._box(o+Vector2(400,274),Vector2(573*minf(1,remain/180000.0),6),GOLD,2)
+	bag._text(o+Vector2(400,310),"1 Holz brennt 3 Minuten und ergibt 1 Kohle.",16,MUTED)
+	for button in [IGNITE,STOP]:
+		var active: bool = not bag.waiting and on==(button==STOP)
+		var fill := Color("ffe6a9") if button.has_point(mouse) else GOLD
+		bag._box(o+button.position,button.size,fill if active else Color("30493b"),5)
+		bag._text(o+button.position+Vector2(0,33),"Entfachen" if button==IGNITE else "Löschen",19,INK if active else MUTED,276,HORIZONTAL_ALIGNMENT_CENTER)
+	bag._text(o+Vector2(400,449),"Ausgabe     ·     Zum Entnehmen anklicken",17)
+	for i in station.output.size():
+		var p := _slot(i)
+		bag._box(o+p,bag.CELL,Color("40634e") if Rect2(p,bag.CELL).has_point(mouse) else Color("10211f"),5)
+		if station.output[i]:
+			bag._stack(o+p,int(station.output[i].id),int(station.output[i].n))
+	bag._text(o+Vector2(400,557),bag.message,16,RED,570)

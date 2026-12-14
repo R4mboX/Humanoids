@@ -16,8 +16,116 @@ pub struct Job {
     pub product: Stack,
 }
 
+const LOG_MS: i64 = 180_000;
+const FULL: &str = "Ausgabe voll. Nimm zuerst etwas heraus.";
+const EMPTY: &str = "Kein Brennstoff vorhanden. Lege Holz nach.";
+
+/// Wood includes the current log. A running fire stores the next deadline,
+/// a paused one stores the unspent milliseconds of that same log.
+#[derive(Clone, Deserialize, Serialize)]
+pub struct Fire {
+    pub wood: u16,
+    pub left: i64,
+    pub due: i64,
+}
+
+impl Fire {
+    fn room(output: &[Option<Stack>]) -> u16 {
+        let id = CATALOG.ids["coal"];
+        let limit = crate::items::item(id).unwrap().stack;
+        output
+            .iter()
+            .map(|s| match s {
+                None => limit,
+                Some(s) if s.id == id => limit.saturating_sub(s.n),
+                _ => 0,
+            })
+            .sum()
+    }
+    pub fn until(&self, output: &[Option<Stack>]) -> i64 {
+        let count = self.wood.min(Self::room(output));
+        if self.due == 0 || count == 0 {
+            0
+        } else {
+            self.due + i64::from(count - 1) * LOG_MS
+        }
+    }
+    pub fn advance(&mut self, output: &mut [Option<Stack>], now: i64) -> bool {
+        if self.due == 0 || now < self.due {
+            return false;
+        }
+        while self.due > 0 && self.due <= now {
+            if self.wood == 0
+                || deposit(
+                    output,
+                    Stack {
+                        id: CATALOG.ids["coal"],
+                        n: 1,
+                    },
+                ) != 0
+            {
+                self.due = 0;
+                break;
+            }
+            self.wood -= 1;
+            self.left = LOG_MS;
+            self.due = if self.wood > 0 && Self::room(output) > 0 {
+                self.due + LOG_MS
+            } else {
+                0
+            };
+        }
+        true
+    }
+    pub fn action(
+        &mut self,
+        action: &str,
+        slots: &mut [Option<Stack>],
+        output: &[Option<Stack>],
+        now: i64,
+    ) -> Result<(), &'static str> {
+        match action {
+            "ignite" if self.wood == 0 => return Err(EMPTY),
+            "ignite" if Self::room(output) == 0 => return Err(FULL),
+            "ignite" if self.due == 0 => self.due = now + self.left,
+            "extinguish" if self.due > now => {
+                self.left = self.due - now;
+                self.due = 0;
+            }
+            "fuel" => {
+                let before = self.wood;
+                if before >= 20 {
+                    return Err("Der Brennstoffplatz ist voll.");
+                }
+                for slot in slots {
+                    if let Some(s) = slot
+                        && s.id == CATALOG.ids["wood"]
+                    {
+                        let take = s.n.min(20 - self.wood);
+                        self.wood += take;
+                        s.n -= take;
+                        if s.n == 0 {
+                            *slot = None;
+                        }
+                        if self.wood == 20 {
+                            break;
+                        }
+                    }
+                }
+                if before == self.wood {
+                    return Err("Kein Holz im Inventar.");
+                }
+            }
+            _ => return Err("Prüfe den Feuerstatus."),
+        }
+        Ok(())
+    }
+}
+
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Bench {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fire: Option<Fire>,
     pub id: String,
     pub rev: u64,
     pub base: Cell,
@@ -37,16 +145,30 @@ impl Bench {
         Self {
             id: Uuid::new_v4().to_string(),
             rev: 1,
+            fire: None,
             base,
             turn,
             jobs: Vec::new(),
             output: vec![None; CATALOG.inventory.output],
         }
     }
-    pub fn footprint(&self) -> [Cell; 2] {
+    pub fn campfire(base: Cell, fresh: bool) -> Self {
+        let mut b = Self::new(base, 0);
+        b.fire = Some(Fire {
+            wood: if fresh { 4 } else { 0 },
+            left: LOG_MS,
+            due: 0,
+        });
+        b.output.truncate(4);
+        b
+    }
+    pub fn footprint(&self) -> Vec<Cell> {
+        if self.fire.is_some() {
+            return vec![self.base];
+        }
         let [x, y, z] = self.base;
         let [dx, dz] = CATALOG.shapes.workbench[self.turn];
-        [self.base, [x + dx, y, z + dz]]
+        vec![self.base, [x + dx, y, z + dz]]
     }
     pub fn empty(&self) -> bool {
         self.jobs.is_empty() && self.output.iter().all(Option::is_none)

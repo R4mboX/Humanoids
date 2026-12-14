@@ -31,7 +31,9 @@
     "strawberry_seed": 95,
     "rubble": 96,
     "spruce_seed": 97,
-    "coal": 98
+    "coal": 98,
+    "campfire": 99,
+    "hearth": 100
   },
   "reserved": [
     [
@@ -383,6 +385,28 @@
       "block": false,
       "hits": {},
       "icon": "item-98.png"
+    },
+    {
+      "id": 99,
+      "name": "Lagerfeuer",
+      "color": "#ae653d",
+      "stack": 8,
+      "place": false,
+      "info": "Kreuzstapel · 4 Holz",
+      "block": false,
+      "hits": {},
+      "icon": "item-99.png"
+    },
+    {
+      "id": 100,
+      "name": "Lagerfeuer (leer)",
+      "color": "#ae653d",
+      "stack": 8,
+      "place": false,
+      "info": "Kreuzstapel · Holz nachlegen",
+      "block": false,
+      "hits": {},
+      "icon": "item-99.png"
     }
   ],
   "recipes": [
@@ -525,6 +549,20 @@
       ],
       "hand_ms": 0,
       "bench_ms": 5000
+    },
+    {
+      "level": 0,
+      "code": 99,
+      "out": 99,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          4
+        ]
+      ],
+      "hand_ms": 10000,
+      "bench_ms": 0
     }
   ],
   "research": [],

@@ -12,6 +12,9 @@ var blocks := {}
 var cylinders := {}
 var parts := {}
 var benches := {}
+var fires := {}
+const CAMP := preload("res://world/models/99.glb")
+const Flame := preload("res://world/flame.gd")
 var _objects := {}
 var _received_at := 0
 var _last_visual_time := 0
@@ -275,10 +278,35 @@ func change_object(at: Vector2i, id: String, replacement: Dictionary) -> void:
 func _furniture(at: Vector2i, list: Array) -> void:
 	for t in _objects.get(at,[]):
 		if t.kind == 7:
-			benches.erase(Vector3i(Vector3(t.x,t.y,t.z).floor()))
+			var cell := Vector3i(Vector3(t.x,t.y,t.z).floor())
+			benches.erase(cell)
+			if fires.has(cell):
+				fires[cell].model.queue_free()
+				fires.erase(cell)
 	for t in list:
 		if t.kind == 7:
-			benches[Vector3i(Vector3(t.x,t.y,t.z).floor())] = t.bench
+			var pos := Vector3(t.x,t.y,t.z)
+			var cell := Vector3i(pos.floor())
+			benches[cell] = t.bench
+			if t.get("fire_until")!=null:
+				var model := CAMP.instantiate()
+				add_child(model)
+				model.position = pos
+				fires[cell] = {"model":model,"until":int(t.fire_until),"flame":null}
+
+
+func _process(_delta: float) -> void:
+	if fires.is_empty():
+		return
+	var now := visual_time()
+	for f in fires.values():
+		if f.until>now and not f.flame:
+			f.flame = Flame.new()
+			f.flame.position.y = 0.11
+			f.model.add_child(f.flame)
+		elif f.until<=now and f.flame:
+			f.flame.queue_free()
+			f.flame = null
 
 
 func pending_meshes() -> int:
@@ -292,3 +320,13 @@ func apply_settings() -> void:
 	woodland.material.set_shader_parameter("motion",Prefs.values.motion)
 	woodland.last_eye = Vector3.INF
 	foliage.set_shader_parameter("motion",Prefs.values.motion)
+
+
+var _camp_mesh: Mesh
+
+func camp_mesh() -> Mesh:
+	if not _camp_mesh:
+		var instance := CAMP.instantiate()
+		_camp_mesh = instance.get_child(0).mesh
+		instance.free()
+	return _camp_mesh

@@ -22,9 +22,9 @@ Das Spiel lädt vor dem Einstieg unter anderem Handmodelle, Symbole, Menüs und 
 | 1–9, 0, Mausrad | Schnellplatz oder leere Hände wählen |
 | Linksklick | Eine ausgewählte Frucht in einer halben Sekunde essen |
 | Linksklick halten | Abbauen |
-| Rechtsklick | Platzieren, pflanzen, Werkbank öffnen oder eine Frucht essen |
+| Rechtsklick | Platzieren, pflanzen, Werkbank oder Lagerfeuer öffnen oder eine Frucht essen |
 | R | Werkbank vor dem Aufstellen drehen |
-| F | Totholz, Bruchsteine und Gegenstände aufheben, ernten oder Werkbank öffnen |
+| F | Totholz, Bruchsteine und Gegenstände aufheben, ernten oder Werkbank oder Lagerfeuer öffnen |
 | E, C, K | Inventar, Herstellen oder Fertigkeiten öffnen |
 | M | Weltkarte öffnen oder schließen |
 | Q | Ein Stück ablegen |
@@ -45,6 +45,7 @@ Der Rucksack und jede Werkbank nehmen je fünf Aufträge an. Die Zutaten werden 
 
 | Ergebnis | Zutaten | Im Rucksack | An der Werkbank |
 | --- | --- | --- | --- |
+| Lagerfeuer | 4 Holz | 10 Sekunden | – |
 | Werkbank | 4 Holz | 20 Sekunden | – |
 | 4 Holz | 1 Baumstamm | – | 5 Sekunden |
 | Axt, Schaufel oder Schwert | je 2 Holz | 10 Sekunden | 5 Sekunden |
@@ -54,9 +55,17 @@ Drehe die Figur in der Ausrüstungsansicht durch Ziehen und zoome mit dem Mausra
 
 ## Bäume und Blöcke
 
-Fälle eine ausgewachsene Rotbuche mit der Axt. Nach dem Fallen kannst du den Stumpf entfernen und den Stamm in fünf Abschnitte zerlegen. Jeder erfolgreich zerlegte Stammabschnitt bringt einen Erfahrungspunkt in Holzfällen. Mit 20 Punkten erreichst du Stufe 1 und schaltest Holzrüstung an der Werkbank frei. **K** zeigt den Fortschritt. Aus einer eingepflanzten Buchecker wird im aktiven Gebiet nach 30 Minuten ein Jungbaum und nach einer Stunde eine ausgewachsene Buche.
+Fälle eine ausgewachsene Rotbuche oder Fichte mit der Axt. Nach dem Fallen kannst du den Stumpf entfernen und den Stamm in fünf Abschnitte zerlegen. Jeder erfolgreich zerlegte Stammabschnitt bringt einen Erfahrungspunkt in Holzfällen. Mit 20 Punkten erreichst du Stufe 1 und schaltest Holzrüstung an der Werkbank frei. **K** zeigt den Fortschritt. Aus einer eingepflanzten Buchecker wird im aktiven Gebiet nach 30 Minuten ein Jungbaum und nach einer Stunde eine ausgewachsene Buche.
 
-Halte das Fadenkreuz beim Abbau auf dem Ziel. Loslassen oder Wegschauen bricht die Arbeit ab. Für Fels brauchst du die Spitzhacke. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Sammle kleine graue Bruchsteine mit **F** ein. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den freien Platz über der Wiese.
+Fichtensamen wachsen auf Gras in denselben Zeitabständen. Beide Baumarten lassen beim Fällen mit 25 % Wahrscheinlichkeit ihren eigenen Samen fallen.
+
+Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeige zählt bestätigte Treffer. Du kannst zwischen Flächen desselben Blocks wechseln. Bei einem anderen Ziel geht es wieder bei null los. Loslassen beendet den Abbau. Für Fels brauchst du die Spitzhacke. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Sammle kleine graue Bruchsteine mit **F** ein. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den freien Platz über der Wiese.
+
+## Kohle und Lagerfeuer
+
+Mit der Spitzhacke gewinnst du aus einem Kohleerzblock 5 bis 10 Kohle. Auch ein Lagerfeuer liefert Kohle. Stelle es im Rucksack her und setze es auf festen Boden. Öffne es mit **F** oder Rechtsklick. Das erste Mal enthält es vier Holz. Wähle **Entfachen**, um es zu starten. **Holz nachlegen** füllt den Vorrat aus dem Inventar bis auf 20 auf. Jedes Holz brennt drei Minuten und ergibt eine Kohle. Klicke ein Ausgabefach an, um den Stapel zu entnehmen.
+
+**Löschen** pausiert die Brenndauer. Bei voller Ausgabe oder fehlendem Brennstoff geht das Feuer aus. Nach dem Entnehmen oder Nachlegen kannst du es erneut entfachen. Zum Abbauen lass angebrochenes Holz fertig brennen und leere die Ausgabe. Du erhältst das leere Lagerfeuer und übrige ganze Holzstücke zurück. Kochrezepte folgen später.
 
 ## Nahrung und Überleben
 

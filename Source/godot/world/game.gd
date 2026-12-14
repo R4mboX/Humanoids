@@ -224,7 +224,7 @@ func _process(delta: float) -> void:
 			notice(Prefs.label("use")+"    %s × %d aufheben" % [Contract.items[int(stack.id)].name, stack.n])
 			hint_until = Time.get_ticks_msec() + 120
 		elif aim.hit.get("block") == Contract.catalog.ids.workbench:
-			notice(Prefs.label("use")+"    Werkbank öffnen")
+			notice(Prefs.label("use")+("    Lagerfeuer öffnen" if terrain.fires.has(aim.hit.cell) else "    Werkbank öffnen"))
 			hint_until = Time.get_ticks_msec()+120
 		elif aim.hit.get("part")==-4:
 			var tree: Dictionary = aim.hit.tree

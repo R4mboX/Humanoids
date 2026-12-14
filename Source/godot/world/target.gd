@@ -254,18 +254,24 @@ func update(show_aim: bool) -> void:
 	var id: int = game.bag.hand()
 	var valid := false
 	var bench: bool = id==Contract.catalog.ids.workbench
+	var camp := id in [99,100]
 	var other := before
-	ghost.visible = (Contract.items[id].place or bench) and before != hit.cell and hit.block!=Contract.catalog.ids.workbench
+	ghost.visible = (Contract.items[id].place or bench or camp) and before != hit.cell and hit.block!=Contract.catalog.ids.workbench
 	if ghost.visible:
 		valid = _clear(before)
 		if bench:
 			var offset: Array = Contract.catalog.shapes.workbench[_turn()]
 			other += Vector3i(offset[0],0,offset[1])
 			valid = valid and before.y==hit.cell.y+1 and _support(before) and _support(other) and _clear(other)
+		if camp:
+			valid = valid and before.y==hit.cell.y+1 and _support(before)
 		tint.albedo_color = Color("7affe94f") if valid else Color("ff513a70")
 		ghost.position = (Vector3(before)+Vector3(other))*0.5 + Vector3.ONE*0.5
 		ghost.rotation.y = _turn()*PI*0.5 if bench else 0.0
-		if bench:
+		if camp:
+			ghost.mesh = game.terrain.camp_mesh()
+			ghost.position.y -= 0.5
+		elif bench:
 			ghost.mesh = game.terrain.woodland.batches.Bench.mesh
 			ghost.position.y -= 0.5
 		else:
