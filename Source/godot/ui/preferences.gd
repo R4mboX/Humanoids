@@ -150,7 +150,8 @@ func apply() -> void:
 	for channel in ["volume","effects","ambient","music"]:
 		var bus := 0 if channel=="volume" else AudioServer.get_bus_index(channel)
 		AudioServer.set_bus_mute(bus,values[channel]==0)
-		AudioServer.set_bus_volume_db(bus,linear_to_db(maxf(0.0001,values[channel])))
+		var gain: float = values[channel] * (2.0 if channel=="music" else 1.0)
+		AudioServer.set_bus_volume_db(bus,linear_to_db(maxf(0.0001,gain)))
 	changed.emit()
 
 
