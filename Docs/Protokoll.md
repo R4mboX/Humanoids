@@ -2,7 +2,9 @@
 
 ## Gültigkeit
 
-Der in Betrieb befindliche 0.3-Client und sein Node-Server verwenden Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein. 0.4.13 führte Protokoll 9 für die Bewegungsbestätigung ein. Seit 0.4.17 gilt Protokoll 10 mit serverseitigen Treffern. Geändert haben sich Beitritt, Nachrichtengruppen und die Zuordnung der Welt zu genau einer Verbindung. Der Server bleibt für Regeln, Zeit, Kollision, Gegenstände und Speicherstand verantwortlich.
+Beim [Start von 0.4.44](Wechsel.md) verwendeten die drei Godot-Clients und der Rust-Server Protokoll 10 und Katalogschema 1. Die Mindestversion des Clients war 0.4.17. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://r4craft.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
+
+Der frühere Webclient und sein Node-Server verwendeten Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Version 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein, 0.4.13 Protokoll 9 für die Bewegungsbestätigung und 0.4.17 Protokoll 10 für serverseitige Treffer.
 
 Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [protocol.json](../Source/contracts/protocol.json). Godot liest im Editor die Originale und bekommt für jeden Export Kopien. Rust bindet dieselben Dateien beim Kompilieren ein. Der [Verwaltungskatalog](../Source/panel/catalog.py) liest die installierte Fassung. Die TypeScript-Definitionen sind der Vergleichsstand für den bisherigen Dienst.
 
@@ -11,7 +13,7 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.4.17","protocols":[10],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.4.44","protocols":[10],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
@@ -25,12 +27,16 @@ Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorze
 | Richtung | Nachrichten | Bedeutung |
 | --- | --- | --- |
 | Client → Server | join, ready, view, sync | Kompatibilität, geladene Welt, Sichtweite und neue Grunddaten anfordern |
+| Server → Client | welcome, reject | Beitritt mit Welt und Einstieg bestätigen oder mit Begründung ablehnen |
 | Client → Server | input | Aufsteigende Sequenznummer und vergangene Dauer des vorherigen Tastenzustands. Achsen −1, 0 oder 1, horizontaler Blickwinkel und Neigung in Radiant. |
-| Server → Client | frame | Tick, letzte verarbeitete Eingabe und vollständige aktuelle Bewegungsstände einschließlich eigener Figur |
+| Server → Client | frame, teleport | Bewegungsstände samt Tick und letzter verarbeiteter Eingabe, neue Position bei Versetzung oder Wiedereinstieg |
 | Client → Server | action, chat | Einmalige Vorgangskennung je Verbindung. Für action bestimmen kind und args den gewünschten Vorgang. |
-| Server → Client | result, progress, hurt, inventory, station, vitals, chat | Ergebnis je Vorgang, Revisionsstand der Plätze und Aufträge, Überlebenswerte, Nachrichten |
-| Server → Client | chunk, block, objects, forget | Grundstand, Blockänderungen, Objektgruppen und Freigabe. Bei Lücke im Revisionsverlauf mit sync neu anfordern. |
-| Beide | map, ping, pong | Kartenausschnitt anfordern und Kacheln empfangen, Laufzeit messen |
+| Client → Server | swing | Kurze Handbewegung ohne Treffer anzeigen |
+| Server → Client | result, progress, picked, inventory, station | Ergebnis und Fortschritt einer Aktion, Aufnahme eines Stapels, Plätze und Aufträge |
+| Server → Client | hurt, vitals, damage, chat | Handverletzung, Überlebenswerte, erlittener Schaden und Nachrichten |
+| Server → Client | chunk, block, objects, object, forget | Grundstand, Blockänderungen, Objektgruppen, Einzelobjekte und Freigabe. Bei Lücke im Revisionsverlauf mit sync neu anfordern. |
+| Client → Server | map, ping | Kartenausschnitt anfordern, Laufzeitmessung beginnen |
+| Server → Client | map, pong | Kartenkacheln liefern, Laufzeitmessung beantworten |
 | Server → Client | weather | Serverzeit und räumliche Wetterwerte zum Interpolieren |
 
 Nur der noch ungesendete vollständige `frame` darf durch einen neueren ersetzt werden. Die größte bestätigte Eingabesequenz bleibt erhalten. Alle übrigen Nachrichten werden geordnet übertragen. Bei erneuter Vorgangskennung wird dasselbe Ergebnis zurückgegeben, ohne die Wirkung zu wiederholen. Bislang gibt es nur WebSocket. Eine mögliche spätere UDP-Übertragung kann veraltete Bewegungsstände anhand von Tick und Sequenz erkennen. Inventar und Aktionen behalten den geordneten Kanal.

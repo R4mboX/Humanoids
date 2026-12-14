@@ -83,12 +83,15 @@ Für die Updateprobe den bisherigen Stand über den Launcher installieren und st
 
 ## Spielversion
 
-`node Source/next/set-version.mjs 0.4.N` mit der konkreten Unterversion hält Spielversion, Node-Metadaten und Serverpaket zusammen. Die Launcher-Version bleibt unabhängig. Die abgeschlossene Unterversion muss auf dem aktuellen Branch bestätigt sein, bevor das nächste Paket entsteht.
+`node Source/next/set-version.mjs <Unterversion>` mit der konkreten Spielversion hält `Source/VERSION`, Node-Metadaten und Serverpaket zusammen. Die Launcher-Version bleibt unabhängig. Die abgeschlossene Unterversion muss auf dem aktuellen Branch bestätigt sein, bevor das nächste Paket entsteht. Beim Anlegen einer leeren Roadmap bleibt die zuletzt abgeschlossene Spielversion erhalten.
+
+Zwei Prüfungen in 0.4.44 sind an die Reihe 0.4.X gebunden. Der [Desktop-Paketbau](../Source/next/desktop.py) akzeptiert nur Versionsnummern der Form `0.4.N`. Beim [Lesen von Sicherungen](../Source/rust/src/storage/backup.rs) akzeptiert der Server nur Stände derselben Reihe bis zur laufenden Unterversion. Vor dem ersten Paket für 0.5.X beide Prüfungen anpassen und die Wiederherstellung vorhandener Sicherungen auf einer getrennten Kopie prüfen.
 
 ## Roadmap-Archiv
 
 | Version | Inhalt |
 | --- | --- |
+| [0.4.X „Eine neue Welt für Browser, Windows und Linux“](Changelogs/V0.4.X.txt) | 44 abgeschlossene Unterversionen, 179 erledigte Aufgaben und 3 bestandene Abnahmen. Mit [0.4.44](https://github.com/R4mboX/r4craft-web/releases/tag/v0.4.44) startete Lichttal auf dem Rust-Server mit drei Godot-Clients. |
 | [0.3.X](Changelogs/V0.3.X.txt) | 29 abgeschlossene Unterversionen mit 118 erledigten Aufgaben. Letzte Spielversion dieser Reihe ist 0.3.29. |
 | [0.2.X „Direction“](Changelogs/V0.2.X.txt) | 51 abgeschlossene und 4 verworfene Unterversionen. Die letzte Spielversion dieser Reihe ist 0.2.55. |
 | [0.1.X „Boot“](Changelogs/V0.1.X.txt) | Erste spielbare Version mit Aufgaben und Abnahmen. |

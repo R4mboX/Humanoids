@@ -1,0 +1,1149 @@
+# 0.4.X Eine neue Welt für Browser, Windows und Linux
+
+**Status:** Abgeschlossen
+
+## Leitbild
+R4Craft wird ein vollwertiges PC-Spiel, das direkt unter https://r4craft.r4server.eu auch im Browser spielbar bleibt. Ein Godot-4-Projekt liefert drei Clients. Alle spielen gemeinsam auf einem eigenständigen Rust-Server unter Linux. Tageslicht, Wetter, Klang und die vertraute Blockwelt verbinden den idyllischen Tag mit der geheimnisvollen Nacht.
+
+Wir entwickeln einen neuen Weltgenerator und beginnen mit einer frischen Welt für alle. Bestehende Konten und Passwörter bleiben gültig. Der Spielfortschritt beginnt für jede Figur bei null. Die Regeln und Bedienung von 0.3.29 bilden die Grundlage.
+
+Der Compatibility-Renderer bestimmt die gemeinsame Grafik. Im Browser reizen wir WebGL 2 aus. Windows und Linux zeigen bei gleichen Einstellungen dieselbe Szene und dürfen bei Bedarf höhere Obergrenzen etwa für die Sichtweite erhalten. Ein schlanker Launcher aktualisiert die beiden Desktop-Clients über GitHub Releases.
+
+## Notizen
+## Reihenfolge
+
+- 0.4.1–0.4.7 · Werkzeuge, Leistung im Browser und erste gemeinsame Partie aller drei Exporte.
+- 0.4.8–0.4.15 · Kontenübernahme, neuer Generator, echter Weltbeitritt, Bewegung, Speichern und Serverzeit.
+- 0.4.16–0.4.26 · Spielmechaniken und gemeinsame Bedienung von den leeren Händen bis zum Mehrspielerbetrieb.
+- 0.4.27–0.4.32 · Dreamcore für Bild und Klang, Vergleich der drei Clients und Festlegung der Grafikgrenzen.
+- 0.4.33–0.4.36 · Lokale Rust-Steuerung, Python-Webpanel, Linux-Dienste und Caddy.
+- 0.4.37–0.4.41 · Desktop-Pakete, signierte Updates, Launcher und gemeinsame Veröffentlichung.
+- 0.4.42–0.4.44 · Generalprobe, Auswahl der neuen Landschaft, Weltneustart und Portübersicht.
+
+## Daten und Betrieb
+
+Übernommen werden Konto-ID, Name, Passwortprüfwert, persönliche Einstellungen und gültige Kontosperren. Nach einmaliger Neuanmeldung starten alle am neuen Einstieg mit leerem Inventar und ohne bisherigen Spielfortschritt. Die alte Welt und sämtliche alten Generatorstände bleiben außerhalb des neuen Servers. Eine getrennte Sicherung ermöglicht die Rückkehr zum bisherigen Gesamtstand.
+
+Der bisherige Betrieb bleibt bis zum geplanten Wechsel funktionsfähig. Entwicklung und Proben laufen ausschließlich mit isolierten Daten unter Temp/. Bei jeder abgeschlossenen Unterversion stimmen Spielversion und Roadmap überein. Entwicklungsstände und stabile GitHub Releases werden getrennt veröffentlicht. Vorhandene Messwege und Prüfungen wiederverwenden. Zusätzliche Abnahmen beschränken sich auf gemeinsame Verbindung, Aktualisierung und Umstellung.
+
+## Technische Grenzen
+
+Der Server entscheidet über Welt und Spielregeln. Das Spiel nutzt WSS auf TCP 443, Konten und Versionsabfragen laufen über HTTPS. UDP für Desktop und ein Windows-Server bleiben mögliche spätere Erweiterungen. Die Python-Verwaltung bleibt privat und kommuniziert lokal über Unix-Sockets. Keine weiteren öffentlich erreichbaren Ports einplanen. Den tatsächlichen Bedarf am Ende der Umstellung ausdrücklich melden.
+Windows-Pakete werden dauerhaft unter Wine auf Linux ausgeführt und beurteilt. Das gilt auch für Mehrspielerbetrieb, Installation und Aktualisierungen. Die EXE bleibt ein regulärer Windows-Export. Wine-spezifische Einschränkungen in den Ergebnissen kennzeichnen.
+
+## 0.4.1 Spielbetrieb und Vergleichsstand für den Neubau vorbereiten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Bis zum Wechsel bleibt das bisherige Spiel nutzbar. Es liefert die Referenz für Regeln, Stimmung und Leistung. Die neue Welt entsteht unabhängig davon.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Anhand von Docs, Source und 0.3.29 die zu erhaltenden Spielregeln, Menüwege, Konto- und Betriebsfunktionen festhalten. Persönliche Einstellungen und Konten von allem weltgebundenen Fortschritt unterscheiden.
+- [Erledigt] #2 Aus der bisherigen Messroute eine lokal erzeugte Vergleichsszene ableiten und die dazugehörigen Beispiel-Chunks unter Temp/ bereitstellen. Einstieg, Flussufer, Fernblick, Wald und Höhle mit festen Kameras, Uhrzeit und Wetter reproduzierbar machen. Ladezeit, Bildzeiten, Speicher, Tickdauer und Übertragungsmenge des bisherigen Spiels erfassen.
+- [Erledigt] #3 Neue Komponenten unter Source/ neben dem lauffähigen bisherigen Stand aufbauen. Lokale Starts mit eigener Datenablage, eigenen Zugangsdaten und separaten Endpunkten unter Temp/ ermöglichen. Produktionsdaten bleiben außerhalb von Entwicklung und Builds.
+- [Erledigt] #4 Eine gemeinsame Quelle für die Spielversion einführen. Bis zur Umschaltung auch den bisherigen Webclient und dessen Paketdateien daraus bedienen. Für den neuen Stand Godot-Exporte, Rust-Binärdatei, Panel und Release-Metadaten an dieselbe Unterversion binden. Protokollstand, Datenformate und Launcher-Version separat führen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Funktionsumfang und Messwerte in Docs/Neubau.md. Zwei unabhängige Läufe erzeugten dieselben 290 Referenz-Chunks. Chromium mit WebGL 2 und SwiftShader maß 15 Ansichten. Der lokale Beitritt dauerte 2484 ms. Typprüfung, Build und sieben bestehende Tests erfolgreich. Source/VERSION ist die gemeinsame Spielversion.
+
+## 0.4.2 Ein Godot-Projekt für Browser, Windows und Linux
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Dieselbe kleine spielbare Szene startet auf allen drei Zielplattformen mit deutschen Texten und demselben Grafikprofil.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Eine stabile Godot-4-Version mit passenden Exportvorlagen festlegen. GDScript, Compatibility, gemeinsamen Maßstab, Szenenstruktur, Ressourcenpfade und Eingabeaktionen im Projekt einrichten. Für Web WebAssembly und WebGL 2, nativ den Compatibility-Renderer mit OpenGL verwenden.
+- [Erledigt] #2 Exportprofile für Web, Windows x86_64 und Linux x86_64 anlegen. Exporte ohne Editorfenster auf dem Linux-Buildhost reproduzierbar erzeugen. Projekteinstellungen, Vorlagenversion, Import und Ausgabepfade dokumentieren.
+- [Erledigt] #3 Eine Szene mit Kamera, Block, Licht, Bewegung, deutscher Schrift, Ton nach Nutzeraktion und Versionsanzeige aus jedem Paket starten. Web in einem Browser mit WebGL 2, das Linux-Paket direkt und das Windows-Paket unter Wine auf Linux beurteilen.
+- [Erledigt] #4 Nur erforderliche Client-Ressourcen exportieren. Buildprodukte, Godot-Importcache, lokale Einstellungen, Entwicklungsdaten und Zugangsdaten von Repository und Auslieferung trennen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+[Godot für Windows exportieren](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_windows.html) · [Godot für Linux exportieren](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_linux.html)
+Godot 4.8 stable. Die drei PCKs stimmen in zwei unabhängigen Builds byteweise überein. WebGL 2 mit Chromium, Linux mit Mesa llvmpipe und die reguläre Windows-EXE unter Wine 10 haben die Flusslandschaft gerendert. Wine meldet eine nicht implementierte Dispatcherwarteschlange, die Bildausgabe funktioniert. Desktop-Bildaufnahmen nutzten den Dummy-Audiotreiber. Keine Windows-Hardwaremessung. Aufbau und Aufruf in Docs/Neubau.md.
+
+## 0.4.3 Spieldaten und Netzwerkprotokoll für Rust und Godot festlegen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Rust und Godot sprechen dieselbe Sprache, ohne dass der Server die Engine laden muss.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Aus Source/shared/ stabile IDs, Formen, Gegenstandsdaten, Rezepte, Einheiten, Koordinaten und Zeitangaben in versionierte, sprachunabhängige Definitionen überführen. Rust, Godot und den Verwaltungskatalog aus derselben Quelle versorgen. Vergebene IDs und bestehende Reservierungen erhalten.
+- [Erledigt] #2 Ausgehend von Protokoll 6 die benötigten Nachrichten für Beitritt, Eingaben, bestätigten Zustand, Chunks, Aktionen, Inventar, Karte, Wetter und Chat beschreiben. JSON für Steuerdaten und die bestehende kompakte Blockkodierung als Ausgangspunkt nutzen. Ganzzahlen, Rundung und Größenlimits explizit festhalten.
+- [Erledigt] #3 Spiellogik von Transport und Kodierung trennen. Dauerhaft geordnete Aktionen mit Vorgangskennung von ersetzbaren Positionsständen mit Sequenz und Tick unterscheiden. Zunächst läuft alles über eine WebSocket-Verbindung. Eine spätere Desktop-Übertragung per UDP darf keine zweite Spiellogik erfordern.
+- [Erledigt] #4 Für inkompatible Änderungen den Protokollstand erhöhen. Version, unterstützte Protokolle und Mindeststand beim Verbindungsaufbau vergleichen. Bei Abweichung verständlich auf Neuladen oder Desktop-Update verweisen, bevor ein Spieler der Welt beitritt.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Source/contracts enthält Katalog 1 und Protokoll 7. Alle 27 Einträge und zehn Rezepte stimmen nach Zeitumrechnung mit 0.3.29 überein. Godot las alle 290 Beispiel-Chunks und wies unzulässige Lauflängen ab. Rust-Build, Clippy, Aushandlung mit mehreren Versionsständen, Python-Katalog und drei Exporte geprüft. Der Socket folgt in 0.4.6 und 0.4.7.
+
+## 0.4.4 Voxellandschaft im Godot-Webexport früh vermessen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die bekannte Flussbiegung macht sichtbar, wie viel Gelände sich im Browser flüssig aufbauen lässt.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die lokale Referenzlandschaft aus 0.4.1 als Blockdaten mit Nachbarchunks laden. Aus sichtbaren Flächen pro Abschnitt ArrayMesh-Geometrie für Boden, Wasser und transparente Materialien aufbauen. Keine Szene und keinen Physikkörper pro Block anlegen.
+- [Erledigt] #2 Verdeckte Flächen entfernen, gleichartige Flächen bei passender Beleuchtung bündeln und wiederholte Vegetation instanzieren. Chunkränder, unterschiedliche Materialhöhen, negative Koordinaten und einzelne Blockänderungen ohne offene Nähte darstellen.
+- [Erledigt] #3 Geometrie in begrenzten Arbeitspaketen berechnen. Ergebnisse mit Revisionen versehen, veraltete Jobs verwerfen, die Übergabe an den Renderer pro Bild begrenzen und Speicher entladener Abschnitte freigeben.
+- [Erledigt] #4 Bei identischem Kameraweg Sichtweite 2, 4 und 6 mit der bisherigen Webfassung vergleichen. Ladezeit bis zur ersten Bewegung, Spitzen im Speicher, Median und 95. Perzentil der Bildzeiten, Nachladeruckler und Zeichenaufrufe den jeweiligen Geräten zuordnen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+290 Referenzchunks, 15 Kameramessungen und zusätzlicher Einstieg mit sichtbarem Nachladen im alten Client. Zeiten, Zeichenaufrufe und Speicher für Chromium 160 mit SwiftShader in Docs/Neubau.md. Kanten, Wasserstufen, Revisionen und Entladen geprüft. Alle drei Spielpakete exportiert. Es handelt sich noch um die lokale Landschaft ohne Serverbeitritt.
+
+## 0.4.5 WebGL 2 und parallelen Geländeaufbau unter Caddy erproben
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Der Browser soll die verfügbare Leistung des Hosts und des Spielgeräts ausnutzen und bei fehlenden Funktionen verständlich reagieren.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den Webexport in einer getrennten Caddy-Umgebung unter realistischen HTTPS-Bedingungen ausliefern. MIME-Typen für WASM, PCK und JavaScript, Kompression, Worker und eine auf die lokalen Ressourcen begrenzte CSP einschließlich benötigter WebAssembly-Freigabe abstimmen.
+- [Erledigt] #2 Die Messroute in Firefox und Chromium mit und ohne Thread-Unterstützung vergleichen. Für Threads Cross-Origin-Isolation mit COOP und COEP sowie SharedArrayBuffer prüfen. Schriften, Audio und sonstige Ressourcen vom eigenen Ursprung laden.
+- [Erledigt] #3 Auf Basis der Bildzeiten und des Speichers die Webvariante wählen. Bei einem Thread-Build eine kleine Startseite vor dem Download die Fähigkeiten prüfen lassen und bei fehlender Isolation die Variante ohne Threads laden. Ohne WebGL 2 oder WebAssembly verständlich auf die Desktop-Pakete verweisen.
+- [Erledigt] #4 Für Wechsel zwischen Tabs, Größenänderung und verlorenen Grafikkontext einen sauberen Wiedereinstieg vorsehen. Dieselben Szenen und Materialien in beiden Webvarianten verwenden.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+[Godot-Webexport, Rendering und Threads](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)
+Caddy 2.11.2 über Loopback mit HTTPS, lokaler Schrift, CSP, komprimiertem WASM, PCK und JS. Beide Varianten in Chromium 160 und Firefox 162 auf allen fünf Kameras bei Radius 2 geprüft. Isolation, SharedArrayBuffer, tatsächliche Engine, Grafikverlust und Fallback geprüft. Standard ohne Threads wegen geringerem Start- und Speicherbedarf bei ähnlicher Bildzeit. Paralleler Export über --threads verfügbar. Keine öffentliche Portänderung.
+
+## 0.4.6 Eigenständigen Rust-Spielserver unter Linux starten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ein Server ohne Godot-Laufzeit nimmt Spielverbindungen an und betreibt die Welt in festen Zeitschritten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Rust-Workspace Spielsimulation, Speicherzugriff, Transport und Linux-Diensteinbindung voneinander trennen. Rust-Version und Cargo.lock festlegen. Einen Linux-Build ohne Godot, Node.js oder Grafiksystem für den neuen Server erzeugen.
+- [Erledigt] #2 Für die vorhandenen Routen /api/* und /play einen HTTP- und WebSocket-Dienst mit konfigurierbarer Loopback-Adresse einrichten. Den späteren Betrieb hinter Caddy sowie einen isolierten lokalen Start mit eigenen Daten vorsehen.
+- [Erledigt] #3 Eine Simulationsschleife mit 20 Schritten pro Sekunde, monotoner Zeit, begrenztem Nachholen und geordnetem Herunterfahren bauen. Langsame Datenbank-, Kompressions- und Generatorarbeiten außerhalb des Ticks erledigen.
+- [Erledigt] #4 Pro Verbindung Eingangsgrößen, Warteschlangen, Zeitüberschreitungen und Sendestau begrenzen. Verbindungsabbrüche, Wartung, Tickdauer und aktive Spieler sichtbar machen. Linux-spezifische Signale und Dienststeuerung vom portablen Kern fernhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+[WebSockets in Godot](https://docs.godotengine.org/en/stable/tutorials/networking/websocket.html)
+Linux-Release mit Rust 1.100.1, Cargo.lock und Clippy geprüft. Eigene Daten unter Temp, lokales Caddy-HTTPS und WSS. 21 Schritte in 1050 ms, nach 950 ms Pause sieben alte Schritte übersprungen. Doppelte Ablage, Wartung, Versionsablehnung, fehlende Welt und SIGTERM mit offenem Socket (1001) geprüft. 4071 bleibt intern.
+
+## 0.4.7 Erste gemeinsame Partie auf drei Plattformen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Browser, Windows und Linux treffen sich früh auf demselben Rust-Server. Probleme zwischen Webexport, Netzwerk und Gelände werden vor der großen Portierung sichtbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Nur in der lokalen Entwicklungsumgebung eine begrenzte Beispielwelt aus der Referenzlandschaft mit isolierten Testkonten anbieten. Den regulären Nachrichtenweg für Einstieg, Position, Blockänderungen und Trennung benutzen.
+- [Erledigt] #2 Im Godot-Client mit WebSocketPeer die gemeinsame Protokollschicht anbinden. Hinter dem lokalen HTTPS-Proxy wss:// verwenden, Verbindungszustände anzeigen und nur die vom Server bestätigten Blockänderungen übernehmen.
+- [Erledigt] #3 Mit je einer Figur aus Web, Windows unter Wine und Linux gleichzeitig ein Gebiet betreten, sich bewegen und einen Block ändern. Einen Client trennen und mit dem aktuellen Stand zurückkehren lassen. Messwerte und beobachtete Unterschiede zur Beurteilung der Architektur festhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- [Erledigt] In allen drei Clients einschließlich des Windows-Pakets unter Wine ist dieselbe Änderung nach dem Wiederbeitritt sichtbar. Die Messung im echten Browser zeigt, welche Variante für den weiteren Geländeaufbau verwendet wird.
+
+### Notizen
+Drei eigenständig exportierte Pakete und drei lokale Konten über HTTPS/WSS. Jede Figur bewegt und einen Lehmblock gesetzt. Linux nach 3,5 s wieder verbunden. Alle drei meldeten die Spielerzahl 3 und Revision 4. Aufnahmen unter Temp/v04/party/ geprüft. Server bis zum Wiederbeitritt maximal 7,744 ms je Schritt, keine ausgelassenen Schritte. Web bleibt ohne Threads. Vergleich und Aufruf in Docs/Neubau.md. Testzugang und Messroute nur im Entwicklungsmodus.
+
+## 0.4.8 Konten übernehmen und eine leere Weltdatenbank anlegen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Bestehende Namen und persönliche Einstellungen bleiben verfügbar. Alle Figuren beginnen ihre Reise in der neuen Welt am gemeinsamen Einstieg.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Zwei getrennte SQLite-Bereiche für Serverdaten und Weltzustand in einer eigenen 0.4-Datenablage anlegen. Rust verwaltet Schema, Transaktionen, Versionierung, Dateisperren und Datensicherung. Ein Serverstart mit fehlender Welt meldet den Zustand, ohne unbemerkt eine Ersatzwelt zu erzeugen.
+- [Erledigt] #2 Aus einer schreibgeschützten Sicherung des bisherigen Kontoformats 3 nur Konten mit stabilen IDs, Passwortprüfwerten, Einstellungen und gültigen Kontosperren übernehmen. Den Import wiederholbar und bei Konflikten abbrechbar machen. Bestehende Sitzungen, Freigaben, Einmalcodes und den alten Weltverweis verwerfen.
+- [Erledigt] #3 Für neue Welten eigene Kennungen, Schema- und Generatorversion, Seed, Maßstab, Meeresspiegel und Kalenderanker definieren. Für unberührtes Gelände die Erzeugungsparameter speichern, für Änderungen nur die benötigten Block- und Objektzustände.
+- [Erledigt] #4 Beim ersten Betreten eine frische Figur mit vollen Startwerten und leerem Inventar anlegen. Positionen, Bauten, Ausrüstung, Aufträge, Fertigkeiten, lose Gegenstände, Pflanzenzustände und Erkundung aus 0.3.X werden nicht übernommen. Den Ablauf mit eigens angelegten Beispielkonten durchführen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Zwei eigene Beispielkonten aus einer abgeschlossenen Format-3-Sicherung übernommen. Quellinhalt unverändert, keine SQLite-Nebendateien neben der Quelle, identische Profile und Argon2id-Prüfwerte, nur laufende Sperre erhalten. Unvollständige Sicherung und Konflikt abgewiesen. Neue Figur, zweiter Einstieg, geprüfte Kopie und Start ohne Weltdatei mit Temp-Daten durchgespielt. Kein Zugriff auf produktive Konten oder Welt.
+
+## 0.4.9 Eine neue Landschaft mit dem Rust-Generator erschaffen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ein eigener Seed erzeugt sanfte Wiesen, einzelne Bäume, Wälder, Flussbiegungen, Seen und markante Höhenzüge. Alte Generatoren und Weltformate entfallen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den neuen Generator unabhängig von allen bisherigen Generatorständen entwickeln. Seed, Maßstab, Meeresspiegel, Generatorkennung, Koordinaten und Chunkabmessungen festlegen. Aus denselben Parametern unabhängig von Ladefolge und parallel arbeitenden Threads dasselbe Gelände erzeugen.
+- [Erledigt] #2 Großräumige Höhenzüge, weiche Übergänge zwischen Grasland und Laubwald sowie zusammenhängende Flüsse, Flussauen und Seen mit natürlichen Ufern erzeugen. Bodenmaterial, Vegetationsplätze und Temperatur aus Höhe, Feuchte und Hanglage ableiten.
+- [Erledigt] #3 Höhlen und Steilwände mit sichtbaren Eingängen gestalten. Geschlossene Wiesen vor unvermittelten tiefen Löchern bewahren. Wasser, Oberflächen, Höhlen und Objektplätze auch an negativen Koordinaten und Chunkgrenzen ohne Nähte fortsetzen.
+- [Erledigt] #4 Eine trockene, freie Startfläche mit sicherem Stand und geeigneten Plätzen für Totholz, Nahrung und Wasser in der Nähe suchen. Für die spätere Auswahl mehrere Seeds und mögliche Einstiegspunkte mit der gemeinsamen Berechnung für Spiel, Weltkarte und Verwaltungsvorschau ausgeben.
+- [Erledigt] #5 Frisch generiertes Gelände mit späteren Änderungen aus der neuen Weltdatenbank zusammensetzen. Beim erneuten Laden bleibt ein abgebauter Block entfernt. Eine unbekannte künftige Generatorversion verständlich melden, statt die gespeicherte Landschaft umzudeuten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Generator 1 in Rust. 430336 Geländesäulen, 384 Startorte aus 64 Seeds, zusammenhängende Wasserwege in drei Maßstäben und Parallelvergleich samt Objekten geprüft. Seitliche Öffnungen an Felswänden und geschlossene Wiesen. Abbau bei negativen Koordinaten nach erneutem Laden erhalten. Künftige Generatorversion verständlich abgelehnt. Fünf Beispielseeds in Docs/Neubau.md. Keine Produktionswelt ausgewählt.
+
+## 0.4.10 Zugang, Konten und Sitzungen auf Rust übertragen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Bestehende Spieler können ihre Konten auf allen drei Plattformen weiterverwenden.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Zugangspasswort, Fehlversuche, Kontoregistrierung, Anmeldung, Namensregeln, persönliche Passwörter, Kontosperren und Abmeldung aus 0.3.29 übernehmen. Vorhandene Argon2id-Prüfwerte weiter unterstützen. Aufwendige Berechnungen aus der Spielschleife heraushalten.
+- [Erledigt] #2 Den Browser über die bisherige HTTPS-Domain und geschützte Sitzungscookies anmelden. Für native Clients eine eigene Anmeldung über HTTPS mit widerrufbarer Sitzung vorsehen. Eine neue Anmeldung oder Rücksetzung beendet die vorige Sitzung auch plattformübergreifend.
+- [Erledigt] #3 Den Beitritt zur WebSocket-Verbindung an die aktive Sitzung binden. Im Browser die regulären Cookie- und Herkunftsprüfungen erhalten, nativ einen unterstützten authentifizierten Verbindungsaufbau nutzen. Keine Zugangsdaten in URLs, Protokollen oder Spielpaketen hinterlegen.
+- [Erledigt] #4 Passwortwechsel, zeitlich begrenzten Einmalcode, Ablauf von Freigaben, Zugangspflege und lokale Kontowartung mit Rust-Werkzeugen übernehmen. Beim Umstieg einmal neu anmelden lassen und den Weltneustart erklären.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+[WebSocketPeer und Einschränkungen im Webexport](https://docs.godotengine.org/en/stable/classes/class_websocketpeer.html)
+Mit eigenem Testzugang und importiertem Beispielkonto geprüft. Browser mit Cookie, separater Desktop-Zugang, gegenseitiger Widerruf über WSS, Einmalcode, Passwortwechsel, Sperre und lokale Kontopflege erfolgreich. Version 0.3.29 bleibt bis zum Gesamtumstieg in Betrieb.
+
+## 0.4.11 Titelbild, Anmeldung und Weltbeitritt in Godot
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Vom ersten Aufruf bis zum Wiederbeitritt gibt es einen gemeinsamen deutschen Einstieg für alle drei Clients.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Miniaturlandschaft, Tag- und Nachtansicht, Schriftzug, Schriftarten und Tonsteuerung als schlanken Startbildschirm übernehmen. Versionsnummer, Serverzustand, MOTD, Ladefortschritt und verständliche Fehler anzeigen. Die Startseite bleibt bei gestopptem Server erreichbar.
+- [Erledigt] #2 Alle Kontoabläufe aus 0.4.10 mit Tastaturbedienung, Fokusführung und korrekten Rückwegen umsetzen. Browser-Anfragen am selben Ursprung ausführen und die Sitzung ohne benutzerdefinierte WebSocket-Header im Browser nutzen.
+- [Erledigt] #3 Auf Windows und Linux die Anmeldung getrennt vom Launcher im Spiel durchführen. Für dauerhaftes Anmelden den jeweiligen Systemschlüsselspeicher nutzen. Ist er nicht verfügbar, die Sitzung auf den laufenden Prozess beschränken und dies anzeigen.
+- [Erledigt] #4 Profil, aktive Welt und bestätigte Figur laden. Bei Wartung, Verbindungsabbruch, Sitzung auf einem anderen Gerät und inkompatibler Version verschiedene Handlungswege anbieten. Den lokalen Beispielzugang aus dem normalen Startweg entfernen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Mit dem importierten Beispielkonto per Tastatur in Chromium, unter Linux und mit der Windows-EXE unter Wine in die Welt gelangt. Wine konnte das Profil nach Neustart mit gespeicherter Sitzung wieder öffnen. Linux im Test ohne Secret Service und mit flüchtiger Sitzung. Webexport mit gestopptem Rust-Server und erneuter Statusabfrage geprüft. Alle drei Spielpakete enthalten identische PCK-Daten.
+
+## 0.4.12 Gelände vom Rust-Server bis zum sichtbaren Chunk
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Figur kann durch eine fortlaufend geladene Welt gehen, ohne dass der Server bei jedem neuen Abschnitt den Spielbetrieb unterbricht.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Generatoraufträge, Cache und Arbeitsspeicher auf dem Server begrenzen. Nahe Abschnitte und Blickrichtung priorisieren, Nachbarn für Blockränder berücksichtigen und ungenutzte Abschnitte wieder freigeben.
+- [Erledigt] #2 Chunk-Grundstände, Revisionen, Änderungen, Objektgruppen und Entladenachrichten an die Welt-ID binden. Fehlende Revisionen durch einen aktuellen Abschnitt ersetzen. Wartende Ergebnisse der vorigen Welt oder des vorigen Beitritts verwerfen.
+- [Erledigt] #3 Bewegungsbestätigungen und Aktionen vor großen Karten- und Geländepaketen senden. Große Nutzdaten aufteilen, den Rückstau pro Spieler auswerten und veraltete Positionsstände bereits vor dem Versand zusammenfassen. Die Nachrichtengrößen an die WebSocket-Puffer der drei Exporte anpassen.
+- [Erledigt] #4 Die Prototyp-Geometrie an den echten Datenstrom anschließen. Beim Einstieg erst freigeben, wenn Boden und direkte Umgebung verfügbar sind. Geänderte Flächen samt betroffenen Nachbarabschnitten neu aufbauen, ohne die restliche Landschaft neu zu zeichnen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Protokoll 8. In Chromium mit 3 × 3 Chunks nach 3,04 s eingestiegen. Bei Radius 6 kamen 137 Chunks und 33 Bewegungsstände an. Radius 1 gab 128 Chunks frei. Cacheabbau auf neun und null, erneuter Grundstand sowie fremde Welt-ID geprüft. Rust und Godot haben außerdem einen künstlichen Abschnitt aus 13 Teilnachrichten gemeinsam verarbeitet.
+
+## 0.4.13 Bewegung und Kollision zwischen Godot und Rust abgleichen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Figur reagiert unmittelbar und bleibt auch bei wechselnder Bildrate an Kanten, Ufern und Stämmen an der bestätigten Position.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Das bisherige Bewegungsmodell mit Gehen, Rennen, Schleichen, Springen, Schwerkraft, Schwimmen, Luft, Uferausstieg und Körpergrenzen übernehmen. Rust entscheidet über verfügbare Zeit, Standfläche und Kollision. Unbekanntes Gelände bis zum Laden berücksichtigen.
+- [Erledigt] #2 Für Godot die notwendige Bewegungsvorhersage aus denselben Parametern ableiten. Achsen, Winkel und numerische Genauigkeit explizit umrechnen. Eingaben bei Änderung und etwa alle 50 ms mit Sequenz und Dauer des vorigen Zustands senden.
+- [Erledigt] #3 Bestätigte Positionen ungefähr alle 100 ms übernehmen. Nur unbestätigte Eingaben nachspielen, kleine Fehler an der Kamera ausgleichen und bei Teleport, Fokusverlust oder langer Pause veraltete Bewegungen verwerfen. Die bisherigen Grenzen für Rückstau und Vorhersage berücksichtigen.
+- [Erledigt] #4 Die vorhandenen Bewegungsfälle mit 60 und 240 Bildern pro Sekunde, verzögerten Bestätigungen, Ufer und Stopp aus Docs/Entwicklung.md für beide Implementierungen verwenden. Sichtbare Rücksprünge und Abweichungen zwischen den Clients an der Ursache beheben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Rust-Bewegungsstände in Godot bei 60 und 240 FPS und allen 15 Bildphasen wiedergegeben. 150 Fälle mit Stopps, Ufer, Stamm, Wand, Pausen und hoher Laufzeit erfolgreich. Den Rücksprung am Ufer von 0,096875 Blöcken durch den letzten freien Kontaktpunkt beseitigt. Webexport mit Laufen, Rennen und Sprung am lokalen Server und alle sieben bisherigen Tests erfolgreich.
+
+## 0.4.14 Spielstände im Betrieb speichern und zuverlässig zurückholen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ein Neustart, eine Wartung oder eine abgebrochene Sicherung darf vorhandene Weltstände nicht unbemerkt ersetzen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Alle 100 Schritte einen konsistenten Stand der geänderten Daten außerhalb der Simulation speichern. Neuere Änderungen dürfen nicht durch alte Schnappschüsse überschrieben werden. Beim Verlassen, manuellen Speichern und Stoppen auf bestätigte Schreibvorgänge warten.
+- [Erledigt] #2 Manuelle und automatische Sicherungen von Server und Welt mit zusammengehörigen Manifesten, SHA-256, Welt-ID und Formatstand fortführen. Den Sechsstundenrhythmus, 14 automatische Kopien je Art und die getrennte Aufbewahrung manueller und Vorabkopien erhalten.
+- [Erledigt] #3 Wiederherstellung für neue 0.4-Sicherungen in Rust anbieten. Zusammengehörigkeit, Integrität, Version und freien Platz prüfen. Eine vollständige Wiederherstellung in ein neues Ziel mit Startwunsch Stopp schreiben. Bei einer reinen Weltwiederherstellung die Konten behalten und eine neue Welt-ID vergeben.
+- [Erledigt] #4 Bei Schreibfehlern in einen sichtbaren Wartungszustand gehen. Von einer Sicherung der neuen 0.4-Welt in Temp/ zurückkehren, neu starten und Spielstände samt Einstellungen lesen. Die später portierten Fachbereiche an denselben Speicherweg anschließen. Für 0.3.X bleibt nur die getrennte Betriebssicherung mit der damaligen Software.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Automatische Speicherung bei Schritt 100, Abmeldung, SIGHUP, Neustart und SIGTERM mit eigener Testwelt geprüft. Nach kompletter Wiederherstellung waren Profil und Position vorhanden. Eine reine Weltkopie erhielt eine neue ID. 16 automatische Läufe auf 14 begrenzt, manuelle und Vorabkopien erhalten. Falsche Formate, Prüfsummen und Manifestpaare abgelehnt. Schreibfehler in einer Testkopie löste dauerhafte Wartung aus.
+
+## 0.4.15 Berliner Spieluhr, Jahreszeiten und Wetter übernehmen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ein Ort hat für alle verbundenen Spieler und das Panel denselben Tag, dieselbe Jahreszeit und dieselben Wetterfronten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Kalenderanker, Saisonversatz, vergangene Offline-Tage, Berliner Mitternacht und Sommerzeit wie bisher berechnen. Den einstellbaren Tageszeitversatz von Tageszählung und Jahreszeiten trennen.
+- [Erledigt] #2 Wetterfelder, Wind, Temperatur, Niederschlag, Fronten und Ortsprognose in Rust portieren. Automatik, erzwungenes Wetter, Pause und Tempo getrennt von der Spieluhr speichern und nach Neustart fortsetzen.
+- [Erledigt] #3 Den Godot-Clients lokale, zeitlich versetzte Wetterwerte und Fernwetter aus der Serverberechnung schicken. Raum und Zeit weich interpolieren. Nach Beitritt, Teleport und Verwaltungsänderung zügig auf die gültigen Werte wechseln.
+- [Erledigt] #4 Die Sternenuhr mit lokaler Wetterdarstellung, sichtbaren Zeigern, Spieltag und Jahreszeit auf die gemeinsame Zeitquelle umstellen. Die gleichen Daten der späteren Verwaltungskarte zur Verfügung stellen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+60 Kalenderfälle mit Versatz einschließlich der Tage mit 23 und 25 Stunden stimmen mit der alten Berechnung überein. Alle Wetterarten, Ortsprognose, Pause und Tempo über Neustarts geprüft. Sternenuhr im Webexport nach Anmeldung gesehen.
+
+## 0.4.16 Inventar, Schnellleiste und lose Gegenstände
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Neue Figuren starten mit leeren Händen. Jede Änderung eines Stapels ist auf dem Server und in der Oberfläche nachvollziehbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die 45 Plätze, neun Schnellplätze und Platz 0 für freie Hände in Rust und Godot umsetzen. Stapelgrenzen, Auswahl, leere Plätze, Symbole und Beschriftungen aus dem gemeinsamen Gegenstandskatalog beziehen.
+- [Erledigt] #2 Aufnehmen, Ablegen, Ziehen, Teilen, Einzelstücke und Umschalt-Klick unterstützen. Pro Vorgang die Bestätigung abwarten oder eine vorläufige Anzeige korrigieren. Wiederholte Anfragen dürfen Gegenstände weder verdoppeln noch verlieren.
+- [Erledigt] #3 Herunterfallende Gegenstände, Landepunkt, automatische und gezielte Aufnahme, kurze Wartezeit und das Verschwinden nach zehn Minuten serverseitig verwalten. Volle Taschen, zwei gleichzeitige Interessenten und Untergrundänderungen berücksichtigen.
+- [Erledigt] #4 Änderungen an Inventar, ausgewähltem Platz und betroffenen Stapeln zusammen speichern. Nach Abbruch, Neustart und Gerätewechsel den bestätigten Stand anzeigen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Im Browser Teilen, Ziehen, Umschalt-Klick, freie Hände, Ablegen und Aufheben anvisiert. Im isolierten WSS-Lauf 45 Plätze, Überlauf, volle Tasche, früheste Aufnahme, gespeicherte Auswahl und Anfragen nach Neustart geprüft. Zwei gleichzeitige Aufnahmen ergaben genau einen Empfänger. Stapel fiel nach Änderung des Untergrunds erneut und wurde automatisch eingesammelt. Alle drei Exporte und bestehende Tests erfolgreich.
+
+## 0.4.17 Blöcke bearbeiten und Wasser weiterfließen lassen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Abbau, Platzieren und Wasser reagieren in der neuen Landschaft für alle Spieler gleich.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Blockflächen, Reichweite, Blickrichtung, Ausrichtung, Werkzeugvoraussetzungen und belegten Platz serverseitig berechnen. In Godot Zielkontur und gültige oder blockierte Bauvorschau aus denselben Formen ableiten. Wildgras bleibt durchlässig.
+- [Erledigt] #2 Abbaudauer, Aktionsnummer, Risse, Abbruch beim Wegsehen oder Loslassen und genau eine Beute pro Abbau umsetzen. Grundgestein, Luft und Wasser schützen. Schaden an der bloßen Hand und Sperrzeit an den bestätigten Treffer binden.
+- [Erledigt] #3 Blockänderung, Materialverbrauch oder Beute gemeinsam speichern. Beim Bauen auf Gras Erde zurücklassen, Samen und Werkbänke ausnehmen. Bei Konflikten den betroffenen Ausschnitt auf allen Clients berichtigen.
+- [Erledigt] #4 Die bisherige Wasserbewegung als begrenzte Warteschlange in Rust nachbilden. Nach Blockänderungen auch geladene Nachbarn aktualisieren und offene Arbeit über Speichern und Neustart erhalten. Änderungen an den betroffenen Meshgrenzen auslösen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Protokoll 10. Gemeinsame Partie auf Web, Linux und Windows über Wine erreicht mit drei Lehmblöcken und Erde darunter Revision 7. Position nach Wiedereinstieg in allen drei Logs bestätigt. Zwei konkurrierende Bau- und Abbauvorgänge, Loslassen, Wegsehen, Werkzeug und Handsperre geprüft. Neustart mit 17 offenen Wasserzellen und Fluss über die negative Chunkgrenze. Godot baut neun Rissstufen auf. Inventarlauf erneut bestanden.
+
+## 0.4.18 Totholz, Rotbuchen und frühe Rohstoffe
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Das erste Holz ist ohne Werkzeug erreichbar. Bäume verändern sich dauerhaft und versorgen alle Clients mit denselben Erträgen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Baumgruppen, Totholz und drei Formen von Bruchsteinen passend zum neuen Gelände verteilen. Stabile Objektkennungen und einen verantwortlichen Chunk je Objekt vergeben. Kronen und Stämme über Chunkgrenzen hinweg nur einmal anlegen.
+- [Erledigt] #2 Reisighaufen, Moosstämme und Astgabeln mit freier Hand verarbeiten, Bruchsteine mit F sammeln und alle Varianten korrekt stapeln. Entnommene Objekte dürfen beim Nachladen nicht wieder erscheinen.
+- [Erledigt] #3 Rotbuchen mit Axt fällen, Stammabschnitte und Stumpf unabhängig bearbeiten und die zugehörigen Zustände mit der Beute speichern. Kollision und Treffflächen mit jeder Zustandsänderung aktualisieren.
+- [Erledigt] #4 Bucheckern mit der bisherigen Chance von 25 Prozent vergeben. Pflanzen auf freiem Gras, Jungbaum nach 30 Minuten und ausgewachsene Buche nach 60 Minuten aktiver Zeit umsetzen. Mehrere Spieler im selben Gebiet beschleunigen das Wachstum nicht. Zusätzliche Desktop-Fernsicht aktiviert keine weiteren Wachstumsgebiete.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Im Browser Bruchstein mit F aufgenommen und Buche gefällt. Über WSS mit zwei Konten drei Steinformen, drei Totholzarten, Pflanzung, beide Wachstumsschwellen und Fernsicht geprüft. Nur der gemeinsame 3×3-Bereich zählt pro Figur, überlappende Chunks zählen einmal. Stumpf und fünf Segmente unabhängig über mehrere Neustarts bearbeitet und genau fünf Stämme erhalten.
+
+## 0.4.19 Rucksack, Werkbank und laufende Herstellung
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Vom ersten Totholz bis zur platzierten Werkbank funktioniert die bisherige Herstellung auch bei geschlossenen Menüs.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Rezeptliste, Zutaten, Herstellungsort, Zeiten, Freischaltungen und fehlende Rohstoffe in Godot darstellen. Den Rucksack über E und Herstellung über C erreichen. Rust prüft Rezept, Quelle und verfügbare Ressourcen.
+- [Erledigt] #2 Je fünf Auftragsplätze im Rucksack und pro Werkbank, neun Ausgabefächer, Platzprüfung, Wartezustand und Abbruch eigener Aufträge übernehmen. Bei Abbruch Zutaten zurückgeben und Überschuss als Stapel ablegen.
+- [Erledigt] #3 Die zwei Blöcke breite Werkbank drehbar platzieren. Standfläche, Kollision, Zugriff über beide Hälften, Entfernung, parallele Benutzung und Abbau nur bei leerer Bank berücksichtigen.
+- [Erledigt] #4 Den Einstieg mit vier Holz zur Bank, den vier bisherigen Holzwerkzeugen und der Umwandlung eines Stamms in vier Holz ab Level 0 durchspielbar machen. Fortschritt und Ausgabe beim Speichern und Wiederbeitritt ohne doppelte Fertigstellung übernehmen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Mit zwei Konten beide Hälften über eine Chunkgrenze, Rezeptvoraussetzungen, fünf Aufträge, Rückgabe und Abbau geprüft. Vier Werkzeuge und vier Holz aus einem Stamm nach Neustart vollständig erhalten. Volle Ausgaben warteten und setzten die Herstellung nach Freigabe fort. Überschuss bei Abbruch wurde abgelegt. Im Browser Bank platziert, geöffnet, Auftrag ausgeführt, Ausgabe entnommen und in die Rucksackherstellung gewechselt.
+
+## 0.4.20 Holzfällen, Freischaltungen und angelegte Ausrüstung
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Fertigkeiten und angelegte Gegenstände gehören zu einer Figur in ihrer Welt.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Alle neuen Figuren bei null Erfahrung starten lassen. Nur vollständig zerlegte Stammabschnitte geben jeweils einen Punkt in Holzfällen. Bei 20 Punkten Level 1 und die vier Holzrüstungsrezepte an der Werkbank freischalten.
+- [Erledigt] #2 Das K-Menü mit Fortschritt und Freischaltungen sowie die Ausrüstungsplätze umsetzen. Einzelne oder alle Teile an- und ablegen lassen und dabei freie Inventarplätze berücksichtigen. Die Figur im Rucksack drehen und vergrößern lassen.
+- [Erledigt] #3 Rüstungswerte nach angelegten Teilen mit maximal sechs Punkten anzeigen. Die bisherige Wirkung auf Spielregeln beibehalten. Ausrüstung und Erfahrung beim Wechsel zwischen Clients speichern und die sichtbaren Teile an andere Spieler melden.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Zwei lokale Konten mit Neustart geprüft. Abbruch und Stumpf brachten keine EP, der 20. zerlegte Abschnitt schaltete alle vier Rezepte frei. Bei einem freien Platz wurde genau ein Teil abgelegt. Im Browser K, E, Drehung, Zoom und sechs Rüstungspunkte geprüft. Serverbuild, Clippy, Web, Linux und Windows erfolgreich.
+
+## 0.4.21 Beeren, Pflanzen und Nahrung
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Wer den Wald erkundet, kann Früchte sammeln, essen und neue Pflanzen ziehen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Brombeersträucher und Walderdbeeren an geeigneten Orten des neuen Generators verteilen. Ernte über F, Mengen, Reifezustände, neue Früchte nach einer Stunde und Samen beim Entfernen mit dem passenden Werkzeug übernehmen.
+- [Erledigt] #2 Auf freien Grasflächen pflanzen. Beerenpflanzen anhand verstrichener Zeit auch bei Abwesenheit wachsen lassen. Abgeerntete und neu gesetzte Pflanzen nach einem Neustart im richtigen Zustand anzeigen.
+- [Erledigt] #3 Mit Rechtsklick einen Bissen und mit gedrückter linker Taste fortlaufendes Essen anbieten. Eine Sekunde je Bissen, Nährwert, Abbruch, volle Sättigung und den Vorrang der Werkbank berücksichtigen. Nur bestätigte Bissen verbrauchen einen Gegenstand.
+- [Erledigt] #4 Mit 100 Nahrung beginnen, im Spiel alle 15 Sekunden einen Punkt verbrauchen und offline oder nach dem Tod pausieren. Bei leerem Balken Tempo und Heilung wie bisher begrenzen. Laufende Eingaben und Vorhersage auf dieselben Regeln abstimmen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Ernte mit zwei Konten, eine Stunde Reife über simulierte Abwesenheit und Neustart, Ausschluss doppelter Bissen und 15-Sekunden-Takt mit Restzeit geprüft. Im Webexport per F geerntet, einmal rechts und zweimal links gegessen, dritten Bissen durch Loslassen abgebrochen. Hunger pausiert die Heilung. Alle drei Exporte, Clippy und Build erfolgreich.
+
+## 0.4.22 Überleben, Wiedereinstieg und Charakter zurücksetzen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Verbindungsabbruch, Tod und bewusstes Zurücksetzen haben klar getrennte Folgen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Leben, Atem, Fallschaden, Ertrinken, Schutzzeit und Regeneration in Rust berechnen. Rückmeldung und Balken in Godot eindeutig lesbar gestalten. Den Einfluss der Nahrung aus 0.4.21 berücksichtigen.
+- [Erledigt] #2 Beim Tod den letzten Ort zeigen, Gegenstände und persönliche Erkundung erhalten und nach Bestätigung geschützt wieder einsteigen. Belegte oder gefährliche Positionen beim normalen Wiederbeitritt durch eine freie Position ersetzen.
+- [Erledigt] #3 Den bestätigten Charakter-Reset auf die aktuelle Figur beschränken. Inventar, Ausrüstung, persönliche Aufträge, Fortschritt, Karte und laufende Aktionen konsistent zurücksetzen. Konto, Einstellungen, Welt und andere Spieler erhalten. Abbruch ohne Änderungen ermöglichen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Sturz und Ertrinken mit zwei Konten über WSS geprüft. Schutz beim Einstieg und nach dem Tod, Tod über Neustart, belegte und überflutete Plätze sowie getrennte Karten und Spielstände geprüft. Im Webexport per Tastatur nach dem Tod eingestiegen, Reset abgebrochen, dann bestätigt. XP 13 blieben beim Abbruch erhalten und gingen erst bei Bestätigung auf 0. Web, Linux, Windows, Server und Clippy erfolgreich.
+
+## 0.4.23 Persönliche Weltkarte für die neue Landschaft
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Karte entsteht durch tatsächliches Reisen in der neuen Welt und folgt der Figur auf jedes Gerät.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Alle Figuren mit einer unentdeckten Karte beginnen lassen. Aus der bestätigten Position im Umkreis von 24 Blöcken erkunden und geänderte Kacheln pro Welt und Spieler speichern. Weder Fernsicht noch Vorladen oder ein Teleport decken den Weg dazwischen auf.
+- [Erledigt] #2 Kartenfarben, Ufer, Höhenstufen und Biome aus der Rust-Geländeberechnung liefern. Nur sichtbare, benötigte Kacheln übertragen und lokal zwischenspeichern. Spielbewegung hat bei Sendestau Vorrang.
+- [Erledigt] #3 Über M die Karte öffnen, mit der Maus auch bei gefangenem Zeiger verschieben, zoomen und zentrieren. Koordinaten, Norden, eigener Pfeil, Blickrichtung und auswählbare Mitspielerpositionen darstellen. Karten nach Weltwechsel oder Reset eindeutig trennen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In zwei getrennten Figuren 1.793 Geländespalten je Kreis bestätigt, auch westlich und nördlich von Null. Vorladen, Teleport, Neustart und Reset ohne Aufdecken der Strecke geprüft. Webexport mit M, Ziehen aus gebundener Maus, Zoom, Pos1, Cache und Zentrieren auf einen zweiten Spieler bei X 148 Z −91 geprüft. Umgebung dort blieb unerforscht. Alle Exporte, Server und Clippy erfolgreich.
+
+## 0.4.24 Mitspieler, sichtbare Ausrüstung und Weltchat
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Alle drei Plattformen erleben denselben Mehrspielerbetrieb mit erkennbaren Figuren und gemeinsamem Chat.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Nahe Figuren, Ausrüstung, gehaltene Gegenstände und Aktionen aus dem bestätigten Zustand übertragen. Namen nur bei freier Sicht zeigen. Bei Zu- und Abgang, Teleport und Verlassen des Sichtbereichs veraltete Figuren entfernen.
+- [Erledigt] #2 Bewegungen anderer Spieler zwischen Serverständen interpolieren. Gehen, Rennen, Schleichen, Springen, Schwimmen und Arbeiten passend animieren und bei deutlichem Ortswechsel die Bewegung neu ansetzen.
+- [Erledigt] #3 Den Weltchat mit Beitritt, Verlassen, Servermeldungen, begrenztem Verlauf und bisherigen Nachrichtenlimits übernehmen. Namen serverseitig zuordnen und Spielernachrichten als Text darstellen.
+- [Erledigt] #4 Beim Schreiben Bewegung und Aktionen unterbrechen. Enter, Ziffernblock, Tab und Escape auch bei wechselnder Mausbindung sauber behandeln. Nach einer Trennung keinen Chat der vorherigen Sitzung anzeigen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Zwei Konten per WSS und Godot im Browser geprüft. Ausrüstung und Beere sichtbar, nach Teleport nur Kartenmarker. Sichtlinie durch Wand und Baum, Winkelwechsel und Zwischenschritt lokal geprüft. Enter und Ziffernblock sendeten zwei Nachrichten. Tab und Escape verwarfen Entwürfe. Formatangaben blieben Text. Zeichenlimit, vier Nachrichten in fünf Sekunden, 60 Zeilen und neue Sitzung geprüft. Drei Exporte, Server und Clippy erfolgreich.
+
+## 0.4.25 Ego-Perspektive, Handgriffe und Werkzeugbewegungen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Hand und die persönlichen Handlungen fühlen sich in Godot wie im abgeschlossenen Stand 0.3.29 an.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Eine gemeinsame Figurenbasis für Ego-Hand, Vorschau und andere Spieler verwenden. In erster Person nur die rechte Hand mit korrekten Proportionen und den individuellen Griffen der vorhandenen Gegenstände zeigen.
+- [Erledigt] #2 Kurze Klicks vollständig animieren, wiederholte Bewegungen bei gehaltenen Tasten abstimmen und beim Laufen ruhig ausblenden. Werkzeuge, Essen, Platzieren und Aufheben an die bestehenden Bewegungsabläufe anpassen.
+- [Erledigt] #3 Handverletzung, kurze Pixelspritzer, Warnlaut, rotes Handsymbol und das Freiwerden nach fünf Sekunden mit der Serverbestätigung synchronisieren. Reduzierte Bewegung unterstützen und störende Überschneidungen mit Kamera, Gelände und HUD beheben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die Handmodelle und Griffe aus 0.3.29 sind reproduzierbar konvertiert. Alle Griffe, Kontakt nach einem langen Frame und reduzierte Bewegung geprüft. Chromium zeigte Hand, Werkzeuge, Beeren und Block mit freiem HUD. Die Verletzung blieb nach erneuter Anmeldung bis zur Freigabe nach 5,04 s aktiv. Linux, Wine und Web haben gemeinsam gebaut und nach der Rückkehr Revision 7 bestätigt.
+
+## 0.4.26 Bedienung, Einstellungen und Diagnose vereinheitlichen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ein Gerätewechsel erhält die persönlichen Vorlieben. Gerätespezifische Grenzen ändern die gespeicherten Werte anderer Geräte nicht.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Das gemeinsame deutsche Hauptmenü, HUD, Hinweise und die Profildaten aus 0.3.29 verbinden. Vorhandene Tastenbelegungen in Godot-Aktionen übersetzen, Konflikte behandeln und freie Belegung, Empfindlichkeit, Sichtfeld und UI-Größe erhalten.
+- [Erledigt] #2 Mausfang, goldenen Spielzeiger, Ziehen, mittlere Maustaste, Escape, Tab, Fensterwechsel und ersten Klick nach echter Freigabe auf Web und Desktop umsetzen. Beim Fokusverlust offene Eingaben beenden. Native Fenstergröße und Vollbild lokal speichern.
+- [Erledigt] #3 Helligkeit, 3D-Auflösung, Sichtweite, Gras, Blitze, bewegte Details und Tonregler live anwenden. Kontowerte von gerätebezogenen Grenzen trennen. Auch bei reduzierter 3D-Auflösung die Schrift scharf und die Menüs bei unterschiedlichen Seitenverhältnissen bedienbar halten.
+- [Erledigt] #4 F3 mit Koordinaten, Bildzeiten, Meshaufbau, Speicher, Tickabstand, Ping, offenen Eingaben, Bestätigungslücken und Korrekturen wiederherstellen. Versionsstände und tatsächlich verwendeten Renderer sowie Web-Threadmodus für Fehlerberichte sichtbar machen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Das Profil aus 0.3.29 öffnete das Inventar auf V. Der Browser tauschte V und C und speicherte mit 50 % 3D-Auflösung. Neustart, Profilgrenzen, Abbrechen, Fokusverlust, mittlere Maustaste, 4:3-nahe und breite Fenster, 130 % Menügröße sowie lokaler Vollbildwechsel geprüft. Chromium, Linux und Windows über Wine zeigten F3 und tauschten zwei Gegenstände bei gefangener Maus. Ohne verfügbare Engine-Speicherstatistik zeigt F3 einen Strich.
+
+## 0.4.27 Eine gemeinsame Bildsprache für WebGL 2 und Desktop
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+An der Hütte an der Flussbiegung mit Obstwiese und einem einzelnen Baum lässt sich jede Änderung von Material, Licht und Stimmung beurteilen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Referenzszene in einer separaten Entwicklungswelt des neuen Generators mit festen Kameraorten für Wiese, Fenster, Ufer, Wald und Höhle aufbauen. Das Motiv für Tag, Übergang und Nacht auch im Startbildschirm aufgreifen. Die Spielwelt selbst beginnt unbebaut.
+- [Erledigt] #2 Ein gemeinsames Materialsystem mit klaren Blockkanten, abgestimmter Farbpalette, Detailvariation, Oberseiten, Flanken, feuchtem Boden und saisonalen Farben entwickeln. Sichtbares Kacheln in der Ferne und Flimmern in schrägen Blickwinkeln reduzieren.
+- [Erledigt] #3 Richtungslicht, weiche Farbübergänge am Himmel, sparsame Echtzeitschatten, Helligkeitsverläufe an Blockecken und Himmelsoffenheit kombinieren. Licht an Höhleneingängen, unter Blättern und nach Blockänderungen lokal nachführen.
+- [Erledigt] #4 Shader und Ressourcen ausschließlich mit Funktionen des gemeinsamen Compatibility-Renderers aufbauen. Dieselben Assets, Farbwerte und Effekte bei gleichen Einstellungen auf allen Plattformen nutzen. Forward+ und Desktop-Sondermaterialien bleiben außerhalb dieser Version.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+[Funktionsumfang der Godot-Renderer](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html)
+Die getrennte Entwicklungswelt aus Generator 1 liefert fünf feste Kameras. Alle 15 Ansichten mit Mesa gerendert, Wiese zu drei Zeiten und Höhlenausgang zusätzlich in Chromium über WebGL 2 geprüft. Die Helligkeit beider Seiten einer Chunkgrenze stimmte unter Dach, Laub und nach Abbau überein. Alle drei Spielpakete sind gleich groß, die bebaute Welt ist nur im Entwicklungsmodus enthalten.
+
+## 0.4.28 Traumhafter Tag, Dämmerung und unheimliche Nacht
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Das Licht der Serverzeit verändert den vertrauten Ort im Tagesverlauf, ohne Wege, Gefahren oder Bedienelemente zu verdecken.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Rosigen Morgennebel, tiefblauen Himmel, übergroße helle Wolken und warmes Tageslicht auf die Serveruhr abstimmen. Wolken an Weltposition und Wind ausrichten, damit sie beim Laufen nicht seitlich weggleiten.
+- [Erledigt] #2 Orangeviolettes Abendlicht weich in eine Nacht mit übergroßem Mond, Sternen und erkennbaren Silhouetten überführen. Richtungslicht, Schatten, Himmelsfarbe und Bodenhelligkeit kontinuierlich verbinden.
+- [Erledigt] #3 Blauen Bodennebel aus Höhe, Entfernung, Gelände und leichter Struktur im gemeinsamen Shader erzeugen. Nebel an Wasser, Höhlen und Horizont abstimmen. Warmes Fensterlicht in der Referenzhütte mit begrenzten lokalen Lichtquellen gestalten.
+- [Erledigt] #4 Die Lesbarkeit von Uferkante, Abgrund, Blockziel, Figur und Text an den Referenzorten in allen vier Jahreszeiten prüfen. Kontrast und Helligkeit anpassen, ohne die Nacht durch globale Aufhellung zu verlieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+60 Bilder über vier Jahreszeiten, fünf Orte und drei Tagesphasen mit Figur, Zielblock und HUD geprüft. Der Hinweis trägt jetzt eine dunkle Fläche, im Schatten ist das Ziel hell umrandet. Den Morgen zusätzlich gerendert. Dieselben Wolken, Mond und Nebel in Chromium und Mesa, drei schattenlose Fensterleuchten nur in der Testhütte. Meereshöhe als Zusatz in welcome.
+
+## 0.4.29 Flüsse, Seen und Niederschlag lebendig darstellen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Auch aus der Entfernung ist zu erkennen, wo eine Regenfront über die Landschaft zieht und wie sich Wasser am Ufer bewegt.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Wasseroberflächen nach Tiefe, Ufernähe, Blickwinkel und Tageslicht färben. Himmel und Wolken für günstige Reflexionen wiederverwenden. Sicht unter Wasser und die Wasserlinie bei wechselndem Blickwinkel sauber darstellen.
+- [Erledigt] #2 Flussrichtung, Kaskaden, Schaum, kleine Wellen und Regentreffer an lokale Gelände- und Wetterdaten binden. Übergänge zwischen Nachbarchunks und die Reihenfolge transparenter Flächen sauber behandeln.
+- [Erledigt] #3 Regen, Schnee, Gewitter, Fernschauer, Regenbogen, Nässe und allmähliches Trocknen mit begrenzter Partikelzahl umsetzen. Unter Dächern und in Höhlen keinen Niederschlag zeigen. Optische Schneeauflagen verändern die Kollision nicht.
+- [Erledigt] #4 Blitze nur nach persönlicher Einstellung zeigen und den Donner entfernungsabhängig verzögern. Stimmung und Lesbarkeit bei starkem Regen oder Schnee auch mit reduzierten Details erhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Drei Exporte, WebGL 2 und die lokale Referenzlandschaft geprüft. 1.812 gemeinsame Strömungsproben stimmen überein. Uferänderung an negativer Chunkgrenze, Unterwassersicht, trockener Raum, Starkregen, Schnee und Gewitter mit ausgeschalteten Blitzen geprüft. Donner folgte bei der Testentfernung nach 570 ms.
+
+## 0.4.30 Wiesen, Baumkronen und Jahreszeiten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Gras, Blätter und Wolken folgen derselben Windrichtung. Die Silhouette eines Baumes bleibt auch im Winter vertraut.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Wildgras, Pflanzen, Samenstadien, Totholz, Steine, Äste und Baumkronen mit wenigen wiederverwendbaren Meshes und MultiMesh-Gruppen je Gebiet zeichnen. Verdeckte oder entfernte Exemplare beim Bauen und Ernten aktualisieren.
+- [Erledigt] #2 Halme und Blätter dezent mit Windfeld und Böen bewegen. Wurzeln verankern, Bewegung nach Entfernung reduzieren und die Option für bewegte Details respektieren. Treffflächen bleiben stabil.
+- [Erledigt] #3 Frisches Frühlingsgrün, satte Sommerwiesen, Herbstfärbung, fallende Blätter und winterliche kahle Äste mit denselben Materialien auf allen Clients gestalten. Reife Beeren und sammelbare Objekte klar vom Hintergrund abheben.
+- [Erledigt] #4 Nahe und entfernte Vegetation mit abgestuften Modellen, kontrollierter Überzeichnung und weichen Übergängen verbinden. Den Grasregler mit Automatik und bisherigen 5 bis 40 Blöcken als Ausgangspunkt nutzen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+60 Saisonansichten, WebGL 2 und die drei regulären Exporte geprüft. Stabile Treffflächen, 53 fallende Blätter im Herbstversuch und null bei abgeschalteter Bewegung. Grasreichweite 5 und 40 Blöcke geprüft. Bauen und Entfernen auf ebener Wiese ergaben 195, 194 und wieder 195 Büschel. Bei Beerenreife erschienen zehn zusätzliche Fruchtteile.
+
+## 0.4.31 Räumliche Geräusche, Musik und stille Momente
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Der gleiche Ort klingt am Tag friedlich und nachts fern und rätselhaft. Lautstärke und Stimmung bleiben beim Gerätewechsel vertraut.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die vorhandenen Aufnahmen und die 30 bisherigen Partituren für neun Situationen übernehmen. Für den Webexport vorab gerenderte Abschnitte und Godot-Streaming nach Klang, Paketgröße und Verzögerung vergleichen. Für Hall und bisher prozedurale Klänge eine gemeinsame webtaugliche Wiedergabe wählen.
+- [Erledigt] #2 Den Ton im Browser durch Nutzerinteraktion freigeben. Gesamtlautstärke, Musik, Umgebungsgeräusche und Soundeffekte separat regeln. Bereits laufende Klänge bei Änderungen, Stummstellung und Fokuswechsel berücksichtigen.
+- [Erledigt] #3 Schritte je Material, Wasser, Regen, Wind, Tierlaute der Umgebung, Werkzeugbewegungen, Aufheben, Essen und Warnsignale räumlich und zeitlich an die Szene binden. Nahe Ufer, dichte Wälder und geschützte Höhlen unterscheidbar machen.
+- [Erledigt] #4 Tageszeit, Jahreszeit, Wetter und Höhlen in die Musikauswahl einbeziehen. Die bisherigen Ruhephasen zwischen Stücken, weiche Übergänge und ferne, verhallende Nachtgeräusche erhalten. Keine plötzlichen Schreckeffekte einführen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+[Audiowiedergabe im Webexport](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)
+Alle 30 Partituren mit 48 Takten für neun Situationen durchgerechnet. Drei Exporte erstellt. Chromium-Median Sample 57,8 ms, Stream 102,0 ms. Pegel am Start, bei Stumm und ohne Fokus null. Ufer, Wald, Dach, Höhle, Schritte und Handkontakt geprüft. Zwei gleichzeitige Aufnahmen desselben Stapels erzeugten genau eine Tonmeldung. Messung am Browserausgang ohne Lautsprecher.
+
+## 0.4.32 Webleistung ausschöpfen und Desktop-Grenzen festlegen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Das höchste tragfähige Webprofil bestimmt die gemeinsame Bildqualität. Desktop-Geräte dürfen bei Bedarf mehr Gelände mit denselben Effekten darstellen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Auf dokumentierter Referenzhardware die fertige Szene mit WebGL 2 in Firefox und Chromium sowie in beiden Desktop-Paketen (Windows unter Wine) entlang derselben Strecke beurteilen. Auflösung, Kamerawinkel, Uhr, Wetter und Einstellungen gleich halten. Software-Rendering gesondert kennzeichnen.
+- [Erledigt] #2 Bei 1080p und Radius 4 zunächst 60 Bilder pro Sekunde auf dem Referenz-PC anstreben. Bildzeitspitzen, Zeit bis zur Spielbarkeit, Downloads, GPU- und CPU-Aufwand, Webspeicher und Nachladen auf längeren Wegen messen. Konkrete Standardwerte anhand der Ergebnisse wählen.
+- [Erledigt] #3 Das jeweils größte Problem zuerst beheben. Geometrieaufbau, Schattenreichweite, Transparenz, Shaderaufwand, Texturgrößen, Audioladen und Cache-Grenzen mit denselben Vergleichsszenen abstimmen. Freigabe von Ressourcen nach vielen Chunkwechseln kontrollieren.
+- [Erledigt] #4 Erst bei messbarem Bedarf Desktop-Obergrenzen für Sichtweite oder Instanzzahl anheben. Rust begrenzt zusätzliche Fernbereiche je Verbindung und liefert dort nur Darstellungsdaten. Erkundung, Wachstum, Interaktion, Bekanntgabe von Spielern und Priorität der Nahwelt bleiben gleich.
+- [Erledigt] #5 Die gemeinsamen Profile mit Bildschirmaufnahmen der Referenzorte gegenüberstellen. Unterschiede bei Gamma, Schatten, Transparenz und Nebel beheben. Formate und Kompression dürfen sich technisch unterscheiden, die Gestaltung bei gleichen Werten bleibt identisch.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Beide Profile und 40 Bilder in 1080p auf Linux, Windows unter Wine, Firefox und Chromium geprüft. Nach 336 entladenen Chunks wieder 69 Geländemeshes und gleich große Puffer. Keine größere Desktopsicht. Software-Rendering auf dem Host erreicht keine 60 FPS. Eine reale GPU war nicht verfügbar.
+
+## 0.4.33 Lokale Verwaltungsschnittstelle für den Rust-Server
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Das Panel kann den Spielbetrieb steuern, obwohl die Simulation gestoppt ist. Alle Änderungen an Server- oder Weltdaten erfolgen in Rust.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Eine kleine versionierte HTTP/JSON-API unter /v1 über einen Unix-Domain-Socket im Laufzeitverzeichnis einrichten. Für den Rust-Verwaltungsdienst einen eigenen Startmodus und systemd-Socket-Aktivierung vorsehen. Zugriff auf den Socket auf die lokalen Dienstkonten begrenzen.
+- [Erledigt] #2 Im laufenden Betrieb Befehle über den internen Steuersocket an die Rust-Simulation weiterreichen. Bei gestopptem Spiel dieselbe Speicherbibliothek erst nach exklusiver Sperre für Offline-Aufgaben einsetzen. Bei unklarem Betriebszustand keine zweite Instanz schreiben lassen.
+- [Erledigt] #3 Start, Stopp, Neustart und Zustandsabfragen ausschließlich für die Spieleinheit über systemd zulassen. Startwunsch und aktive Welt berücksichtigen. Geplanten Stopp ankündigen, neue Beitritte beenden, laufende Arbeiten abschließen und vor dem Stoppen speichern.
+- [Erledigt] #4 Status, Moderation, Zeit, Wetter, Sicherung und Weltverwaltung mit strukturierten Antworten anbieten. Lange Aktionen über Auftragskennung und Fortschritt anzeigen, doppelte Ausführung verhindern und konkurrierende Weltoperationen serialisieren.
+- [Erledigt] #5 Rechte, Zeitüberschreitungen, Fehlerzustände und begrenztes Verwaltungsprotokoll definieren. Keine frei wählbaren Systembefehle oder Datenbankoperationen anbieten. Linux-Socket und systemd-Anbindung von den fachlichen Verwaltungsfunktionen trennen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Zwei isolierte Läufe über echte systemd-Socketaktivierung mit je 20 Aufträgen und zwei WSS-Spielern. Sperre bei fehlendem Spielsocket, gezielte Nachrichten, Rückholen, Sperren, Ping, Sicherung, Wiederherstellung, Startwunsch und kollidierende Weltwechsel geprüft. Die produktive Einheit blieb unberührt.
+
+## 0.4.34 Python-Webpanel für Betrieb und Spieler
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Der Betreiber sieht laufende Aufgaben und kann den Server über die bestehende private Verbindung verwalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Das Panel als separaten Python-Dienst mit FastAPI, Jinja2, lokalem CSS und wenig JavaScript aufbauen. HTTPX für die lokale Socket-API nutzen. Die bisherige private Bindung auf TCP 4070, systemd-Socket und zugelassene Netze beibehalten. Keine öffentliche Route über die Spielseite einrichten.
+- [Erledigt] #2 Eigene Dienstrechte ohne direkten Zugriff auf Datenbanken, Sicherungsdateien und Spielzugang vorsehen. Zustandsänderungen nur über bestätigte Anfragen der eigenen Oberfläche auslösen. Anfragen mit unerwarteter Herkunft ablehnen und Eingaben in Ansichten als Text behandeln.
+- [Erledigt] #3 Unter Status Erreichbarkeit von Steuerung und Spiel getrennt darstellen. Version, Laufzeit, Speicher, Tickzeiten, Spieler, Ping, Speicherdauer, Plattenplatz, offene Arbeiten und letzten Fehler zeigen. Starten, Stoppen, Neustarten und Speichern auch nach Neuladen nachvollziehbar machen.
+- [Erledigt] #4 MOTD, Nachrichten an alle oder einzelne Spieler, Zurückholen zum Einstieg, Trennen, zeitlich begrenztes Sperren, Entsperren und Verwaltungsprotokoll übernehmen. Bestätigung, Fehler und Ziel der jeweiligen Aktion anzeigen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+[HTTPX über Unix-Domain-Sockets](https://www.python-httpx.org/advanced/transports/)
+Mit zwei WSS-Spielern und echter systemd-Socketaktivierung in einer isolierten Installation geprüft. Bestätigung, gezielte Nachricht, Rückholen, Sperre und Trennung, Speicherauftrag, Stopp, Neustart und Neuladen in Chromium. Fremde Herkunft, falscher Host, fremdes Quellnetz und geänderte Bestätigung abgewiesen. Status zeigt den Ausfall der Steuerung getrennt an.
+
+## 0.4.35 Weltvorschau, Wetterkarte und Datensicherung im Panel
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Eine neue Welt lässt sich vor ihrem ersten Start auswählen und die laufende Welt im selben Panel sichern und wiederherstellen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Aus der Rust-API eine verschiebbare Vorschau für Seed, Maßstab, Meeresspiegel und Einstieg anzeigen. Gelände, Wasser, Biome und sicheren Standort kenntlich machen. Die gewählte Vorschau mit genau diesen Parametern anlegen.
+- [Erledigt] #2 Neue Welt, gleicher oder zufälliger Seed, Weltwechsel, Löschen und Wiederherstellen mit bisherigem Weltnamen und aktueller Welt-ID bestätigen. Vor ersetzenden Aktionen sichern. Bei einem Fehler den vorigen Stand und Startwunsch wiederherstellen. Konten bleiben unabhängig von der Welt.
+- [Erledigt] #3 Sicherungen für Konto- und Weltstand, Zeit, Größe, Zustand und Fortschritt darstellen. Den automatischen Sicherungslauf auf dem Linux-Host unabhängig von einem geöffneten Panel ausführen. Für vollständige Wiederherstellung und lokale Kontowartung die passenden Rust-Werkzeuge dokumentieren.
+- [Erledigt] #4 Zeitversatz, Wetterkarte, Windpfeile, Ortsvorhersage, Automatik, manuelle Wetterwahl und Tempo aus 0.4.15 anschließen. Blocksuche, Rezepte und den bisherigen Forschungsbereich aus dem installierten Katalog anzeigen. Leere Bereiche als solche kenntlich machen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Verschiebung und Standortwahl im Browser, anschließend exakte Übereinstimmung von Seed 13, Maßstab 1,3, Meer 28 und Einstieg 42,5 / 31 / 36,5. Vorige Welt und Startwunsch nach defekter Sicherung sowie nach gescheitertem Spielstart geprüft. Zeitgeberbefehl, Wetter und Katalog auf Desktop und bei 390 Pixeln Breite geprüft.
+
+## 0.4.36 Linux-Betrieb und Auslieferung über r4craft.r4server.eu
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ein vollständiger 0.4-Stand lässt sich auf dem Host vorbereiten und unabhängig vom laufenden 0.3-Spiel betreiben.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Rust-Binärdateien, Python-Anwendung mit festgelegten Abhängigkeiten, Spielkatalog, Dienstvorlagen und Godot-Webexport in getrennte Release-Verzeichnisse bauen. Beim neuen Betrieb Node.js, npm und den Godot-Editor entbehrlich machen. Daten, Einstellungen und Sicherungen getrennt von Releases halten.
+- [Erledigt] #2 systemd-Einheiten, Dienstkonten, Datenpfade, Laufzeitverzeichnis, lokale Zugangskonfiguration, Sicherungszeitplan und geordnetes Neustartverhalten einrichten. Bei explizit gestopptem Spiel bleiben Panel und Titelseite nutzbar. Vor dem Wechsel alle Teile auf einer isolierten Installation betreiben.
+- [Erledigt] #3 Die Caddy-Vorlage für https://r4craft.r4server.eu vorbereiten. Nur das Webpaket statisch ausliefern und /api/* sowie /play an 127.0.0.1:4071 weiterleiten. HTTPS, WSS, Wartungsantwort, WebAssembly und die in 0.4.5 gewählte Thread-Konfiguration zusammen verwenden.
+- [Erledigt] #4 Die HTML-Einstiegsseite aktuell halten und JS, WASM, PCK, Worker und Audio jeweils aus einem versionierten Verzeichnis laden. Beim Wechsel die Version als Ganzes umschalten, alte Dateisätze für laufende Downloads kurz verfügbar halten und veraltete Tabs zum Neuladen führen.
+- [Erledigt] #5 Öffentliche Webausgabe von Server, Panel und Daten trennen. Die bisherige Zuordnung für TCP 80, TCP 443, privaten TCP 4070 und lokalen TCP 4071 in der Betriebsanleitung aktualisieren. Die neue Umgebung noch nicht mit der öffentlichen Domain verbinden.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Eigenes Panelkonto eingerichtet. Alle Dienste mit tatsächlichen Konten, systemd, lokalem Testzugang und isolierter HTTPS-Domain geprüft. Erfolgreicher WebGL-Beitritt über WSS, alter Tab und beide Audio-Worklets, Umschalten, Startwunsch, Sicherung und 503-Wartung geprüft. Vorlagen liegen in Source/deploy. Kein Wechsel am öffentlichen Dienst.
+
+## 0.4.37 Installierbare Desktop-Pakete und GitHub Releases
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Windows und Linux erhalten aus demselben Quellstand vollständige, eindeutig benannte Spieldateien und einen einfachen Erststart.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Für Windows x86_64 ein ZIP-Paket und für Linux x86_64 ein tar.gz-Paket mit nativem Godot-Export, Ressourcen und Lizenzen erstellen. Ausführungsrechte, Groß- und Kleinschreibung, Pfade mit Leerzeichen, Systembibliotheken und die dokumentierte Mindestumgebung berücksichtigen.
+- [Erledigt] #2 Pro Benutzer ein dauerhaftes Verzeichnis für Launcher und versionierte Spielinstallationen vorsehen. Lokale Einstellungen, Diagnosedaten und Anmeldestatus außerhalb austauschbarer Dateien belassen. Aktualisierungen dürfen keine Administratorrechte benötigen.
+- [Erledigt] #3 Den Paketbau aus einem eindeutigen Git-Stand mit festgelegten Werkzeugversionen automatisieren. Spielversion, Commit, Tag, Protokoll und Architektur abgleichen. Nur ausdrücklich vorgesehene Dateien in Client-Archive aufnehmen.
+- [Erledigt] #4 Das bestehende Repository R4mboX/r4craft-web für die Veröffentlichung über GitHub Releases nutzen. Vollständige Spielarchive je Plattform, später die beiden Erstinstallationspakete mit Launcher, Versionshinweise und Aktualisierungsdaten zu einem Release bündeln. Normale Entwicklungs-Pushes lösen keine stabile Veröffentlichung aus.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+[R4Craft auf GitHub](https://github.com/R4mboX/r4craft-web) · [GitHub Releases](https://docs.github.com/en/rest/releases/releases)
+Beide Probe-Archive mit identischer Web-PCK unter Pfaden mit Leerzeichen ausgepackt und gestartet. Linux behielt das Ausführungsrecht, Windows unter Wine erzeugte die Titelszene trotz der bekannten Dispatcher-Meldung. Abweichenden Tag, unsauberen Release-Bau und Veröffentlichung von Testpaketen abgewiesen. Die stabile Veröffentlichung erfolgt erst beim Wechsel.
+
+## 0.4.38 Verlässliche Versionsinformationen für Desktop-Updates
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Neue Installationen und Updates stammen aus einem vollständig veröffentlichten, nachvollziehbaren Release.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Ein maschinenlesbares Manifest mit Formatversion, Plattform, Architektur, Spielversion, unterstützten Protokollen, Mindestversion des Launchers, fester versionsbezogener Release-URL, Größe und SHA-256 je Paket erzeugen. Das Manifest mit einem separaten, offline verwahrten Schlüssel signieren und den öffentlichen Prüfschlüssel im Launcher verankern.
+- [Erledigt] #2 Für die stabile Version ein fest benanntes kleines Manifest samt Signatur über den GitHub-Releases-Kanal bereitstellen. Pakete nur über ihre konkrete Versionsadresse laden. Entwürfe und Vorabversionen von stabilen Updates trennen. Den Schlüsselwechsel und die Erneuerung des Prüfschlüssels dokumentieren.
+- [Erledigt] #3 Die Plattform, Manifestversion, Signatur und Aktualität vor der Auswahl prüfen. Keine ungewollte Rückstufung durch veraltete Online-Daten erlauben. Eine lokale Rückkehr nach einem Fehlstart von einem angebotenen Online-Update unterscheiden.
+- [Erledigt] #4 Den öffentlichen Download ohne GitHub-Anmeldung und ohne im Client hinterlegte Repo-Zugangsdaten ermöglichen. Nur den Veröffentlichungsvorgang mit Schreibrechten ausstatten. Unvollständige Releases vor der Freigabe zurückhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+[Links auf GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases) · [Grundlagen sicherer Updates](https://theupdateframework.io/docs/security/)
+Installations- und Kanalmanifest mit getrenntem Probeschlüssel in einem Prozess ohne Netzwerk signiert. Linux und Windows unter Wine akzeptieren gültige Daten und weisen falsche Signatur, Architektur, URL, Kanal, Format, Ablauf und Rückstufung ab. Der private Schlüssel für die erste echte Veröffentlichung ist von der Probe getrennt. Seine Verwahrung ist vor der Freigabe zu klären. Der stabile Kanal wird erst in 0.4.44 aktiviert.
+Betreiberentscheidung für 0.4.44: Eigenes Ed25519-Schlüsselpaar. Privater Schlüssel unter Safe/ auf dem Online-Host, nur root leseberechtigt. Erzeugung und Signaturen in isolierten Prozessen ohne Netzwerk. Diese vereinbarte Verwahrung ersetzt die physische Offline-Verwahrung aus 0.4.38. Der Launcher enthält nur den öffentlichen Schlüssel.
+
+## 0.4.39 Gemeinsamer Rust-Launcher für Windows und Linux
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Beim Start sieht der Spieler, welche Version installiert ist und ob ein Update bereitsteht. Die Anmeldung bleibt im Spiel.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Ein kleines, eigenständiges Rust-Programm mit deutscher Oberfläche auf beiden Systemen paketieren. Installierte Version, aktuelle Version, Änderungsnotizen, Fortschritt, Wiederholen und Spielen anzeigen. Schnellstart ohne Update ermöglichen, wenn der installierte Stand kompatibel ist.
+- [Erledigt] #2 Beim Öffnen und auf ausdrücklichen Wunsch über ausgehendes HTTPS nach einem passenden stabilen Release suchen. Versionsnummern numerisch vergleichen, Wartezeiten begrenzen und bei GitHub-Ausfall oder fehlendem Netz die vorhandene Installation erhalten.
+- [Erledigt] #3 Erstinstallation, normalen Spielstart und angebotene Updates über denselben Ablauf führen. Bei einem zu alten Protokoll eine erforderliche Aktualisierung erklären. Ein veralteter Launcher erhält einen verständlichen Weg zum signierten neuen Launcher-Paket.
+- [Erledigt] #4 Launcher und Spiel getrennt starten. Eine zweite gleichzeitige Aktualisierung verhindern. Direkter Start des installierten Spiels bleibt möglich und führt bei Inkompatibilität zum Aktualisierungsweg zurück.
+- [Erledigt] #5 Startpakete mit Launcher, geprüfter Erstversion und kurzen Installationshinweisen für Windows und Linux bauen. Für Windows eine Verknüpfung und für Linux optional einen lokalen Menüeintrag anbieten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Startpakete 0.4.39 mit separatem Testschlüssel gebaut und ohne Online-Kanal auf Linux und unter Wine 10 installiert. Beide Menüeinträge und beide gestarteten Godot-Clients geprüft. Linux zusätzlich mit gesperrtem Zweitstart, Mindestprotokoll, Wiederholen und Wechsel ab 0.4.37 über den lokalen Probekanal. Noch keine öffentliche Veröffentlichung.
+
+## 0.4.40 Updates ohne beschädigte Installation einspielen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ein fehlgeschlagener Download oder ein gesperrtes Programm lässt die bisherige Installation startfähig.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Freien Platz prüfen und ausschließlich das ausgewählte Archiv in ein separates temporäres Verzeichnis auf demselben Datenträger laden. Fortschritt und Abbruch ermöglichen. Signatur des Manifests, Größe und Prüfsumme vor der Installation kontrollieren.
+- [Erledigt] #2 Das Archiv nur innerhalb des neuen Versionsverzeichnisses entpacken. Erwartete Dateien, Version und ausführbare Linux-Datei überprüfen. Bei laufendem Spiel den Wechsel auf den nächsten Start verschieben und die Windows-Dateisperren respektieren.
+- [Erledigt] #3 Die aktive Version über eine atomar ersetzte lokale Auswahl umschalten. Die vorherige Version bis zur erfolgreichen Startmeldung behalten. Eine unterbrochene Installation beim nächsten Öffnen erkennen und gefahrlos fortsetzen oder verwerfen.
+- [Erledigt] #4 Erst nach erfolgreicher lokaler Initialisierung des Clients die neue Version bestätigen. Verbindungsfehler zum Spielserver von einem kaputten Programmstart unterscheiden. Bei Fehlstart Rückkehr ermöglichen, dieselbe fehlerhafte Version nicht ständig neu installieren und das Mindestprotokoll des Servers respektieren.
+- [Erledigt] #5 Für Launcher-Aktualisierungen einen getrennten Austausch nach Programmende oder eine geprüfte Neuinstallation mit erhaltenen Spielverzeichnissen anbieten. Veraltete temporäre Daten und nicht mehr benötigte Versionen begrenzt aufräumen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- [Erledigt] Unter Wine mit dem Windows-Paket und nativ unter Linux gelingt der Wechsel zwischen zwei Probe-Releases. Bei abgebrochenem Download, fehlerhafter Prüfsumme oder lokalem Fehlstart bleibt der vorige Stand mit seinen Einstellungen startfähig.
+
+### Notizen
+Linux und Windows unter Wine 10 wechselten von signierten Proben 0.4.39 zu 0.4.40. Abgebrochene Übertragung und falsche SHA-256 ließen 0.4.39 erhalten. Nach fehlender PCK kehrte der Launcher zur startfähigen Version zurück. Laufendes Spiel verschob den Wechsel. Godot bestätigte ohne Server den ersten Frame. Einstellungen blieben erhalten. Linux zusätzlich mit aktivem Abbruch eines gedrosselten Transfers, Mindestversion nach Rückkehr und geprüftem Launcher-Ersatz.
+
+## 0.4.41 Gemeinsame Veröffentlichung für Web und Desktop vorbereiten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Spielseite, Launcher und Server zeigen den gleichen freigegebenen Stand. Eine Störung bei GitHub verhindert den Browserstart nicht.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Aus derselben Spielversion Webdateien, serverseitiges Linux-Paket, Panel und Desktop-Pakete erzeugen. In einem Entwurf alle Veröffentlichungsdateien den geprüften Builds zuordnen. Betriebsdateien und interne Konfiguration aus öffentlichen Downloads heraushalten.
+- [Erledigt] #2 Auf der Startseite direkten Browserstart und getrennte Downloads für Windows und Linux mit Version, Größe und Installationshinweisen anbieten. Die Desktop-Pakete von GitHub Releases beziehen. Nur auf Nutzerwunsch herunterladen, im Web keine Launcher-Installation verlangen.
+- [Erledigt] #3 Einen kleinen Kompatibilitätsstatus über die vorhandene HTTPS-API ausgeben. Alte Tabs zum Neuladen und veraltete Desktop-Versionen zum Launcher führen. Gleiche Protokolle trotz unterschiedlicher Wartungsstände gezielt zulassen.
+- [Erledigt] #4 Die Freigabereihenfolge bei neuer Protokollversion und Rücknahme einer Veröffentlichung festlegen. Vollständige Pakete zuerst bereitstellen, dann Webstand, Mindestversion und stabilen Release-Kanal abstimmen. Bei zurückgezogenem Release korrigierte höhere Version bereitstellen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Lokaler signierter Probeentwurf mit sechs öffentlichen Dateien, 685 privaten und statischen Dateien sowie identischem PCK auf allen drei Plattformen. Der Upload lehnt den Teststand ab. Auf dem isolierten Caddy Startseite von 320 bis 1366 Pixel, beide versionsgebundenen Links und Größen sowie WebGL-Start bis zur Anmeldung geprüft. Kompatibilitäts-API akzeptiert mehrere Wartungsstände und lehnt einen zu alten Client ab. Freigabe und Rücknahme in Docs/Desktop.md. Die öffentliche Veröffentlichung bleibt 0.4.44 vorbehalten.
+
+## 0.4.42 Gemeinsame Generalprobe vor dem Weltneustart
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Eine isolierte Installation bildet den geplanten Betrieb einschließlich Kontenübernahme und neuer Welt ab.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Mit separaten Beispielkonten aus 0.3.29 den Import, einmalige Neuanmeldung und den leeren Start nachvollziehen. Anschließend auf derselben 0.4-Welt abmelden und erneut beitreten. Inventar und Fortschritt dürfen nur beim einmaligen Weltwechsel zurückgesetzt werden.
+- [Erledigt] #2 Mit drei verschiedenen Konten gleichzeitig über Browser, Windows unter Wine und Linux spielen. Anschließend dasselbe Konto nacheinander auf allen drei Plattformen verwenden. Holz sammeln, Bank aufstellen, herstellen, erkunden, Wetter ändern und nach einem Neustart weiterarbeiten.
+- [Erledigt] #3 Die vorhandenen Messwege für Bewegung, Gelände, Netzwerk und Bildqualität gemeinsam mit dem Speicherzyklus verwenden. Lange Wege mit verschiedenen Sichtweiten, Tabwechsel, unterbrochene Verbindung und einen langsamen Client berücksichtigen. Gefundene Abweichungen vor Freigabe beseitigen.
+- [Erledigt] #4 Panel bei gestopptem und laufendem Spiel, Sicherung und Wiederherstellung der neuen Welt sowie die Rückkehr zum getrennten 0.3.29-Betriebsstand mit eigenen Testdaten durchspielen. Die Desktop- und Web-Updatewege gegen die vorbereiteten Pakete prüfen.
+- [Erledigt] #5 Docs/Spielanleitung.md, Docs/Entwicklung.md und Docs/Betrieb.md für Neubau, lokale Daten, Exporte, Bedienung, Aktualisierungen, Dienste, Sicherungen und Rückkehr aktualisieren. Ankündigung mit erhaltenen Konten und vollständigem Verlust des alten Spielfortschritts vorbereiten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+0.3.29 aus 7d34151 mit fünf eigenen Konten, Sicherungen und erneutem Beitritt erprobt. Import in Himmelsbogen ohne Sitzungen oder Altfortschritt. Drei reguläre Clients gleichzeitig, Tabwechsel und Netzabbruch mit Rückkehr. Über WSS sieben Holz gesammelt, Bank hergestellt und aufgestellt, Axt nach Neustart entnommen. Panelwetter, Stopp, Wiederherstellung und Start geprüft. Dasselbe Konto fand Bank und Axt über Browser, Linux und Wine. Aktualisierungen ab 0.4.41 auf allen Zielen. Die Wine-Probe lief nach Neustart des lokalen Wine-Dienstes durch. 150 Bewegungsfälle, 16 Bildstationen und 580 Eingaben mit langsamem Zweitclient. Überlagerungen von Kamera und Namen korrigiert und separat nachgestellt. Ankündigung und Anleitungen unter Docs. Keine produktiven Daten verwendet.
+
+## 0.4.43 Die neue Welt auswählen und den Wechsel vorbereiten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Vor dem öffentlichen Wechsel stehen Landschaft, Einstieg, Kontenübernahme und eine getrennte Rückfallmöglichkeit fest.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Mit dem neuen Rust-Generator mehrere Vorschauen vergleichen. Eine Landschaft mit gut begehbarem Einstieg, sanften Hügeln, Flussbiegung, freier Wiese, einzelnen Bäumen, Laubwald und nahen Einstiegsrohstoffen auswählen. Seed, Maßstab, Meeresspiegel und Einstieg festhalten.
+- [Erledigt] #2 Ein leeres 0.4-Datenverzeichnis und die neue Welt aus den gewählten Parametern vorbereiten. Keine Testkonten, Probegebäude oder Erkundungsdaten einspielen. Die Zeit der Welt erst mit dem eigentlichen Spielstart beginnen lassen.
+- [Erledigt] #3 Den letzten produktiven Stand vor der Umstellung samt allen benötigten Laufzeitdateien separat aufbewahren. Seine Betriebssicherung und die neuen 0.4-Daten getrennt halten. Für die Umschaltung, den letzten Kontoimport und die Rückkehr konkrete Schritte und Zuständigkeiten dokumentieren.
+- [Erledigt] #4 Den finalen Ablauf so vorbereiten, dass keine zwei Server dieselben Daten ändern. Den neuen Dienst und die Veröffentlichungsdateien vorab getrennt bereitlegen. Den Altbetrieb bis zum Wartungsfenster unangetastet lassen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Vier Flusslandschaften im Godot-Client verglichen. Lichttal mit Seed 1520, Maßstab 1, Meeresspiegel 28, Start bei −3,5 / 31 / −134,5 vorbereitet. Neue Datenablage vollständig getrennt, null Konten und Weltänderungen, Kalender ungestartet. Die Laufzeit von 0.3.29 wurde archiviert und aus dem Archiv mit getrennten Testdaten bis zum Weltbeitritt geprüft. Acht Diensteinheiten und beide Caddy-Konfigurationen vorgeprüft, Probeexport vollständig. Altbetrieb unverändert erreichbar. Ablauf und Rückkehr in Docs/Wechsel.md.
+
+## 0.4.44 Neue Welt veröffentlichen und die Portbelegung bestätigen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Unter r4craft.r4server.eu und mit beiden Desktop-Clients beginnt die neue Welt. Bestehende Konten können sich mit ihren bisherigen Passwörtern anmelden.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Für die letzte Unterversion Build, Spielversion, Dokumentation und bestätigten Git-Stand zusammenführen. Zum geplanten Wechsel den vollständigen Neustart des Spielfortschritts ankündigen. Den Altbetrieb einschließlich schreibender Verwaltung anhalten, die letzte konsistente Sicherung anlegen und unverändert aufbewahren.
+- [Erledigt] #2 Aus der finalen Kontosicherung nur IDs, Namen, Passwortprüfwerte, persönliche Einstellungen und gültige Kontosperren in den vorbereiteten neuen Bestand importieren. Anzahl, Zuordnung und leeren Weltfortschritt vor Freigabe kontrollieren. Den alten Weltordner weder einlesen noch löschen. Den Import beim normalen Systemstart nicht wiederholen.
+- [Erledigt] #3 Rust-Server, lokale Steuerung, privates Python-Panel und Caddy auf den bestätigten Stand umstellen. Den vollständigen GitHub-Release veröffentlichen und die Webversion auf https://r4craft.r4server.eu aktivieren. Vor Freigabe Version, Anmeldung, sicheren Einstieg, Speichern, Wiederbeitritt und Desktop-Downloads prüfen.
+- [Erledigt] #4 Bei Problemen den neuen Stand getrennt sichern und den kompatiblen vorigen Gesamtstand wiederherstellen. Nach erfolgreichem Wechsel den ersten konsistenten 0.4-Sicherungslauf kontrollieren, Altprozesse außer Betrieb lassen und die bisherige Betriebssicherung erhalten.
+- [Erledigt] #5 Zum Abschluss dem Betreiber die tatsächlich benötigten Ports melden und mit der geplanten Belegung vergleichen. Erwartet werden keine neuen eingehenden Freigaben. TCP 443 bedient HTTPS und WSS, TCP 80 bleibt für die bestehende Weiterleitung, TCP 4071 bleibt auf Loopback und TCP 4070 im privaten Netz. Die lokale API nutzt Unix-Sockets. Desktop-Updates verwenden ausgehendes HTTPS. Es wird kein UDP-Port geöffnet.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- [Erledigt] Web, Windows und Linux erreichen dieselbe neue Welt. Ein übernommenes Konto beginnt ohne Altfortschritt und behält anschließend den neuen Spielstand. Der Betreiber erhält die bestätigte Portübersicht einschließlich möglicher Abweichungen.
+
+### Notizen
+0.4.44 als lokale Probe aus frischer Quellkopie gebaut. Login nach Übernahme aus 0.3.29 mit fünf Testkonten, leerer Einstieg, Browser, Linux und Windows über Wine gleichzeitig in Lichttal, Trennung, Wiederbeitritt, Holz und Position nach Neustart geprüft. Beide Launcher aktualisierten von 0.4.43 auf den signierten Probestand. Bei regulärem Schließen lief Wine ohne Neustart durch. Erste automatische Sicherung samt Welt-ID und Prüfsummen in der Probe bestätigt. Ankündigung und Speichern mit archivierter 0.3.29-Laufzeit und Testdaten erprobt. Aktuelle TCP-Bindungen wie geplant. Für den stabilen Kanal steht die Entscheidung zur Verwahrung des echten Signierschlüssels aus. Keine Veröffentlichung oder Live-Umstellung erfolgt.
+Kontoabgleich nachgeschärft. 0.4.44 übernimmt ausschließlich ID, Name, Passwortprüfwert, persönliche Einstellungen und aktive Kontosperren. Das Anlagedatum der neuen Einträge stammt aus dem Importlauf. Wiederholung, Transaktionsabbruch beim Konflikt, drei Clients und die erste automatische Sicherung mit dem korrigierten Server erneut geprüft. Der Offline-Export des öffentlichen Prüfschlüssels ist in Docs/Desktop.md dokumentiert und mit dem Probeschlüssel bestätigt.
+Betreiberentscheidung für 0.4.44: Eigenes Ed25519-Schlüsselpaar. Privater Schlüssel unter Safe/ auf dem Online-Host, nur root leseberechtigt. Erzeugung und Signaturen in isolierten Prozessen ohne Netzwerk. Diese vereinbarte Verwahrung ersetzt die physische Offline-Verwahrung aus 0.4.38. Der Launcher enthält nur den öffentlichen Schlüssel.
+Der bestätigte Release-Stand b69bc8f wurde mit beiden signierten Manifesten und allen drei Clients auf einer getrennten Kopie der leeren neuen Welt geprüft. Die Ankündigung zum Weltneustart erfolgte im Spiel sowie über die Wartungsseite. Nach dem gemeinsamen Stopp der bisherigen Schreiber wurde die Kontoablage gesichert und separat geprüft. Der einmalige Import übernahm fünf Konten, zwei Einstellungsprofile und null aktive Sperren. IDs und Passwortprüfwerte stimmen überein. Kein Altfortschritt oder alte Sitzungen übernommen, der bisherige Weltordner bleibt unangetastet.
+0.4.44 mit Commit b69bc8f und Tag v0.4.44 veröffentlicht. Alle sechs Downloads ohne GitHub-Anmeldung geprüft. Browser auf der öffentlichen Seite und beide Launcher gegen den stabilen Kanal gestartet. Linux und Windows unter Wine bestätigten Version und Serverprotokoll. Zugang, gemeinsamer Beitritt und Spielstand nach Neustart wurden mit übernommenen Testkonten auf einer getrennten Kopie derselben neuen Welt geprüft. Die erste produktive Sicherung stimmt in Welt-ID, Version, Integrität und Prüfsummen überein. Altdienste abgelöst, bisherige Installation und Daten separat erhalten. Die Portbelegung wurde geprüft und dem Betreiber ohne Abweichungen gemeldet. Öffentlich TCP 443 für HTTPS und WSS sowie TCP 80 für die Weiterleitung, TCP 4071 auf Loopback, TCP 4070 privat. Verwaltung über Unix-Sockets, Updates über ausgehendes HTTPS, kein UDP.

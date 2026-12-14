@@ -1,8 +1,8 @@
-# R4Craft 0.4.X entwickeln
+# Entwicklungsbericht zu R4Craft 0.4.X
 
 ## Vergleich mit 0.3.29
 
-Der laufende Webclient, die Node-Dienste und die bisherigen Daten bleiben bis zum geplanten Wechsel zusammen nutzbar. Neue Komponenten entstehen daneben unter `Source/`. Für die aktuelle Bedienung gelten [Spielanleitung](Spielanleitung.md), [Entwicklungsbetrieb](Entwicklung.md) und [Betrieb](Betrieb.md). Die letzte vollständige Fassung vor dem Neubau ist in Git unter `7d34151` zu finden.
+Bis zum [Weltwechsel mit 0.4.44](Wechsel.md) liefen der bisherige Webclient und die Node-Dienste weiter. Parallel entstanden die drei Godot-Exporte und der Rust-Server. Die folgenden Messungen und Entscheidungen beziehen sich jeweils auf den genannten Entwicklungsstand. Für die aktuelle Bedienung gelten [Spielanleitung](Spielanleitung.md), [Entwicklungsbetrieb](Entwicklung.md) und [Betrieb](Betrieb.md). Die letzte vollständige Fassung vor dem Neubau ist in Git unter `7d34151` zu finden.
 
 ### Was den Wechsel überdauert
 

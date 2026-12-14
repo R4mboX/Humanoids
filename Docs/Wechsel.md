@@ -1,4 +1,8 @@
-# Lichttal von 0.3.29 auf 0.4 umstellen
+# Lichttal · Weltwechsel von 0.3.29 auf 0.4.44
+
+Am 14. Dezember 2026 ging [0.4.44](https://github.com/R4mboX/r4craft-web/releases/tag/v0.4.44) mit dem Git-Stand `b69bc8f` in Betrieb. Alle drei Clients spielen in der neuen Welt. Der einmalige Import übernahm fünf Konten und zwei Einstellungsprofile. Es gab keine aktiven Sperren. Die bisherigen Sitzungen und der gesamte Spielfortschritt endeten mit dem Wechsel.
+
+Die erste automatische Sicherung von Konten und Welt bestand die Prüfung von Welt-ID, Version, Integrität und Prüfsummen. Der bisherige Datenbestand und die Betriebssicherung blieben getrennt erhalten. Die folgenden Schritte dokumentieren die einmalige Umstellung. Für weitere Updates gilt die [Betriebsanleitung](Betrieb.md#aktualisierungen). Weltanlage und Kontoimport sind abgeschlossen.
 
 ## Landschaft
 
@@ -12,7 +16,7 @@ Der Vergleich in Godot umfasste vier natürliche Flussabschnitte. Bei Seed 830 u
 | Position der Figur X, Y, Z | −3,5 · 31 · −134,5 |
 | Beeren, Holz und Wasser in X/Z | (−6, −135), (−8, −132), (−15, −135) |
 
-Der Generator prüft eine ebene, freie Fläche von drei mal drei Blöcken und begehbare Wege zu den drei Zielen. Die neue Ablage ist vorbereitet. Nur für eine neue, leere Ablage lautet der einmalige Aufruf `r4craft-server world-new Lichttal 1520 1 28 -4 -135`. Mit `world-info` die Werte prüfen. Bis zum ersten Spielstart bleibt `calendar_ms` leer. Keinen Testbeitritt in der vorbereiteten Welt durchführen.
+Der Generator prüft eine ebene, freie Fläche von drei mal drei Blöcken und begehbare Wege zu den drei Zielen. Der einmalige Aufruf in der leeren Ablage lautete `r4craft-server world-new Lichttal 1520 1 28 -4 -135`. Die Prüfung erfolgte mit `world-info`. Bis zum ersten Spielstart blieb `calendar_ms` leer. Die Testbeitritte fanden auf einer separaten Kopie statt.
 
 ## Vor der Wartung
 

@@ -4,7 +4,7 @@ Alle Shell-Beispiele beginnen im Projektstamm auf dem Linux-Server. Wartungsbefe
 
 ## Linux-Betrieb ab 0.4
 
-Die Vorlagen für den neuen Betrieb stehen in `Source/deploy/`. Der [vorige Gesamtstand](Betrieb-0.3.md) bleibt für eine Rückkehr separat erhalten. Für den einmaligen [Weltwechsel in Lichttal](Wechsel.md) gelten eigene Schritte für die Sicherung, die Kontoübernahme und die Freigabe.
+Seit dem [Weltwechsel mit 0.4.44](Wechsel.md) betreibt der Rust-Server Lichttal für Browser, Windows und Linux. Die Dienstvorlagen stehen in `Source/deploy/`. Der [vorige Gesamtstand](Betrieb-0.3.md) bleibt für eine Rückkehr separat erhalten.
 
 | Zugang | Aufgabe | Reichweite |
 | --- | --- | --- |
@@ -40,7 +40,9 @@ Die Aktivierung prüft zuerst alle Webdateien und legt sie unter `v/<Version>-<P
 
 ### Dienste
 
-`systemd-sysusers - < Source/deploy/r4craft.sysusers` legt fehlende Dienstkonten an. `r4craft-game.service`, `r4craft-control.service` und `r4craft-backup.service` laufen als `r4craft`. Sie sehen dieselbe private Datenablage unter `/var/lib/r4craft`. Bei externer Ablage erhalten nur diese drei Einheiten den entsprechenden `BindPaths`-Eintrag. Das Verzeichnis im Eigentum des Spielkontos hat Modus 0700. Den getrennten Zugangshash liefert systemd mit `LoadCredential` ausschließlich an das Spiel. Der Pfad in der Vorlage kann lokal über eine eigene Unit-Ergänzung ersetzt werden. Die neue Polkit-Regel gestattet dem Spielkonto nur Start und Stopp von `r4craft-game.service`.
+`systemd-sysusers - < Source/deploy/r4craft.sysusers` legt fehlende Dienstkonten an. `r4craft-game.service`, `r4craft-control.service` und `r4craft-backup.service` laufen als `r4craft`. Auf dem Host liegt Lichttal unter `/var/lib/r4craft-v04/data`. Nur diese drei Dienste binden das Verzeichnis über `BindPaths` als `/var/lib/r4craft` ein. Das Verzeichnis im Eigentum des Spielkontos hat Modus 0700. `Data/` im Projekt enthält den stillgelegten Stand 0.3.29.
+
+Den getrennten Zugangshash liefert systemd mit `LoadCredential` ausschließlich an das Spiel. Der Pfad in der Vorlage kann lokal über eine eigene Unit-Ergänzung ersetzt werden. Die Polkit-Regel gestattet dem Spielkonto nur Start und Stopp von `r4craft-game.service`.
 
 Das Panel läuft als `r4craft-panel` und nutzt den privaten Socket und die bisherigen Werte für `ADMIN_HOST` und `ADMIN_PEERS`. Caddy läuft als `r4web` und verwendet den bisherigen Zertifikatsspeicher. Er liefert ausschließlich die Startseite und die versionierten Assets aus. Ein geplanter Stopp speichert den Zustand und lässt Titel und Verwaltung erreichbar. Caddy beantwortet Anfragen an das gestoppte Spiel mit HTTP 503 und einer Wartungsmeldung. Die Spieleinheit startet nach einem Fehler erneut, sofern Startwunsch und aktive Welt vorliegen. Verwaltungs- und Panel-Socket sowie der Sicherungszeitgeber bleiben unabhängig aktiv. Bedienung und Sicherungen sind in [Verwaltung.md](Verwaltung.md) beschrieben.
 
@@ -50,14 +52,20 @@ Vorlagen für die Units und die Polkit-Regel aus dem vollständigen Paket instal
 
 ~~~bash
 systemctl daemon-reload
-systemctl enable --now r4craft-control.socket r4craft-admin.socket r4craft-backup.timer
+systemctl enable --now r4craft-control.socket r4craft-admin.socket
 systemctl enable r4craft-game.service r4craft-web.service
 systemctl start r4craft-game.service r4craft-web.service
 curl --fail --unix-socket /run/r4craft-control.sock http://localhost/v1/status
-curl --fail https://r4craft.r4server.eu/api/compatibility
 ~~~
 
 Der Start mit `--supervised` beachtet den gespeicherten Startwunsch. Bei einer frischen Welt oder nach einer vollständigen Wiederherstellung im privaten Panel **Spiel starten** wählen. Das Panel arbeitet unabhängig davon, ob das Spiel läuft. Ein manuelles Stoppen über das Panel bleibt auch nach einem Neustart des Hosts wirksam.
+
+Sobald die Spieluhr läuft, den Sicherungszeitgeber einschalten und die öffentliche Version prüfen. So enthält bereits die erste automatische Sicherung den Startzeitpunkt der Welt.
+
+~~~bash
+systemctl enable --now r4craft-backup.timer
+curl --fail https://r4craft.r4server.eu/api/compatibility
+~~~
 
 Version der Seite mit `/opt/r4craft/current/VERSION`, Ausgabe von `bin/r4craft-server --version` und `/api/compatibility` vergleichen. `/api/status` meldet Welt-ID, Tick, Bestätigung der letzten Speicherung und Wartungszustand. Beim Start mit einem Testkonto die WebSocket-Verbindung über `/play`, den Einstieg und eine erneute Anmeldung kontrollieren. Für die Fehlersuche eignen sich `systemctl status` und `journalctl -u` für die betroffene Einheit. Keine Zugangsdaten, Sitzungen oder Einmalcodes in Ausgaben kopieren.
 
@@ -67,7 +75,7 @@ Für jeden Stand einen eigenen Release-Ordner verwenden. Den [gemeinsamen Entwur
 
 ## Daten, Sicherungen und Rückkehr
 
-- Die Kontoablage heißt `server.sqlite`. Zur aktiven Welt gehört `worlds/<Welt-ID>.sqlite`. Der Rust-Server hält die exklusive Sperre der Ablage. Das Panel erteilt Aufträge über den lokalen Steuerdienst. Es öffnet keine Datenbank selbst.
+- Die Kontoablage heißt `server.sqlite`. Zur aktiven Welt gehört `worlds/<Welt-ID>.sqlite`. In 0.4.44 verwenden beide Datenbanken Schema 1 mit getrennten Anwendungskennungen. Lichttal verwendet Generator 1, die Sicherungsmanifeste haben Format 1. Der Rust-Server hält die exklusive Sperre der Ablage. Das Panel erteilt Aufträge über den lokalen Steuerdienst. Es öffnet keine Datenbank selbst.
 - Bei laufendem Spiel speichert die Simulation Änderungen regelmäßig und wartet beim Verlassen und Herunterfahren auf die Bestätigung. Bei Speicherfehlern bleibt das Spiel in Wartung. Freien Platz und Journal prüfen und vor einer Reparatur die vollständige Ablage mit den SQLite-Journalen getrennt sichern.
 - Alle sechs Stunden ist eine automatische Sicherung fällig. Im Stillstand prüft der Timer stündlich, ob sie gebraucht wird. Manuelle Sicherungen und Kopien vor einem Weltwechsel bleiben getrennt von der begrenzten automatischen Aufbewahrung. Vollständige Sicherungsordner mit Manifesten auf einen unabhängigen Datenträger übernehmen. Den separaten Zugang und die lokalen Betriebsdateien zusätzlich schützen.
 - Für eine einzelne Welt im Panel **Welten & Sicherungen** öffnen und die Wiederherstellung mit dem aktiven Weltnamen bestätigen. Der Dienst legt eine neue Welt-ID an. Die Kontodaten bleiben erhalten.

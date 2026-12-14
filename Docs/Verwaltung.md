@@ -64,11 +64,11 @@ Bei einem Wechsel den bisherigen Weltnamen eingeben und auf der Bestätigungssei
 
 Bei laufendem Spiel sichert Rust beim ersten fälligen Start und danach alle sechs Stunden. Bei gestopptem Spiel prüft `r4craft-backup.timer` stündlich, ob eine Sicherung fällig ist. Die letzte automatische Sicherung gilt für beide Wege. Das Panel muss dazu weder laufen noch geöffnet sein. Im Archiv steht „Vollständig“ für vorhandene Manifeste und passende Dateigrößen. Die Wiederherstellung verifiziert zusätzlich Prüfsummen, Schemas und Zuordnung der Datenbanken.
 
-Für die folgenden Befehle das Spiel über das Panel stoppen, danach Verwaltungs-Socket und -Dienst sowie Sicherungszeitgeber anhalten. Auf dem Host das tatsächliche Datenverzeichnis angeben, falls der Dienst es über eine Einbindung erhält. Die Befehle als Eigentümer der Ablage ausführen.
+Für die folgenden Befehle das Spiel über das Panel stoppen, danach Verwaltungs-Socket und -Dienst sowie Sicherungszeitgeber anhalten. Das Beispiel verwendet den [Hostpfad von Lichttal](Betrieb.md#dienste). Innerhalb der drei Dienste ist dieselbe Ablage als `/var/lib/r4craft` eingebunden. Die Befehle als Eigentümer der Ablage ausführen.
 
 ~~~bash
 server=/opt/r4craft/current/bin/r4craft-server
-export R4_DATA=/var/lib/r4craft
+export R4_DATA=/var/lib/r4craft-v04/data
 "$server" world-info
 "$server" backup
 ~~~
