@@ -13,6 +13,8 @@ var cylinders := {}
 var parts := {}
 var benches := {}
 var fires := {}
+var torches := {}
+const Torch := preload("res://world/torch.gd")
 const CAMP := preload("res://world/models/99.glb")
 const Flame := preload("res://world/flame.gd")
 var _objects := {}
@@ -277,6 +279,9 @@ func change_object(at: Vector2i, id: String, replacement: Dictionary) -> void:
 
 func _furniture(at: Vector2i, list: Array) -> void:
 	for t in _objects.get(at,[]):
+		if t.kind==8 and torches.has(t.id):
+			torches[t.id].queue_free()
+			torches.erase(t.id)
 		if t.kind == 7:
 			var cell := Vector3i(Vector3(t.x,t.y,t.z).floor())
 			benches.erase(cell)
@@ -284,6 +289,12 @@ func _furniture(at: Vector2i, list: Array) -> void:
 				fires[cell].model.queue_free()
 				fires.erase(cell)
 	for t in list:
+		if t.kind==8:
+			var torch := Torch.new()
+			add_child(torch)
+			var n: Array = t.normal
+			torch.transform = Torch.mount(Vector3(t.x,t.y,t.z),Vector3(n[0],n[1],n[2]))
+			torches[t.id] = torch
 		if t.kind == 7:
 			var pos := Vector3(t.x,t.y,t.z)
 			var cell := Vector3i(pos.floor())

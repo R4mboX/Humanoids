@@ -33,7 +33,7 @@ func equip(id: int) -> void:
 		fingers.scale = Vector3.ONE*0.94
 	elif hold.get("crossbar",false):
 		fingers.scale = Vector3(0.9,0.78,0.9)
-	elif hold.is_empty():
+	elif hold.is_empty() and id!=101:
 		fingers.rotation = Vector3(0.1,-0.06,0.08) if id else Vector3(-0.15,0.12,0.18)
 	if prop:
 		prop.hide()
@@ -73,6 +73,10 @@ func finish_preparation() -> void:
 
 
 func _make_prop(id: int, hold: Dictionary) -> void:
+	if id==101:
+		prop = preload("res://world/torch.gd").new()
+		add_child(prop)
+		return
 	if MODELS.has(id):
 		prop = MODELS[id].instantiate()
 		add_child(prop)

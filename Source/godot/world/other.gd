@@ -117,7 +117,7 @@ func _pose(delta: float) -> void:
 		left = -0.41
 		right = 0.42
 	if actor.hand and not actor.swim:
-		right = 0.67+right*0.35
+		right = (1.42 if actor.hand==101 else 0.67)+right*0.35
 	var work := maxf(0,clock-actor.started*0.001)
 	if actor.work=="eat":
 		right = 2.03+0.13*motion*sin(work*20)

@@ -73,7 +73,9 @@ impl Chunk {
                     };
                     add(
                         [x, y, z, dim[0], dim[form + 1]],
-                        if kind == 6 {
+                        if kind == 8 {
+                            -6
+                        } else if kind == 6 {
                             -5
                         } else if kind >= 4 {
                             -4

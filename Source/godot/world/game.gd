@@ -58,6 +58,7 @@ var initial := 0
 var prediction: Prediction
 var body := {}
 var focused := true
+var hand_light := OmniLight3D.new()
 var air := 100.0
 var food := 100
 var atlas := preload("res://ui/atlas.gd").new()
@@ -82,6 +83,14 @@ func _ready() -> void:
 	add_child(pointer)
 	Prefs.changed.connect(apply_settings)
 	apply_settings()
+	# The hand viewport has its own world. Illuminate terrain from a point
+	# close to the camera so the light cannot disappear inside a nearby wall.
+	eyes.add_child(hand_light)
+	hand_light.light_color = Color("ffac56")
+	hand_light.omni_range = 6
+	hand_light.light_energy = 2.85
+	hand_light.position = Vector3(0.21,0.02,-0.19)
+	hand_light.hide()
 	hands.game = self
 	$Hud.add_child(hands)
 	$Hud.move_child(hands,0)
@@ -237,8 +246,8 @@ func _process(delta: float) -> void:
 			else:
 				notice("%s   ·   Reif in %d min" % [fruit.name, ceili(left/60000.0)])
 			hint_until = Time.get_ticks_msec()+120
-		elif aim.hit.get("part") in [-2,-5]:
-			var label := "Bruchstein"
+		elif aim.hit.get("part") in [-2,-5,-6]:
+			var label := "Fackel" if aim.hit.part==-6 else "Bruchstein"
 			if aim.hit.part == -2:
 				label = ["Reisighaufen","Moosstamm","Astgabel"][int(aim.hit.tree.kind)-1]
 			notice(Prefs.label("use")+"    "+label+" aufheben")
@@ -247,6 +256,7 @@ func _process(delta: float) -> void:
 			notice(Prefs.label("rotate")+"    Werkbank drehen")
 			hint_until = Time.get_ticks_msec()+120
 		var pain := aim.hurt_until-Time.get_ticks_msec()
+		hand_light.visible = bag.hand()==Contract.catalog.ids.torch
 		hands.update_hand(delta,now)
 		if pain > 0:
 			notice("Hand verletzt   ·   Noch %d s" % ceili(pain/1000.0))
@@ -677,7 +687,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_sync_look()
 			bag.request("pickup", {"target":aimed_drop})
 			return
-		if event.is_action_pressed("use") and aim.hit.get("part") in [-5,-4,-2]:
+		if event.is_action_pressed("use") and aim.hit.get("part") in [-6,-5,-4,-2]:
 			_sync_look()
 			bag.request("harvest" if aim.hit.part==-4 else "collect",{"target":aim.hit.target})
 			return

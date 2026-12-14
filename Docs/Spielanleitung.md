@@ -45,6 +45,7 @@ Der Rucksack und jede Werkbank nehmen je fünf Aufträge an. Die Zutaten werden 
 
 | Ergebnis | Zutaten | Im Rucksack | An der Werkbank |
 | --- | --- | --- | --- |
+| Fackel | 1 Holz und 1 Kohle | 3 Sekunden | – |
 | Lagerfeuer | 4 Holz | 10 Sekunden | – |
 | Werkbank | 4 Holz | 20 Sekunden | – |
 | 4 Holz | 1 Baumstamm | – | 5 Sekunden |
@@ -66,6 +67,8 @@ Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeig
 Mit der Spitzhacke gewinnst du aus einem Kohleerzblock 5 bis 10 Kohle. Auch ein Lagerfeuer liefert Kohle. Stelle es im Rucksack her und setze es auf festen Boden. Öffne es mit **F** oder Rechtsklick. Das erste Mal enthält es vier Holz. Wähle **Entfachen**, um es zu starten. **Holz nachlegen** füllt den Vorrat aus dem Inventar bis auf 20 auf. Jedes Holz brennt drei Minuten und ergibt eine Kohle. Klicke ein Ausgabefach an, um den Stapel zu entnehmen.
 
 **Löschen** pausiert die Brenndauer. Bei voller Ausgabe oder fehlendem Brennstoff geht das Feuer aus. Nach dem Entnehmen oder Nachlegen kannst du es erneut entfachen. Zum Abbauen lass angebrochenes Holz fertig brennen und leere die Ausgabe. Du erhältst das leere Lagerfeuer und übrige ganze Holzstücke zurück. Kochrezepte folgen später.
+
+Stelle eine Fackel aus einem Holz und einer Kohle her. Ziehe sie vom Rucksack in die Schnellleiste und wähle sie aus, um den Weg zu beleuchten. Mit Rechtsklick befestigst du sie auf einem Block oder seitlich an einer Wand. Mit **F** kannst du sie wieder abnehmen. Fackeln brennen dauerhaft.
 
 ## Nahrung und Überleben
 

@@ -247,6 +247,9 @@ impl Player {
             if hit.object.is_some() {
                 return Err("Der Platz ist belegt.");
             }
+            if self.state.hand() == CATALOG.ids["torch"] {
+                return self.place_torch(t, hit);
+            }
             if [CATALOG.ids["beech_seed"], CATALOG.ids["spruce_seed"]].contains(&self.state.hand())
             {
                 return self.plant(t, hit, 0);
@@ -281,6 +284,33 @@ impl Player {
         self.state.pain_until = now + CATALOG.timing.hand_lock_ms;
         self.peer
             .send(json!({"t":"hurt","remaining":CATALOG.timing.hand_lock_ms,"fresh":true}));
+    }
+
+    fn place_torch(&mut self, t: &mut Turn, hit: Hit) -> Result<(), &'static str> {
+        let c = hit.before;
+        let normal: Cell = std::array::from_fn(|i| c[i] - hit.cell[i]);
+        let key = address(c).ok_or("Kein Platz für die Fackel.")?.0;
+        if normal[1] < 0
+            || c == hit.cell
+            || hit.block == CATALOG.ids["workbench"]
+            || !self.known.contains_key(&key)
+            || t.world.get(c) != Some(0)
+            || t.world.occupied(c)
+        {
+            return Err("Wähle die Oberseite oder eine freie Blockseite.");
+        }
+        let [x, y, z] = c.map(f64::from);
+        let id = uuid::Uuid::new_v4().to_string();
+        let pos = [
+            x + 0.5 - 0.34 * f64::from(normal[0]),
+            y + if normal[1] == 1 { 0.0 } else { 0.14 },
+            z + 0.5 - 0.34 * f64::from(normal[2]),
+        ];
+        let value = json!({"id":id,"kind":8,"p":pos,"state":{"normal":normal,"support":hit.cell,"form":0,"size":1,"angle":0}});
+        t.world.set_object(key, &id, Some(value), &mut t.changes);
+        self.state.take(self.state.selected.into(), 1);
+        self.state.inv_rev += 1;
+        Ok(())
     }
 
     fn place(&mut self, t: &mut Turn, hit: Hit) -> Result<(), &'static str> {
@@ -366,6 +396,24 @@ impl Player {
             return;
         }
         let [x, y, z] = hit.cell;
+        // The support can be across a chunk boundary from its wall torch.
+        for cell in [
+            [x + 1, y, z],
+            [x - 1, y, z],
+            [x, y, z + 1],
+            [x, y, z - 1],
+            [x, y + 1, z],
+        ] {
+            if let Some(chunk) = address(cell).and_then(|(key, _)| t.world.chunks.get(&key))
+                && chunk
+                    .objects
+                    .iter()
+                    .any(|o| o["kind"] == 8 && o["state"]["support"] == json!(hit.cell))
+            {
+                self.result(m.uid, Err("Nimm zuerst die Fackel ab."));
+                return;
+            }
+        }
         if t.world.workshops.cells.contains_key(&[x, y + 1, z])
             || t.world.occupied([x, y + 1, z])
             || !t.world.change(hit.cell, 0, &mut t.changes)

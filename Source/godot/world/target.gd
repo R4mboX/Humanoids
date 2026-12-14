@@ -20,6 +20,7 @@ var lines := ImmediateMesh.new()
 var outline := MeshInstance3D.new()
 var paint := StandardMaterial3D.new()
 var offset_turn := 0
+var torch_mesh: Mesh
 var ghost := MeshInstance3D.new()
 var tint := StandardMaterial3D.new()
 var chips := MultiMesh.new()
@@ -255,8 +256,9 @@ func update(show_aim: bool) -> void:
 	var valid := false
 	var bench: bool = id==Contract.catalog.ids.workbench
 	var camp := id in [99,100]
+	var torch := id==101
 	var other := before
-	ghost.visible = (Contract.items[id].place or bench or camp) and before != hit.cell and hit.block!=Contract.catalog.ids.workbench
+	ghost.visible = (Contract.items[id].place or bench or camp or torch) and before != hit.cell and hit.block!=Contract.catalog.ids.workbench
 	if ghost.visible:
 		valid = _clear(before)
 		if bench:
@@ -268,7 +270,20 @@ func update(show_aim: bool) -> void:
 		tint.albedo_color = Color("7affe94f") if valid else Color("ff513a70")
 		ghost.position = (Vector3(before)+Vector3(other))*0.5 + Vector3.ONE*0.5
 		ghost.rotation.y = _turn()*PI*0.5 if bench else 0.0
-		if camp:
+		if torch:
+			var n := Vector3(before-hit.cell)
+			valid = valid and n.y>=0 and game.block(before)==0
+			tint.albedo_color = Color("7affe94f") if valid else Color("ff513a70")
+			if not torch_mesh:
+				var model := preload("res://world/models/101.glb").instantiate()
+				torch_mesh = model.get_child(0).mesh
+				model.free()
+			ghost.mesh = torch_mesh
+			var foot := Vector3(before)+Vector3(0.5,0,0.5)
+			if n.y==0:
+				foot += Vector3.UP*0.14-n*0.34
+			ghost.transform = preload("res://world/torch.gd").mount(foot,n)
+		elif camp:
 			ghost.mesh = game.terrain.camp_mesh()
 			ghost.position.y -= 0.5
 		elif bench:
@@ -384,7 +399,7 @@ func interact(build: bool) -> void:
 		held = true
 		tool = game.bag.hand()
 		paused_at.clear()
-		if hit.get("part") in [-2,-5] or game.hands.started>=0:
+		if hit.get("part") in [-2,-5,-6] or game.hands.started>=0:
 			return
 		# A deliberate first click can still trigger the empty-hand injury.
 		if hit.is_empty():
@@ -405,7 +420,7 @@ func _eligible() -> bool:
 		return false
 	if hit.has("target"):
 		match int(hit.part):
-			-2,-5: return false
+			-2,-5,-6: return false
 			-4: return tool==Contract.catalog.ids.sword
 			-1: return tool==Contract.catalog.ids.axe and hit.tree.get("age",INF)>=Contract.catalog.timing.tree_ms[1]
 			_: return tool==Contract.catalog.ids.axe and game.terrain.server_ms-hit.tree.get("fallen",0)>=1550

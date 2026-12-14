@@ -20,7 +20,7 @@ static func obstacles(objects: Array, parts: Array = []) -> Array:
 			if shapes.objects.has(str(kind)):
 				var dim: Array = shapes.objects[str(kind)]
 				var h: float = dim[1+int(tree.form)%3] if kind==6 else dim[1]
-				var part := -5 if kind==6 else -4 if kind>=4 else -2
+				var part := -6 if kind==8 else -5 if kind==6 else -4 if kind>=4 else -2
 				parts.append([tree.x,tree.y,tree.z,dim[0],h,tree,part])
 			continue
 		var size := float(tree.get("size", 1.0))

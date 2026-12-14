@@ -322,7 +322,10 @@ func update_hand(delta: float, now: float) -> void:
 		var phase := clampf((now-aim.start)/aim.duration,0,1)
 		bite = smoothstep(0,0.38,phase)*(1-smoothstep(0.68,1,phase))
 		bite *= 1-0.085*pow(sin(TAU*smoothstep(0.38,0.68,phase)),2) if motion else 0.25
-	if hold.is_empty():
+	if wrist.current==101:
+		wrist.position = Vector3(minf(0.65,aspect*0.23),-0.225,-1.0)+Vector3(-0.15,0,-0.16)*weights.y
+		wrist.rotation = Vector3(-0.17+0.29*weights.x-0.42*weights.y,0.54,0.145)
+	elif hold.is_empty():
 		_free_pose(weights,aspect,bite)
 	else:
 		_tool_pose(hold,weights,aspect)
@@ -349,6 +352,6 @@ func update_hand(delta: float, now: float) -> void:
 		_splash()
 	_particles(now)
 	var pose := [wrist.transform,sleeve.transform,cuff.transform,wrist.current,splashed]
-	if pose!=last_pose or splashed>=0:
+	if pose!=last_pose or splashed>=0 or wrist.current==101:
 		last_pose = pose
 		view.render_target_update_mode = SubViewport.UPDATE_ONCE
