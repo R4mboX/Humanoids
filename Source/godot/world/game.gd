@@ -52,6 +52,7 @@ var aimed_drop := ""
 var hint_until := 0
 var tick := -1
 var ready_sent := false
+var prepared := not OS.has_feature("web")
 var playing := false
 var initial := 0
 var prediction: Prediction
@@ -169,6 +170,9 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	connection.disconnected.connect(_disconnected)
 	notice("Verbinde …")
 	connection.open(url, session, trust)
+	if not prepared:
+		await preload("res://world/warmup.gd").new().run(hands,notice)
+		prepared = true
 
 
 func _disconnected(reason: String) -> void:
@@ -189,7 +193,7 @@ func _process(delta: float) -> void:
 	terrain.build()
 	if world.is_empty():
 		return
-	if not ready_sent and _ground_ready():
+	if prepared and not ready_sent and _ground_ready():
 		ready_sent = true
 		connection.send({"t":"ready", "world":world})
 		notice("Warte auf deine Figur …")
@@ -455,7 +459,7 @@ func _landscape(m: Dictionary) -> void:
 		return
 	terrain.put(at, data, batch.objects, batch.current)
 	revisions[at] = rev
-	if not ready_sent:
+	if prepared and not ready_sent:
 		notice("Lade Landschaft   ·   %d / %d" % [revisions.size(), initial])
 
 

@@ -24,7 +24,14 @@ var ended := -1.0
 var focused := true
 var unlocked := not OS.has_feature("web")
 var audible := false
+var effects: Dictionary[String, AudioStream] = {}
 var rng := RandomNumberGenerator.new()
+
+
+func effect(key: String) -> AudioStream:
+	if not effects.has(key):
+		effects[key] = load("res://audio/"+key+".wav")
+	return effects[key]
 
 
 func _ready() -> void:

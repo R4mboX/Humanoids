@@ -120,3 +120,18 @@ Der [Desktop-Paketbau](../Source/next/desktop.py) verlangt drei dezimale Version
 | [0.1.X „Boot“](Changelogs/V0.1.X.txt) | Erste spielbare Version mit Aufgaben und Abnahmen. |
 
 Die Archive enthalten auch Zwischenstände. Den aktuellen Funktionsumfang beschreibt die [Spielanleitung](Spielanleitung.md).
+
+## Erster Holzertrag im Webclient ab 0.5.7
+
+Die Webversion bereitet beim Beitritt alle Katalogbilder und Audiostreams vor. Im verdeckten Hand-Viewport zeichnet sie Hand, Werkzeuge, Gegenstände am Boden und Inventarsymbole vor der Spielfreigabe. Die bestehenden vorab geladenen Modelle, Texturen und Shader bleiben gemeinsam nutzbar. Drei Durchläufe mit der Godot-Spielszene unter Linux verwendeten jeweils dieselben 27 Bilder und 21 Audiostreams. Nach dem Verlassen blieben jedes Mal vier Knoten im Szenenbaum.
+
+Für den Vergleich auf der Wiese am Flussbogen lief Chromium bei 960 × 540 mit WebGL 2 und SwiftShader. Eine lokale Messszene spielte die bestätigten Änderungen durch Fällen, ersten Schnitt, Holz am Boden und Aufnahme zweimal am gleichen Ort ein. Die vier Werte je Durchlauf sind die jeweils längsten Bildintervalle in ms über mindestens drei Bilder bis zum Ende der Geländearbeit. Die Ladezeit reicht vom Szenenaufbau bis zur fertigen Wiese, einschließlich der hier nacheinander ausgeführten Vorbereitung. Im Spiel kann diese mit dem Verbindungsaufbau überlappen. Speicher ist der Höchstwert des Browser-Rendererprozesses.
+
+| Stand und Profil | Erste Aktion je Phase (ms) | Wiederholung (ms) | Laden | Speicher |
+| --- | --- | --- | --- | --- |
+| 0.5.6 Standard | 440 / 441 / 521 / 443 | 434 / 408 / 394 / 418 | 13,09 s | 416,6 MiB |
+| 0.5.7 Standard | 511 / 458 / 452 / 408 | 417 / 420 / 461 / 459 | 14,67 s | 414,9 MiB |
+| 0.5.6 Sparsam | 132 / 152 / 190 / 103 | 106 / 91 / 111 / 116 | 4,37 s | 414,6 MiB |
+| 0.5.7 Sparsam | 201 / 124 / 207 / 104 | 105 / 111 / 97 / 108 | 5,10 s | 408,6 MiB |
+
+Beim ersten Schnitt sank die summierte Zeit für den Geländeaufbau in Standard von 99,3 auf 1,9 ms, in Sparsam von 86,8 auf 0,6 ms. Beim Fällen werden nur von der geänderten Krone beschattete Abschnitte neu aufgebaut. Das Anlegen der ersten Holzanzeige kostete in Standard 0,3 statt 3,4 ms und in Sparsam 0,2 statt 2,7 ms. Für die Verarbeitung der ersten Aufnahme mit Klang, Inventarbild und Hand lagen die Werte bei 1,2 statt 2,2 bzw. 1,6 statt 1,9 ms. Die längsten Bildintervalle schwanken unter Softwaregrafik weiterhin erheblich. Die Messung erfasst weder die akustische Ausgabe noch Netzlaufzeit, Fallzeit oder die serverseitigen 350 ms nach dem Auftreffen.

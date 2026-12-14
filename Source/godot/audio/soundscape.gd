@@ -25,7 +25,7 @@ func _ready() -> void:
 		p.bus = "ambient"
 		p.unit_size = 5.0
 		p.volume_db = -80
-		p.stream = load("res://audio/"+key+".wav")
+		p.stream = Sound.effect(key)
 		add_child(p)
 		loops[key] = p
 		gains[key] = 0.0
@@ -49,7 +49,7 @@ func emit_at(key: String, where: Vector3, level: float, ambient := false) -> voi
 		player = AudioStreamPlayer3D.new()
 		add_child(player)
 		pool.append(player)
-	player.stream = load("res://audio/"+key+".wav")
+	player.stream = Sound.effect(key)
 	player.bus = "ambient" if ambient else "effects"
 	player.unit_size = 5.0 if ambient else 2.3
 	player.max_distance = 56.0 if ambient else 24.0

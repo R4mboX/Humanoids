@@ -70,22 +70,6 @@ func _ready() -> void:
 	warning.stream = _sound()
 	add_child(warning)
 	hide()
-	if OS.has_feature("web"):
-		_prepare_materials()
-
-
-func _prepare_materials() -> void:
-	# Preloading the GLBs doesn't compile WebGL programs. Draw one sample
-	# per material type in the hidden hand viewport while the world loads.
-	view.size = Vector2i(16,16)
-	wrist.position = Vector3(0,-0.16,-1.0)
-	var ids: Dictionary = Contract.catalog.ids
-	for id in [ids.grass,ids.blackberry]:
-		if game.playing:
-			return
-		wrist.equip(id)
-		view.render_target_update_mode = SubViewport.UPDATE_ONCE
-		await RenderingServer.frame_post_draw
 
 
 func _sound() -> AudioStreamWAV:

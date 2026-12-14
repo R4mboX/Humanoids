@@ -17,6 +17,7 @@ var server_ms := 0
 var sea := 28
 var _ripening := {}
 var _visible := {}
+var _grass_points := {}
 var _revisions := {}
 var _dirty := {}
 var _generation := 0
@@ -84,12 +85,21 @@ func objects(at: Vector2i, items: Array) -> void:
 	if blocks.has(at):
 		_furniture(at,items)
 		_objects[at] = items
+		var previous: Array = light.foliage.get(at,[])
 		light.trees(at,items)
-		for n in NEIGHBORS:
-			_mark(at+n)
 		parts[at] = []
 		cylinders[at] = Movement.obstacles(items, parts[at])
-		_mark(at)
+		if _visible.has(at):
+			_draw_objects(at)
+		# Only a changed canopy affects the ground mesh. The shadow is
+		# sampled on a 17 x 17 grid including the shared border.
+		var current: Array = light.foliage[at]
+		for tree: Vector4 in previous + current:
+			if previous.has(tree) and current.has(tree):
+				continue
+			for z in range(floori((tree.z-tree.w)/16),floori((tree.z+tree.w)/16)+1):
+				for x in range(floori((tree.x-tree.w)/16),floori((tree.x+tree.w)/16)+1):
+					_mark(Vector2i(x,z))
 
 
 func edit(at: Vector2i, index: int, id: int) -> void:
@@ -111,6 +121,7 @@ func forget(at: Vector2i) -> void:
 	_currents.erase(at)
 	light.forget(at)
 	meadow.forget(at)
+	_grass_points.erase(at)
 	woodland.replace(at,[])
 	_furniture(at,[])
 	_objects.erase(at)
@@ -226,11 +237,19 @@ func _upload(job: Job) -> void:
 	node.position = Vector3(key.x * 16, 0, key.y * 16)
 	_visible[key] = node
 	add_child(node)
+	_grass_points[key] = job.meadow
+	_draw_objects(key)
+
+
+func _draw_objects(key: Vector2i) -> void:
+	var node: MeshInstance3D = _visible[key]
+	for child in node.get_children():
+		child.queue_free()
 	var grove := Grove.new()
 	grove.now = server_ms
 	grove.batch(node,_objects[key],_cube,woodland)
 	woodland.replace(key,grove.models)
-	meadow.batch(key,job.meadow,_objects[key])
+	meadow.batch(key,_grass_points[key],_objects[key])
 	_ripening.erase(key)
 	if grove.next_stage > 0:
 		_ripening[key] = grove.next_stage
