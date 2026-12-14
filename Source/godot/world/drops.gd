@@ -2,6 +2,23 @@ extends Node3D
 ## Render only the latest local set. A client never decides ownership or expiry.
 var records := {}
 var sprites := {}
+var ground: ShaderMaterial
+
+
+func _model(id: int) -> Node3D:
+	if id != 0 and Contract.blocks.has(id):
+		var block := MeshInstance3D.new()
+		block.mesh = Contract.models.mesh(Contract.blocks[id])
+		if id != Contract.catalog.ids.water:
+			block.material_override = ground
+		block.scale = Vector3.ONE*0.5
+		return block
+	var sprite := Sprite3D.new()
+	sprite.texture = Contract.icon(id)
+	sprite.pixel_size = 0.43 / sprite.texture.get_width()
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	return sprite
 
 
 func receive(list: Array) -> void:
@@ -9,11 +26,7 @@ func receive(list: Array) -> void:
 	for d in list:
 		var point := Vector3(d.p[0],d.p[1],d.p[2])
 		if not sprites.has(d.id):
-			var sprite := Sprite3D.new()
-			sprite.texture = Contract.icon(int(d.stack.id))
-			sprite.pixel_size = 0.43 / sprite.texture.get_width()
-			sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			var sprite := _model(int(d.stack.id))
 			sprite.position = point
 			add_child(sprite)
 			sprites[d.id] = sprite
@@ -26,7 +39,7 @@ func receive(list: Array) -> void:
 
 func _process(delta: float) -> void:
 	for id in records:
-		var sprite: Sprite3D = sprites[id]
+		var sprite: Node3D = sprites[id]
 		sprite.position = sprite.position.lerp(records[id].p, 1.0-exp(-delta*23.0))
 
 

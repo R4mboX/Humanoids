@@ -16,6 +16,7 @@ from . import actions, control, catalog
 ROOT = Path(__file__).resolve().parent
 VERSION = (ROOT.parent / "VERSION").read_text().strip()
 ART = ROOT / "art" if (ROOT / "art").is_dir() else ROOT.parent / "godot/ui/art"
+ITEMS = ROOT / "items" if (ROOT / "items").is_dir() else ROOT.parent / "godot/ui/items"
 CATALOG = catalog.load_catalog()
 BERLIN = ZoneInfo("Europe/Berlin")
 pages = Jinja2Templates(directory=ROOT / "templates")
@@ -57,6 +58,14 @@ async def art(name: str):
     if name not in ("light.webp", "manrope.ttf", "space-grotesk.ttf"):
         return PlainTextResponse("Unbekannt", 404)
     return FileResponse(ART / name)
+
+
+@app.get("/art/blocks/{block_id}")
+async def block_icon(block_id: int):
+    item = CATALOG["items"].get(block_id)
+    if not item or not item["block"]:
+        return PlainTextResponse("Unbekannt", 404)
+    return FileResponse(ITEMS / item["icon"])
 
 
 def render(request, template, code=200, **values):

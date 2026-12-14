@@ -6,6 +6,9 @@ func run(hands, progress: Callable) -> void:
 	progress.call("Lade Gegenstände und Klänge …")
 	for id in Contract.items:
 		Contract.icon(id)
+	for id in Contract.blocks:
+		if id:
+			Contract.models.mesh(Contract.blocks[id])
 	for file in ResourceLoader.list_directory("res://audio"):
 		if file.ends_with(".wav"):
 			Sound.effect(file.get_basename())
@@ -15,7 +18,8 @@ func run(hands, progress: Callable) -> void:
 	var sample := preload("res://world/drops.gd").new()
 	view.add_child(sample)
 	var ids: Dictionary = Contract.catalog.ids
-	sample.receive([{"id":"sample","stack":{"id":ids.wood},"ready":false,"p":[0.28,0,-1.0]}])
+	sample.receive([{"id":"sample","stack":{"id":ids.wood},"ready":false,"p":[0.28,0,-1.0]},
+			{"id":"block","stack":{"id":ids.grass},"ready":false,"p":[-0.28,0,-1.0]}])
 	var icons := Node2D.new()
 	view.add_child(icons)
 	var i := 0

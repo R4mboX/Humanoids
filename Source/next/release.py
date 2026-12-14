@@ -1,6 +1,7 @@
 """Assemble the private Linux installation and publish its public subset separately."""
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -58,6 +59,10 @@ def assemble(args):
             shutil.copyfile(SOURCE / "contracts" / name, root / "contracts" / name)
         shutil.copytree(SOURCE / "deploy", root / "deploy")
         shutil.copytree(SOURCE / "panel", root / "panel", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        (root / "panel/items").mkdir()
+        for item in json.loads((root / "contracts/catalog.json").read_text())["items"]:
+            if item["block"]:
+                shutil.copyfile(SOURCE / "godot/ui/items" / item["icon"], root / "panel/items" / item["icon"])
         (root / "panel/art").mkdir()
         for name in ("light.webp", "manrope.ttf", "space-grotesk.ttf",
                      "manrope-license.txt", "space-grotesk-license.txt"):

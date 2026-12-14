@@ -68,7 +68,7 @@ Bei einem direkten Wechsel den bisherigen Weltnamen eingeben und auf der Bestät
 
 **Wetter** verwendet die Serverkarte mit 41 × 41 Zellen mit anfangs 64 Blöcken je Zelle. Das Mausrad zoomt am Zeiger zwischen 8 und 256 Blöcken je Zelle. Ziehen verschiebt die Karte, ein Klick zentriert den Ort. Karte, Koordinaten und Vorhersage aktualisieren sich gemeinsam. Die Windpfeile weisen in Strömungsrichtung. Unter **Temperatur** wechselt die Farbskala. Der Versatz der Spielzeit ist unabhängig vom Wettertempo. Mit **Automatik · 1×** kehrt die Welt zum normalen Wetterverlauf zurück.
 
-**Katalog** liest die mitgelieferte Datei `contracts/catalog.json`. Blocksuche, Rezepte und Forschung sind auch bei gestopptem Server verfügbar.
+**Katalog** liest die mitgelieferte Datei `contracts/catalog.json`. Blockbilder, Suche nach Name oder ID, Rezepte und Forschung sind auch bei gestopptem Server verfügbar. Die Bilder entsprechen den Symbolen im Spiel.
 
 ## Sicherung und lokale Kontowartung
 

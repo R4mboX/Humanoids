@@ -135,3 +135,19 @@ Für den Vergleich auf der Wiese am Flussbogen lief Chromium bei 960 × 540 mit 
 | 0.5.7 Sparsam | 201 / 124 / 207 / 104 | 105 / 111 / 97 / 108 | 5,10 s | 408,6 MiB |
 
 Beim ersten Schnitt sank die summierte Zeit für den Geländeaufbau in Standard von 99,3 auf 1,9 ms, in Sparsam von 86,8 auf 0,6 ms. Beim Fällen werden nur von der geänderten Krone beschattete Abschnitte neu aufgebaut. Das Anlegen der ersten Holzanzeige kostete in Standard 0,3 statt 3,4 ms und in Sparsam 0,2 statt 2,7 ms. Für die Verarbeitung der ersten Aufnahme mit Klang, Inventarbild und Hand lagen die Werte bei 1,2 statt 2,2 bzw. 1,6 statt 1,9 ms. Die längsten Bildintervalle schwanken unter Softwaregrafik weiterhin erheblich. Die Messung erfasst weder die akustische Ausgabe noch Netzlaufzeit, Fallzeit oder die serverseitigen 350 ms nach dem Auftreffen.
+
+## Blockbilder
+
+`world/block_model.gd` erzeugt eine einzelne belegte Zelle über denselben Geometrieaufbau wie das Gelände. Die Hand und die halb so großen abgelegten Blöcke verwenden diese Modelle. Der Bodenshader bindet die Textur an lokale Koordinaten, damit die Grasnarbe beim Fallen am Block bleibt. Die Position eines ruhenden Gegenstands liegt bereits serverseitig eine Viertelblockhöhe über dem Boden.
+
+Nach Änderungen an Materialien, Geometrie oder Blockdefinitionen die Bilder mit Godot 4.8 und einer grafischen Sitzung aus dem Projektstamm neu rendern. Die PNG-Namen kommen aus `contracts/catalog.json`. Nur Luft hat eine eigene SVG-Umrisszeichnung.
+
+```bash
+godot --headless --path Source/godot --import
+godot --path Source/godot --audio-driver Dummy --script "$PWD/Source/next/block_icons.gd"
+godot --headless --path Source/godot --import
+```
+
+Die freigestellten Bilder und Importdateien in `Source/godot/ui/items/` mit einchecken. Der Spieleexport packt die importierten Texturen ein. `release.py` kopiert dieselben Bilddateien in die R4Craft Administration.
+
+Für jeden neuen Block die sechs Flächen und die Transparenz im Gelände, in der Hand und am Boden vergleichen. Im Inventar, in der Schnellleiste und im Katalog muss dieselbe Grafik erscheinen. Die feste orthografische Kamera zeigt die Oberseite und zwei Seitenflächen in einheitlichem Licht. Die halbe Kantenlänge gilt beim Ablegen auf allen drei Achsen. Eine optionale Drehung entfällt bei reduzierter Bewegung.

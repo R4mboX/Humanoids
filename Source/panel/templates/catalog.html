@@ -1,13 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Katalog{% endblock %}
 {% block content %}
-<div class="line heading"><h1>Spielkatalog</h1><a href="#rezepte">Zu den Rezepten</a></div>
+<div class="line heading"><h1>Spielkatalog</h1></div>
 <section class="panel">
   <h2>Blöcke <span class="count">{{ blocks|length }}</span></h2>
   <form method="get" class="row find"><input type="search" aria-label="Name oder ID" placeholder="Name oder ID" name="q" value="{{ q }}"><button>Suchen</button><a href="/katalog">Alle</a></form>
   <div class="catalog">
   {% for b in blocks %}
-    <article><small>Block {{ b.id }}</small><h3>{{ b.name }}</h3>{{ b.info }}<small>{{ 'Platzierbar' if b.place else 'Nicht platzierbar' }} · Stapel {{ b.stack }}</small></article>
+    <article>
+      <div class="row"><img src="/art/blocks/{{ b.id }}" width="56" height="56" alt="">
+        <div><small>Block {{ b.id }}</small><h3>{{ b.name }}</h3></div>
+      </div>
+      {{ b.info }}<small>{{ 'Platzierbar' if b.place else 'Nicht platzierbar' }} · Stapel {{ b.stack }}</small></article>
   {% else %}<p class="empty">Keine passenden Blöcke.</p>{% endfor %}
   </div>
 </section>

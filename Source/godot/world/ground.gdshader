@@ -5,6 +5,7 @@ uniform vec3 meadow : source_color = vec3(0.52,0.72,0.27);
 uniform float wetness = 0.0;
 uniform float snow = 0.0;
 varying vec3 world;
+varying vec3 surface;
 varying vec3 side;
 varying float sky;
 
@@ -16,22 +17,23 @@ float speckle(vec3 cell) {
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	surface = UV.y > 1.5 ? VERTEX + vec3(0.5) : world;
 	side = NORMAL;
 	sky = COLOR.a;
 }
 
 void fragment() {
-	vec3 inner = world - side * 0.002;
+	vec3 inner = surface - side * 0.002;
 	vec3 cell = floor(inner);
 	float top = max(side.y, 0.0);
 	float flank = 1.0 - abs(side.y);
-	vec2 plane = side.y != 0.0 ? world.xz : (side.x != 0.0 ? world.zy : world.xy);
+	vec2 plane = side.y != 0.0 ? surface.xz : (side.x != 0.0 ? surface.zy : surface.xy);
 	vec2 fw = max(fwidth(plane),vec2(0.0001));
 	float span = max(fw.x,fw.y);
 	float close_up = 1.0 - smoothstep(0.035,0.17,span);
 	float scatter = speckle(cell);
 	float grain = speckle(floor(inner * 8.0));
-	float broad = sin(world.x * 0.29 + world.z * 0.23) * cos(world.z * 0.34 - world.x * 0.04);
+	float broad = sin(surface.x * 0.29 + surface.z * 0.23) * cos(surface.z * 0.34 - surface.x * 0.04);
 	vec3 tint = COLOR.rgb;
 	if (abs(UV.x-3.0)<0.2) {
 		float rim = step(0.72 + 0.11 * scatter, fract(inner.y));
@@ -51,7 +53,7 @@ void fragment() {
 		float submerged = min(1.0,0.28-UV.y*0.105);
 		tint = mix(tint,vec3(0.06,0.42,0.52),submerged);
 	}
-	float exposure = max(0.0,UV.y) * smoothstep(0.16,0.79,sky);
+	float exposure = clamp(UV.y,0.0,1.0) * smoothstep(0.16,0.79,sky);
 	tint = mix(tint,vec3(0.89,0.93,0.99),top*exposure*min(1.0,snow*(0.78+0.38*scatter+0.26*grain)));
 	tint *= 1.0-wetness*exposure*(0.17+top*0.08);
 	tint *= 1.0-0.08*flank;

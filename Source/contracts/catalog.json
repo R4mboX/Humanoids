@@ -61,7 +61,7 @@
       "info": "Festes Gestein",
       "block": true,
       "break_ms": 2400,
-      "icon": "item-1.svg"
+      "icon": "item-1.png"
     },
     {
       "id": 2,
@@ -72,7 +72,7 @@
       "info": "In der Landschaft",
       "block": true,
       "break_ms": 650,
-      "icon": "item-2.svg"
+      "icon": "item-2.png"
     },
     {
       "id": 3,
@@ -84,7 +84,7 @@
       "drop": 2,
       "block": true,
       "break_ms": 650,
-      "icon": "item-3.svg"
+      "icon": "item-3.png"
     },
     {
       "id": 4,
@@ -95,7 +95,7 @@
       "info": "Am Meeresstrand",
       "block": true,
       "break_ms": 600,
-      "icon": "item-4.svg"
+      "icon": "item-4.png"
     },
     {
       "id": 5,
@@ -106,7 +106,7 @@
       "info": "In der Landschaft",
       "block": true,
       "break_ms": 0,
-      "icon": "item-5.svg"
+      "icon": "item-5.png"
     },
     {
       "id": 6,
@@ -117,7 +117,7 @@
       "info": "In der Landschaft",
       "block": true,
       "break_ms": 730,
-      "icon": "item-6.svg"
+      "icon": "item-6.png"
     },
     {
       "id": 7,
@@ -128,7 +128,7 @@
       "info": "In feuchten Flussauen",
       "block": true,
       "break_ms": 820,
-      "icon": "item-7.svg"
+      "icon": "item-7.png"
     },
     {
       "id": 17,
@@ -139,7 +139,7 @@
       "info": "In der Landschaft",
       "block": true,
       "break_ms": 680,
-      "icon": "item-17.svg"
+      "icon": "item-17.png"
     },
     {
       "id": 18,
@@ -150,7 +150,7 @@
       "info": "In der Landschaft",
       "block": true,
       "break_ms": 0,
-      "icon": "item-18.svg"
+      "icon": "item-18.png"
     },
     {
       "id": 80,

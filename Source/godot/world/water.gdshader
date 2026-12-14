@@ -6,6 +6,7 @@ render_mode depth_draw_always,blend_mix,unshaded,cull_disabled,fog_disabled;
 #include "res://world/mist.gdshaderinc"
 
 uniform sampler2D background : hint_screen_texture,filter_linear,repeat_disable;
+uniform bool isolated = false;
 uniform float time_s;
 uniform vec2 wind;
 uniform float rainfall;
@@ -64,7 +65,10 @@ void fragment() {
 	vec3 bed = texture(background,SCREEN_UV+slopes*0.031*near_view).rgb;
 	vec3 tint = mix(vec3(0.22,0.78,0.73),vec3(0.035,0.24,0.48),depth);
 	tint *= daylight*gain*(0.24+0.76*access);
-	vec3 water = mix(bed,tint,0.39+depth*0.45);
+	if (isolated && !FRONT_FACING) {
+		discard;
+	}
+	vec3 water = isolated ? tint : mix(bed,tint,0.39+depth*0.45);
 	if (!FRONT_FACING) {
 		water = mix(bed,tint,0.15+0.57*fresnel);
 	} else {
@@ -76,5 +80,5 @@ void fragment() {
 	water = mix(water,haze.rgb,haze.a);
 	water = mix(water,vec3(0.035,0.37,0.48)*daylight,immersed*smoothstep(0.0,12.0,dist));
 	ALBEDO = water;
-	ALPHA = 1.0;
+	ALPHA = isolated ? 0.65+0.3*foam : 1.0;
 }

@@ -9,6 +9,7 @@ var items := {}
 var grips: Dictionary
 var preferences: Dictionary
 var icons := {}
+var models := preload("res://world/block_model.gd").new()
 
 
 func _init() -> void:

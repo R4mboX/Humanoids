@@ -76,6 +76,13 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 	prop = Node3D.new()
 	add_child(prop)
 	prop.rotation.y = -0.65
+	if Contract.blocks.has(id):
+		var block := MeshInstance3D.new()
+		block.mesh = Contract.models.mesh(Contract.blocks[id])
+		block.position.y = 0.194
+		block.scale = Vector3.ONE*0.245
+		prop.add_child(block)
+		return
 	var color := Color(Contract.items[id].color)
 	match id:
 		80,81:
@@ -102,8 +109,6 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 			prop.add_child(sprite)
 		_:
 			_box(Vector3(0,0.194,0),Vector3.ONE*0.245,color)
-			if id==Contract.catalog.ids.grass:
-				_box(Vector3(0,0.164,0),Vector3(0.246,0.188,0.246),Color("965637"))
 
 
 func _box(center: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
