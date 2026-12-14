@@ -123,8 +123,7 @@ async fn main() -> anyhow::Result<()> {
         "GAME_ORIGIN muss ein HTTPS-Ursprung sein"
     );
     let auto = store.next_auto()?;
-    let file = humanoids::auth::offline::access_file(&store);
-    let auth = humanoids::auth::Auth::new(store, file);
+    let auth = humanoids::auth::Auth::new(store);
     #[cfg(target_os = "linux")]
     if let Some(path) = env::var_os("HUMANOIDS_CONTROL") {
         admin::listen(path.into(), &mut game, auth.clone(), stats.clone())?;

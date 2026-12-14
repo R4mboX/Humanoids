@@ -76,37 +76,32 @@ func _form(where: String, message := "") -> void:
 	if menu.fields.has("name"):
 		username = menu.fields.name.text
 	page = where
-	menu.begin_form({"entry":"Willkommen im Tal", "login":"Anmelden", "register":"Konto erstellen",
+	menu.begin_form({"login":"Anmelden", "register":"Konto erstellen",
 			"reset":"Passwort zurücksetzen", "password":"Passwort ändern"}[where])
-	if where == "entry":
-		menu.note(account.notice)
-		menu.field("password", "Zugangspasswort")
-		menu.action("Weiter", _submit, true)
+	if where == "password":
+		menu.field("old", "Bisheriges Passwort")
 	else:
-		if where == "password":
-			menu.field("old", "Bisheriges Passwort")
-		else:
-			if where == "reset":
-				menu.note("Den Einmalcode erhältst du vom Serverteam. Er gilt zehn Minuten.")
-			menu.field("name", "Spielername", false, username)
-			if where == "reset":
-				menu.field("code", "Einmalcode")
-		menu.field("password", "Passwort" if where == "login" else "Neues Passwort · mindestens 4 Zeichen")
-		if where != "login":
-			menu.field("confirm", "Passwort wiederholen")
-		if not account.web and where != "password":
-			_remember()
-		menu.action({"login":"Anmelden", "register":"Konto erstellen", "reset":"Passwort setzen",
-				"password":"Änderung speichern"}[where], _submit, true)
-		if where == "login":
-			var row := menu.pair()
-			menu.action("Neues Konto", _form.bind("register"), false, row)
-			menu.action("Passwort vergessen", _form.bind("reset"), false, row)
-			menu.back = _request.bind("logout")
-		elif where == "password":
-			menu.back = _home
-		else:
-			menu.back = _form.bind("login")
+		if where == "reset":
+			menu.note("Den Einmalcode erhältst du vom Serverteam. Er gilt zehn Minuten.")
+		menu.field("name", "Spielername", false, username)
+		if where == "reset":
+			menu.field("code", "Einmalcode")
+	menu.field("password", "Passwort" if where == "login" else "Neues Passwort · mindestens 4 Zeichen")
+	if where != "login":
+		menu.field("confirm", "Passwort wiederholen")
+	if not account.web and where != "password":
+		_remember()
+	menu.action({"login":"Anmelden", "register":"Konto erstellen", "reset":"Passwort setzen",
+			"password":"Änderung speichern"}[where], _submit, true)
+	if where == "login":
+		var row := menu.pair()
+		menu.action("Neues Konto", _form.bind("register"), false, row)
+		menu.action("Passwort vergessen", _form.bind("reset"), false, row)
+	elif where == "password":
+		menu.back = _home
+	else:
+		menu.back = _form.bind("login")
+	if menu.back.is_valid():
 		menu.action("Zurück", menu.back)
 	menu.finish(message)
 
@@ -157,7 +152,7 @@ func _request(op: String, data := {}, join := false) -> void:
 		elif answer.get("maintenance", false):
 			_problem("maintenance", message)
 		elif answer.get("http") == 401:
-			_form("entry", message)
+			_form("login", message)
 		elif op in ["status", "logout"] or answer.has("offline"):
 			_problem("offline", message)
 		else:
@@ -173,10 +168,8 @@ func _request(op: String, data := {}, join := false) -> void:
 			_join()
 		else:
 			_home("Passwort geändert." if op == "password" else "")
-	elif answer.access:
-		_form("login")
 	else:
-		_form("entry")
+		_form("login")
 
 
 func _home(message := "") -> void:

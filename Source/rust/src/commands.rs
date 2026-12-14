@@ -10,7 +10,6 @@ use std::path::Path;
 pub fn execute(store: &mut Store, args: &[String]) -> Result<()> {
     let (cmd, params) = args.split_first().context("Befehl fehlt")?;
     match (cmd.as_str(), params) {
-        ("access", []) => humanoids::auth::offline::access(store)?,
         ("reset" | "logout" | "ban" | "unban", [name, extras @ ..]) => {
             humanoids::auth::offline::maintain(store, cmd, name, extras)?
         }

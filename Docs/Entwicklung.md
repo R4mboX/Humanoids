@@ -16,7 +16,7 @@ Die älteren TypeScript-Quellen dienen als Vergleich und liefern weiterhin Resso
 
 ## Lokale Arbeitsumgebung
 
-Alle Beispiele beginnen im Projektstamm. Der Buildhost braucht Python 3.13, Git, Rust 1.100 mit Cargo, eine C-Werkzeugkette und MinGW-w64 für den Windows-Helfer. Der festgelegte Linux-Editor von Godot 4.8 und die zugehörigen Exportvorlagen lassen sich ohne Desktop installieren. Lokale Daten, Zugangspasswort, Zertifikate, Wine-Profil und Spieltests bleiben unter `Temp/`. Das produktive Datenverzeichnis bleibt unberührt.
+Alle Beispiele beginnen im Projektstamm. Der Buildhost braucht Python 3.13, Git, Rust 1.100 mit Cargo, eine C-Werkzeugkette und MinGW-w64 für den Windows-Helfer. Der festgelegte Linux-Editor von Godot 4.8 und die zugehörigen Exportvorlagen lassen sich ohne Desktop installieren. Lokale Daten, Zertifikate, Wine-Profil und Spieltests bleiben unter `Temp/`. Das produktive Datenverzeichnis bleibt unberührt.
 
 ~~~bash
 mkdir -p Temp/v04
@@ -31,18 +31,14 @@ HOME="$PWD/Temp/v04/home" python3 Source/next/export.py
 
 `export.py` prüft die Engine und übernimmt `Source/VERSION` beim Export in eine temporäre Kopie. Einzelne Ziele heißen `Web`, `Linux` und `Windows`. Die Ergebnisse liegen unter `Temp/v04/build/{web,linux,windows}`. Für die reguläre Veröffentlichung gelten zusätzlich die [Paket- und Signierschritte](Desktop.md). Die Auswahl `--party`, `--reference` oder `--valley` ist für die Entwicklung bestimmt.
 
-### Eigene Daten und eigener Zugang
+### Eigene Daten und eigenes Spielkonto
 
-Für die erste lokale Welt eine neue Ablage erzeugen. Den Pfad für spätere Starts aufbewahren. Den zusätzlichen Zugriffsschutz über die Standardeingabe setzen und ein eigenes Testkonto im Spiel registrieren.
+Für die erste lokale Welt eine neue Ablage erzeugen. Den Pfad für spätere Starts aufbewahren. Im Spiel direkt ein eigenes Testkonto registrieren.
 
 ~~~bash
 umask 077
 export HUMANOIDS_DATA="$(mktemp -d "$PWD/Temp/v04/lokal-XXXXXXXX")"
 server="$CARGO_TARGET_DIR/release/humanoids-server"
-read -rs -p "Lokales Zugangspasswort mit mindestens acht Zeichen " passwort
-printf '\n'
-printf '%s\n' "$passwort" | "$server" access
-unset passwort
 "$server" world-new Testtal 13 1 28
 printf '%s\n' "$HUMANOIDS_DATA"
 ~~~

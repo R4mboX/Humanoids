@@ -1,15 +1,9 @@
-use anyhow::{Result, anyhow, ensure};
+use anyhow::{Result, anyhow};
 use argon2::{
     Algorithm, Argon2, Params, PasswordHash, PasswordHasher, PasswordVerifier, Version,
     password_hash::SaltString,
 };
 use sha2::{Digest, Sha256};
-use std::{
-    fs::{self, File},
-    io::Write,
-    path::Path,
-};
-
 pub fn digest(text: &str) -> String {
     format!("{:x}", Sha256::digest(text.as_bytes()))
 }
@@ -45,22 +39,4 @@ pub fn verify(hash: &str, password: &str) -> bool {
                 .verify_password(password.as_bytes(), &parsed)
                 .is_ok()
     })
-}
-
-pub fn set_access(path: &Path, password: &str) -> Result<()> {
-    ensure!(valid_len(password, 8), "8–256 Zeichen erwartet");
-    let value = hash(password)?;
-    let mut options = File::options();
-    options.create_new(true).write(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    let tmp = path.with_extension(format!("{}.new", uuid::Uuid::new_v4()));
-    let mut file = options.open(&tmp)?;
-    writeln!(file, "{value}")?;
-    file.sync_all()?;
-    fs::rename(tmp, path)?;
-    Ok(())
 }

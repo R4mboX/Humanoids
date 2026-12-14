@@ -7,9 +7,7 @@ var origin := "https://humanoids.r4server.eu"
 var trust: X509Certificate
 var profile := {}
 var session := ""
-var permit := ""
 var remember := false
-var notice := ""
 
 
 func _ready() -> void:
@@ -39,7 +37,6 @@ func start() -> void:
 func clear() -> void:
 	profile.clear()
 	session = ""
-	permit = ""
 	await vault.forget()
 
 
@@ -49,9 +46,8 @@ func call_api(op: String, data := {}) -> Dictionary:
 	var headers := PackedStringArray(["Content-Type: application/json"])
 	if not web:
 		headers.append("X-R4-Client: desktop")
-		var key := permit if session.is_empty() else session
-		if not key.is_empty():
-			headers.append("Authorization: Bearer " + key)
+		if not session.is_empty():
+			headers.append("Authorization: Bearer " + session)
 	data.protocol = int(Contract.wire.protocol)
 	data.version = Contract.version
 	var offline := {"offline":true, "error":"Spielserver nicht erreichbar. Prüfe deine Verbindung oder versuche es später erneut."}
@@ -73,20 +69,15 @@ func call_api(op: String, data := {}) -> Dictionary:
 		return answer
 	if answer.get("protocol") != Contract.wire.protocol:
 		return {"error":"Bitte aktualisiere das Spiel.", "http":409}
-	notice = answer.get("notice", notice)
 	if op == "logout":
 		await clear()
 	elif answer.has("id"):
 		profile = answer.duplicate()
 		profile.erase("session")
-		profile.erase("permit")
-		permit = ""
 		if not web and answer.has("session"):
 			session = answer.session
 			if remember:
 				await vault.save(session)
-	elif op == "entry":
-		permit = answer.get("permit", "")
-	elif op == "status" and not answer.access:
+	elif op == "status" and (not profile.is_empty() or not session.is_empty()):
 		await clear()
 	return answer

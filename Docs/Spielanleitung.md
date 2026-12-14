@@ -6,7 +6,7 @@
 
 Mit 0.4 beginnt eine **neue Welt**. Name, Passwort und persönliche Einstellungen bleiben erhalten. Melde dich mit deinem bisherigen Konto einmal neu an. Alle starten ohne alte Bauten, Gegenstände, Ausrüstung, Aufträge, Erfahrung oder Kartendaten. Danach speichert der Server deinen Fortschritt wieder für alle drei Plattformen.
 
-1. Gib das gemeinsame Zugangspasswort ein. Melde dich an oder wähle **Neues Konto**.
+1. Melde dich mit deinem Spielkonto an oder wähle **Neues Konto**. Im Browser und auf dem PC kannst du dasselbe Konto verwenden.
 2. Wähle **Lichttal betreten**. Klicke ins Bild, um dich mit der Maus umzusehen. Falls der Browser die Maus nicht einfängt, halte beim Umsehen die mittlere Maustaste gedrückt.
 3. Ziele auf einen Reisighaufen, Moosstamm oder eine Astgabel und drücke einmal **F**. Du kannst dabei etwas in der Hand halten. Passt das Holz nicht vollständig ins Inventar, bleibt das Totholz liegen.
 4. Sammle mindestens vier Holz. Öffne mit **C** das Handwerk und wähle die Werkbank. Nach 20 Sekunden findest du sie im Inventar.

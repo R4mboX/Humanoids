@@ -16,8 +16,6 @@ Environment=HUMANOIDS_BIND=127.0.0.1:4071
 Environment=GAME_ORIGIN=https://humanoids.r4server.eu
 Environment=TRUST_LOCAL_PROXY=1
 Environment=HUMANOIDS_CONTROL=/run/humanoids-game/control.sock
-Environment=PASS_FILE=%d/access
-LoadCredential=access:/etc/humanoids/access.argon2
 ExecStart=/opt/humanoids/current/bin/humanoids-server --supervised
 Restart=on-failure
 RestartSec=8

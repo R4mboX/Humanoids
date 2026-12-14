@@ -201,7 +201,7 @@ func finish(message := "") -> void:
 	error = note(message, Color("ffdfa0"))
 	error.visible = not message.is_empty()
 	if first:
-		first.grab_focus.call_deferred()
+		first.grab_focus()
 	_fit.call_deferred()
 
 

@@ -35,14 +35,13 @@ pub fn visitor(host: &Host, headers: &HeaderMap, websocket: bool) -> Result<Visi
         "127.0.0.1".to_string()
     };
     let native = !headers.contains_key(header::ORIGIN);
-    let (session, permit) = if native {
+    let session = if native {
         if !websocket && get("x-r4-client") != "desktop" {
             return Err(forbidden);
         }
-        let token = get("authorization")
+        get("authorization")
             .strip_prefix("Bearer ")
-            .unwrap_or_default();
-        (token, token)
+            .unwrap_or_default()
     } else {
         if get("origin") != site || headers.contains_key(header::AUTHORIZATION) {
             return Err(forbidden);
@@ -53,13 +52,12 @@ pub fn visitor(host: &Host, headers: &HeaderMap, websocket: bool) -> Result<Visi
                 .find_map(|s| s.trim().strip_prefix(key))
                 .unwrap_or_default()
         };
-        (cookie("__Host-sid="), cookie("__Host-entry="))
+        cookie("__Host-sid=")
     };
     Ok(Visitor {
         native,
         ip,
         session: session.into(),
-        permit: permit.into(),
     })
 }
 
@@ -74,21 +72,16 @@ fn reply(host: &Host, native: bool, mut answer: Reply) -> Response {
         header::CACHE_CONTROL,
         header::HeaderValue::from_static("no-store"),
     );
-    for (name, field, age, value) in [
-        ("sid", "session", 400 * 24 * 3600, answer.session),
-        ("entry", "permit", 600, answer.permit),
-    ] {
-        if let Some(value) = value {
-            if native {
-                answer.info[field] = value.into();
-            } else {
-                let seconds = if value.is_empty() { 0 } else { age };
-                let cookie = format!(
-                    "__Host-{name}={value}; Path=/; Max-Age={seconds}; HttpOnly; SameSite=Strict; Secure"
-                );
-                if let Ok(cookie) = header::HeaderValue::from_str(&cookie) {
-                    headers.append(header::SET_COOKIE, cookie);
-                }
+    if let Some(value) = answer.session {
+        if native {
+            answer.info["session"] = value.into();
+        } else {
+            let seconds = if value.is_empty() { 0 } else { 400 * 24 * 3600 };
+            let cookie = format!(
+                "__Host-sid={value}; Path=/; Max-Age={seconds}; HttpOnly; SameSite=Strict; Secure"
+            );
+            if let Ok(cookie) = header::HeaderValue::from_str(&cookie) {
+                headers.append(header::SET_COOKIE, cookie);
             }
         }
     }

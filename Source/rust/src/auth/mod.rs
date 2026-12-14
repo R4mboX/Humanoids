@@ -15,23 +15,19 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
     collections::HashMap,
-    fs,
-    path::PathBuf,
     sync::{Arc, Mutex, MutexGuard},
 };
 use tokio::sync::{Semaphore, broadcast};
 use unicode_normalization::UnicodeNormalization;
 use uuid::Uuid;
 
-const PERMIT_MS: i64 = 600_000;
-pub const NOTICE: &str = "Gib zuerst das Zugangspasswort des Servers ein. Melde dich danach mit deinem Spielkonto an. Mit demselben Konto spielst du im Browser und auf dem PC weiter.";
+const RESET_MS: i64 = 600_000;
 
 type Limits = HashMap<(String, &'static str), (i64, u16)>;
 
 #[derive(Clone)]
 pub struct Auth {
     pub data: Arc<Mutex<Store>>,
-    pub access_file: PathBuf,
     pub tasks: Arc<Semaphore>,
     pub revoked: broadcast::Sender<String>,
     counts: Arc<Mutex<Limits>>,
@@ -58,7 +54,6 @@ pub struct Visitor {
     pub ip: String,
     pub native: bool,
     pub session: String,
-    pub permit: String,
 }
 
 impl Visitor {
@@ -71,7 +66,6 @@ impl Visitor {
 pub struct Reply {
     pub info: Value,
     pub session: Option<String>,
-    pub permit: Option<String>,
 }
 
 impl Reply {
@@ -79,7 +73,6 @@ impl Reply {
         Self {
             info,
             session: None,
-            permit: None,
         }
     }
 }
@@ -115,9 +108,11 @@ pub fn lookup(db: &Connection, sid: &str) -> Result<Option<Identity>> {
 
 fn blocked(db: &Connection, ip: &str, now: i64) -> Result<i64> {
     let (fails, until): (i64, i64) = db
-        .query_row("SELECT fails,until FROM attempts WHERE ip=?", [ip], |r| {
-            Ok((r.get(0)?, r.get(1)?))
-        })
+        .query_row(
+            "SELECT fails,until FROM attempts WHERE ip=? AND (until>0 OR updated>?2)",
+            params![ip, now - 60_000],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
         .optional()?
         .unwrap_or((0, 0));
     if until > now {
@@ -152,7 +147,10 @@ pub fn expire(db: &Connection) -> Result<()> {
     )?;
     db.execute("DELETE FROM permits WHERE expires<=?", [now])?;
     db.execute("DELETE FROM resets WHERE expires<=?", [now])?;
-    db.execute("DELETE FROM attempts WHERE until>0 AND until<=?", [now])?;
+    db.execute(
+        "DELETE FROM attempts WHERE (until>0 AND until<=?) OR (until=0 AND updated<=?)",
+        params![now, now - 60_000],
+    )?;
     Ok(())
 }
 
@@ -167,23 +165,13 @@ fn profile(db: &Connection, who: &Identity) -> Result<Value> {
         })
         .optional()?;
     let settings: Option<Value> = data.map(|s| serde_json::from_str(&s)).transpose()?;
-    Ok(
-        json!({"access":true,"id":who.id,"name":who.name,"motd":motd,"settings":settings,"notice":NOTICE}),
-    )
-}
-
-fn allowed(db: &Connection, visitor: &Visitor, access: &str) -> Result<bool> {
-    let token = visitor.key(&visitor.permit);
-    Ok(db
-        .prepare("SELECT 1 FROM permits WHERE token=? AND ip=? AND ver=? AND expires>?")?
-        .exists(params![token, visitor.ip, digest(access), now_ms()])?)
+    Ok(json!({"access":true,"id":who.id,"name":who.name,"motd":motd,"settings":settings}))
 }
 
 impl Auth {
-    pub fn new(store: Store, access_file: PathBuf) -> Self {
+    pub fn new(store: Store) -> Self {
         Self {
             data: Arc::new(Mutex::new(store)),
-            access_file,
             tasks: Arc::new(Semaphore::new(6)),
             revoked: broadcast::channel(128).0,
             counts: Default::default(),
@@ -213,14 +201,6 @@ impl Auth {
         Ok(())
     }
 
-    fn access(&self) -> Result<String> {
-        fs::read_to_string(&self.access_file)
-            .ok()
-            .map(|s| s.trim().to_owned())
-            .filter(|s| s.starts_with("$argon2id$"))
-            .ok_or_else(|| Denied(503, "Zugang momentan nicht eingerichtet.", 0).into())
-    }
-
     pub fn execute(&self, visitor: Visitor, op: &str, data: Request) -> Result<Reply> {
         if data.protocol != WIRE.protocol
             || data
@@ -247,9 +227,8 @@ impl Auth {
                     }
                     return Ok(out);
                 }
-                blocked(&store.server, &visitor.ip, now_ms())?;
-                let open = allowed(&store.server, &visitor, &self.access()?)?;
-                return Ok(Reply::new(json!({"access":open,"notice":NOTICE})));
+                // Earlier desktop clients use access to choose the login form.
+                return Ok(Reply::new(json!({"access":true})));
             }
             "settings" => {
                 let store = self.store()?;
@@ -275,19 +254,14 @@ impl Auth {
                     tx.execute("DELETE FROM sessions WHERE token=?", [&sid])?;
                     player_event(&tx, &user.name, "Abgemeldet")?;
                 }
-                tx.execute(
-                    "DELETE FROM permits WHERE token=?",
-                    [visitor.key(&visitor.permit)],
-                )?;
                 tx.commit()?;
                 let _ = self.revoked.send(sid);
                 return Ok(Reply {
-                    info: json!({"access":false}),
+                    info: json!({"access":true}),
                     session: Some(String::new()),
-                    permit: Some(String::new()),
                 });
             }
-            "entry" | "register" | "login" | "password" | "reset" => {}
+            "register" | "login" | "password" | "reset" => {}
             _ => bail!(Denied(404, "Unbekannte API-Anfrage.", 0)),
         }
         let pw = data
@@ -295,9 +269,6 @@ impl Auth {
             .as_deref()
             .filter(|s| valid_len(s, 0))
             .ok_or(Denied(400, "Ungültige Eingabe.", 0))?;
-        if op == "entry" {
-            return self.entry(visitor, pw);
-        }
         self.limit(&visitor.ip, "account", 18)?;
         if op != "login" && !valid_len(pw, 4) {
             bail!(Denied(
@@ -328,50 +299,6 @@ impl Auth {
         )
     }
 
-    fn entry(&self, visitor: Visitor, password: &str) -> Result<Reply> {
-        let access = self.access()?;
-        blocked(&self.store()?.server, &visitor.ip, now_ms())?;
-        let verified = password::verify(&access, password);
-        let mut store = self.store()?;
-        let now = now_ms();
-        let fails = blocked(&store.server, &visitor.ip, now)? + 1;
-        if !verified {
-            let until = if fails >= 3 { now + 3_600_000 } else { 0 };
-            store.server.execute(
-                "INSERT OR REPLACE INTO attempts VALUES(?,?,?,?)",
-                params![visitor.ip, fails, until, now],
-            )?;
-            blocked(&store.server, &visitor.ip, now)?;
-            let msg = if fails == 2 {
-                "Falsches Zugangspasswort. Noch 1 Versuch."
-            } else {
-                "Falsches Zugangspasswort. Noch 2 Versuche."
-            };
-            bail!(Denied(403, msg, 0))
-        }
-        if access != self.access()? {
-            bail!(Denied(401, "Zugang wurde geändert.", 0))
-        }
-        let token = opaque::<32>()?;
-        let tx = store.server.transaction()?;
-        tx.execute("DELETE FROM attempts WHERE ip=?", [&visitor.ip])?;
-        tx.execute(
-            "INSERT INTO permits VALUES(?,?,?,?)",
-            params![
-                visitor.key(&token),
-                visitor.ip,
-                digest(&access),
-                now + PERMIT_MS
-            ],
-        )?;
-        tx.commit()?;
-        Ok(Reply {
-            info: json!({"access":true}),
-            permit: Some(token),
-            session: None,
-        })
-    }
-
     fn change(&self, sid: &str, who: Identity, old: &str, new: &str) -> Result<Reply> {
         let prev: String = self.store()?.server.query_row(
             "SELECT hash FROM users WHERE id=?",
@@ -400,12 +327,11 @@ impl Auth {
     }
 
     fn sign_in(&self, v: &Visitor, op: &str, name: String, pw: &str, code: &str) -> Result<Reply> {
-        let access = self.access()?;
+        let attempt_key = digest(&format!("{}:{}", v.ip, name.to_ascii_lowercase()));
         let existing: Option<String> = {
             let store = self.store()?;
-            blocked(&store.server, &v.ip, now_ms())?;
-            if !allowed(&store.server, v, &access)? {
-                bail!(Denied(401, "Zugangspasswort erneut eingeben.", 0))
+            if op == "login" {
+                blocked(&store.server, &attempt_key, now_ms())?;
             }
             if !(3..=24).contains(&name.len())
                 || !name
@@ -425,7 +351,24 @@ impl Auth {
         };
         let invalid = || Denied(403, "Anmeldedaten stimmen nicht.", 0);
         let fresh = if op == "login" {
-            if !password::verify(existing.as_deref().unwrap_or(&access), pw) || existing.is_none() {
+            let verified = match &existing {
+                Some(hash) => password::verify(hash, pw),
+                None => {
+                    // Keep the same password hashing cost for unknown accounts.
+                    password::hash(pw)?;
+                    false
+                }
+            };
+            if !verified {
+                let store = self.store()?;
+                let now = now_ms();
+                let fails = blocked(&store.server, &attempt_key, now)? + 1;
+                let until = if fails >= 5 { now + 60_000 } else { 0 };
+                store.server.execute(
+                    "INSERT OR REPLACE INTO attempts VALUES(?,?,?,?)",
+                    params![attempt_key, fails, until, now],
+                )?;
+                blocked(&store.server, &attempt_key, now)?;
                 bail!(invalid())
             }
             None
@@ -436,9 +379,8 @@ impl Auth {
         let mut store = self.store()?;
         let tx = store.server.transaction()?;
         let now = now_ms();
-        blocked(&tx, &v.ip, now)?;
-        if !allowed(&tx, v, &self.access()?)? {
-            bail!(Denied(401, "Zugang abgelaufen.", 0))
+        if op == "login" {
+            blocked(&tx, &attempt_key, now)?;
         }
         if op == "register"
             && tx.execute(
@@ -500,8 +442,8 @@ impl Auth {
             "reset" => player_event(&tx, &who.name, "Kennwort zurückgesetzt")?,
             _ => {}
         }
+        tx.execute("DELETE FROM attempts WHERE ip=?", [&attempt_key])?;
         player_event(&tx, &who.name, "Angemeldet")?;
-        tx.execute("DELETE FROM permits WHERE token=?", [v.key(&v.permit)])?;
         tx.execute(
             "INSERT OR REPLACE INTO sessions VALUES(?,?,0)",
             params![v.key(&token), who.id],
@@ -514,7 +456,6 @@ impl Auth {
         Ok(Reply {
             info,
             session: Some(token),
-            permit: Some(String::new()),
         })
     }
 }
