@@ -42,7 +42,8 @@ def identity(tag, trial=False):
     version = (SOURCE / "VERSION").read_text().strip()
     protocol = json.loads((SOURCE / "contracts/protocol.json").read_text())
     catalog = json.loads((SOURCE / "contracts/catalog.json").read_text())
-    check(re.fullmatch(r"0\.4\.(0|[1-9][0-9]*)", version) and tag == "v" + version, "Tag und Spielversion abgleichen")
+    check(re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version)
+          and tag == "v" + version, "Tag und Spielversion abgleichen")
     check(protocol["catalog"] == catalog["schema"] and type(protocol["protocol"]) is int,
           "Katalog und Protokoll passen nicht zusammen")
     check(json.loads((SOURCE / "package.json").read_text())["version"] == version

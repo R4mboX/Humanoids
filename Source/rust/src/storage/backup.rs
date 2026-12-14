@@ -110,12 +110,13 @@ fn read(dir: &Path, role: &str) -> Result<Manifest> {
     let file = dir.join(format!("{role}.json"));
     ensure!(file.metadata()?.len() < 16384, "Manifest zu groß");
     let entry: Manifest = serde_json::from_slice(&fs::read(file)?)?;
+    let running = crate::protocol::release(crate::VERSION).context("Ungültige Spielversion")?;
     ensure!(
         entry.role == role
             && entry.run.format == 1
             && entry.run.schema == SCHEMA
-            && entry.run.version.starts_with("0.4.")
-            && entry.run.version[4..].parse::<u32>()? <= crate::VERSION[4..].parse::<u32>()?,
+            && crate::protocol::release(&entry.run.version)
+                .is_some_and(|version| ([0, 4, 0]..=running).contains(&version)),
         "Unbekanntes oder neueres Sicherungsformat"
     );
     Ok(entry)

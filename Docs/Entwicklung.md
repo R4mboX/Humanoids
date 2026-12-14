@@ -89,11 +89,26 @@ Der Konverter erhält die Verzweigungen und die Farbverläufe der früheren Mode
 - Für den Landschaftsvergleich im Projektstamm `cargo run --manifest-path Source/rust/Cargo.toml --locked --release --example valley > Temp/v04/valley.json` ausführen. Anschließend wie oben mit `--valley` exportieren. Der Linux-Testclient unter `build/valley/linux/` nimmt hinter `--` die Optionen `--set=travel --radius=4 --output=/absoluter/Pfad/unter/Temp` an. Das Ausgabeverzeichnis vorher anlegen. Die Route wiederholt Wiese, Fluss, Wald, Höhle und Hütte. Der [Messbericht](Neubau.md) beschreibt die Profile, die Browserproben und die frühere Referenzstrecke.
 - Die Netzwerkprobe von 0.4.42 wechselte zwischen Radius 2, 6 und 4. Ein zweiter Client las rund neun Sekunden lang keine Frames. Bei 580 Eingaben und gut 92 Blöcken Luftlinie wurden 190 Chunks empfangen und 121 entladen. Es gab keine verworfenen Simulationsschritte und keinen Überlauf. 150 Bewegungsfälle mit Verzögerung, Hindernissen und Pausen liefen ohne Rückwärtssprung durch. Die lokale Bildroute beendete 16 Ansichten mit 69 geladenen und 336 entladenen Chunks. Software-Rendering auf dem Host erlaubt keine Aussage über 60 Bilder pro Sekunde auf einer echten GPU.
 
+### Messwerte für 0.5.4
+
+Die Messstrecke lief in Chromium bei 960 × 540 mit WebGL 2 und SwiftShader. Gleiche Kamera und Beleuchtung an allen fünf Stellen. Die Tabelle zeigt den Median je Bild in Millisekunden und den höchsten gemeldeten Speicherwert des Rendererprozesses auf der Strecke. Kleinere Werte sind besser. Die Messung mit Softwaregrafik erlaubt keine Aussage zur Bildrate einer bestimmten Grafikkarte.
+
+| Webclient | Wiese | Fenster | Ufer | Wald | Höhle | Speicher |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.4.44 Standard | 303 | 430 | 376 | 505 | 365 | 396,8 MiB |
+| 0.5.4 Standard | 446 | 628 | 542 | 1142 | 631 | 405,3 MiB |
+| 0.4.44 Sparsam | 91 | 117 | 94 | 180 | 166 | 396,0 MiB |
+| 0.5.4 Sparsam | 71 | 127 | 100 | 221 | 145 | 408,5 MiB |
+
+Die Blattgruppen mit ihren Lichtlücken kosten vor allem im dichten Wald Bildzeit. Standard behält die feinen Zweige bis 18 Blöcke. Sparsam verwendet die gröberen Modelle früher und zeichnet weniger Gras. Die getrennte Schattengeometrie vereinfacht beide Profile. Die Vergleichsbilder der Linux-Ausgabe und der Windows-EXE unter Wine zeigen dieselben Baumformen. Für langsamere Geräte empfiehlt sich Sparsam.
+
+Im separaten Wechselversuch mit 165 ms künstlich verzögertem Rückweg sank die Zeit vom Eingang in Godot bis zum Zeichenende in zwei Serien von 519 und 534 auf 10 und 9 ms im Median. Der Beitritt dauerte auf dem Testhost bis zur Spielbereitschaft 2,93 statt 2,17 Sekunden. Nach dem Beitritt erschien die erste Hand früher. Die Messung enthält weder die Zeit vor der Eingabeverarbeitung noch die Ausgabe am Monitor.
+
 ## Spielversion
 
 `node Source/next/set-version.mjs <Unterversion>` mit der konkreten Spielversion hält `Source/VERSION`, Node-Metadaten und Serverpaket zusammen. Die Launcher-Version bleibt unabhängig. Die abgeschlossene Unterversion muss auf dem aktuellen Branch bestätigt sein, bevor das nächste Paket entsteht. Beim Anlegen einer leeren Roadmap bleibt die zuletzt abgeschlossene Spielversion erhalten.
 
-Zwei Prüfungen in 0.4.44 sind an die Reihe 0.4.X gebunden. Der [Desktop-Paketbau](../Source/next/desktop.py) akzeptiert nur Versionsnummern der Form `0.4.N`. Beim [Lesen von Sicherungen](../Source/rust/src/storage/backup.rs) akzeptiert der Server nur Stände derselben Reihe bis zur laufenden Unterversion. Vor dem ersten Paket für 0.5.X beide Prüfungen anpassen und die Wiederherstellung vorhandener Sicherungen auf einer getrennten Kopie prüfen.
+Der [Desktop-Paketbau](../Source/next/desktop.py) verlangt drei dezimale Versionsbestandteile ohne führende Nullen und den exakt passenden Git-Tag. Beim [Lesen von Sicherungen](../Source/rust/src/storage/backup.rs) vergleicht der Server alle drei Zahlen der Reihe nach. Er akzeptiert das bekannte Format und Schema ab 0.4.0 bis einschließlich der laufenden Version. Mit 0.5.4 wurden die vollständige Rücksicherung und die einzelne Welt aus 0.4.44 und 0.5.4 auf getrennten Daten geprüft.
 
 ## Roadmap-Archiv
 

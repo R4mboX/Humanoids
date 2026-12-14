@@ -54,7 +54,7 @@ pub enum Delivery {
     Latest,
 }
 
-fn release(version: &str) -> Option<[u32; 3]> {
+pub(crate) fn release(version: &str) -> Option<[u32; 3]> {
     let mut values = version.split('.');
     let mut parts = [0; 3];
     for part in &mut parts {
