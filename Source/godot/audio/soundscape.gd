@@ -21,6 +21,7 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	game = get_parent()
+	Sound.scene = "joining"
 	for i in LIMIT:
 		var voice := AudioStreamPlayer3D.new()
 		add_child(voice)

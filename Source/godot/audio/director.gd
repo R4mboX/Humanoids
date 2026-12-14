@@ -7,7 +7,10 @@ const DARK := [0,2,3,5,7,8,10]
 const PAD := preload("res://audio/pad.wav")
 const FELT := preload("res://audio/felt.wav")
 const BELL := preload("res://audio/bell.wav")
+const TITLE := preload("res://audio/alien_cave.ogg")
 const POLYPHONY := 32
+var title := AudioStreamPlayer.new()
+var fade := 0.0
 var scores: Dictionary
 var scene := "menu"
 var current := ""
@@ -35,6 +38,10 @@ func effect(key: String) -> AudioStream:
 
 
 func _ready() -> void:
+	title.bus = "music"
+	title.stream = TITLE
+	title.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	add_child(title)
 	scores = JSON.parse_string(FileAccess.get_file_as_string("res://audio/scores.json"))
 	Prefs.changed.connect(_mix)
 	_mix()
@@ -60,6 +67,7 @@ func _notification(what: int) -> void:
 func _mix() -> void:
 	audible = focused and unlocked and Prefs.values.volume>0.0
 	AudioServer.set_bus_mute(0,not audible)
+	title.stream_paused = not audible or Prefs.values.music==0.0
 	for voice in voices:
 		voice.player.stream_paused = not audible or Prefs.values.music==0.0
 
@@ -161,16 +169,36 @@ func _play(n: Array) -> void:
 	player.play()
 
 
+func _title(delta: float) -> void:
+	if scene=="menu":
+		if not score.is_empty():
+			_finish(true)
+		# Let the recording finish naturally before starting a fresh fade.
+		if not title.playing:
+			fade = 0.0
+			title.volume_db = -80
+			title.play()
+		fade = move_toward(fade,1.0,delta/2.0)
+	elif title.playing:
+		fade = move_toward(fade,0.0,delta/1.5)
+		if fade==0:
+			title.stop()
+	if title.playing:
+		title.volume_db = linear_to_db(maxf(0.0001,0.2*smoothstep(0,1,fade)))
+
+
 func _process(delta: float) -> void:
 	if not audible or Prefs.values.music==0:
+		if scene!="menu" and title.playing:
+			title.stop()
+			fade = 0.0
 		return
 	clock += minf(0.35,delta)
-	if score.is_empty() and clock>=due:
+	_title(minf(0.35,delta))
+	if scene not in ["menu","joining"] and not title.playing and score.is_empty() and clock>=due:
 		_start()
 	if not score.is_empty():
-		if (current=="menu")!=(scene=="menu"):
-			_finish(true)
-		elif bar>=48 and clock>=next_bar:
+		if bar>=48 and clock>=next_bar:
 			_finish(false)
 		elif bar<48 and clock+0.42>=next_bar:
 			_measure()

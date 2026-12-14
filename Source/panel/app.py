@@ -1,6 +1,7 @@
 import asyncio
 import math
 import secrets
+import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
@@ -139,11 +140,15 @@ async def execute(request: Request):
         page, job = actions.verify(request, data["token"])
     except (ValueError, KeyError):
         return render(request, "error.html", 400, message="Bitte den Auftrag erneut prüfen und bestätigen.")
+    return await submit_job(request, job, f"{page}?auftrag={job['id']}")
+
+
+async def submit_job(request, job, redirect):
     try:
         await control.call(request, "jobs", job)
     except control.Unavailable as error:
         return render(request, "error.html", 503, message=str(error))
-    return RedirectResponse(f"{page}?auftrag={job['id']}", status_code=303)
+    return RedirectResponse(redirect, status_code=303)
 
 
 def parameters(request, world):
@@ -250,7 +255,25 @@ async def weather(request: Request):
             return render(request, "error.html", 400, message="Bitte Koordinaten und Zoomstufe prüfen.")
         except control.Unavailable as error:
             return render(request, "error.html", 503, message=str(error))
-    return render(request, "weather.html", **info, chart=chart, now=datetime.now(BERLIN).strftime("%H:%M"))
+    return render(request, "weather.html", **info, chart=chart, weather_id=uuid.uuid4(),
+                  speeds=actions.WEATHER_SPEEDS, now=datetime.now(BERLIN).strftime("%H:%M"))
+
+
+@app.post("/wetter")
+async def change_weather(request: Request):
+    try:
+        data = await actions.form(request)
+        job_id = str(uuid.UUID(data["id"]))
+        action = actions.climate(data)
+        status = await control.call(request, "status")
+        if not 0 <= action["mode"] < len(status["modes"]):
+            raise ValueError
+    except control.Unavailable as error:
+        return render(request, "error.html", 503, message=str(error))
+    except (ValueError, KeyError):
+        return render(request, "error.html", 400, message="Bitte Wetterart und Tempo prüfen.")
+    # Keep the location and zoom set by the weather map.
+    return await submit_job(request, {"id": job_id, "action": action}, request.url.include_query_params(auftrag=job_id))
 
 
 @app.get("/katalog")

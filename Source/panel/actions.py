@@ -1,4 +1,4 @@
-"""Confirm the exact operation, target and arguments shown to this peer."""
+"""Parse panel actions and sign commands that require confirmation."""
 import base64
 import hashlib
 import hmac
@@ -9,6 +9,7 @@ import uuid
 from urllib.parse import parse_qsl
 
 KEY = secrets.token_bytes(32)
+WEATHER_SPEEDS = (0, 1, 5, 20, 60)
 LABELS = {
     "start": "Spiel starten", "restart": "Neu starten", "stop": "Spiel stoppen", "save": "Speichern",
     "message": "Nachricht senden", "motd": "Begrüßung ändern", "recall": "Zum Einstieg holen",
@@ -38,6 +39,13 @@ async def form(request):
     return dict(pairs)
 
 
+def climate(fields):
+    mode, speed = int(fields["mode"]), int(fields["speed"])
+    if speed not in WEATHER_SPEEDS:
+        raise ValueError
+    return {"op": "climate", "mode": mode, "speed": speed}
+
+
 def parse(fields):
     op = fields["op"]
     if op not in LABELS:
@@ -58,7 +66,7 @@ def parse(fields):
         if not 1 <= action["hours"] <= 87600 or len(action["reason"]) > 200:
             raise ValueError
     if op == "climate":
-        action.update(mode=int(fields["mode"]), speed=int(fields["speed"]))
+        return climate(fields)
     if op == "offset":
         action.update(minutes=int(fields["minutes"]))
     if op in ("switch", "unload", "create", "delete", "restore"):

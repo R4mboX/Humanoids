@@ -31,10 +31,10 @@
 </section>
 <div class="columns settings">
   <section class="panel"><h2>Wettersteuerung</h2>
-    <form class="stack" action="/pruefen" method="post">
-      <input type="hidden" name="page" value="/wetter"><input type="hidden" name="op" value="climate">
+    <form class="stack" method="post">
+      <input type="hidden" name="id" value="{{ weather_id }}">
       <label>Wetterart<select name="mode">{% for mode in game.modes %}<option value="{{ loop.index0 }}" {% if c.mode == loop.index0 %}selected{% endif %}>{{ mode }}</option>{% endfor %}</select></label>
-      <label>Tempo<select name="speed">{% for rate in [0,1,5,20,60] %}<option value="{{ rate }}" {% if c.speed == rate %}selected{% endif %}>{{ rate ~ '×' if rate else 'Pause' }}</option>{% endfor %}</select></label>
+      <label>Tempo<select name="speed">{% for rate in speeds %}<option value="{{ rate }}" {% if c.speed == rate %}selected{% endif %}>{{ rate ~ '×' if rate else 'Pause' }}</option>{% endfor %}</select></label>
       <button class="primary">Wetter ändern</button>
     </form>
     <form action="/pruefen" method="post" class="stack">
