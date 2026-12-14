@@ -21,7 +21,7 @@ CATALOG = catalog.load_catalog()
 BERLIN = ZoneInfo("Europe/Berlin")
 pages = Jinja2Templates(directory=ROOT / "templates")
 pages.env.globals.update(version=VERSION, labels=actions.LABELS, states=actions.STATES,
-                         fields=actions.FIELDS)
+                         fields=actions.FIELDS, biomes=CATALOG["biomes"])
 pages.env.filters.update(
     stamp=lambda ms: datetime.fromtimestamp(ms / 1000, BERLIN).strftime("%d.%m. %H:%M:%S"),
     duration=lambda t: f"{t // 3600} h {t % 3600 // 60:02d} min" if t >= 3600 else f"{t // 60} min {t % 60:02d} s",
@@ -149,23 +149,26 @@ async def execute(request: Request):
 def parameters(request, world):
     q = request.query_params
     seed = int(q.get("seed", world.get("seed", 13)))
-    step = int(q.get("step", 2))
+    step = int(q.get("step", 8))
+    preference = q.get("preference", "plain")
     scale = float(q.get("scale", world.get("scale", 1)))
     sea = int(q.get("sea", world.get("sea", 28)))
     if not (-2**31 <= seed < 2**31 and step in (1, 2, 4, 8, 16, 32)
-            and 0.7 <= scale <= 2 and 21 <= sea <= 36):
+            and 0.7 <= scale <= 2 and 21 <= sea <= 36 and preference in ("nearby", "plain")):
         raise ValueError
     point = [int(q["sx"]), int(q["sz"])] if "sx" in q and "sz" in q else None
     return dict(seed=seed, scale=scale, sea=sea, step=step, x=int(q.get("x", 0)),
-                z=int(q.get("z", 0)), site=point, op="preview")
+                z=int(q.get("z", 0)), site=point, op="preview", nearby=preference == "nearby",
+                center="x" not in q and "z" not in q)
 
 
 async def terrain_preview(request, args):
     preview = await control.call(request, "query", args)
-    if args["site"] is None and preview["sites"]:
-        preview["selected"] = preview["sites"][0]
+    preview["has_plain"] = any(item["plain"] for item in preview["sites"])
+    preview["preference"] = "nearby" if preview["nearby"] else "plain"
     for item in preview["sites"] + ([preview["selected"]] if preview["selected"] else []):
         item["xz"] = [math.floor(item["spawn"][i]) for i in (0, 2)]
+        item["label"] = CATALOG["biomes"][item["biome"]]
     return preview
 
 
@@ -194,6 +197,8 @@ async def worlds(request: Request):
         if current and seed == current["seed"]:
             seed ^= 1
         suffix = f"&neu={rebuild}" if rebuild else ""
+        if request.query_params.get("preference") == "nearby":
+            suffix += "&preference=nearby"
         return RedirectResponse(f"/welten?seed={seed}{suffix}#vorschau", 303)
     try:
         args = parameters(request, current or {})

@@ -161,3 +161,23 @@ Lokale Vergleichsszene bei 960 × 540 mit Softwaregrafik. Jeweils vor und nach d
 | Chromium | 24 → 15 | 304 → 28 | 21 / 19 | 1445 → 3368 | 392 → 420 |
 
 Im zweiten Durchgang mit neu aufgebauten Ansichten kam zuerst E mit leerer Hand, danach Holz und erneut E. Die erste Öffnung dauerte nach der Änderung 22, 77 und 22 ms in derselben Plattformreihenfolge. Nach beiden Durchgängen blieben jeweils gleich viele Knoten im Szenenbaum. In einer getrennten Linux-Probe mit lokalem Spielserver waren zweimal 26 Handmodelle, 27 Symbole und 21 Audiostreams bereit. Nach Rückkehr zum Titel waren es beide Male 53 Knoten.
+
+## Landschaft und Einstieg ab 0.5.25
+
+`preview 1 28 13 -42` liefert Startvorschläge für zwei Seeds bei Maßstab 1 und Meeresspiegel 28. `world-new` ohne Koordinaten wählt denselben ersten Vorschlag wie **Flachland** in der [Humanoids Administration](Verwaltung.md#welten-und-wetter). Für Seed 13 liegt er bei X/Y/Z 330,5 / 31 / 400,5. Bei bestehenden Welten bestimmt die gespeicherte Version die Erzeugung von Chunks, Karte, Strömung und Klima. Generator 1 bleibt dafür verfügbar.
+
+Generator 2 setzt das Relief aus großen Landmassen, Ebenen, Hügeln und Gebirgsregionen zusammen. Der Abfluss folgt dem Gefälle. Flussbreiten berücksichtigen die Zuflüsse. Seen, Flüsse und Meer teilen sich einen Wasserspiegel. Beim Verschieben der Vorschau verwendet der Steuerdienst die zuletzt berechneten Vorschläge mit identischen Generatorparametern erneut. Auswahl und Erstellung prüfen die tatsächliche Geländespalte.
+
+Die lokale Stichprobe mit 32 Seeds umfasste Maßstab und Meereshöhe 1/28 sowie alle vier Kombinationen aus 0,7 und 2 mit 21 und 36. Alle 160 Durchläufe lieferten vier Vorschläge und jeweils mindestens zwei Flachlandplätze mit 25 × 25 trockenen Blöcken und höchstens zwei Höhenstufen Unterschied. Bei Generator 1 blieben 756 Vergleichschunks einschließlich Objekten und Strömung unverändert.
+
+### Lokale Kosten der Erzeugung
+
+Rust im Release-Profil, elf Seeds bei 1/28, je ein separater Prozess pro Generator. Zeiten sind Mediane der reinen Berechnung ohne Übertragung und Zeichnen. Pro Seed zuerst die Suche, dann 100 Chunks um den Einstieg und anschließend zwei Vorschauen mit je 129 × 129 Pixeln. Der Speicherwert ist der höchste gemessene Prozesswert über den gesamten Durchlauf.
+
+| Messung | Generator 1 | Generator 2 |
+| --- | ---: | ---: |
+| Suche nach vier Einstiegen | 1,85 ms | 55,19 ms |
+| Ein Chunk, Mittel je Seed | 0,59 ms | 0,96 ms |
+| Vorschau über 1.032 Blöcke | 36,67 ms | 80,52 ms |
+| Vorschau über 4.128 Blöcke | 38,59 ms | 179,86 ms |
+| Spitzenwert des residenten Speichers | 3.148 KiB | 4.576 KiB |

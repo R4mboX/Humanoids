@@ -60,9 +60,14 @@ Unter **Protokoll** zeigt **Alle** Verwaltungsaufträge und Spielerereignisse na
 
 Erfasst werden Kontoerstellung, erfolgreiche An- und Abmeldung, Kennwortänderung, abgeschlossene Rücksetzung, Sperre und Entsperrung. Eine erneute Anmeldung beendet die vorige Sitzung. Eine erzwungene Abmeldung steht im Protokoll, wenn eine Sitzung widerrufen wurde. Eine getrennte Spielverbindung bei weiter gültiger Anmeldung erzeugt keinen Abmeldeeintrag.
 
-## Welten und Wetter ab 0.4.35
+## Welten und Wetter
 
-**Welten** zeigt die aktive Welt mit ID und den gespeicherten Generatorparametern. Mit demselben Seed und denselben Parametern entsteht wieder dieselbe Landschaft. **Zufälliger Seed** lädt eine neue Vorschau. Beim Ziehen folgt die Vorschau der Maus oder dem Finger. Nur die Kartendaten werden nachgeladen. Der gewählte Einstieg bleibt erhalten. Ein Klick prüft die gewählte Stelle und ein orangefarbener Punkt markiert einen geeigneten Einstieg. Die benachbarten Ressourcen und die genaue Höhe stehen neben der Karte. Nach einer Änderung der Parameter die Vorschau neu laden. Die Erstellung prüft die ausgewählte X/Z-Spalte nochmals am Generator.
+**Welten** zeigt bei der aktiven Welt und den gespeicherten Welten die jeweilige Generatorversion. Ab 0.5.25 verwendet die Vorschau für neue Welten Generator 2. **Seed übernehmen** übernimmt den Seed der aktiven Welt. Bei älteren Welten ergibt das eine andere Landschaft. Identische Landschaften erfordern dieselbe Generatorversion, denselben Seed, Maßstab und Meeresspiegel.
+
+1. Wähle **Zufälliger Seed** oder gib einen Seed ein. Unter **Startgebiet** bevorzugt **Flachland** eine Wiese mit 25 × 25 trockenen Blöcken und höchstens zwei Höhenstufen Unterschied. Einzelne Bäume sind möglich. **Nähe zum Ursprung** sortiert die Vorschläge nach ihrem Abstand zu X/Z 0/0.
+2. **Vorschau laden** zentriert die Karte auf den ersten Vorschlag. Die Übersicht reicht von 129 bis 4.128 Blöcken. Große Ausschnitte zeigen auch schmale Wasserläufe vereinfacht. Für eine blockgenaue Prüfung 129 Blöcke wählen. Die Umrandung zeigt die Baufläche, sofern sie bei dieser Vergrößerung gut sichtbar ist.
+3. Wähle einen der bis zu vier Einstiege oder klicke auf die Karte. Der orange Punkt markiert die Auswahl. Beim Ziehen bleibt sie erhalten. Neben der Karte stehen Biom, geprüfte Baufläche, Höhenunterschied in Blöcken sowie die Koordinaten von Totholz, Beeren und Wasser. Jeder gültige Einstieg hat eine freie, ebene Mitte von 3 × 3 Blöcken und Wege von höchstens 24 Schritten zu allen drei Ressourcen. Fehlt eine große Flachlandwiese, zeigt die Vorschau einen Hinweis und verfügbare Alternativen.
+4. Gib den Weltnamen ein und bestätige bei einem Wechsel die bisherige Welt. Prüfe Seed, Generatorversion und Einstieg. Der Server prüft Version und Startplatz unmittelbar vor der Erstellung erneut.
 
 **Mit neuem Zufallsseed neu erzeugen** öffnet eine Vorschau mit dem bisherigen Namen, Maßstab und Meeresspiegel. Bis zur Bestätigung bleibt die laufende Welt unverändert. Seed und Einstieg der Vorschau gelten für die neue Welt. Diese erhält eine eigene ID und beginnt mit leeren Inventaren, ohne bisherige Bauwerke und ohne weltgebundenen Fortschritt. Die alte Welt bleibt unter ihrer bisherigen ID ladbar. Konten und Einstellungen gelten weiter.
 

@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use std::io;
 
 fn main() -> anyhow::Result<()> {
-    let terrain = Generator::new(13, 1.0, 28)?;
+    let terrain = Generator::versioned(1, 13, 1.0, 28)?;
     let mut chunks = Vec::new();
     let orchard = [
         (55, -42),

@@ -164,7 +164,7 @@ input::placeholder { color:var(--muted) }
 .confirm h1 { margin:.5rem 0 1.5rem }
 .confirm form { margin-top:2rem }
 .arrow { display:inline-block; height:.5em; width:.5em; border:solid currentColor; border-width:2px 2px 0 0; transform:rotate(45deg); margin:0 .23em .08em .35em }
-.params { display:grid; grid-template-columns:1.2fr 1fr 1fr 1.15fr auto; align-items:end; gap:.9rem; margin:1.25rem 0 }
+.params { display:grid; grid-template-columns:1.3fr .8fr 1fr 1.15fr 1.5fr auto; align-items:end; gap:.9rem; margin:1.25rem 0 }
 .params.location { grid-template-columns:1fr 1fr auto }
 .find { margin:1rem 0 }
 .find input { max-width:22rem }
@@ -175,14 +175,15 @@ input::placeholder { color:var(--muted) }
 .map { display:block; width:100%; aspect-ratio:1; border-radius:.9rem; cursor:crosshair; touch-action:none }
 .map:active { cursor:grabbing }
 #sky { margin-top:1rem }
-.sites { margin-top:1rem }
-.sites a { padding:.48rem .7rem }
+.sites { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(12.5rem,100%),1fr)); gap:.55rem; margin-top:1rem }
+.sites a { flex-direction:column; gap:.2rem; padding:.6rem; font-size:.92rem; text-align:center }
+.sites a span { font-size:.88em; font-weight:500 }
 .legend { display:flex; flex-wrap:wrap; gap:.25rem .8rem; margin:.75rem 0; font-size:.85rem }
 .legend span { display:flex; gap:.35rem; align-items:center }
 .legend span:before { content:""; width:.85rem; height:.85rem; background:var(--swatch); border-radius:.22rem; border:1px solid #163b3820 }
-.land0{--swatch:#acd588}.land1{--swatch:#8fbb72}.land2{--swatch:#93ab78}.land3{--swatch:#72b98a}
-.land4{--swatch:#a3a39c}.land5{--swatch:#f4faff}.land6{--swatch:#eed6a2}.land7{--swatch:#3e92b7}
-.land8{--swatch:#6ec3d7}.land10{--swatch:#427c5a}
+.land1{--swatch:#97b563}.land3{--swatch:#80b070}.land5{--swatch:#e6ebef}.land6{--swatch:#eed395}
+.land7{--swatch:#4f97c0}.land8{--swatch:#4484b4}.land9{--swatch:#2f729d}.land10{--swatch:#467e5a}
+.land11{--swatch:#b6d685}.land12{--swatch:#a19987}
 .sky1{--swatch:#ffe494}.sky2{--swatch:#dae8c4}.sky3{--swatch:#a1bbbf}.sky4{--swatch:#79d3c6}
 .sky5{--swatch:#659ac1}.sky6{--swatch:#9870b6}.sky7{--swatch:#f1f8ff}.sky8{--swatch:#d0d5d4}
 .sky9{--swatch:#df8f79}.sky10{--swatch:#9d9ede}

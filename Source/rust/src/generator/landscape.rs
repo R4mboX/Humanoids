@@ -64,16 +64,18 @@ impl Generator {
             .clamp(5., 87.) as u8
     }
 
+    pub(super) fn terrain_height(self, x: i32, z: i32) -> u8 {
+        let (u, v) = self.landscape_point(x, z);
+        self.landscape_height(&self.surface(u, v).0)
+    }
+
     pub(super) fn landscape_column(self, x: i32, z: i32) -> Column {
         let (u, v) = self.landscape_point(x, z);
         let (land, water) = self.surface(u, v);
         let top = self.landscape_height(&land);
         let slope = [(1, 0), (-1, 0), (0, 1), (0, -1)]
             .into_iter()
-            .map(|(i, j)| {
-                let (a, b) = self.landscape_point(x + i, z + j);
-                self.landscape_height(&self.surface(a, b).0).abs_diff(top)
-            })
+            .map(|(i, j)| self.terrain_height(x + i, z + j).abs_diff(top))
             .max()
             .unwrap();
         let n = |size, salt| self.field(u, v, size, salt);
@@ -134,5 +136,34 @@ impl Generator {
         };
         col.object = self.vegetation(x, z, col, forest);
         col
+    }
+}
+
+impl Generator {
+    /// At overview scale a river may be narrower than the pixel spacing.
+    /// Inspect the footprint before representing it as uninterrupted land.
+    /// This is a display sample only. Spawn validation always uses real cells.
+    pub fn preview_pixel(self, x: i32, z: i32, step: u8) -> [u16; 3] {
+        let col = self.column(x, z);
+        let mut pixel = [u16::from(col.top), u16::from(col.biome), col.material];
+        if self.version != 2 || step < 8 || col.top < self.sea {
+            return pixel;
+        }
+        let width = i32::from(step);
+        let spacing = if step == 32 { 8 } else { 4 };
+        let offsets = || ((spacing - width) / 2..width / 2).step_by(spacing as usize);
+        for dx in offsets() {
+            for dz in offsets() {
+                let (u, v) = self.landscape_point(x + dx, z + dz);
+                let (land, water) = self.surface(u, v);
+                if water.biome == 8 {
+                    return [self.landscape_height(&land).into(), 8, 4];
+                }
+                if water.biome == 7 {
+                    pixel = [self.landscape_height(&land).into(), 7, 4];
+                }
+            }
+        }
+        pixel
     }
 }

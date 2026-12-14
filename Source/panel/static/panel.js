@@ -144,11 +144,19 @@ function terrain(canvas) {
   let site = d.selected?.xz
   const query = new URLSearchParams(location.search)
   if (!site && query.has('sx') && query.has('sz')) site = [query.get('sx'),query.get('sz')]
-  const valid = () => ["seed","scale","sea","step"].every(k => inputs.elements[k].value !== "" && Number(inputs.elements[k].value) === d[k])
+  const sameWorld = () => inputs.elements.preference.value === d.preference &&
+    ["seed","scale","sea"].every(k => inputs.elements[k].value !== "" && Number(inputs.elements[k].value) === d[k])
+  const valid = () => sameWorld() && Number(inputs.elements.step.value) === d.step
+  inputs.onformdata = e => {
+    if (sameWorld() && site) {
+      e.formData.set("sx",site[0])
+      e.formData.set("sz",site[1])
+    }
+  }
   inputs.oninput = () => {button.disabled = !valid()}
   paintTerrain(canvas,d)
   panMap(canvas,d,129,async (x,z,click,signal) => {
-    const params = {x,z,seed:d.seed,scale:d.scale,sea:d.sea,step:d.step}
+    const params = {x,z,seed:d.seed,scale:d.scale,sea:d.sea,step:d.step,preference:d.preference}
     const selected = click ? [x,z] : site
     if (selected) [params.sx,params.sz] = selected
     const result = await mapData("/welten/karte",params,signal)
@@ -160,9 +168,12 @@ function terrain(canvas) {
       document.querySelector("#site").hidden = !d.selected
       document.querySelector("#unsuitable").hidden = !!d.selected
       for (const link of document.querySelectorAll(".sites a")) {
-        link.classList.toggle("primary",link.textContent === d.selected?.xz.join(" / "))
+        link.classList.toggle("primary",link.dataset.site === d.selected?.xz.join(" / "))
       }
       if (d.selected) {
+        document.querySelector("#site-biome").textContent = d.selected.label
+        document.querySelector("#site-plot").textContent = d.selected.plot+" × "+d.selected.plot
+        document.querySelector("#site-rise").textContent = d.selected.rise
         for (const field of ["wood","berries","water","spawn"]) {
           const id = field === "spawn" ? "#spawn" : "#site-"+field
           document.querySelector(id).textContent = d.selected[field].join(" / ")
@@ -179,19 +190,26 @@ function terrain(canvas) {
 
 function paintTerrain(canvas,d) {
   const ctx = canvas.getContext("2d")
-  const palette = colors("land", 11)
-  d.pixels.forEach(([height, biome, type], i) => {
+  const palette = colors("land", 13)
+  d.pixels.forEach(([height, biome], i) => {
     const x = (i%129)*6, y = Math.floor(i/129)*6
-    ctx.fillStyle = palette[type === 1 && height > d.sea ? 4 : biome]
+    ctx.fillStyle = palette[biome]
     ctx.fillRect(x,y,6,6)
-    const slope = height < d.sea ? (height-d.sea)*0.024 : (height-(d.pixels[i-129]?.[0] ?? height))*.05
+    const slope = height < d.sea ? (height-d.sea)*0.016 : (height-(d.pixels[i-129]?.[0] ?? height))*.06/Math.sqrt(d.step)
     ctx.fillStyle = slope < 0 ? "#0d3440" : "#fffcdb"
     ctx.globalAlpha = Math.min(.38, Math.abs(slope))
     ctx.fillRect(x,y,6,6)
     ctx.globalAlpha = 1
   })
   for (const site of d.selected ? [...d.sites,d.selected] : d.sites) {
-    marker(ctx, 387 + 6*(site.xz[0]-d.x)/d.step, 387 + 6*(site.xz[1]-d.z)/d.step, site===d.selected)
+    const x = 387 + 6*(site.xz[0]-d.x)/d.step, y = 387 + 6*(site.xz[1]-d.z)/d.step
+    const width = site.plot*6/d.step
+    if (site === d.selected && width > 28) {
+      ctx.strokeStyle = "#123832"
+      ctx.lineWidth = 3
+      ctx.strokeRect(x-width/2,y-width/2,width,width)
+    }
+    marker(ctx,x,y,site===d.selected)
   }
 }
 

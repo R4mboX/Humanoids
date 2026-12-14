@@ -3,18 +3,33 @@
 use super::*;
 use humanoids::{
     climate::Sky,
-    generator::Generator,
-    storage::{Map, backup::Kind},
+    generator::{Generator, Site},
+    storage::{GENERATOR, Map, backup::Kind},
 };
 use rusqlite::OptionalExtension;
+use std::sync::Mutex;
 
-fn site(g: Generator, [x, z]: [i32; 2]) -> Result<humanoids::generator::Site> {
+fn site(g: Generator, [x, z]: [i32; 2]) -> Result<Site> {
     ensure!(
         x.unsigned_abs() < 100000 && z.unsigned_abs() < 100000,
         "Startort außerhalb des Bereichs"
     );
     g.site(x, z)
         .context("Kein sicherer Startort mit Holz, Nahrung und Wasser")
+}
+
+// Panning and changing the map scale do not change the terrain parameters.
+// Only cache suggestions. A selected point is always validated individually.
+fn suggestions(g: Generator) -> Vec<Site> {
+    static LAST: Mutex<Option<(Generator, Vec<Site>)>> = Mutex::new(None);
+    if let Some((previous, sites)) = LAST.lock().unwrap().as_ref()
+        && *previous == g
+    {
+        return sites.clone();
+    }
+    let sites = g.sites(4);
+    *LAST.lock().unwrap() = Some((g, sites.clone()));
+    sites
 }
 
 pub(super) fn preview(op: &Op) -> Result<Value> {
@@ -26,6 +41,8 @@ pub(super) fn preview(op: &Op) -> Result<Value> {
         z,
         step,
         site: point,
+        center,
+        nearby,
     } = op
     else {
         bail!("Vorschau fehlt")
@@ -37,17 +54,26 @@ pub(super) fn preview(op: &Op) -> Result<Value> {
         "Ungültiger Kartenausschnitt"
     );
     let g = Generator::new(seed, scale, sea)?;
-    let sites = g.sites(4);
-    let selected = point.and_then(|p| site(g, p).ok());
+    let mut sites = suggestions(g);
+    if nearby {
+        sites.sort_by_key(|s| s.distance_squared());
+    }
+    let selected = match point {
+        Some(p) => site(g, p).ok(),
+        None => sites.first().cloned(),
+    };
+    let (x, z) = match &selected {
+        Some(s) if center => (s.spawn[0].floor() as i32, s.spawn[2].floor() as i32),
+        _ => (x, z),
+    };
     let mut pixels = Vec::with_capacity(129 * 129);
     for j in -64..=64 {
         for i in -64..=64 {
-            let col = g.column(x + i * i32::from(step), z + j * i32::from(step));
-            pixels.push([u16::from(col.top), u16::from(col.biome), col.material]);
+            pixels.push(g.preview_pixel(x + i * i32::from(step), z + j * i32::from(step), step));
         }
     }
     Ok(
-        json!({"seed":seed,"scale":scale,"sea":sea,"step":step,"x":x,"z":z,"sites":sites,"selected":selected,"pixels":pixels}),
+        json!({"generator":GENERATOR,"nearby":nearby,"seed":seed,"scale":scale,"sea":sea,"step":step,"x":x,"z":z,"sites":sites,"selected":selected,"pixels":pixels}),
     )
 }
 
@@ -72,6 +98,7 @@ pub(super) fn change(store: &mut Store, op: &Op) -> Result<Value> {
     let before = || store.backup_as(Kind::Pre);
     match op {
         Op::Create {
+            generator,
             name,
             seed,
             scale,
@@ -79,6 +106,10 @@ pub(super) fn change(store: &mut Store, op: &Op) -> Result<Value> {
             site: p,
             ..
         } => {
+            ensure!(
+                *generator == GENERATOR,
+                "Die Generatorversion hat sich geändert. Bitte Vorschau neu laden."
+            );
             let spawn = site(Generator::new(*seed, *scale, *sea)?, *p)?.spawn;
             let map = Map::new(name, *seed, *scale, *sea, spawn)?;
             before()?;

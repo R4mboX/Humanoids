@@ -19,7 +19,7 @@ LABELS = {
     "kick": "Verbindung trennen", "ban": "Sperren", "unban": "Entsperren",
 }
 STATES = {"queued": "Vorgemerkt", "running": "Läuft", "done": "Erledigt", "error": "Fehler"}
-FIELDS = {"seed": "Seed", "scale": "Maßstab", "sea": "Meeresspiegel", "site": "Einstieg X / Z",
+FIELDS = {"generator": "Generatorversion", "seed": "Seed", "scale": "Maßstab", "sea": "Meeresspiegel", "site": "Einstieg X / Z",
           "id": "Ziel-ID", "minutes": "Versatz in Minuten", "mode": "Wetter", "speed": "Tempo",
           "name": "Spieler", "text": "Text", "reason": "Grund", "hours": "Dauer in Stunden"}
 
@@ -65,7 +65,7 @@ def parse(fields):
         old = fields["current"]
         action["current"] = {"name": fields["confirm"], "id": str(uuid.UUID(old)) if old else None}
         if op == "create":
-            action.update(name=fields["name"].strip(), seed=int(fields["seed"]),
+            action.update(name=fields["name"].strip(), seed=int(fields["seed"]), generator=int(fields["generator"]),
                           scale=float(fields["scale"]), sea=int(fields["sea"]),
                           site=[int(fields["sx"]), int(fields["sz"])])
             if not action["name"] or not 0.7 <= action["scale"] <= 2:

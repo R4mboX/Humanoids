@@ -69,7 +69,7 @@ pub fn execute(store: &mut Store, args: &[String]) -> Result<()> {
             let (seed, scale, sea) = (seed.parse()?, scale.parse()?, sea.parse()?);
             let generator = Generator::new(seed, scale, sea)?;
             let site = match point {
-                [] => generator.sites(1).pop(),
+                [] => generator.sites(4).into_iter().next(),
                 [x, z] => generator.site(x.parse()?, z.parse()?),
                 _ => bail!("Optional X und Z der Startfläche angeben"),
             }

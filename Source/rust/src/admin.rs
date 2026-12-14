@@ -54,6 +54,10 @@ enum Op {
         z: i32,
         step: u8,
         site: Option<[i32; 2]>,
+        #[serde(default)]
+        center: bool,
+        #[serde(default)]
+        nearby: bool,
     },
     Start {},
     Stop {},
@@ -90,6 +94,7 @@ enum Op {
     },
     Create {
         current: Current,
+        generator: u32,
         name: String,
         seed: i32,
         scale: f64,

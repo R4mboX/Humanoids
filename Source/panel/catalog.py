@@ -10,6 +10,7 @@ def load_catalog(root: Path = Path(__file__).resolve().parents[1] / "contracts")
         raise ValueError("Unbekanntes Katalogformat")
     items = {item["id"]: item for item in catalog["items"]}
     return {
+        "biomes": catalog["world"]["biomes"],
         "items": items,
         "blocks": [item for item in items.values() if item["block"]],
         "recipes": catalog["recipes"],

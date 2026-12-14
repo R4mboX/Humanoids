@@ -4,7 +4,7 @@
 
 Öffne [Humanoids](https://humanoids.r4server.eu) und wähle **Im Browser spielen**. Du brauchst WebGL 2, WebAssembly, Maus und Tastatur. Alternativ kannst du dort das Startpaket für Windows oder Linux herunterladen. Entpacke den Launcher in einen eigenen Ordner. Mit **Installieren** lädst du das Spiel in den Unterordner `Releases/` herunter. Es wird in `Game/` installiert. Wähle anschließend **Spielen**. [Installation und Updates](Desktop.md) erklärt auch den direkten Start.
 
-Mit 0.4 beginnt eine **neue Welt**. Name, Passwort und persönliche Einstellungen bleiben erhalten. Melde dich mit deinem bisherigen Konto einmal neu an. Alle starten ohne alte Bauten, Gegenstände, Ausrüstung, Aufträge, Erfahrung oder Kartendaten. Danach speichert der Server deinen Fortschritt wieder für alle drei Plattformen.
+Das Spiel lädt vor dem Einstieg unter anderem Handmodelle, Symbole, Menüs und Geräusche. Dadurch dauert die Vorbereitung etwas länger. Die Landschaft lädt beim Erkunden abschnittsweise nach. Deine Figur und dein Fortschritt in Lichttal bleiben beim Update auf 0.5.25 erhalten.
 
 1. Melde dich mit deinem Spielkonto an oder wähle **Neues Konto**. Im Browser und auf dem PC kannst du dasselbe Konto verwenden.
 2. Wähle **Lichttal betreten**. Klicke ins Bild, um dich mit der Maus umzusehen. Falls der Browser die Maus nicht einfängt, halte beim Umsehen die mittlere Maustaste gedrückt.
@@ -66,6 +66,8 @@ Nach dem Tod bleiben deine Gegenstände und deine Karte erhalten. Bestätige den
 ## Gemeinsam unterwegs
 
 Mit **M** öffnest du die Karte. Durch Erkundung deckst du das Gelände im Umkreis von 24 Blöcken auf. Ziehe die Karte zum Verschieben und zoome mit dem Mausrad. Die Karte zeigt die natürliche Landschaft. Deine Entdeckungen bleiben beim Gerätewechsel erhalten.
+
+In neu angelegten Welten ab 0.5.25 erkennst du auf der Karte weites hellgrünes Flachland, Gebirge und Küsten. Flüsse haben Zuflüsse und münden in Seen oder ins Meer. Für den Einstieg kann das Serverteam eine flache Wiese nahe am Wasser auswählen. Bereits bestehende Welten behalten ihre Landschaft.
 
 **Enter** öffnet den Weltchat. Alle in der Welt sehen deinen Namen und deine Nachricht. Pro Nachricht sind bis zu 240 Zeichen möglich, pro fünf Sekunden bis zu vier Nachrichten. **Tab** oder **Esc** verwirft den Entwurf. Andere Figuren zeigen ihre Kleidung und ihren ausgewählten Gegenstand. Namen erscheinen bei freier Sicht.
 

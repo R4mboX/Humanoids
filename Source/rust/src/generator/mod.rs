@@ -16,7 +16,7 @@ use serde_json::json;
 pub use spawn::Site;
 use std::sync::Arc;
 
-#[derive(Clone, Copy, Debug, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct Generator {
     version: u32,
     seed: i32,
