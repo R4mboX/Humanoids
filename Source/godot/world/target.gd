@@ -223,6 +223,8 @@ func update(show_aim: bool) -> void:
 	if not mining.is_empty() and (next.is_empty() or next.cell!=hit.cell or next.block!=hit.block or next.get("part")!=hit.get("part")):
 		cancel()
 	hit = next
+	var cutting: bool = duration>0 and not mining.is_empty() and hit.get("block")==Contract.catalog.ids.grass
+	game.terrain.meadow.clearing = hit.cell+Vector3i.UP if cutting else Vector3i.ZERO
 	visible = not hit.is_empty()
 	if not visible:
 		return

@@ -181,3 +181,43 @@ Rust im Release-Profil, elf Seeds bei 1/28, je ein separater Prozess pro Generat
 | Vorschau über 1.032 Blöcke | 36,67 ms | 80,52 ms |
 | Vorschau über 4.128 Blöcke | 38,59 ms | 179,86 ms |
 | Spitzenwert des residenten Speichers | 3.148 KiB | 4.576 KiB |
+
+## Grafik und Wind ab 0.5.35
+
+Die Werkzeuge in `Source/next/` verwenden die Vorlagen des früheren Clients aus `Source/client/`. Sie laufen nur beim Erneuern der Ressourcen. Der Godot-Export lädt die eingecheckten Modelle, Texturen und Importdateien unabhängig vom früheren Renderer. Die Gegenstände und die Kleidung in der Inventaransicht nutzen dieselben Ressourcen wie in der Welt.
+
+| Vorlage oder Änderung | Erzeugung aus dem Projektstamm | Verwendung |
+| --- | --- | --- |
+| Bäume, Beeren, Totholz, Steine, entfernte Werkbank | `node Source/next/botany.mjs` | `world/woods/grove.glb` und Pflanzentexturen |
+| Hände, Gegenstände, Griffe, Ausrüstung | `node Source/next/models.mjs` | `world/models/` und `contracts/grips.json` |
+| Wolken | `node Source/next/clouds.mjs` | `world/clouds.png` mit Dichte, Grobstruktur und zwei Gradienten |
+| Entladungen | `node Source/next/lightning.mjs` | `world/lightning.png` mit Kern, Leuchten und Streulicht |
+
+Für die Erzeugung wurden Node 24, die Projektabhängigkeiten und für die Canvas-Vorlagen Chromium über Playwright verwendet. Die beiden Wettertexturen sind Datenfelder. Beim Import Mipmaps erzeugen, die Alpharänder unverändert lassen und verlustfrei speichern. Bei Änderungen der Werkbank beide Modellwerkzeuge ausführen. Für Blockmaterialien anschließend wie unter [Blockbilder](#blockbilder) beschrieben die gemeinsamen Icons erneuern.
+
+Die Windquelle sitzt drei Blöcke von der Kamera entfernt. Die Position folgt der Kamera unmittelbar, nur die Richtung wird geglättet. Bei einem lokalen Vergleich mit konstantem Wind wurden Stehen, Gehen und Rennen in beide Richtungen mit Gegen-, Rücken- und Querwind gemessen. Die Abweichung vom jeweiligen Ruhepegel des Testsignals lag gerundet bei 0,00 dB. Das Spielgeräusch wurde außerdem mit den Clients für Linux und Web abgespielt.
+
+### Vergleich am Flussbogen
+
+Beide Stände verwenden dieselbe lokale Bildstrecke mit Wiese, Fenster, Ufer, Wald und Höhle. Chromium lief mit WebGL 2 und SwiftShader bei 960 × 540. Die Desktop-Exporte verwendeten Mesa llvmpipe bei 1280 × 720, unter Windows über Wine. Die Zeiten zeigen das Verhalten dieser Software-Renderer. Für Aussagen zu Grafikkarten braucht es Messungen auf den jeweiligen Geräten.
+
+Die Bildzeit ist der Median der fünf Szenenmediane. P95 bezeichnet den höchsten szenenweisen Wert, Ladespitze den längsten Bildabstand beim Aufbau der Landschaft. Der Speicherwert ist der höchste gemessene Prozessspeicher des Renderers beziehungsweise des Spiels. Die letzte Spalte reicht vom Start der Messszene bis zur ersten bereitstehenden Umgebung. Standard misst 20 Bilder je Szene, Sparsam acht.
+
+| Client | Profil | Version | Bildzeit (ms) | P95 (ms) | Ladespitze (ms) | Speicher (MiB) | Bereit (ms) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Web | Standard | 0.5.25 | 633,8 | 1795,7 | 1903,6 | 381,5 | 5103 |
+| Web | Standard | 0.5.35 | 625,5 | 1149,7 | 1685,8 | 390,1 | 5700 |
+| Web | Sparsam | 0.5.25 | 145,9 | 228,8 | 2428,6 | 380,4 | 4754 |
+| Web | Sparsam | 0.5.35 | 130,5 | 286,3 | 1881,2 | 388,8 | 3976 |
+| Linux | Standard | 0.5.25 | 102,9 | 156,7 | 234,4 | 489,4 | 781 |
+| Linux | Standard | 0.5.35 | 93,0 | 159,7 | 321,9 | 590,5 | 1138 |
+| Linux | Sparsam | 0.5.25 | 42,6 | 108,7 | 348,0 | 469,7 | 784 |
+| Linux | Sparsam | 0.5.35 | 31,7 | 82,1 | 1283,1 | 509,2 | 2632 |
+| Windows | Standard | 0.5.25 | 109,2 | 178,4 | 307,6 | 622,5 | 1129 |
+| Windows | Standard | 0.5.35 | 117,7 | 209,2 | 371,3 | 714,9 | 1800 |
+| Windows | Sparsam | 0.5.25 | 83,2 | 164,9 | 693,9 | 556,4 | 1889 |
+| Windows | Sparsam | 0.5.35 | 57,3 | 134,7 | 851,2 | 580,8 | 1720 |
+
+Die Web-Messszene übertrug 15,93 statt 14,28 MB. Der Median im Wald sank im Standardprofil von 1.331 auf 1.097 ms. Am Ufer stieg er von 559 auf 575 ms. In Wine benötigte das Standardprofil mehr Speicher und zeigte längere Bildzeiten. Beim Start protokollierte Wine in beiden Versionen einen Fehler zu `CreateDispatcherQueueController`. Die Messstrecke lief jeweils bis zum Ende.
+
+Beim zweiten Durchlauf unter Linux sank die Ladespitze von 0.5.35 in Sparsam von 1.283 auf 208 ms. Die Umgebung war nach 673 ms bereit, in 0.5.25 nach 715 ms. Die Bildzeiten lagen bei 38,4 und 38,1 ms. Im Standardprofil lagen die Bildzeiten beim zweiten Durchlauf bei 111,5 und 113,6 ms. Der zusätzliche Speicherbedarf blieb dort auch im zweiten Lauf sichtbar.

@@ -73,6 +73,8 @@ In neu angelegten Welten ab 0.5.25 erkennst du auf der Karte weites hellgrünes 
 
 Die Sternenuhr folgt der Berliner Zeit mit dem eingestellten Versatz. Um Mitternacht in Berlin wechseln Spieltag und Jahreszeit. Das Wetter hängt vom Ort ab. Achte beim Aufbruch auf die Anzeige an der Uhr. In der Nacht helfen dir die vertrauten Umrisse von Bäumen und Häusern bei der Orientierung.
 
+Dunkle Wolken mit einem Regenvorhang am Horizont zeigen an, wo es regnet. Bei gleicher Wetterlage bleibt der Wind beim Gehen und Rennen gleich laut. Dächer, Höhlen und Wasser dämpfen ihn. Unter **Tab → Einstellungen** kannst du die Bewegungen reduzieren und Blitze ausschalten. Der Donner bleibt über den Regler **Umgebung** hörbar.
+
 ## Speichern und zurückkehren
 
 Die Welt läuft im Menü weiter. Der Server sichert deine Position, die Auswahl in der Schnellleiste, deine Ausrüstung und den Fortschritt regelmäßig und beim Verlassen. Ist deine Position inzwischen verbaut, sucht das Spiel eine freie Stelle am Einstieg. Bei einer unterbrochenen Verbindung kannst du erneut beitreten.

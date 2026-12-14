@@ -89,14 +89,15 @@ func name_rect(camera: Camera3D) -> Rect2:
 
 func _pose(delta: float) -> void:
 	var smooth := 1.0-exp(-14.0*delta)
+	var motion := 1.0 if Prefs.values.motion else 0.15
 	var pace := speed if elapsed<span+0.12 else 0.0
 	amount = lerpf(amount,minf(1,pace/3.5),smooth)
 	var sneak: bool = actor.slow and not actor.swim
 	var running: bool = actor.run and not sneak
 	var clock := server_time/1000.0+elapsed
-	phase += delta*(13.0 if running else 6.4 if sneak else 9.0)
-	var stride := sin(phase)*amount*(0.91 if running else 0.62)
-	var bob := absf(cos(phase))*0.022*amount
+	phase = fmod(phase+delta*minf(13.0,pace*2.25),TAU)
+	var stride := sin(phase)*amount*motion*(0.91 if running else 0.62)
+	var bob := absf(cos(phase))*0.022*amount*motion
 	var left := -stride
 	var right := stride
 	var front := stride
@@ -106,31 +107,39 @@ func _pose(delta: float) -> void:
 	if actor.swim:
 		lean = -0.88
 		lift = 0.48
-		left = 1.92+sin(clock*6.2)
-		right = 1.92-sin(clock*6.2)
-		front = -0.43+0.39*cos(clock*8.4)
-		back = -0.43-0.39*cos(clock*8.4)
+		left = 1.76+motion*sin(clock*5.4)
+		right = 1.76-motion*sin(clock*5.4)
+		front = -0.43+0.39*motion*cos(clock*8.4)
+		back = -0.43-0.39*motion*cos(clock*8.4)
 	elif not actor.body.ground and absf(actor.body.vy)>0.6:
 		front = 0.48
 		back = -0.45
 		left = -0.41
 		right = 0.42
-	if actor.hand:
+	if actor.hand and not actor.swim:
 		right = 0.67+right*0.35
 	var work := maxf(0,clock-actor.started*0.001)
 	if actor.work=="eat":
-		right = 2.03+0.18*sin(work*20)
+		right = 2.03+0.13*motion*sin(work*20)
 	elif actor.work=="mine":
-		right = 1.43+0.69*cos(work*14)
+		var grip: Dictionary = Contract.grips.get(str(actor.hand),{})
+		var period: float = grip.get("duration",330)*0.001
+		var point: float = grip.get("contact",0.56)
+		right = 1.43-0.69*motion*cos(TAU*(work/period-point))
+	elif actor.work in ["collect","pickup","harvest"]:
+		var reach := sin(PI*clampf(work/0.33,0,1))*motion
+		lean -= 0.21*reach
+		right = 0.48+0.57*reach
 	elif actor.work:
-		right = 0.63+0.97*sin(PI*clampf(work/0.34,0,1))
+		right = 0.63+0.97*motion*sin(PI*clampf(work/0.34,0,1))
 	rotation.x = lerpf(rotation.x,lean,smooth)
 	scale.y = lerpf(scale.y,(0.85 if sneak else 1.0)+bob,smooth)
 	float_height = lerpf(float_height,lift,smooth)
 	position.y += float_height
 	head.rotation.x = lerpf(head.rotation.x,clampf(actor.body.pitch-lean,-0.86,0.9),smooth)
+	arms[0].rotation.z = lerpf(arms[0].rotation.z,-0.08-(0.27 if actor.swim else 0.0),smooth)
 	arms[0].rotation.x = lerpf(arms[0].rotation.x,left,smooth)
 	arms[1].rotation.x = lerpf(arms[1].rotation.x,right,smooth)
-	arms[1].rotation.z = lerpf(arms[1].rotation.z,-0.4 if actor.work=="eat" else 0.06,smooth)
+	arms[1].rotation.z = lerpf(arms[1].rotation.z,-0.4 if actor.work=="eat" else 0.35 if actor.swim else 0.08,smooth)
 	legs[0].rotation.x = lerpf(legs[0].rotation.x,front,smooth)
 	legs[1].rotation.x = lerpf(legs[1].rotation.x,back,smooth)

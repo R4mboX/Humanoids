@@ -22,6 +22,7 @@ var delayed_pain := false
 var last_point := Vector3.ZERO
 var amplitude := 0.0
 var stride := 0.0
+var swimming := 0.0
 var last_size := Vector2.ZERO
 var last_pose := []
 var motion := true
@@ -97,6 +98,7 @@ func reset() -> void:
 	next_id = -1
 	last_size = Vector2.ZERO
 	amplitude = 0.0
+	swimming = 0.0
 	started = -1
 	swapped = -1
 	splashed = -1
@@ -147,7 +149,7 @@ func _grip(id: int, now: float) -> void:
 	if id!=next_id:
 		next_id = id
 		swapped = -1
-		if motion and Contract.grips.has(str(id)) and Contract.grips.has(str(wrist.current)):
+		if motion and not last_pose.is_empty():
 			swapped = int(now)
 			old_pose = wrist.transform
 		wrist.equip(id)
@@ -171,8 +173,12 @@ func _stroke_weights(tool: Dictionary, now: float) -> Vector3:
 	var down := smoothstep(windup,strike,t)
 	var through := smoothstep(strike,follow,t)
 	var force := 1.0 if motion else 0.13
+	if action in ["collect","harvest","pickup"]:
+		# Reach out and fold the wrist back in as the item is picked up.
+		var reach := down-smoothstep(strike,1,t)
+		return Vector3(-0.14*reach,0.64*reach,0.18*through*(1.0-t))*force
 	if action!="mine":
-		force *= 0.48
+		force *= 0.45 if action=="build" else 0.36
 	if tool.is_empty():
 		return Vector3(smoothstep(0,windup,t)-down+0.17*(through-smoothstep(follow,0.94,t)),down-smoothstep(strike,1,t),0)*force
 	return Vector3(smoothstep(0,windup,t)-down,down-through,through-smoothstep(follow,1,t))*force
@@ -215,13 +221,18 @@ func update_hand(delta: float, now: float) -> void:
 	var point: Vector3 = game.eyes.position
 	var pace := Vector2(point.x-last_point.x,point.z-last_point.z).length()/maxf(0.001,delta)
 	last_point = point
-	if pace>12 or not game.body.ground:
+	var pos: Array = game.body.p
+	var water: bool = game.block(Vector3i(floori(pos[0]),floori(pos[1])+1,floori(pos[2])))==Contract.catalog.ids.water
+	if pace>12 or (not water and not game.body.ground):
 		pace = 0
+	swimming = lerpf(swimming,1.0 if water and motion else 0.0,1.0-exp(-8*delta))
+	if swimming<0.001 or not motion:
+		swimming = 0.0
 	amplitude = lerpf(amplitude,minf(1,pace/4),1.0-exp(-10*delta))
 	if not motion or amplitude<0.0001:
 		amplitude = 0
 	stride = fmod(stride+minf(10,pace*1.8)*delta,TAU)
-	var bob := sin(stride)*0.005*amplitude
+	var bob := -cos(stride*2.0)*0.009*amplitude
 	_grip(game.bag.hand(),now)
 	var hold: Dictionary = Contract.grips.get(str(wrist.current),{})
 	var aspect := size.x/maxf(1,size.y)
@@ -243,7 +254,14 @@ func update_hand(delta: float, now: float) -> void:
 		_free_pose(weights,aspect,bite)
 	else:
 		_tool_pose(hold.view,weights,aspect)
-	wrist.position.y += bob
+	var free := 1.0-maxf(bite,clampf(weights.length(),0,1))
+	var stroke_x := sin(stride)*amplitude*free
+	wrist.position.y += bob*free
+	wrist.position.x += stroke_x*0.016
+	if swimming>0.0:
+		wrist.position += swimming*free*Vector3(0.055*stroke_x,-0.043+0.035*amplitude*cos(stride),-0.084*stroke_x)
+	if action in ["collect","pickup","harvest"] and started>=0:
+		wrist.position += Vector3(0,-0.13,-0.097)*weights.y
 	if swapped>=0:
 		var mid := Transform3D(Basis.from_euler(Vector3(-0.17,0.4,-0.12)),Vector3(0.47,-0.255,-1.145))
 		var elapsed := now-swapped

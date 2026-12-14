@@ -6,6 +6,12 @@ var layers: Array[MultiMesh] = []
 var last_eye := Vector3.INF
 var reach := 0.0
 var rows := 0
+# Leave the top face legible once mining has actually started.
+var clearing := Vector3i.ZERO:
+	set(value):
+		if value!=clearing:
+			clearing = value
+			last_eye = Vector3.INF
 var grass: ShaderMaterial
 var falling := MultiMesh.new()
 const LIMIT := 54
@@ -119,6 +125,10 @@ func update(eye: Vector3) -> void:
 	# Keep short grass around deadwood, berries and seedlings even if the adjacent
 	# grass belongs to another chunk. Only the exact footprint stays bare.
 	var shorter := {}
+	if clearing.y>0:
+		for dx in range(-1,2):
+			for dz in range(-1,2):
+				shorter[clearing+Vector3i(dx,0,dz)] = 1.0 if dx==0 and dz==0 else 0.79
 	for key: Vector2i in patches:
 		if not _near(key,eye):
 			continue

@@ -24,6 +24,7 @@ const result = await build({
     loader: 'ts', resolveDir: join(source, 'client'),
     contents: hands + `
       import { workshop } from './workshop.js'
+      import { outfit } from './outfit.js'
       import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
       export { tools }
 
@@ -42,8 +43,53 @@ const result = await build({
         return new T.Mesh(mergeGeometries(parts), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 }))
       }
 
+      // The joints in character.ts group the original pieces by movement.
+      // Keep independently equipped layers separate, merge the rest per joint.
+      function suit() {
+        const [base, helmet, body, legs, boots] = outfit()
+        const [shirt, head, scarf, eyeL, legL, sleeveL, handL, eyeR, legR, sleeveR, ,
+          details, cuffR, shoeR, cuffL, shoeL, face] = base.children
+        const [chest, shoulderR, shoulderL] = body.children
+        const result = new T.Group()
+        const pigment = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 })
+        function part(name, ...meshes) {
+          const geometry = meshes.map(mesh => {
+            mesh.updateMatrix()
+            const g = mesh.geometry.clone().applyMatrix4(mesh.matrix)
+            g.deleteAttribute('uv')
+            if (!g.attributes.color) {
+              const data = new Float32Array(g.attributes.position.count * 3)
+              const color = name.startsWith('Cloth') ? new T.Color(0xffffff) : mesh.material.color
+              for (let i = 0; i < data.length; i += 3) color.toArray(data, i)
+              g.setAttribute('color', new T.BufferAttribute(data, 3))
+            }
+            return g
+          })
+          const model = new T.Mesh(mergeGeometries(geometry), pigment)
+          model.name = name
+          result.add(model)
+        }
+        part('Cloth', shirt)
+        part('Scarf', scarf, details)
+        part('Head', head, eyeL, eyeR, face)
+        part('Helmet', helmet)
+        part('Chest', chest)
+        for (const [i, side] of ['Left', 'Right'].entries()) {
+          part('Cloth' + side, i ? sleeveR : sleeveL)
+          // The right hand already follows the shared grip model.
+          if (i) part('CuffRight', cuffR)
+          else part('CuffLeft', cuffL, handL)
+          part('Shoulder' + side, i ? shoulderR : shoulderL)
+          part('Leg' + side, i ? legR : legL, i ? shoeR : shoeL)
+          part('Shin' + side, legs.children[1 - i])
+          part('Boot' + side, boots.children[1 - i])
+        }
+        return result
+      }
+
       const [bench, hatchet, spade, hammer, blade] = workshop()
       export const shapes = {
+        outfit: suit(),
         palm: bake(arm(), sleeveParts().length),
         fingers: bake(grasp()),
         sleeve: bake(model(sleeveParts(true))),
