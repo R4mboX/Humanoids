@@ -134,9 +134,9 @@ impl Manifest {
                     .find(|a| a.platform == platform && a.kind == *kind)
                     .context("Paket für eine Zielplattform fehlt")?;
                 let prefix = if *kind == "starter" {
-                    "R4Craft-Start"
+                    "Humanoids-Start"
                 } else {
-                    "R4Craft"
+                    "Humanoids"
                 };
                 let suffix = if platform == "linux" { "tar.gz" } else { "zip" };
                 let url = format!(

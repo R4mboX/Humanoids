@@ -27,7 +27,7 @@ fn limited(reader: impl Read, max: usize) -> Result<Vec<u8>> {
 fn request(url: &str, timeout: u64) -> Result<Box<dyn Read>> {
     #[cfg(feature = "rehearsal")]
     if let Some(dir) = env::var_os("R4_TEST_CHANNEL") {
-        let name = if url.starts_with("https://r4craft.r4server.eu/") {
+        let name = if url.starts_with("https://humanoids.r4server.eu/") {
             "server.json"
         } else {
             url.rsplit('/').next().unwrap()
@@ -45,7 +45,7 @@ fn request(url: &str, timeout: u64) -> Result<Box<dyn Read>> {
         .into();
     let body = agent
         .get(url)
-        .header("User-Agent", "R4Craft-Launcher")
+        .header("User-Agent", "Humanoids-Launcher")
         .call()?
         .into_body();
     Ok(Box::new(body.into_reader()))
@@ -53,7 +53,7 @@ fn request(url: &str, timeout: u64) -> Result<Box<dyn Read>> {
 
 pub fn server() -> Result<Server> {
     let bytes = limited(
-        request("https://r4craft.r4server.eu/api/compatibility", 8)?,
+        request("https://humanoids.r4server.eu/api/compatibility", 8)?,
         LIMIT,
     )?;
     Ok(serde_json::from_slice(&bytes)?)
@@ -64,7 +64,7 @@ impl Offer {
             .parent()
             .context("Programmordner fehlt")?
             .to_owned();
-        let doc = dir.join("r4craft-install.json");
+        let doc = dir.join("humanoids-install.json");
         if !doc.try_exists()? {
             return Ok(None);
         }
@@ -78,7 +78,7 @@ impl Offer {
     pub fn latest(state: &State) -> Result<(Self, Seen)> {
         let fetch = |ext: &str, limit| {
             limited(
-                request(&format!("{CHANNEL}/r4craft-stable.{ext}"), 8)?,
+                request(&format!("{CHANNEL}/humanoids-stable.{ext}"), 8)?,
                 limit,
             )
         };
@@ -93,6 +93,13 @@ impl Offer {
             state.active.as_ref().map(|g| g.version),
             state.seen.as_ref(),
         )?;
+        // The signed legacy and current URLs differ, even at the same version.
+        if let Some(old) = &state.legacy_seen {
+            ensure!(
+                seen.version >= old.version && seen.issued >= old.issued,
+                "Älterer Updatekanal"
+            );
+        }
         Ok((Self { info, local: None }, seen))
     }
     pub fn is_local(&self) -> bool {

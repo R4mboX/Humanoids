@@ -22,14 +22,9 @@ pub fn visitor(host: &Host, headers: &HeaderMap, websocket: bool) -> Result<Visi
             .and_then(|v| v.to_str().ok())
             .unwrap_or_default()
     };
-    if host
-        .origin
-        .split_once("://")
-        .map(|(_, authority)| authority)
-        != Some(get("host"))
-    {
-        return Err(forbidden);
-    }
+    let site = host
+        .site(headers)
+        .ok_or(Denied(403, "Unzulässige Herkunft.", 0))?;
     let ip = if host.proxy {
         get("x-real-ip")
             .parse::<std::net::IpAddr>()
@@ -49,7 +44,7 @@ pub fn visitor(host: &Host, headers: &HeaderMap, websocket: bool) -> Result<Visi
             .unwrap_or_default();
         (token, token)
     } else {
-        if get("origin") != host.origin || headers.contains_key(header::AUTHORIZATION) {
+        if get("origin") != site || headers.contains_key(header::AUTHORIZATION) {
             return Err(forbidden);
         }
         let cookie = |key: &str| {

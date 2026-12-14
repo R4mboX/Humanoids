@@ -57,11 +57,11 @@ def build(folder, notes, rehearsal=None):
                            cwd=PROJECT, env=env, check=True)
             binary = Path(metadata["target_directory"]) / target / "release" / ("r4craft-launcher" + ext)
             check(anchor.read_bytes() in binary.read_bytes(), "Öffentlicher Schlüssel fehlt im Programm")
-            exe = "R4Craft-Launcher" + ext
+            exe = "Humanoids-Launcher" + ext
             game = next(a["file"] for a in plan["assets"] if a["platform"] == platform and a["kind"] == "game")
-            instruction = ("ZIP-Datei vollständig entpacken. R4Craft-Launcher.exe öffnen." if win else
-                           "Mit tar -xzf entpacken und ./R4Craft-Launcher öffnen. Erfordert X11 oder XWayland.")
-            start = (f"R4Craft {version} · Launcher {LAUNCHER} · {platform} x86_64\n\n{instruction}\n"
+            instruction = ("ZIP-Datei vollständig entpacken. Humanoids-Launcher.exe öffnen." if win else
+                           "Mit tar -xzf entpacken und ./Humanoids-Launcher öffnen. Erfordert X11 oder XWayland.")
+            start = (f"Humanoids {version} · Launcher {LAUNCHER} · {platform} x86_64\n\n{instruction}\n"
                      "Das Spielarchiv neben dem Launcher gepackt lassen. Installieren und danach Spielen wählen.\n"
                      "Der Launcher kann auf Wunsch einen Eintrag im Anwendungsmenü anlegen.\n"
                      "Die Installation erfolgt im eigenen Benutzerordner. Zum Aktualisieren den Launcher öffnen.\n"
@@ -70,7 +70,7 @@ def build(folder, notes, rehearsal=None):
                      "Launcher-Lizenzen.txt": notices, BUNDLE: document.read_bytes(),
                      document.with_suffix(".sig").name: document.with_suffix(".sig").read_bytes()}
             suffix = "zip" if win else "tar.gz"
-            path = Path(temp) / f"R4Craft-Start-{version}-{platform}-x86_64.{suffix}"
+            path = Path(temp) / f"Humanoids-Start-{version}-{platform}-x86_64.{suffix}"
             write_archive(path, files, {exe})
             plan["assets"].append(asset(path, platform, "starter"))
         check(identity(plan["tag"], plan["trial"]) == expected, "Git-Stand während des Baus geändert")

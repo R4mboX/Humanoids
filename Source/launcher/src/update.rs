@@ -2,7 +2,7 @@
 //! itself is never treated as a successful installation.
 use crate::{
     manifest::Version,
-    state::{GAME, Game, Home, State},
+    state::{Game, Home, State, installed_files},
 };
 use anyhow::{Result, ensure};
 use std::{
@@ -11,7 +11,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-fn busy(folder: &Path) -> bool {
+fn busy(folder: &Path, version: Version) -> bool {
     // Never truncate or modify a file. Linux refuses a writable handle to
     // a running executable (ETXTBSY). Windows also enforces sharing modes.
     let mut options = File::options();
@@ -22,7 +22,7 @@ fn busy(folder: &Path) -> bool {
         options.share_mode(0);
     }
     options
-        .open(folder.join(GAME))
+        .open(folder.join(installed_files(version)[0]))
         .is_err_and(|e| e.kind() != ErrorKind::NotFound)
 }
 
@@ -34,8 +34,8 @@ impl Home {
         for dir in fs::read_dir(self.root.join("versions"))? {
             let dir = dir?;
             if dir.file_type()?.is_dir()
-                && dir.file_name().to_string_lossy().parse::<Version>().is_ok()
-                && busy(&dir.path())
+                && let Ok(version) = dir.file_name().to_string_lossy().parse::<Version>()
+                && busy(&dir.path(), version)
             {
                 return Ok(true);
             }
@@ -110,7 +110,7 @@ impl Home {
     pub fn play(&self, state: &mut State) -> Result<()> {
         ensure!(
             !self.running()?,
-            "R4Craft läuft bereits. Bitte zuerst beenden."
+            "Humanoids läuft bereits. Bitte zuerst beenden."
         );
         let game = state
             .active
@@ -201,14 +201,15 @@ impl Home {
             if !entry.file_type()?.is_dir()
                 || keep.iter().flatten().any(|g| g.version == v)
                 || !dir.join(".managed").is_file()
-                || busy(&dir)
+                || busy(&dir, v)
             {
                 continue;
             }
+            let [binary, data, helper] = installed_files(v);
             for file in [
-                GAME,
-                "R4Vault.exe",
-                "R4Craft.pck",
+                binary,
+                helper,
+                data,
                 "Lizenzen.txt",
                 "Start.txt",
                 "build.json",

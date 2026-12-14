@@ -19,8 +19,8 @@ from export import BUILD, SOURCE, export
 ROOT = SOURCE.parent
 REPO = "R4mboX/r4craft-web"
 ENGINES = {
-    "linux": ("R4Craft.x86_64", "b82e14a8372e07ac58abf333459175bbe2c156e2c66258390dcc7adb4900a535"),
-    "windows": ("R4Craft.exe", "582330ed96d4981bc408e6db5cf2c46033c5e46c43254f229a6ab1ee1711f9eb"),
+    "linux": ("Humanoids.x86_64", "b82e14a8372e07ac58abf333459175bbe2c156e2c66258390dcc7adb4900a535"),
+    "windows": ("Humanoids.exe", "582330ed96d4981bc408e6db5cf2c46033c5e46c43254f229a6ab1ee1711f9eb"),
 }
 
 
@@ -83,22 +83,22 @@ def game_files(build, platform):
     folder = BUILD / platform
     exe, digest = ENGINES[platform]
     check(sha(folder / exe) == digest, f"Abweichende Godot-Vorlage für {platform}")
-    check(sha(folder / "R4Craft.pck") == sha(BUILD / "web/index.pck"), "Abweichende Spieldaten")
-    files = {name: (folder / name).read_bytes() for name in (exe, "R4Craft.pck")}
+    check(sha(folder / "Humanoids.pck") == sha(BUILD / "web/index.pck"), "Abweichende Spieldaten")
+    files = {name: (folder / name).read_bytes() for name in (exe, "Humanoids.pck")}
     if platform == "windows":
-        helper = (folder / "R4Vault.exe").read_bytes()
+        helper = (folder / "HumanoidsVault.exe").read_bytes()
         offset = struct.unpack_from("<I", helper, 60)[0]
         check(helper[offset:offset+6] == b"PE\0\0\x64\x86", "Windows-Helfer ist kein x86_64-Programm")
-        files["R4Vault.exe"] = helper
-        root = r"%LOCALAPPDATA%\R4Craft"
+        files["HumanoidsVault.exe"] = helper
+        root = r"%LOCALAPPDATA%\Humanoids"
         required = "Windows 10 oder neuer (x64)"
     else:
-        root = "${XDG_DATA_HOME:-$HOME/.local/share}/r4craft"
+        root = "${XDG_DATA_HOME:-$HOME/.local/share}/humanoids"
         required = "Linux x86_64 mit glibc ab 2.34, X11 oder Wayland, optional secret-tool"
     files["Lizenzen.txt"] = (BUILD / "web/licenses.txt").read_bytes()
     files["build.json"] = (json.dumps({**build, "platform": platform}, sort_keys=True) + "\n").encode()
     files["Start.txt"] = (
-        f"R4Craft {build['version']} · {platform} x86_64\n\n"
+        f"Humanoids {build['version']} · {platform} x86_64\n\n"
         f"Voraussetzungen sind {required}, OpenGL 3.3 und eine Internetverbindung.\n"
         f"Alle Dateien zusammen unter {root}/versions/{build['version']} entpacken.\n"
         f"Für den direkten Start {exe} öffnen. Die PCK-Datei muss daneben liegen.\n"
@@ -127,7 +127,7 @@ def build_packages(target, tag, trial=False):
         entries = []
         for platform, (exe, _) in ENGINES.items():
             suffix = "zip" if platform == "windows" else "tar.gz"
-            archive = stage / f"R4Craft-{build['version']}-{platform}-x86_64.{suffix}"
+            archive = stage / f"Humanoids-{build['version']}-{platform}-x86_64.{suffix}"
             write_archive(archive, game_files(build, platform), {exe})
             entries.append(asset(archive, platform, "game"))
         check(build == identity(tag, trial), "Der Git-Stand wurde während des Baus geändert")

@@ -13,7 +13,7 @@ RuntimeDirectory=r4craft-game
 RuntimeDirectoryMode=0700
 Environment=R4_DATA=/var/lib/r4craft
 Environment=R4_BIND=127.0.0.1:4071
-Environment=GAME_ORIGIN=https://r4craft.r4server.eu
+Environment=GAME_ORIGIN=https://humanoids.r4server.eu
 Environment=TRUST_LOCAL_PROXY=1
 Environment=R4_CONTROL=/run/r4craft-game/control.sock
 Environment=PASS_FILE=%d/access

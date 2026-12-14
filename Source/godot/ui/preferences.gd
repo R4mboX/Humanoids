@@ -160,7 +160,10 @@ func restore_window() -> void:
 	var win := get_window()
 	win.min_size = Vector2i(640,360)
 	var config := ConfigFile.new()
-	if config.load(WINDOW)==OK:
+	var path := WINDOW
+	if not FileAccess.file_exists(path):
+		path = OS.get_user_data_dir().get_base_dir().path_join("R4Craft/window.cfg")
+	if config.load(path)==OK:
 		var saved: Variant = config.get_value("display","size",size)
 		if saved is Vector2i:
 			size = saved.clamp(win.min_size,DisplayServer.screen_get_usable_rect().size.max(win.min_size))

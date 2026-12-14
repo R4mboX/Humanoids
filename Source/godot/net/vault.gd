@@ -10,7 +10,7 @@ var stored := false
 func setup(local: bool) -> void:
 	scope = "local" if local else "live"
 	if OS.get_name() == "Windows":
-		program = OS.get_executable_path().get_base_dir().path_join("R4Vault.exe")
+		program = OS.get_executable_path().get_base_dir().path_join("HumanoidsVault.exe")
 	elif OS.get_name() == "Linux" and OS.has_environment("DBUS_SESSION_BUS_ADDRESS"):
 		program = "/usr/bin/secret-tool"
 	available = not program.is_empty() and FileAccess.file_exists(program)
@@ -22,7 +22,7 @@ func _run(op: String, key := "") -> String:
 	var args := PackedStringArray([op])
 	if OS.get_name() == "Linux":
 		if op == "store":
-			args.append("--label=R4Craft")
+			args.append("--label=Humanoids")
 		args.append_array(["application", "r4craft", "server", scope])
 	else:
 		args.append(scope)

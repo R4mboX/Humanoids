@@ -13,13 +13,27 @@ use std::{
 };
 
 #[cfg(windows)]
-pub const GAME: &str = "R4Craft.exe";
+pub const GAME: &str = "Humanoids.exe";
 #[cfg(not(windows))]
-pub const GAME: &str = "R4Craft.x86_64";
+pub const GAME: &str = "Humanoids.x86_64";
 #[cfg(windows)]
-pub const LAUNCHER: &str = "R4Craft-Launcher.exe";
+pub const LAUNCHER: &str = "Humanoids-Launcher.exe";
 #[cfg(not(windows))]
-pub const LAUNCHER: &str = "R4Craft-Launcher";
+pub const LAUNCHER: &str = "Humanoids-Launcher";
+
+// Keep the previous game playable until its replacement has started.
+pub(crate) fn installed_files(version: Version) -> [&'static str; 3] {
+    if version < "0.5.15".parse().unwrap() {
+        let game = if cfg!(windows) {
+            "R4Craft.exe"
+        } else {
+            "R4Craft.x86_64"
+        };
+        [game, "R4Craft.pck", "R4Vault.exe"]
+    } else {
+        [GAME, "Humanoids.pck", "HumanoidsVault.exe"]
+    }
+}
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct Game {
@@ -44,7 +58,8 @@ impl Game {
         );
         #[cfg(not(feature = "rehearsal"))]
         ensure!(meta["trial"] == false, "Probeversion im Spielpaket");
-        for name in [GAME, "R4Craft.pck", "Lizenzen.txt", "Start.txt"] {
+        let [binary, data, _helper] = installed_files(game.version);
+        for name in [binary, data, "Lizenzen.txt", "Start.txt"] {
             ensure!(
                 folder.join(name).symlink_metadata()?.is_file(),
                 "Spieldatei fehlt"
@@ -52,14 +67,14 @@ impl Game {
         }
         #[cfg(windows)]
         ensure!(
-            folder.join("R4Vault.exe").symlink_metadata()?.is_file(),
+            folder.join(_helper).symlink_metadata()?.is_file(),
             "Windows-Helfer fehlt"
         );
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
             ensure!(
-                folder.join(GAME).metadata()?.permissions().mode() & 0o100 != 0,
+                folder.join(binary).metadata()?.permissions().mode() & 0o100 != 0,
                 "Das Spiel ist nicht ausführbar"
             );
         }
@@ -88,6 +103,9 @@ pub struct State {
     pub attempted: bool,
     pub failed: Option<Version>,
     pub server: Option<Server>,
+    #[serde(rename = "seen")]
+    pub legacy_seen: Option<Seen>,
+    #[serde(rename = "humanoids_seen")]
     pub seen: Option<Seen>,
 }
 impl State {
@@ -107,12 +125,26 @@ fn directory() -> Result<PathBuf> {
     return Ok(PathBuf::from(
         env::var_os("R4_TEST_HOME").context("Eigener Testordner fehlt")?,
     ));
-    #[cfg(all(windows, not(feature = "rehearsal")))]
-    return Ok(
-        PathBuf::from(env::var_os("LOCALAPPDATA").context("Lokales Profil fehlt")?).join("R4Craft"),
-    );
-    #[cfg(all(not(windows), not(feature = "rehearsal")))]
-    Ok(linux_data()?.join("r4craft"))
+    #[cfg(not(feature = "rehearsal"))]
+    {
+        #[cfg(windows)]
+        let (base, old, name) = (
+            PathBuf::from(env::var_os("LOCALAPPDATA").context("Lokales Profil fehlt")?),
+            "R4Craft",
+            "Humanoids",
+        );
+        #[cfg(unix)]
+        let (base, old, name) = (linux_data()?, "r4craft", "humanoids");
+        let current = base.join(name);
+        let previous = base.join(old);
+        // Share the installation lock and rollback state with an existing launcher.
+        if !current.join("state/launcher.txt").try_exists()?
+            && previous.join("state/launcher.txt").is_file()
+        {
+            return Ok(previous);
+        }
+        Ok(current)
+    }
 }
 
 #[cfg(unix)]
@@ -155,7 +187,7 @@ impl Home {
             .write(true)
             .open(root.join("state/launcher.lock"))?;
         lock.try_lock()
-            .context("Der R4Craft-Launcher ist bereits geöffnet.")?;
+            .context("Der Humanoids-Launcher ist bereits geöffnet.")?;
         let home = Self { root, _lock: lock };
         let path = home.root.join("state/active.json");
         let state = if path.try_exists()? {
@@ -201,7 +233,7 @@ impl Home {
             "Spielstand der Installation stimmt nicht"
         );
         let log = File::create(self.root.join("diagnose/spiel.log"))?;
-        let mut cmd = Command::new(folder.join(GAME));
+        let mut cmd = Command::new(folder.join(installed_files(game.version)[0]));
         cmd.current_dir(folder)
             .stdin(Stdio::null())
             .stderr(log.try_clone()?)
@@ -222,7 +254,7 @@ impl Home {
     pub fn shortcut(&self) -> Result<()> {
         let folder = linux_data()?.join("applications");
         fs::create_dir_all(&folder)?;
-        let icon = self.root.join("launcher/R4Craft.svg");
+        let icon = self.root.join("launcher/Humanoids.svg");
         replace(&icon, include_bytes!("../../godot/icon.svg"))?;
         let exe = self.launcher();
         let path = exe.to_str().context("Ungültiger Pfad")?;
@@ -231,11 +263,11 @@ impl Home {
             "Pfad für Menüeintrag ungeeignet"
         );
         let entry = format!(
-            "[Desktop Entry]\nType=Application\nName=R4Craft\nExec=\"{}\"\nIcon={}\nCategories=Game;\nTerminal=false\n",
+            "[Desktop Entry]\nType=Application\nName=Humanoids\nExec=\"{}\"\nIcon={}\nCategories=Game;\nTerminal=false\n",
             path.replace('%', "%%"),
             icon.display()
         );
-        replace(&folder.join("r4craft.desktop"), entry.as_bytes())
+        replace(&folder.join("humanoids.desktop"), entry.as_bytes())
     }
 }
 
@@ -256,7 +288,7 @@ impl Home {
             .join(r"Microsoft\Windows\Start Menu\Programs");
         fs::create_dir_all(&folder)?;
         let binary = HSTRING::from(self.launcher().as_os_str());
-        let target = HSTRING::from(folder.join("R4Craft.lnk").as_os_str());
+        let target = HSTRING::from(folder.join("Humanoids.lnk").as_os_str());
         // All COM objects are local to the same apartment and dropped before teardown.
         unsafe {
             CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;

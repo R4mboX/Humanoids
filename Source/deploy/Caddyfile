@@ -5,12 +5,12 @@
 	}
 }
 
-r4craft.r4server.eu {
+humanoids.r4server.eu, r4craft.r4server.eu {
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
 		X-Frame-Options DENY
-		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' wss://r4craft.r4server.eu; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'"
+		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' wss://{http.request.host}; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'"
 	}
 	@game path /api/* /play
 	handle @game {

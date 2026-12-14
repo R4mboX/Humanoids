@@ -13,7 +13,7 @@ import tempfile
 SOURCE = Path(__file__).resolve().parents[1]
 BUILD = SOURCE.parent / "Temp" / "v04" / "build"
 ENGINE = os.environ.get("GODOT", "godot")
-PRESETS = {"Web": "index.html", "Linux": "R4Craft.x86_64", "Windows": "R4Craft.exe"}
+PRESETS = {"Web": "index.html", "Linux": "Humanoids.x86_64", "Windows": "Humanoids.exe"}
 
 
 def godot(command, *args):
@@ -134,13 +134,13 @@ def export(targets, reference=False, threads=False, party=False, valley=False):
             if target == "Windows" and not (party or reference or valley):
                 compiler = os.environ.get("MINGW_CC", "x86_64-w64-mingw32-gcc")
                 subprocess.run([compiler, "-Wall", "-Werror", "-Os", "-s", "-Wl,--no-insert-timestamp",
-                                str(SOURCE / "native/vault.c"), "-o", str(folder / "R4Vault.exe"),
+                                str(SOURCE / "native/vault.c"), "-o", str(folder / "HumanoidsVault.exe"),
                                 "-ladvapi32"], check=True)
             dest = build / folder.name
             if dest.exists():
                 shutil.rmtree(dest)
             folder.rename(dest)
-            print(f"R4Craft {version} · {target} · {dest / out.name}")
+            print(f"Humanoids {version} · {target} · {dest / out.name}")
 
 
 if __name__ == "__main__":

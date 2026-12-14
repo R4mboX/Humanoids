@@ -23,8 +23,8 @@ fn unpack(dir: &Path, archive: &Path) -> Result<()> {
         ensure!(
             matches!(
                 name,
-                GAME | "build.json" | "Lizenzen.txt" | "Start.txt" | "R4Craft.pck"
-            ) || cfg!(windows) && name == "R4Vault.exe",
+                GAME | "build.json" | "Lizenzen.txt" | "Start.txt" | "Humanoids.pck"
+            ) || cfg!(windows) && name == "HumanoidsVault.exe",
             "Unerwartete Datei im Paket"
         );
         ensure!(len > 0 && len <= remaining, "Unzulässige Paketgröße");

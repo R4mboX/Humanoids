@@ -44,6 +44,18 @@ struct Host {
     stop: watch::Receiver<bool>,
 }
 
+impl Host {
+    // The two public sites use one simulation. Never mix their browser origins.
+    fn site(&self, headers: &HeaderMap) -> Option<&str> {
+        let authority = headers.get(header::HOST)?.to_str().ok()?;
+        let current = self.origin.as_str();
+        if current == "https://humanoids.r4server.eu" && authority == "r4craft.r4server.eu" {
+            return Some("https://r4craft.r4server.eu");
+        }
+        (current.split_once("://")?.1 == authority).then_some(current)
+    }
+}
+
 // HTTP upgrades outlive the HTTP server. Wait for close frames before leaving Tokio.
 pub struct Connections(Arc<Semaphore>);
 impl Connections {
@@ -128,7 +140,7 @@ async fn reference_login(
     let code = data["key"].as_str().unwrap_or_default();
     if headers
         .get(header::ORIGIN)
-        .is_none_or(|v| v.as_bytes() != host.origin.as_bytes())
+        .is_none_or(|v| Some(v.as_bytes()) != host.site(&headers).map(str::as_bytes))
         || !host.accounts.contains_key(code)
         || !code.bytes().all(|c| c.is_ascii_hexdigit())
     {
@@ -165,7 +177,7 @@ fn account(host: &Host, headers: &HeaderMap) -> Option<Identity> {
 async fn upgrade(State(host): State<Host>, headers: HeaderMap, ws: WebSocketUpgrade) -> Response {
     if headers
         .get(header::ORIGIN)
-        .is_some_and(|v| v.as_bytes() != host.origin.as_bytes())
+        .is_some_and(|v| Some(v.as_bytes()) != host.site(&headers).map(str::as_bytes))
     {
         return StatusCode::FORBIDDEN.into_response();
     }

@@ -6,7 +6,7 @@ import tarfile
 import zipfile
 
 from desktop import SOURCE, check, identity, sha
-from manifest import STABLE, approved
+from manifest import STABLE, approved, public_names
 
 
 def portal(args, entry):
@@ -35,11 +35,11 @@ def portal(args, entry):
             continue
         if platform == "windows":
             with zipfile.ZipFile(path) as archive:
-                payload = archive.read("R4Craft.pck")
+                payload = archive.read("Humanoids.pck")
                 meta = archive.read("build.json")
         else:
             with tarfile.open(path) as archive:
-                payload = archive.extractfile("R4Craft.pck").read()
+                payload = archive.extractfile("Humanoids.pck").read()
                 meta = archive.extractfile("build.json").read()
         check(hashlib.sha256(payload).hexdigest() == pck, "Web- und Desktop-Spieldaten unterscheiden sich")
         check(json.loads(meta) == {**identity(plan["tag"], plan["trial"]), "platform": platform},
@@ -65,7 +65,7 @@ def verify(release, desktop):
     plan = json.loads((desktop / "release.json").read_text())
     for name in ("commit", "tag", "trial", "version"):
         check(draft[name] == plan[name], "Abweichender Entwurf")
-    check(set(draft["github"]) == {a["file"] for a in plan["assets"]} | {STABLE, "r4craft-stable.sig"},
+    check(set(draft["github"]) == public_names(plan),
           "Downloadliste im Entwurf weicht ab")
     check({"VERSION", "web/index.html", "bin/r4craft-server", "panel/app.py"}.issubset(draft["installation"]),
           "Unvollständige Installation im Entwurf")

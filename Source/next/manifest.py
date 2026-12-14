@@ -8,11 +8,13 @@ import subprocess
 import time
 import tomllib
 
+import legacy
+
 from desktop import REPO, SOURCE, check, sha
 
 ANCHOR = Path(os.environ.get("R4_RELEASE_PUBLIC_KEY", SOURCE / "launcher/update-key.pub")).resolve()
-STABLE = "r4craft-stable.json"
-BUNDLE = "r4craft-install.json"
+STABLE = "humanoids-stable.json"
+BUNDLE = "humanoids-install.json"
 LAUNCHER = tomllib.loads((SOURCE / "launcher/Cargo.toml").read_text())["package"]["version"]
 PREFIX = bytes.fromhex("302a300506032b6570032100")  # Ed25519 SubjectPublicKeyInfo
 
@@ -48,6 +50,10 @@ def sign(document, key, anchor=ANCHOR):
         with path.open("xb") as file:
             file.write(signature)
     verify(document, anchor)
+    if document.name == STABLE:
+        # Derive the second document only from the verified canonical channel.
+        old = legacy.materialize(document.parent, json.loads(document.read_bytes()))
+        sign(old[-2], key, anchor)
 
 
 def payload(plan, folder, notes, channel, issued, minimum=LAUNCHER):
@@ -65,7 +71,7 @@ def payload(plan, folder, notes, channel, issued, minimum=LAUNCHER):
     assets = []
     for platform, extension in (("linux", ".tar.gz"), ("windows", ".zip")):
         for kind in kinds:
-            name = "R4Craft-Start" if kind == "starter" else "R4Craft"
+            name = "Humanoids-Start" if kind == "starter" else "Humanoids"
             file = f"{name}-{plan['version']}-{platform}-x86_64{extension}"
             path = folder / file
             expected = indexed.get((platform, kind))
@@ -92,7 +98,14 @@ def prepare(folder, notes, channel, anchor=ANCHOR):
     else:
         with doc.open("xb") as f:
             f.write(raw)
+    if channel == "stable":
+        legacy.materialize(folder, json.loads(raw), create=True)
     return doc
+
+
+def public_names(plan):
+    return ({a["file"] for a in plan["assets"]} | {STABLE, Path(STABLE).with_suffix(".sig").name}
+            | legacy.names(plan))
 
 
 def approved(folder, notes, *, rehearsal=None):
@@ -110,6 +123,9 @@ def approved(folder, notes, *, rehearsal=None):
         if channel == "stable":
             files.extend(folder / a["url"].rsplit("/", 1)[1] for a in message["assets"])
             files.extend([path, path.with_suffix(".sig")])
+            old = legacy.materialize(folder, message)
+            verify(old[-2], anchor)
+            files.extend(old)
     return files
 
 
@@ -130,4 +146,6 @@ if __name__ == "__main__":
         sign(file, args.key)
     else:
         verify(file)
+        if args.channel == "stable":
+            verify(args.folder / legacy.STABLE)
     print(file.name, sha(file))

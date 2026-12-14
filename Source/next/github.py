@@ -2,7 +2,8 @@
 import argparse
 import hashlib
 from http.client import HTTPSConnection
-from manifest import approved, STABLE
+from manifest import approved, STABLE, public_names
+import legacy
 import json
 from pathlib import Path
 from urllib.parse import quote
@@ -44,7 +45,7 @@ class GitHub:
         files = approved(folder, notes)
         # A failed upload may be resumed with the identical package set. Never
         # replace an existing asset or mutate a published release here.
-        allowed = {entry["file"] for entry in plan["assets"]} | {STABLE, Path(STABLE).with_suffix(".sig").name}
+        allowed = public_names(plan)
         check(not plan["trial"] and notes.strip() and {f.name for f in files} == allowed,
               "Nur vollständige Veröffentlichungsdateien zulässig")
         for entry in plan["assets"]:
@@ -124,6 +125,11 @@ def check_public(folder, notes):
     doc = json.loads((folder / STABLE).read_bytes())
     base = f"https://github.com/{REPO}/releases/latest/download/"
     urls = {a["url"].rsplit("/", 1)[1]: a["url"] for a in doc["assets"]}
+    old = legacy.aliases(doc)
+    urls.update({a["url"].rsplit("/", 1)[1]: a["url"] for a in old["assets"]})
+    for suffix in [".json", ".sig"]:
+        name = Path(legacy.STABLE).with_suffix(suffix).name
+        urls[name] = f"{legacy.BASE}/latest/download/{name}"
     # No release credentials on GitHub redirects or the public download host.
     opener = build_opener(HTTPSOnly())
     for path in files:
