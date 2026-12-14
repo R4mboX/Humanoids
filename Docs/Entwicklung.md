@@ -162,27 +162,29 @@ Lokale Vergleichsszene bei 960 × 540 mit Softwaregrafik. Jeweils vor und nach d
 
 Im zweiten Durchgang mit neu aufgebauten Ansichten kam zuerst E mit leerer Hand, danach Holz und erneut E. Die erste Öffnung dauerte nach der Änderung 22, 77 und 22 ms in derselben Plattformreihenfolge. Nach beiden Durchgängen blieben jeweils gleich viele Knoten im Szenenbaum. In einer getrennten Linux-Probe mit lokalem Spielserver waren zweimal 26 Handmodelle, 27 Symbole und 21 Audiostreams bereit. Nach Rückkehr zum Titel waren es beide Male 53 Knoten.
 
-## Landschaft und Einstieg ab 0.5.47
+## Landschaft und Einstieg ab 0.5.48
 
-`preview 1 28 13 -42` liefert Startvorschläge für zwei Seeds bei Maßstab 1 und Meeresspiegel 28. `world-new` ohne Koordinaten wählt denselben ersten Vorschlag wie **Flachland** in der [Humanoids Administration](Verwaltung.md#welten-und-wetter). Bei Seed 13 liegt er mit Generator 3 bei X/Y/Z −309,5 / 31 / −111,5. Beim Verschieben der Vorschau verwendet der Steuerdienst die zuletzt berechneten Vorschläge mit identischen Generatorparametern erneut. Auswahl und Erstellung prüfen die tatsächliche Geländespalte.
+`preview 1 28 13 -42` liefert Startvorschläge für zwei Seeds bei Maßstab 1 und Meeresspiegel 28. `world-new` ohne Koordinaten wählt denselben ersten Vorschlag wie **Flachland** in der [Humanoids Administration](Verwaltung.md#welten-und-wetter). Bei Seed 13 liegt er mit Generator 4 bei X/Y/Z 560,5 / 31 / 552,5. Beim Verschieben der Vorschau verwendet der Steuerdienst die zuletzt berechneten Vorschläge mit identischen Generatorparametern erneut. Auswahl und Erstellung prüfen die tatsächliche Geländespalte.
 
 Die gespeicherte Generatorversion bestimmt Chunks, Karte, Strömung und Klima. Generator 3 erweitert das Geländemodell von Generator 2. Die großen Relief- und Klimazonen, Abstände der Abflussmesspunkte und Radien der Seen wachsen pro Achse um den Faktor √2. Uferdetails, lokale Höhenunterschiede, Höhlen und die Breiten der Flüsse bleiben im bisherigen Maßstab. Der Abfluss folgt dem Gefälle. Die Generatorversion gehört zum Schlüssel für zwischengespeicherte Flussläufe, damit alte und neue Welten mit demselben Seed voneinander unabhängig bleiben.
 
 Für 96 Seeds wurden mit beiden Generatoren je 3.072 × 3.072 Blöcke um den Ursprung mit sechs Blöcken Abstand abgetastet. Im Raster wurden seitlich angrenzende Felder desselben Bioms zusammengefasst. Über Flachland, Laubwald, Hügelland, Gebirge und Schneefeld stieg der flächengewichtete Median von rund 97.000 auf 212.000 Quadratblöcke (Faktor 2,19). Die Werte sind Näherungen. Gebiete am Kartenrand sind angeschnitten, schmale Gewässer können zwischen zwei Messpunkten liegen.
 
-Die Startplatzsuche mit 32 Seeds umfasste Maßstab und Meereshöhe 1/28 sowie alle vier Kombinationen aus 0,7 und 2 mit 21 und 36. Alle 160 Durchläufe lieferten vier Vorschläge und jeweils mindestens zwei Flachlandplätze mit 25 × 25 trockenen Blöcken und höchstens zwei Höhenstufen Unterschied. Bei Generator 1 und 2 blieben jeweils 756 Vergleichschunks einschließlich Objekten und Strömung gegenüber 0.5.46 unverändert.
+Generator 4 bestimmt das Gefälle und die Vegetationszonen vor dem Abflachen. Das Flachland liegt durchgehend zwei Blöcke über dem eingestellten Meeresspiegel. Der Übergang beginnt im angrenzenden Wald oder Hügelland. Am Ufer bleibt eine niedrigere Stufe erhalten. Die Startplatzsuche nutzt die vollen 24 Schritte bis zum Wasser und erweitert bei Maßstäben über 1 ihren Suchradius. Nur ein durchgehend ebener Platz mit 25 × 25 trockenen Blöcken im Flachland erhält die Kennzeichnung `plain`. Eine manuell ausgewählte sichere Lichtung darf weiterhin kleiner sein.
+
+Bei 32 Seeds und fünf Kombinationen aus Maßstab und Meeresspiegel (1/28 sowie 0,7 und 2 mit je 21 und 36) lagen alle 1.400.606 abgetasteten Flachlandspalten auf der Sollhöhe. Alle 160 Durchläufe lieferten vier Vorschläge und jeweils mindestens zwei Flachlandplätze ohne Höhenunterschied. Bei Generator 1, 2 und 3 blieben jeweils 756 Vergleichschunks einschließlich Objekten und Strömung gegenüber 0.5.47 unverändert.
 
 ### Lokale Kosten der Erzeugung
 
 Rust im Release-Profil, elf Seeds bei 1/28, je ein separater Prozess pro Generator. Zeiten sind Mediane der reinen Berechnung ohne Übertragung und Zeichnen. Pro Seed zuerst die Suche, dann 100 Chunks um den Einstieg und anschließend zwei Vorschauen mit je 129 × 129 Pixeln. Der Speicherwert ist der höchste gemessene Prozesswert über den gesamten Durchlauf.
 
-| Messung | Generator 1 | Generator 2 | Generator 3 |
-| --- | ---: | ---: | ---: |
-| Suche nach vier Einstiegen | 1,85 ms | 55,19 ms | 53,27 ms |
-| Ein Chunk, Mittel je Seed | 0,59 ms | 0,96 ms | 0,92 ms |
-| Vorschau über 1.032 Blöcke | 36,67 ms | 80,52 ms | 88,45 ms |
-| Vorschau über 4.128 Blöcke | 38,59 ms | 179,86 ms | 162,98 ms |
-| Spitzenwert des residenten Speichers | 3.148 KiB | 4.576 KiB | 4.368 KiB |
+| Messung | Generator 1 | Generator 2 | Generator 3 | Generator 4 |
+| --- | ---: | ---: | ---: | ---: |
+| Suche nach vier Einstiegen | 1,85 ms | 55,19 ms | 53,27 ms | 49,87 ms |
+| Ein Chunk, Mittel je Seed | 0,59 ms | 0,96 ms | 0,92 ms | 0,91 ms |
+| Vorschau über 1.032 Blöcke | 36,67 ms | 80,52 ms | 88,45 ms | 79,07 ms |
+| Vorschau über 4.128 Blöcke | 38,59 ms | 179,86 ms | 162,98 ms | 156,71 ms |
+| Spitzenwert des residenten Speichers | 3.148 KiB | 4.576 KiB | 4.368 KiB | 4.452 KiB |
 
 ## Grafik und Wind ab 0.5.35
 

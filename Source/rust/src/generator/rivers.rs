@@ -206,7 +206,12 @@ impl Reach {
         let distance = r2.sqrt() - width;
         let depth = if lake { 7. } else { 1.8 + width * 0.39 };
         let channel = -depth + (depth + 1.) * smooth(-width, 1.3, distance);
-        let floodplain = 1. + 1.2 * smooth(0., 12., distance);
+        let mut floodplain = 1. + 1.2 * smooth(0., 12., distance);
+        if g.version >= 4 {
+            // Reach the second block sooner on wide banks. The original
+            // profile takes over again six blocks from the channel.
+            floodplain = floodplain.max(1. + 0.6 * smooth(0., 4., distance));
+        }
         let bed = if distance <= 1.3 { channel } else { floodplain };
         let blend = 1. - smooth(3., 44., distance);
         if land.elevation > bed {

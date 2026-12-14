@@ -1,6 +1,18 @@
-//! Generators 2 and 3. First choose the scale and relief of a region, then its ground
+//! Generators 2–4. First choose the scale and relief of a region, then its ground
 //! cover. A patch of exposed stone must not turn a plain into a mountain.
 use super::{Column, Generator, noise::smooth};
+
+const PLAIN_ELEVATION: f64 = 2.;
+const PLAIN_MOUNTAINS: f64 = 0.10;
+const PLAIN_HILLS: f64 = 0.23;
+const FOREST: f64 = 0.55;
+
+struct Ground {
+    elevation: f64,
+    moisture: f64,
+    temperature: f64,
+    forest: f64,
+}
 
 pub(super) struct Land {
     pub elevation: f64,
@@ -71,29 +83,16 @@ impl Generator {
         }
     }
 
-    fn landscape_height(self, land: &Land) -> u8 {
-        (f64::from(self.sea) + land.elevation)
-            .round()
-            .clamp(5., 87.) as u8
+    fn landscape_height(self, elevation: f64) -> u8 {
+        (f64::from(self.sea) + elevation).round().clamp(5., 87.) as u8
     }
 
-    pub(super) fn terrain_height(self, x: i32, z: i32) -> u8 {
-        let (u, v) = self.landscape_point(x, z);
-        self.landscape_height(&self.surface(u, v).0)
-    }
-
-    pub(super) fn landscape_column(self, x: i32, z: i32) -> Column {
-        let (u, v) = self.landscape_point(x, z);
-        let (land, water) = self.surface(u, v);
-        let top = self.landscape_height(&land);
-        let slope = [(1, 0), (-1, 0), (0, 1), (0, -1)]
-            .into_iter()
-            .map(|(i, j)| self.terrain_height(x + i, z + j).abs_diff(top))
-            .max()
-            .unwrap();
+    // Determine vegetation zones on the original drainage relief. Level
+    // the ground only after carving so rivers still have a downhill path.
+    fn ground(self, u: f64, v: f64, land: &Land, wetness: f64) -> Ground {
         let climate = |size: f64, salt| self.field(u, v, size * self.region_scale(), salt);
         let moisture = (0.45
-            + water.wetness * 0.12
+            + wetness * 0.12
             + 0.32 * climate(158., 126)
             + 0.13 * climate(65., 127)
             + 0.07 * climate(24., 128)
@@ -103,6 +102,51 @@ impl Generator {
         let forest = smooth(0.42, 0.69, moisture + 0.11 * climate(86., 130))
             * smooth(1., 8., temperature)
             * (1. - smooth(0.22, 0.64, land.mountains));
+        let drop = if self.version >= 4 && land.elevation > PLAIN_ELEVATION {
+            // Keep the entire meadow on one level. The transition starts
+            // inside the neighbouring hills, foothills and woodland.
+            let relief = smooth(PLAIN_MOUNTAINS, 0.48, land.mountains)
+                .max(smooth(PLAIN_HILLS, 0.8, land.hills))
+                .max(smooth(FOREST, 1., forest));
+            (land.elevation - PLAIN_ELEVATION) * (1. - relief)
+        } else {
+            0.
+        };
+        Ground {
+            elevation: land.elevation - drop,
+            moisture,
+            temperature: temperature + 0.47 * drop,
+            forest,
+        }
+    }
+
+    pub(super) fn terrain_height(self, x: i32, z: i32) -> u8 {
+        let (u, v) = self.landscape_point(x, z);
+        let (land, water) = self.surface(u, v);
+        // Skip the climate fields where ground cover cannot affect height.
+        let elevation = if self.version >= 4 && land.elevation > PLAIN_ELEVATION {
+            self.ground(u, v, &land, water.wetness).elevation
+        } else {
+            land.elevation
+        };
+        self.landscape_height(elevation)
+    }
+
+    pub(super) fn landscape_column(self, x: i32, z: i32) -> Column {
+        let (u, v) = self.landscape_point(x, z);
+        let (land, water) = self.surface(u, v);
+        let Ground {
+            elevation,
+            moisture,
+            temperature,
+            forest,
+        } = self.ground(u, v, &land, water.wetness);
+        let top = self.landscape_height(elevation);
+        let slope = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+            .into_iter()
+            .map(|(i, j)| self.terrain_height(x + i, z + j).abs_diff(top))
+            .max()
+            .unwrap();
         let (biome, material) = if top < self.sea {
             (
                 water.biome,
@@ -129,12 +173,15 @@ impl Generator {
                     },
                 )
             }
-        } else if forest > 0.55 {
+        } else if forest > FOREST {
             (10, 3)
         } else if water.wetness > 0.7 {
             (3, 3)
-        } else if land.mountains > 0.10 || land.hills > 0.23 {
+        } else if land.mountains > PLAIN_MOUNTAINS || land.hills > PLAIN_HILLS {
             (1, 3)
+        } else if self.version >= 4 && top == self.sea + 1 {
+            // Keep the last step down to the sea on the beach.
+            (6, 4)
         } else {
             (11, 3)
         };
@@ -170,10 +217,10 @@ impl Generator {
                 let (u, v) = self.landscape_point(x + dx, z + dz);
                 let (land, water) = self.surface(u, v);
                 if water.biome == 8 {
-                    return [self.landscape_height(&land).into(), 8, 4];
+                    return [self.landscape_height(land.elevation).into(), 8, 4];
                 }
                 if water.biome == 7 {
-                    pixel = [self.landscape_height(&land).into(), 7, 4];
+                    pixel = [self.landscape_height(land.elevation).into(), 7, 4];
                 }
             }
         }

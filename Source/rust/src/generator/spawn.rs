@@ -135,6 +135,7 @@ impl Generator {
             rise = high - low;
         }
         let plain = biome == 11
+            && (self.version < 4 || rise == 0)
             && ring(32)
                 .step_by(9)
                 .all(|[a, b]| self.terrain_height(x + a, z + b) <= self.sea + 10);
@@ -151,7 +152,14 @@ impl Generator {
         // candidates are in walking distance of an actual shore. Check the
         // complete route and construction area only for promising sites.
         let stride = 16;
-        'search: for radius in 1..=192 {
+        // On larger maps search the same extent of the regional fields.
+        // Use the full 24-step walking radius to make room for a level plot.
+        let (offset, max_rise, limit) = if self.version >= 4 {
+            (24, 0, (192. * self.scale.max(1.)) as i32)
+        } else {
+            (22, 2, 192)
+        };
+        'search: for radius in 1..=limit {
             for [a, b] in ring(radius) {
                 let (u, v) = (stride * a, stride * b);
                 let depth = self.sea.saturating_sub(self.terrain_height(u, v));
@@ -159,7 +167,7 @@ impl Generator {
                     continue;
                 }
                 for [i, k] in [[1, 0], [0, 1], [-1, 0], [0, -1]] {
-                    let (x, z) = (u + i * 22, v + k * 22);
+                    let (x, z) = (u + i * offset, v + k * offset);
                     let height = self.terrain_height(x, z);
                     if height <= self.sea || height > self.sea + 7 {
                         continue;
@@ -176,7 +184,7 @@ impl Generator {
                             || [-12, 12].into_iter().any(|dx| {
                                 [-12, 12].into_iter().any(|dz| {
                                     let h = self.terrain_height(x + dx, z + dz);
-                                    h <= self.sea || h.abs_diff(height) > 2
+                                    h <= self.sea || h.abs_diff(height) > max_rise
                                 })
                             })
                         {

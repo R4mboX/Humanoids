@@ -68,7 +68,7 @@ Nach dem Tod bleiben deine Gegenstände und deine Karte erhalten. Bestätige den
 
 Mit **M** öffnest du die Karte. Durch Erkundung deckst du das Gelände im Umkreis von 24 Blöcken auf. Ziehe die Karte zum Verschieben und zoome mit dem Mausrad. Die Karte zeigt die natürliche Landschaft. Deine Entdeckungen bleiben beim Gerätewechsel erhalten.
 
-Ab 0.5.47 sind die Biome in neuen Welten etwa doppelt so groß. Auf der Karte erkennst du Flachland am hellen Grün und Laubwälder am dunklen Grün. Grau markiert Gebirge, Weiß die Schneefelder. Flüsse haben Zuflüsse und münden in Seen oder ins Meer. Für den Einstieg kann das Serverteam eine flache Wiese nahe am Wasser auswählen. Bereits bestehende Welten behalten ihre Landschaft.
+Ab 0.5.47 sind die Biome in neuen Welten etwa doppelt so groß. Auf der Karte erkennst du Flachland am hellen Grün und Laubwälder am dunklen Grün. In Welten ab 0.5.48 ist das gesamte Flachland eben. Am Ufer fällt der Boden zum Wasser ab. Grau markiert Gebirge, Weiß die Schneefelder. Flüsse haben Zuflüsse und münden in Seen oder ins Meer. Für den Einstieg kann das Serverteam eine flache Wiese nahe am Wasser auswählen. Bereits bestehende Welten behalten ihre Landschaft.
 
 **Enter** öffnet den Weltchat. Alle in der Welt sehen deinen Namen und deine Nachricht. Pro Nachricht sind bis zu 240 Zeichen möglich, pro fünf Sekunden bis zu vier Nachrichten. **Tab** oder **Esc** verwirft den Entwurf. Andere Figuren zeigen ihre Kleidung und ihren ausgewählten Gegenstand. Namen erscheinen bei freier Sicht.
 
