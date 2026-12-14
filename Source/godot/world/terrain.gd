@@ -23,6 +23,7 @@ var _generation := 0
 var _job: Job
 var _workers := {}
 var parallel := OS.has_feature("threads")
+var _capacity := clampi(OS.get_processor_count()-2,2,4)
 var _palette := {}
 var foliage := ShaderMaterial.new()
 var water := ShaderMaterial.new()
@@ -30,6 +31,7 @@ var _currents := {}
 var _cube := BoxMesh.new()
 var meadow := preload("res://world/meadow.gd").new()
 var grass := ShaderMaterial.new()
+var _grass_range := 16.0
 var last_uploads := 0
 var mesh_us := 0
 
@@ -40,6 +42,7 @@ func _ready() -> void:
 		_palette[id] = color
 	water.shader = preload("res://world/water.gdshader")
 	water.render_priority = -8
+	water.set_shader_parameter("noise_grid",preload("res://world/daylight.gd").noise_texture())
 	ground.shader = preload("res://world/ground.gdshader")
 	foliage.shader = preload("res://world/foliage.gdshader")
 	_cube.material = foliage
@@ -151,9 +154,11 @@ func _build(budget_us: int) -> void:
 		if server_ms >= _ripening[key]:
 			_ripening.erase(key)
 			_mark(key)
-	# Roughly one quarter of a frame, bounded even when the browser is suspended.
+	# Under slow software rendering a frame can exceed 200 ms. Use a little
+	# more of it to load the first ring, still capped at four uploads.
 	if budget_us <= 0:
-		budget_us = clampi(int(get_process_delta_time() * 250000), 3500, 25000)
+		var frame := get_process_delta_time()
+		budget_us = clampi(int(frame*250000),3500,40000 if frame>0.15 else 25000)
 	var until := Time.get_ticks_usec() + budget_us
 	last_uploads = 0
 	if parallel:
@@ -173,7 +178,7 @@ func _build(budget_us: int) -> void:
 
 
 func _parallel_build(until: int) -> void:
-	# Two batches at most. Only immutable chunk snapshots are shared with workers.
+	# Two to four independent jobs. Only immutable snapshots cross threads.
 	for task: int in _workers.keys():
 		if Time.get_ticks_usec() >= until:
 			return
@@ -185,7 +190,7 @@ func _parallel_build(until: int) -> void:
 		if _revisions.get(job.at) == job.revision:
 			_upload(job)
 			last_uploads += 1
-	while _workers.size() < 2 and not _dirty.is_empty() and Time.get_ticks_usec() < until:
+	while _workers.size() < _capacity and not _dirty.is_empty() and Time.get_ticks_usec() < until:
 		var at: Vector2i = _dirty.keys()[0]
 		_dirty.erase(at)
 		var job := Job.new(at, _revisions[at], blocks, _palette, light.sample(at), _currents[at])
@@ -217,7 +222,7 @@ func _upload(job: Job) -> void:
 	var grove := Grove.new()
 	grove.now = server_ms
 	grove.batch(node,_objects[key],_cube)
-	meadow.batch(node,job.meadow,_objects[key])
+	meadow.batch(node,job.meadow,_objects[key],_grass_range)
 	_ripening.erase(key)
 	if grove.next_stage > 0:
 		_ripening[key] = grove.next_stage
@@ -243,6 +248,12 @@ func pending_meshes() -> int:
 
 func apply_settings() -> void:
 	var reach: float = Prefs.values.grass if Prefs.values.grass else Prefs.radius()*4.0
+	if reach!=_grass_range:
+		_grass_range = reach
+		for node in _visible.values():
+			var clump = node.get_node_or_null("Wildgras")
+			if clump:
+				clump.visibility_range_end = reach+13.0
 	grass.set_shader_parameter("reach",reach)
 	grass.set_shader_parameter("motion",Prefs.values.motion)
 	foliage.set_shader_parameter("motion",Prefs.values.motion)

@@ -7,19 +7,22 @@ var foliage := {}
 
 
 func put(at: Vector2i, data: PackedByteArray) -> void:
+	var end := data.size()>>8
+	while end>0 and data.slice((end-1)*256,end*256).count(0)==256:
+		end -= 1
 	var roof := PackedByteArray()
 	roof.resize(256)
 	var floor_y := PackedFloat32Array()
 	floor_y.resize(256)
 	for i in 256:
-		roof[i] = _surface(data,i,floor_y)
+		roof[i] = _surface(data,i,floor_y,end)
 	heights[at] = roof
 	stops[at] = floor_y
 
 
-func _surface(data: PackedByteArray, i: int, floor_y: PackedFloat32Array) -> int:
+func _surface(data: PackedByteArray, i: int, floor_y: PackedFloat32Array, end: int) -> int:
 	floor_y[i] = 0
-	for y in range((data.size()>>8)-1,-1,-1):
+	for y in range(end-1,-1,-1):
 		var id := data[i+256*y]
 		if id!=0 and floor_y[i]==0:
 			floor_y[i] = y+(0.88 if id==5 else 1.0)
@@ -30,7 +33,7 @@ func _surface(data: PackedByteArray, i: int, floor_y: PackedFloat32Array) -> int
 
 func edit(at: Vector2i, data: PackedByteArray, index: int) -> void:
 	var i := index&255
-	heights[at][i] = _surface(data,i,stops[at])
+	heights[at][i] = _surface(data,i,stops[at],data.size()>>8)
 
 
 func trees(at: Vector2i, objects: Array) -> void:

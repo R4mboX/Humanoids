@@ -1,5 +1,6 @@
 // The sky and its reflection share one dome. Clouds sit on a horizontal
 // plane in world space. A moving eye sees parallax without dragging the sky.
+uniform sampler2D noise_grid : repeat_enable,filter_linear;
 uniform vec3 high : source_color;
 uniform vec3 rim : source_color;
 uniform float gain = 1.0;
@@ -25,8 +26,8 @@ float puff(vec2 p) {
 	vec2 i=floor(p);
 	vec2 u=fract(p);
 	u=u*u*(3.0-2.0*u);
-	return mix(mix(sky_hash(i), sky_hash(i+vec2(1.0,0.0)),u.x),
-		mix(sky_hash(i+vec2(0.0,1.0)),sky_hash(i+1.0),u.x),u.y);
+	// One bilinear read replaces four hashes per cloud octave.
+	return texture(noise_grid,(i+u+vec2(0.5))/128.0).r;
 }
 
 float cloud_field(vec2 p) {

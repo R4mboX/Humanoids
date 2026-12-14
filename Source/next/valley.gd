@@ -36,6 +36,9 @@ func _ready() -> void:
 			radius = clampi(int(arg.trim_prefix("--radius=")),2,6)
 	if OS.has_feature("web"):
 		set_name = JavaScriptBridge.get_interface("location").search.trim_prefix("?set=")
+	if set_name=="compact":
+		Prefs.graphics(true)
+		radius = Prefs.radius()
 	Prefs.values.radius = radius
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root.path_join("valley.json")))
 	views = data.views
@@ -51,6 +54,9 @@ func _ready() -> void:
 	lighting = Daylight.new(sun)
 	if not output.is_empty():
 		DirAccess.make_dir_recursive_absolute(output)
+	if set_name in ["probe","profile","compact","travel"]:
+		await preload("traverse.gd").new().run(self)
+		return
 	if set_name=="seasons":
 		figure = preload("res://world/figure.gd").new()
 		add_child(figure)

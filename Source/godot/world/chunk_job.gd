@@ -87,6 +87,8 @@ func _init(key: Vector2i, rev: int, chunks: Dictionary, palette: Dictionary, roo
 	_south = chunks.get(key + Vector2i.DOWN, PackedByteArray())
 	_north = chunks.get(key + Vector2i.UP, PackedByteArray())
 	_end = _blocks.size() >> 8
+	while _end>0 and _blocks.slice((_end-1)*256,_end*256).count(0)==256:
+		_end -= 1
 	_faces.resize(6 * 256)
 
 

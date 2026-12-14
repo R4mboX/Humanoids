@@ -516,3 +516,77 @@ Beim Vergleich in Chromium unter WebGL 2 ohne Threads diente derselbe achtsekün
 Beide Wege nutzten dieselben 71.791 Byte importiertes Audiomaterial. Der Stream war etwa 3 dB leiser. Das ist eine Signalmessung auf dem Host ohne Lautsprecherausgabe. Zum Vergleich der Klangfarbe auf echter Hardware muss der Pegel angeglichen werden. Bei gleicher Datenrate würden alle 5.649 Sekunden Musik als fertige Abschnitte rund 51 MB benötigen. Die drei gemeinsam verwendeten Instrumente und Noten benötigen zusammen 158.327 Byte. Die importierte Klangbibliothek umfasst insgesamt rund 607 KiB.
 
 Im Web gilt der schnelle Sample-Modus. Der [Godot-Leitfaden zum Webexport](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html#audio-playback) beschreibt die Einschränkungen bei Echtzeiteffekten. Hall ist deshalb im Klangmaterial enthalten. Echos werden als eigene Stimmen geplant. Die Raumwirkung entsteht durch Position, Pegel, Tonhöhe und das längere Echo unter der Erde. Bis zur ersten Interaktion bleibt der Browser stumm. Gesamtlautstärke und Fokus gelten für alle laufenden Stimmen. Musik, Effekte und Umgebung haben getrennte Regler.
+
+## Grafikprofile und Messweg ab 0.4.32
+
+**Standardgrafik** verwendet vier Chunks Radius, eine 3D-Auflösung von 100 Prozent und automatisch 16 Blöcke Gras. **Sparsam** verwendet zwei Chunks, 50 Prozent der Breite und Höhe sowie acht Blöcke Gras. Schrift und Menüs bleiben bei voller Auflösung. Die Auswahl verändert nur diese drei Regler. Sichtfeld, Helligkeit, Bewegung, Blitze und die übrigen persönlichen Einstellungen bleiben erhalten. Abbrechen stellt die vorherigen Werte wieder her.
+
+Das Serverlimit bleibt für alle bei sechs Chunks. Die Messungen rechtfertigen aktuell keine zusätzlichen Fernbereiche für Desktop. Der Server priorisiert die nächsten Chunks, begrenzt die Warteschlange auf vier und liefert pro Tick höchstens zwei vollständige Chunkaufträge je Verbindung. Wachstum bleibt auf die neun umgebenden Chunks begrenzt, Erkundung auf 24 Blöcke. Trefferprüfung und Bekanntgabe anderer Spieler behalten die bisherigen eigenen Grenzen. Im lokalen WSS-Lauf kamen erst neun, dann 69 und bei Radius sechs 137 Chunks an. Beim Zurückschalten auf den internen Einstiegsradius wurden 128 entfernt. Nach dem Ablauf der Cachefrist blieben neun und nach der Abmeldung null Chunks und null Aufträge übrig.
+
+### Vergleich wiederholen
+
+Die Messung verwendet den oben beschriebenen Export mit `--valley`. Wiese, Fenster, Ufer, Wald und Höhle liegen im selben Tal. Die Kamera blickt mit 73 Grad Sichtfeld in die festgelegte Richtung. Alle Bilder verwenden 13:30 Uhr im Frühling, 24 Prozent Bewölkung, dasselbe Windfeld und dieselbe feste Animationsphase. Die Programme laden zuerst die nahe Umgebung. Sobald die neun Chunks vorliegen, bewegt sich die Kamera zum ersten Mal. Die Messung enthält weder Anmeldung noch Serverlaufzeit.
+
+~~~bash
+python3 Source/next/export.py --valley
+Temp/v04/build/valley/linux/R4Craft.x86_64 --resolution 1920x1080 -- --set=profile --output="$PWD/Temp/v04/tour-linux"
+wine Temp/v04/build/valley/windows/R4Craft.exe --resolution 1920x1080 -- --set=profile --output="Z:$PWD/Temp/v04/tour-windows"
+~~~
+
+Für den Browser den lokalen Caddy mit `R4_WEB="$PWD/Temp/v04/build/valley/web"` und den oben beschriebenen Testzertifikaten starten. Der Firefox-Lauf braucht eine grafische Sitzung oder ein virtuelles Display mit genügend Platz. Die beiden Läufe nacheinander starten.
+
+~~~bash
+node Source/next/tour.mjs firefox profile
+node Source/next/tour.mjs chromium profile
+~~~
+
+`profile` erfasst je Ort vier Aufwärmbilder und 20 weitere Bildintervalle. Die Messung endet jeweils vor der Aufnahme. `compact` erfasst das sparsame Profil mit acht Intervallen. `probe` vergleicht dieselben beiden Orte mit und ohne Schatten sowie bei halber interner Auflösung. `travel` wiederholt die Strecke dreimal und kehrt zur Wiese zurück. Der Modus prüft die Freigabe über Gebietswechsel. Auf dem Host lief dieser längere Durchgang in 640 × 360 unter Linux. Nach 405 geladenen und 336 verworfenen Chunks standen an der Wiese jedes Mal wieder 69 Geländemeshes, 296 Knoten und 14.341.464 Byte Renderpuffer.
+
+### Ergebnisse auf dem Entwicklungshost
+
+Der KVM-Gast stellt sechs virtuelle AMD-EPYC-Kerne und 11,7 GiB Arbeitsspeicher bereit. Eine Grafikkarte ist nicht eingebunden. Die Desktop-Pakete nutzen Mesa 25.0.7 mit llvmpipe über Xvfb, das Windows-Paket unter Wine 10. Die Browser verwenden WebGL 2 ohne Threads. Firefox nutzt llvmpipe, Chromium SwiftShader. Alle vier Ergebnisse gelten für Software-Rendering. Die angestrebten 60 Bilder pro Sekunde bei 1080p und Radius vier wurden hier verfehlt. Eine Messung auf einem PC mit Grafikkarte steht aus.
+
+Vor der Optimierung lagen die Bildzeiten auf Wiese und im Wald unter Linux bei 127 und 138 ms, ohne Schatten bei 52 und 62 ms. Die Schattenkarte verwendet jetzt eine Projektion mit 2.048 Pixeln Kantenlänge und 24 Blöcken Reichweite. Zuvor waren es zwei Teilbereiche, 4.096 Pixel und 31 Blöcke. Die Zeichenaufrufe der beiden Ansichten sanken zusammen mit der Begrenzung entfernter Grasgruppen von 164 auf 139 und von 147 auf 119. In Chromium hatte auch die 3D-Auflösung starken Einfluss. Im Vorversuch sanken die Zeiten dort bei halber interner Auflösung von 1.063 auf 472 und von 2.089 auf 899 ms.
+
+Himmel und Wasser teilen eine kleine Tabelle für die Wolkendichte. Der Test dieser Änderung allein zeigte unter Linux keinen eindeutigen Zeitgewinn. Die vorberechneten Werte dienen auch der Übereinstimmung der beiden Shader über unterschiedliche Grafiktreiber. Der Geländeaufbau überspringt vollständig leere Höhenbereiche und verwendet je nach Kernzahl zwei bis vier parallele Aufträge auf Desktop. Im Web bleibt die Arbeit in kleine Abschnitte geteilt. Das Dämmerungsbild nutzt dieselbe Kompression wie die übrigen Titelbilder. Die Klangbibliothek bleibt bei den kurzen, komprimierten Aufnahmen aus 0.4.31.
+
+Die folgenden Werte sind Millisekunden. Das Zahlenpaar je Blickpunkt nennt Median und 95. Perzentil der Bildzeiten. Die weiteren Zeilen geben erste Kamerabewegung, Aufbau des ersten Ausschnitts, längsten weiteren Aufbau und gemessene Spitzen an. „CPU“ und „Grafik“ sind die höchsten Mediane der von Godot gemessenen Viewport-Zeiten. Sie überlappen sich und werden nicht addiert. Beide WebGL-Implementierungen stellten keinen GPU-Zeitmesser zur Verfügung. Godots CPU-Zeit im Browser erfasst das Abschicken der Zeichenbefehle, die Rasterisierung erfolgt getrennt.
+
+### Standardgrafik bei 1920 × 1080
+
+| Messung | Linux | Windows mit Wine | Firefox | Chromium |
+| --- | --- | --- | --- | --- |
+| Wiese | 81 / 89 | 94 / 138 | 92 / 101 | 805 / 911 |
+| Fenster | 70 / 77 | 108 / 185 | 86 / 106 | 1.376 / 1.488 |
+| Ufer | 81 / 91 | 119 / 136 | 103 / 114 | 941 / 992 |
+| Wald | 80 / 87 | 158 / 214 | 93 / 119 | 1.420 / 1.702 |
+| Höhle | 70 / 83 | 127 / 144 | 83 / 94 | 1.144 / 1.167 |
+| Erste Bewegung ab Szenenbeginn | 729 | 2.034 | 6.494 | 4.727 |
+| Erster Aufbau | 1.582 | 2.866 | 7.728 | 27.926 |
+| Längster weiterer Aufbau | 1.171 | 2.207 | 3.056 | 36.453 |
+| Größte Bildzeit beim Laden | 241 | 597 | 4.232 | 2.617 |
+| Maximaler Meshaufwand im Hauptthread | 5,6 | 11,2 | 28,0 | 30,1 |
+| CPU | 71,8 | 99,5 | 1,0 | 1,1 |
+| Grafik | 75,6 | 101,5 | – | – |
+
+Ab Navigation einschließlich Transfer und Start waren es 8,11 Sekunden bis zur ersten Bewegung in Firefox und 6,10 in Chromium. Die Messversion mit eingebetteter Landschaft lud 12,34 MB über den lokalen HTTPS-Proxy. Die RSS-Höchstwerte eines Webinhaltsprozesses lagen bei 447 bzw. 422 MiB. Der getrennte GPU-Prozess von Chromium brauchte bei 320 Sekunden Laufzeit 1.702 CPU-Sekunden. Reine Softwaregrafik auf diesem System begrenzt daher insbesondere diesen Browser.
+
+Bei gleicher Kamera wurden die fünf Bilder je Plattform mit Linux verglichen. Die Stichprobe jedes 17. RGB-Kanalwerts zeigte pro Bild im Mittel höchstens 0,24 Stufen Abweichung auf der Skala von 0 bis 255. 95 Prozent der Kanalwerte wichen um höchstens eine Stufe ab. Die Sichtprüfung umfasste das Wasser vor der Hütte, Schatten an den Fenstern, Nebel im Wald und den Übergang in die Höhle. Wine meldete wie zuvor eine fehlende Dispatcher-Funktion und konnte die SDR-Weißstufe nicht auslesen. Alle fünf Aufnahmen und Messungen gelangen.
+
+### Sparsam bei 1920 × 1080
+
+| Messung | Linux | Windows mit Wine | Firefox | Chromium |
+| --- | --- | --- | --- | --- |
+| Wiese | 53 / 75 | 62 / 68 | 53 / 70 | 243 / 270 |
+| Fenster | 47 / 53 | 89 / 91 | 53 / 56 | 369 / 413 |
+| Ufer | 52 / 56 | 65 / 101 | 52 / 57 | 246 / 312 |
+| Wald | 47 / 64 | 85 / 127 | 54 / 64 | 384 / 436 |
+| Höhle | 38 / 42 | 64 / 90 | 57 / 63 | 289 / 338 |
+| Erste Bewegung ab Szenenbeginn | 1235 | 1361 | 3420 | 5597 |
+| Erster Aufbau | 578 | 1000 | 3303 | 5541 |
+| Längster weiterer Aufbau | 428 | 521 | 1429 | 4257 |
+| Größte Bildzeit beim Laden | 249 | 527 | 2203 | 2037 |
+
+Hier werden 21 Chunks anstelle von 69 gehalten. Auf der Wiese sank die Zahl der Zeichenaufrufe von 139 auf 75, im Wald von 119 auf 61. Die kleinere Einstellung hilft vor allem bei langsamer Pixelverarbeitung. Der einmalige Aufwand für die Engine und die erste Shaderübersetzung bleibt bestehen.
+
+Im Sparprofil lag der mittlere absolute Farbunterschied pro Bild gegenüber Linux bei höchstens 0,22 von 255 Stufen. Im Firefox-Dauerlauf mit Standardgrafik führte die Strecke dreimal durch alle fünf Orte zurück zur Wiese. Bei jeder Rückkehr blieben dort 69 aktive Chunk-Meshes, 296 Knoten und 16.471.656 Byte Grafikpuffer übrig. Nach 405 geladenen und 336 verworfenen Chunks entsprach das wieder dem Ausgangszustand. Der Prozess verzeichnete ab der ersten Messung keinen weiteren RSS-Höchststand.

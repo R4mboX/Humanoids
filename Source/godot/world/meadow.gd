@@ -33,7 +33,7 @@ func setup(root: Node3D, grass: ShaderMaterial, cube: Mesh) -> void:
 	root.add_child(node)
 
 
-func batch(root: Node3D, points: PackedVector3Array, objects: Array) -> void:
+func batch(root: Node3D, points: PackedVector3Array, objects: Array, reach: float) -> void:
 	if points.is_empty():
 		return
 	var covered := {}
@@ -57,7 +57,8 @@ func batch(root: Node3D, points: PackedVector3Array, objects: Array) -> void:
 	instances.visible_instance_count = n
 	var tufts := MultiMeshInstance3D.new()
 	tufts.multimesh = instances
-	tufts.visibility_range_end = 53
+	tufts.name = "Wildgras"
+	tufts.visibility_range_end = reach+13.0
 	tufts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(tufts)
 

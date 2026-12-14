@@ -16,6 +16,17 @@ ENGINE = os.environ.get("GODOT", "godot")
 PRESETS = {"Web": "index.html", "Linux": "R4Craft.x86_64", "Windows": "R4Craft.exe"}
 
 
+def godot(command, *args):
+    # The editor can exit successfully after printing a script compile error.
+    # Do not replace a working export with an incomplete pack.
+    result = subprocess.run([*command, *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, errors="replace")
+    print(result.stdout, end="")
+    result.check_returncode()
+    if any(marker in result.stdout for marker in ("SCRIPT ERROR:", "ERROR: Failed to load script")):
+        raise SystemExit("Godot konnte ein Clientskript nicht laden.")
+
+
 def web_page(folder, command, presets, threads, version):
     # Keep the engine settings produced by the pinned exporter. No inline scripts
     # or second copy of the game data are needed on the web server.
@@ -24,7 +35,7 @@ def web_page(folder, command, presets, threads, version):
         original = presets.read_text()
         try:
             presets.write_text(original.replace("variant/thread_support=false", "variant/thread_support=true"))
-            subprocess.run([*command, "--export-release", "Web", str(folder / "parallel.html")], check=True)
+            godot(command, "--export-release", "Web", str(folder / "parallel.html"))
         finally:
             presets.write_text(original)
         if not filecmp.cmp(folder / "parallel.pck", folder / "index.pck", shallow=False):
@@ -79,7 +90,7 @@ def export(targets, reference=False, threads=False, party=False, valley=False):
             presets.write_text(presets.read_text().replace("res://main.tscn", "res://compare.tscn")
                                .replace("contracts/*.json", "contracts/*.json,route.json"))
         if valley:
-            for name in ("valley.gd", "valley.tscn", "cottage.gd"):
+            for name in ("valley.gd", "valley.tscn", "cottage.gd", "traverse.gd"):
                 shutil.copyfile(SOURCE / "next" / name, project / name)
             shutil.copyfile(BUILD.parent / "valley.json", project / "valley.json")
             config.write_text(config.read_text().replace("res://main.tscn", "res://valley.tscn"))
@@ -95,12 +106,12 @@ def export(targets, reference=False, threads=False, party=False, valley=False):
                            .replace("contracts/*.json", "contracts/*.json,audio/scores.json,ui/art/*-license.txt")
                            .replace('export_filter="scenes"', 'export_filter="all_resources"'))
         command = [ENGINE, "--headless", "--path", str(project)]
-        subprocess.run([*command, "--import"], check=True)
+        godot(command, "--import")
         for target in targets:
             folder = Path(temp) / target.lower()
             folder.mkdir()
             out = folder / PRESETS[target]
-            subprocess.run([*command, "--export-release", target, str(out)], check=True)
+            godot(command, "--export-release", target, str(out))
             if not out.is_file() or not out.with_suffix(".pck").is_file():
                 raise SystemExit(f"Unvollständiger Export für {target}")
             if target == "Web":

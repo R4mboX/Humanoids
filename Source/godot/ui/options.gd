@@ -132,7 +132,13 @@ func _show_page(section: int) -> void:
 		0:
 			for id in ["radius","resolution","fov","brightness","grass","scale"]:
 				_slider(a,id)
-			b.add_child(_text("Spielwelt",21,SUN,title))
+			var graphics := _row(b)
+			for compact in [false,true]:
+				var choose := _button("Sparsam" if compact else "Standardgrafik",false)
+				choose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				choose.tooltip_text = ("2 Chunks · 50 %" if compact else "4 Chunks · 100 %")+" · Gras automatisch"
+				choose.pressed.connect(_graphics.bind(compact))
+				graphics.add_child(choose)
 			for id in ["hints","motion","flashes"]:
 				var toggle := CheckBox.new()
 				toggle.text = NAMES[id]
@@ -172,6 +178,12 @@ func _show_page(section: int) -> void:
 					var chime = get_parent().get_node("Chime")
 					chime.bus = id
 					chime.play())
+
+
+func _graphics(compact: bool) -> void:
+	Prefs.graphics(compact)
+	_show_page(0)
+	hint.text = ("Sparsam" if compact else "Standardgrafik")+"   ·   "+_format("radius")+"   ·   "+_format("resolution")+"   ·   Gras automatisch"
 
 
 func _format(id: String) -> String:

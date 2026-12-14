@@ -3,6 +3,7 @@ extends RefCounted
 const GRASS := [Color("84bc52"),Color("79ab3e"),Color("b1a449"),Color("80826c")]
 const LEAVES := [Color("81be44"),Color("448e3d"),Color("c34824"),Color("975527")]
 const TIPS := [Color("a4cf56"),Color("84a637"),Color("efab29"),Color("c67f36")]
+static var noise_grid: ImageTexture
 var env := Environment.new()
 var sky := ShaderMaterial.new()
 var sun: DirectionalLight3D
@@ -11,15 +12,32 @@ var dome := {}
 var mist := {}
 
 
+static func noise_texture() -> ImageTexture:
+	if not noise_grid:
+		# The lookup table is shared between the sky and all reflections.
+		var samples := PackedByteArray()
+		samples.resize(128*128)
+		for y in range(-64,64):
+			for x in range(-64,64):
+				var v := Vector3(x,y,x)*Vector3(0.1031,0.1030,0.0973)
+				v -= v.floor()
+				v += Vector3.ONE*v.dot(Vector3(v.y,v.z,v.x)+Vector3.ONE*33.33)
+				var val := (v.x+v.y)*v.z
+				samples[(y&127)*128+(x&127)] = roundi((val-floorf(val))*255.0)
+		noise_grid = ImageTexture.create_from_image(Image.create_from_data(128,128,false,Image.FORMAT_R8,samples))
+	return noise_grid
+
+
 func _init(source: DirectionalLight3D) -> void:
 	sun = source
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.105
 	sun.shadow_normal_bias = 1.55
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 31.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 24.0
 	sun.directional_shadow_fade_start = 0.76
 	sky.shader = preload("res://world/sky.gdshader")
+	sky.set_shader_parameter("noise_grid",noise_texture())
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
 	env.sky.radiance_size = Sky.RADIANCE_SIZE_32

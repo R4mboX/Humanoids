@@ -130,6 +130,14 @@ func label(action: String) -> String:
 			"ArrowLeft":"←","ArrowRight":"→"}.get(code,code.trim_prefix("Key"))
 
 
+func graphics(compact: bool) -> void:
+	# Leave the player's camera, comfort options and interface size untouched.
+	values.resolution = 50 if compact else 100
+	values.radius = 2 if compact else 4
+	values.grass = 0
+	apply()
+
+
 func radius() -> int:
 	return mini(view_limit,values.radius)
 
