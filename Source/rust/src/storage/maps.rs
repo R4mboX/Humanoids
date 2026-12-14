@@ -10,7 +10,7 @@ use serde_json::Value;
 use std::path::Path;
 use uuid::Uuid;
 
-pub const GENERATOR: u32 = 2;
+pub const GENERATOR: u32 = 3;
 
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Map {
@@ -56,7 +56,7 @@ impl Map {
         );
         ensure!(self.schema == SCHEMA, "Unbekanntes Weltformat");
         ensure!(
-            matches!(self.generator, 1 | 2),
+            (1..=GENERATOR).contains(&self.generator),
             "Unbekannte Generatorversion {}. Die Welt bleibt unverändert.",
             self.generator
         );
@@ -299,7 +299,7 @@ impl WorldDb {
 
     pub fn start(self) -> Result<crate::world::World> {
         Ok(crate::world::World {
-            rivers: if self.info.generator == 2 {
+            rivers: if self.info.generator >= 2 {
                 Some(crate::generator::Generator::from_map(&self.info)?)
             } else {
                 None

@@ -59,7 +59,7 @@ impl Generator {
                     queue.push_back((key, c.top, steps + 1));
                 }
                 if let (Some(wood), Some(berries), Some(water)) = (wood, berries, water) {
-                    let (plot, rise, plain) = if self.version == 2 {
+                    let (plot, rise, plain) = if self.version >= 2 {
                         self.building_plot(x, z, center.top, center.biome)
                     } else {
                         (3, 0, false)
@@ -81,7 +81,7 @@ impl Generator {
     }
 
     pub fn sites(self, count: usize) -> Vec<Site> {
-        if self.version == 2 {
+        if self.version >= 2 {
             return self.starting_areas(count);
         }
         let mut sites: Vec<Site> = Vec::new();

@@ -4,7 +4,7 @@ resolver = "3"
 [package]
 publish = false
 name = "humanoids"
-version = "0.5.46"
+version = "0.5.47"
 edition = "2024"
 rust-version = "1.100"
 

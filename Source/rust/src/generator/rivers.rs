@@ -4,7 +4,6 @@
 use super::{Generator, landscape::Land, noise::smooth};
 use std::{cell::RefCell, collections::HashMap};
 
-const CELL: f64 = 76.;
 const SIDE: usize = 8;
 const LIMIT: usize = 14;
 // Three more samples cover a crossing reach, the banks and the downstream
@@ -36,14 +35,18 @@ struct Tile {
     cells: [Vec<usize>; SIDE * SIDE],
 }
 
+// Generator versions can share a seed and sea level but drain differently.
+type TileKey = (u32, i32, u8, i32, i32);
+
 thread_local! {
     // Scale is already applied to the query coordinates. Cache only the
     // lines, never world blocks or the temporary catchment grid.
-    static TILES: RefCell<HashMap<(i32, u8, i32, i32), Tile>> = RefCell::new(HashMap::new());
+    static TILES: RefCell<HashMap<TileKey, Tile>> = RefCell::new(HashMap::new());
 }
 
 impl Tile {
     fn build(g: Generator, tx: i32, tz: i32) -> Self {
+        let spacing = g.drainage_spacing();
         let start = |i| i * SIDE as i32 - PAD as i32;
         let x0 = start(tx);
         let z0 = start(tz);
@@ -51,8 +54,8 @@ impl Tile {
         for j in 0..GRID {
             for i in 0..GRID {
                 let (a, b) = (x0 + i as i32, z0 + j as i32);
-                let x = (a as f64 + 0.25 + 0.5 * g.random(a, b, 151)) * CELL;
-                let z = (b as f64 + 0.25 + 0.5 * g.random(a, b, 152)) * CELL;
+                let x = (a as f64 + 0.25 + 0.5 * g.random(a, b, 151)) * spacing;
+                let z = (b as f64 + 0.25 + 0.5 * g.random(a, b, 152)) * spacing;
                 nodes.push(Node {
                     x,
                     z,
@@ -117,7 +120,7 @@ impl Tile {
                     let b = &nodes[next];
                     let (dx, dz) = (b.x - a.x, b.z - a.z);
                     let length = dx.hypot(dz);
-                    let bend = (g.random(gx, gz, 153) - 0.5) * length.min(CELL) * 0.32;
+                    let bend = (g.random(gx, gz, 153) - 0.5) * length.min(spacing) * 0.32;
                     Reach {
                         x: a.x,
                         z: a.z,
@@ -138,17 +141,18 @@ impl Tile {
                         dz: 0.,
                         length: 0.,
                         bend: 0.,
-                        width: 11. + width * 2.6,
+                        width: (11. + width * 2.6) * g.region_scale(),
                         widening: 0.,
                     }
                 };
                 let margin = if reach.length == 0. {
                     reach.width * 1.5 + 44.
                 } else {
-                    72.
+                    // The curved centre line can leave the segment bounds.
+                    reach.bend.abs() + reach.width + reach.widening.max(0.) + 44.
                 };
                 let range = |a: f64, b: f64, t: i32| {
-                    let cell = |v: f64| (v / CELL).floor() as i32 - t * SIDE as i32;
+                    let cell = |v: f64| (v / spacing).floor() as i32 - t * SIDE as i32;
                     cell(a.min(b) - margin).max(0)..=cell(a.max(b) + margin).min(SIDE as i32 - 1)
                 };
                 let index = tile.reaches.len();
@@ -224,6 +228,10 @@ impl Reach {
 }
 
 impl Generator {
+    fn drainage_spacing(self) -> f64 {
+        76. * self.region_scale()
+    }
+
     pub(super) fn surface(self, u: f64, v: f64) -> (Land, Water) {
         let mut land = self.land(u, v);
         let mut water = Water::default();
@@ -231,7 +239,8 @@ impl Generator {
             water.biome = 9;
             return (land, water);
         }
-        let (x, z) = ((u / CELL).floor() as i32, (v / CELL).floor() as i32);
+        let spacing = self.drainage_spacing();
+        let (x, z) = ((u / spacing).floor() as i32, (v / spacing).floor() as i32);
         let side = SIDE as i32;
         let (tx, tz) = (x.div_euclid(side), z.div_euclid(side));
         let index = z.rem_euclid(side) as usize * SIDE + x.rem_euclid(side) as usize;
@@ -240,7 +249,7 @@ impl Generator {
                 tiles.clear()
             }
             let tile = tiles
-                .entry((self.seed, self.sea, tx, tz))
+                .entry((self.version, self.seed, self.sea, tx, tz))
                 .or_insert_with(|| Tile::build(self, tx, tz));
             for &i in &tile.cells[index] {
                 tile.reaches[i].carve(self, u, v, &mut land, &mut water);

@@ -1,4 +1,4 @@
-//! Version 2. First choose the scale and relief of a region, then its ground
+//! Generators 2 and 3. First choose the scale and relief of a region, then its ground
 //! cover. A patch of exposed stone must not turn a plain into a mountain.
 use super::{Column, Generator, noise::smooth};
 
@@ -9,12 +9,23 @@ pub(super) struct Land {
 }
 
 impl Generator {
+    // Doubling a biome's area takes sqrt(2) along each axis. Only scale
+    // regional fields and drainage spacing. Local detail stays in blocks.
+    pub(super) fn region_scale(self) -> f64 {
+        if self.version >= 3 {
+            std::f64::consts::SQRT_2
+        } else {
+            1.
+        }
+    }
+
     // All distances here are in unscaled blocks. Distort the coordinates of
     // the whole landscape, rather than picking a new origin for each chunk.
     pub(super) fn landscape_point(self, x: i32, z: i32) -> (f64, f64) {
         let (x, z) = (x as f64 / self.scale, z as f64 / self.scale);
+        let region = self.region_scale();
         let warp = |a, b, s| {
-            39. * self.field(a, b, 264., s)
+            39. * region * self.field(a, b, 264. * region, s)
                 + 11. * self.field(a, b, 76., s + 1)
                 + 2.5 * self.field(a, b, 21., s + 2)
         };
@@ -23,12 +34,13 @@ impl Generator {
 
     pub(super) fn land(self, x: f64, z: f64) -> Land {
         let n = |size, salt| self.field(x, z, size, salt);
+        let regional = |size: f64, salt| n(size * self.region_scale(), salt);
         // Shifting the shoreline across the shelf changes the land area
         // without submerging all the lowland at the highest sea setting.
         let continent = 0.23
-            + n(870., 107)
-            + 0.47 * n(385., 108)
-            + 0.19 * n(140., 109)
+            + regional(870., 107)
+            + 0.47 * regional(385., 108)
+            + 0.19 * regional(140., 109)
             + 0.064 * n(51., 110)
             + 0.024 * n(18., 111)
             + (28. - f64::from(self.sea)) * 0.036;
@@ -43,9 +55,10 @@ impl Generator {
         let mountains = smooth(
             0.23,
             0.83,
-            n(445., 112) + 0.36 * n(184., 113) + 0.14 * n(75., 114),
+            regional(445., 112) + 0.36 * regional(184., 113) + 0.14 * regional(75., 114),
         ) * smooth(0.01, 0.32, continent);
-        let hills = smooth(0.02, 0.79, n(292., 115) + 0.23 * n(98., 116)) * (1. - mountains);
+        let hills =
+            smooth(0.02, 0.79, regional(292., 115) + 0.23 * regional(98., 116)) * (1. - mountains);
         let plain = 3.6 + 1.15 * n(175., 117) + 0.66 * n(72., 118) + 0.22 * n(27., 119);
         let rolling = hills * (10. + 3.6 * n(92., 120) + 1.4 * n(41., 121));
         let ridge = (n(102., 122) + 0.34 * n(44., 123)).abs().min(1.);
@@ -78,16 +91,16 @@ impl Generator {
             .map(|(i, j)| self.terrain_height(x + i, z + j).abs_diff(top))
             .max()
             .unwrap();
-        let n = |size, salt| self.field(u, v, size, salt);
+        let climate = |size: f64, salt| self.field(u, v, size * self.region_scale(), salt);
         let moisture = (0.45
             + water.wetness * 0.12
-            + 0.32 * n(158., 126)
-            + 0.13 * n(65., 127)
-            + 0.07 * n(24., 128)
+            + 0.32 * climate(158., 126)
+            + 0.13 * climate(65., 127)
+            + 0.07 * climate(24., 128)
             + 0.10 * (1. - smooth(0., 3., land.elevation)))
         .clamp(0., 1.);
-        let temperature = 19. + 4.5 * n(215., 129) - 0.47 * land.elevation - 2. * moisture;
-        let forest = smooth(0.42, 0.69, moisture + 0.11 * n(86., 130))
+        let temperature = 19. + 4.5 * climate(215., 129) - 0.47 * land.elevation - 2. * moisture;
+        let forest = smooth(0.42, 0.69, moisture + 0.11 * climate(86., 130))
             * smooth(1., 8., temperature)
             * (1. - smooth(0.22, 0.64, land.mountains));
         let (biome, material) = if top < self.sea {
@@ -146,7 +159,7 @@ impl Generator {
     pub fn preview_pixel(self, x: i32, z: i32, step: u8) -> [u16; 3] {
         let col = self.column(x, z);
         let mut pixel = [u16::from(col.top), u16::from(col.biome), col.material];
-        if self.version != 2 || step < 8 || col.top < self.sea {
+        if self.version < 2 || step < 8 || col.top < self.sea {
             return pixel;
         }
         let width = i32::from(step);

@@ -48,7 +48,7 @@ impl Generator {
 
     pub fn versioned(version: u32, seed: i32, scale: f64, sea: u8) -> Result<Self> {
         ensure!(
-            matches!(version, 1 | 2),
+            (1..=GENERATOR).contains(&version),
             "Unbekannte Generatorversion {version}"
         );
         ensure!(
@@ -111,7 +111,7 @@ impl Generator {
     }
 
     pub fn column(self, x: i32, z: i32) -> Column {
-        if self.version == 2 {
+        if self.version >= 2 {
             return self.landscape_column(x, z);
         }
         let r = self.relief(x, z);
@@ -236,7 +236,7 @@ impl Generator {
         chunk.current = std::array::from_fn(|i| {
             let x = at[0] * 16 + (i as i32 % 3) * 8;
             let z = at[1] * 16 + (i as i32 / 3) * 8;
-            if self.version == 2 {
+            if self.version >= 2 {
                 return self.current(x, z);
             }
             let u = x as f64 / self.scale;
