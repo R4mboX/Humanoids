@@ -117,3 +117,9 @@ Erst nach Speicherung meldet der Server den neuen Zustand mit `teleport`. Bewegu
 Eine Kachel deckt 32 × 32 Spalten ab. Negative Weltkoordinaten werden abgerundet. `map` nennt die Welt, den Zähler `epoch` der Figur in dieser Verbindung, die linke obere Kachel, Breite und Höhe bis je 16 Kacheln sowie bereits lokal vorhandene Kachelkoordinaten. Ein leeres Fenster beendet die Übertragung. Beim Charakter-Reset erhöht sich der Zähler in `teleport`. Alte Antworten werden verworfen. Ein neuer Beitritt startet mit leerem Cache.
 
 Je Antwort kommen höchstens vier sichtbare Kacheln hinter den Bewegungsbildern und dem Gelände. `mask` enthält 128 Byte, je ein Bit pro Spalte mit X als schnellster Achse und dem niedrigsten Bit zuerst. Nur für gesetzte Bits folgen in `terrain` jeweils fünf Byte für Rot, Grün, Blau, Höhe und Biomindex. Beide Felder verwenden Base64. Der Server kombiniert gespeicherte Entdeckungen mit noch ausstehenden Änderungen. Die Datenbank speichert nur die Maske.
+
+### Figuren und Chat
+
+Jedes Bewegungsbild enthält die eigene Figur und lebende Mitspieler unter 65 Blöcken Entfernung in geladenen, angeforderten Chunks. `incarnation` wechselt beim Wiedereinstieg. Ein solcher Wechsel oder ein großer Positionssprung beendet die Interpolation. `work` und `started` steuern die Armbewegung, `swim`, `run` und `slow` die Haltung. Nur bei offener Karte enthält `markers` zusätzlich die weltweiten Positionen und Blickrichtungen.
+
+Die Eingabe `chat` sendet eine Nachrichtenkennung und Text. Der Server verwendet den Kontonamen und setzt das Kennzeichen `system` ausschließlich für eigene Meldungen. Die Grenze von 240 UTF-16-Einheiten entspricht dem bisherigen Webclient. Der Server bereinigt Steuerzeichen und Leerraum. Die Clients geben Text ohne Auswertung von Formatbefehlen aus.

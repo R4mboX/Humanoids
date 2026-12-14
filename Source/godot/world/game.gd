@@ -8,7 +8,7 @@ const Weather = preload("res://world/weather.gd")
 const Prediction = preload("res://world/prediction.gd")
 const Link = preload("res://net/link.gd")
 const Terrain = preload("res://world/terrain.gd")
-const Figure = preload("res://world/figure.gd")
+const Figure = preload("res://world/other.gd")
 
 @onready var eyes: Camera3D = $Eyes
 signal ended(code: String, reason: String)
@@ -23,6 +23,8 @@ var terrain: Terrain
 var world := ""
 var player_id := ""
 var players := {}
+var markers := {}
+var chat := preload("res://ui/chat.gd").new()
 var figures := {}
 var revisions := {}
 var fragments := {}
@@ -69,6 +71,7 @@ func _ready() -> void:
 	atlas.game = self
 	map_layer.add_child(atlas)
 	add_child(dialog)
+	add_child(chat)
 	status = $Hud.hint
 	notice("Verbinde …")
 
@@ -83,6 +86,8 @@ func notice(text: String) -> void:
 
 
 func begin(url: String, session := "", trust: X509Certificate = null) -> void:
+	chat.clear()
+	markers.clear()
 	atlas.clear(0)
 	if connection:
 		connection.close()
@@ -135,6 +140,7 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 
 
 func _disconnected(reason: String) -> void:
+	chat.clear()
 	playing = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	notice(reason + "   ·   Eingabetaste zum Verbinden")
@@ -160,7 +166,7 @@ func _process(delta: float) -> void:
 		_controls(now)
 		body = prediction.draw(now)
 		eyes.position = _eye(prediction.camera(body, delta))
-		aim.update(focused and not bag.opened and not atlas.visible and not dialog.visible)
+		aim.update(focused and not bag.opened and not chat.writing and not atlas.visible and not dialog.visible)
 		aimed_drop = drops.target(eyes.position,-eyes.global_basis.z,block)
 		if not aim.eating.is_empty():
 			var percent := clampi(int((Time.get_ticks_msec()-aim.start)*100.0/maxi(aim.duration,1)),0,100) if aim.duration else 0
@@ -192,7 +198,7 @@ func _process(delta: float) -> void:
 		if pain > 0:
 			notice("Hand verletzt   ·   Noch %d s" % ceili(pain/1000.0))
 			hint_until = aim.hurt_until
-		status.visible = not bag.opened and not atlas.visible and not dialog.visible and Time.get_ticks_msec() < hint_until
+		status.visible = not bag.opened and not chat.writing and not atlas.visible and not dialog.visible and Time.get_ticks_msec() < hint_until
 		if not weather.region.is_empty():
 			weather.update(body.p, Time.get_ticks_msec(), delta)
 			$Hud.clock.show_sky(weather)
@@ -200,7 +206,7 @@ func _process(delta: float) -> void:
 
 
 func _controls(now: float) -> void:
-	var active := focused and not bag.opened and not atlas.visible and not dialog.visible
+	var active := focused and not bag.opened and not chat.writing and not atlas.visible and not dialog.visible
 	var move := Input.get_vector("left", "right", "forward", "back") if active else Vector2.ZERO
 	var input := {"x":roundi(move.x), "z":roundi(move.y), "yaw":float(eyes.rotation.y),
 			"pitch":float(eyes.rotation.x), "jump":active and Input.is_action_pressed("jump"),
@@ -256,6 +262,8 @@ func _message(m: Dictionary) -> void:
 	match m.t:
 		"chunk", "objects", "object", "block", "forget":
 			_landscape(m)
+		"chat":
+			chat.receive(m)
 		"map":
 			atlas.receive(m)
 		"station":
@@ -269,6 +277,8 @@ func _message(m: Dictionary) -> void:
 			food = int(m.food)
 			$Hud.meters.update_values(m)
 			if not m.death.is_empty():
+				if chat.writing:
+					chat.end(false,false)
 				if atlas.visible:
 					atlas.close()
 				dialog.death(m.death)
@@ -413,9 +423,14 @@ func _frame(m: Dictionary) -> void:
 	tick = int(m.tick)
 	acknowledged = int(m.seq)
 	players.clear()
+	markers.clear()
+	for pin in m.markers:
+		markers[pin.id] = pin
 	drops.receive(m.drops)
 	for p in m.players:
 		players[p.id] = p
+		if not p.dead:
+			markers[p.id] = {"id":p.id,"name":p.name,"p":p.body.p,"yaw":p.body.yaw}
 		var point := _eye(p.body.p)
 		if p.id == player_id:
 			air = p.air
@@ -428,7 +443,7 @@ func _frame(m: Dictionary) -> void:
 				prediction = Prediction.new(terrain, p.body)
 				playing = true
 				entered.emit()
-				notice("WASD   Gehen      ·      E   Inventar      ·      Q   Ablegen      ·      Esc   Menü")
+				notice("WASD   Gehen      ·      E   Inventar      ·      Q   Ablegen      ·      Enter   Chat      ·      Esc   Menü")
 				print("R4_PLAY ", player_id, " ", Time.get_ticks_msec() - connection.started, " ms ", connection.bytes, " Byte")
 		else:
 			if p.dead:
@@ -441,9 +456,7 @@ func _frame(m: Dictionary) -> void:
 				figure.setup(p.name)
 				figures[p.id] = figure
 			figures[p.id].show()
-			figures[p.id].position = point - Vector3.UP * float(Contract.catalog.shapes.player.eye)
-			figures[p.id].rotation.y = p.body.yaw
-			figures[p.id].dress(p.gear)
+			figures[p.id].snapshot(p,int(m.now))
 	for id in figures.keys():
 		if not players.has(id):
 			figures[id].queue_free()
@@ -504,6 +517,8 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if playing and chat.writing:
+		return
 	if playing and dialog.visible:
 		if event.is_action_pressed("ui_cancel"):
 			dialog.back()
@@ -517,6 +532,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		if aim.eating.is_empty() or aim.repeat_bite:
 			aim.cancel()
 	if playing and not bag.opened and event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER]:
+			chat.start()
+			get_viewport().set_input_as_handled()
+			return
+		if event.physical_keycode==KEY_TAB and not (event.alt_pressed or event.ctrl_pressed or event.meta_pressed or event.shift_pressed):
+			dialog.pause_game()
+			get_viewport().set_input_as_handled()
+			return
 		if event.physical_keycode == KEY_M:
 			atlas.open()
 			get_viewport().set_input_as_handled()

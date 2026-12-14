@@ -116,6 +116,10 @@ pub enum Client {
         #[serde(default)]
         known: Vec<[i32; 2]>,
     },
+    Chat {
+        uid: String,
+        text: String,
+    },
     Input(Input),
     Action {
         uid: String,
@@ -174,6 +178,7 @@ impl Client {
                     && size.iter().all(|n| *n <= 16)
                     && known.len() <= 256
             }
+            Self::Chat { uid, .. } => identifier(uid),
             Self::Input(i) => {
                 i.seq <= MAX_INT
                     && (0.0..=f64::from(limits.input_ms)).contains(&i.span_ms)

@@ -328,3 +328,39 @@ func receive(m: Dictionary) -> void:
 			_eat()
 		else:
 			repeat_bite = false
+
+
+func clear_sight(origin: Vector3, end: Vector3) -> bool:
+	var ray := end-origin
+	var length := ray.length()
+	if length<0.01:
+		return true
+	var direction := ray/length
+	var cell := Vector3i(origin.floor())
+	var distance := 0.0
+	var checked := {}
+	while distance<length:
+		if game.block(cell) not in [0,Contract.catalog.ids.water]:
+			return false
+		var at := Vector2i(cell.x>>4,cell.z>>4)
+		if not checked.has(at):
+			checked[at] = true
+			for c in game.terrain.cylinders.get(at,[]):
+				var to := Vector2(c[0]-origin.x,c[2]-origin.z)
+				var axis := Vector2(direction.x,direction.z)
+				var d := clampf(to.dot(axis)/maxf(1e-10,axis.length_squared()),0,length)
+				var y := origin.y+direction.y*d
+				if y>=c[1] and y<=c[1]+c[4] and (to-axis*d).length_squared()<c[3]*c[3]:
+					return false
+		var face := 0
+		var next := INF
+		for i in 3:
+			if absf(direction[i])<0.000001:
+				continue
+			var t := (cell[i]+int(direction[i]>0)-origin[i])/direction[i]
+			if t<next:
+				next = t
+				face = i
+		distance = next
+		cell[face] += 1 if direction[face]>0 else -1
+	return true

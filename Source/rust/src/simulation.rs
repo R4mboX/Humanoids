@@ -3,6 +3,7 @@ mod atlas;
 mod blocks;
 mod grove;
 mod items;
+mod social;
 mod survival;
 mod workshop;
 use blocks::{Task, Turn, Work};
@@ -112,6 +113,9 @@ struct Player {
     last_input: i64,
     survival: survival::Survival,
     atlas: atlas::Atlas,
+    chat: social::Chat,
+    gesture: (String, i64),
+    incarnation: u64,
 }
 
 impl Player {
@@ -128,7 +132,13 @@ impl Player {
                         self.peer
                             .send(json!({"t":"hurt","remaining":self.state.pain_until-t.now}));
                     }
-                    self.enter(t)
+                    self.enter(t);
+                    if self.ready {
+                        t.messages.push(social::presence(&self.name, true));
+                    }
+                }
+                Client::Chat { uid, text } if self.ready && self.state.death.is_empty() => {
+                    self.chat.say(t, &self.name, uid, text)
                 }
                 Client::Ping { seq } => self.peer.send(json!({"t":"pong","seq":seq})),
                 Client::View { radius } => self.radius = radius,
@@ -258,6 +268,9 @@ impl Game {
                 last_input: 0,
                 survival: Default::default(),
                 atlas: Default::default(),
+                chat: Default::default(),
+                gesture: Default::default(),
+                incarnation: self.tick,
             },
         );
     }
@@ -295,6 +308,7 @@ impl Game {
             now,
             drops: &mut self.drops,
             changes: Vec::new(),
+            messages: Vec::new(),
             positions: self
                 .players
                 .values()
@@ -356,6 +370,7 @@ impl Game {
                 p.nearby(t.world, t.drops, now)
             }
         }
+        let messages = t.messages;
         let changes = t.changes;
         for (at, change) in changes {
             for player in self.players.values_mut() {
@@ -375,11 +390,15 @@ impl Game {
             stats.fail(err);
             return;
         }
+        for message in messages {
+            self.broadcast(message);
+        }
         for p in self.players.values_mut() {
             if let Some(world) = &self.world {
                 p.vitals(world, self.tick, now);
             }
             p.publish();
+            p.chat.flush(&mut p.peer);
             if let Some(world) = &self.world {
                 p.bench_update(world, now)
             }
@@ -390,23 +409,7 @@ impl Game {
         if !(self.tick * CATALOG.timing.step_ms).is_multiple_of(CATALOG.timing.snapshot_ms) {
             return;
         }
-        let players: Vec<_> = self
-            .players
-            .iter()
-            .filter(|(_, p)| p.ready)
-            .map(|(id, p)| {
-                json!({
-                    "id":id, "name":p.name,"body":p.body,"dead":!p.state.death.is_empty(),"air":p.state.air,
-                    "eating":matches!(p.task.as_ref().map(|m|&m.work), Some(Work::Eat(_))),"hand":p.state.hand(),"gear":p.state.gear
-                })
-            })
-            .collect();
-        stats.players.store(players.len() as u64, Relaxed);
-        for p in self.players.values_mut().filter(|p| p.ready) {
-            let drops = p.local_drops(&self.drops, now);
-            p.peer
-                .send(json!({"t":"frame","now":now,"drops":drops,"tick":self.tick,"seq":p.clock.confirmed,"discarded":p.clock.discarded,"players":players}));
-        }
+        self.frames(now, stats);
     }
 
     pub fn run(mut self, mut waiting: mpsc::Receiver<Peer>, stats: &Stats) {

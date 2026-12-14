@@ -76,12 +76,12 @@ func _area() -> Rect2:
 
 
 func _pos(id: String) -> Vector2:
-	var p: Array = game.players[id].body.p
+	var p: Array = game.markers[id].p
 	return Vector2(p[0],p[2])
 
 
 func _follow() -> void:
-	if game.players.has(focus_id):
+	if game.markers.has(focus_id):
 		middle = _pos(focus_id)
 
 
@@ -223,7 +223,7 @@ func handle(event: InputEvent) -> void:
 			if _area().has_point(cursor):
 				_zoom(step,cursor)
 			else:
-				scroll = clampi(scroll-step,0,maxi(0,game.players.size()-2))
+				scroll = clampi(scroll-step,0,maxi(0,game.markers.size()-2))
 	queue_redraw()
 
 
@@ -255,14 +255,14 @@ func _info(at: Vector2i) -> String:
 
 
 func _marker(id: String) -> void:
-	var actor: Dictionary = game.players[id]
+	var actor: Dictionary = game.markers[id]
 	var self_id: bool = id==game.player_id
-	if actor.dead or (not self_id and not shown.get(id,false)):
+	if not self_id and not shown.get(id,false):
 		return
 	var p := _screen(_pos(id))
 	if not _area().grow(-19).has_point(p):
 		return
-	var angle: float = actor.body.yaw
+	var angle: float = actor.yaw
 	var d := Vector2(-sin(angle),-cos(angle))
 	var n := d.orthogonal()
 	var tint := GOLD if self_id else MINT
@@ -302,10 +302,10 @@ func _draw() -> void:
 				q[1-axis] = area.end[1-axis]
 				draw_line(p,q,Color("e1e6ff1c"),1)
 			offset+=8
-	for id in game.players:
+	for id in game.markers:
 		if id!=game.player_id:
 			_marker(id)
-	if game.players.has(game.player_id):
+	if game.markers.has(game.player_id):
 		_marker(game.player_id)
 	var north := area.position+Vector2(44,48)
 	draw_circle(north,30,INK,true,-1,true)
@@ -325,7 +325,7 @@ func _draw() -> void:
 	_text(Vector2(sidebar,222),"Mausrad für Zoom",16,DIM)
 	_text(Vector2(sidebar,273),"Spieler",20)
 	_text(Vector2(sidebar,300),"Markieren oder Namen wählen",16,DIM)
-	var ids: Array = game.players.keys().filter(func(id):return not game.players[id].dead)
+	var ids: Array = game.markers.keys()
 	ids.sort()
 	ids.erase(game.player_id)
 	ids.push_front(game.player_id)
@@ -342,5 +342,5 @@ func _draw() -> void:
 		if not mine:
 			_button(Rect2(sidebar,y,42,40),"pin/"+id,"",checked)
 		draw_circle(pin,8,GOLD if mine else MINT if checked else DIM,checked,-1 if checked else 2,true)
-		_button(Rect2(sidebar+50,y,202,40),id,"Ich" if mine else game.players[id].name,focus_id==id)
+		_button(Rect2(sidebar+50,y,202,40),id,"Ich" if mine else game.markers[id].name,focus_id==id)
 		row+=1

@@ -25,6 +25,10 @@ pub(super) struct Atlas {
 }
 
 impl Atlas {
+    pub(super) fn opened(&self) -> bool {
+        !self.visible.is_empty()
+    }
+
     pub fn reset(&mut self) {
         *self = Self {
             epoch: self.epoch + 1,

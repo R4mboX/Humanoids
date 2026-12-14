@@ -127,6 +127,8 @@ impl Player {
             self.state.death.clear();
         }
         self.cancel("");
+        self.gesture = Default::default();
+        self.incarnation += 1;
         self.body = Body::from_position(p);
         self.station = Default::default();
         self.bench = None;

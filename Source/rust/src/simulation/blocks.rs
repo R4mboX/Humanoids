@@ -12,6 +12,7 @@ pub(super) struct Turn<'a> {
     pub world: &'a mut World,
     pub drops: &'a mut Drops,
     pub now: i64,
+    pub messages: Vec<Value>,
     pub positions: Vec<Position>,
     pub changes: Vec<(Key, Value)>,
 }
@@ -97,6 +98,14 @@ impl Player {
         } else {
             self.inventory_action(t.world, t.drops, kind, a, t.now)
         };
+        if outcome.is_ok()
+            && matches!(
+                kind,
+                "collect" | "pickup" | "build" | "harvest" | "drop" | "mine" | "eat"
+            )
+        {
+            self.gesture = (kind.into(), t.now);
+        }
         if self.task.as_ref().is_none_or(|m| m.uid != uid) {
             self.result(uid, outcome)
         }
