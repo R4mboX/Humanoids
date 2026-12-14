@@ -42,6 +42,11 @@ func _tree(t: Dictionary) -> void:
 		var dy := 0.39*((i+form)%3)
 		_box(turn*Vector3(1.06,4.35+dy,0),Vector3(2.2,0.45,0.47),BARK,turn*Basis(Vector3.BACK,0.63))
 		_box(turn*Vector3(1.89,6.51+dy,0.41),Vector3(2.53,2.65,3.6),green.darkened(0.04*i),turn)
+		if t.get("fruit",false):
+			for j in 4:
+				var fruit := Vector3(3.21,6.1+dy+0.6*sin(i+3*j),j*0.83-0.8)
+				_box(turn*fruit,Vector3.ONE*0.28,Color("d8423e") if j%2 else Color("f49e3c"))
+				_box(turn*(fruit+Vector3(0,0.18,0)),Vector3(0.06,0.13,0.06),WOOD)
 	_box(Vector3(0,8.48,0),Vector3(5,2.56,4.73),green.lightened(0.06))
 	_box(Vector3(0.2,10.05,-0.1),Vector3(3.38,1.1,3.17),green.lightened(0.13))
 

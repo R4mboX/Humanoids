@@ -29,6 +29,8 @@ var hands := preload("res://world/first_person.gd").new()
 var pointer := preload("res://ui/pointer.gd").new()
 var stats := preload("res://ui/diagnostics.gd").new()
 var radius := -1
+const Daylight = preload("res://world/daylight.gd")
+var daylight: Daylight
 var flash := 0.0
 var chat := preload("res://ui/chat.gd").new()
 var figures := {}
@@ -61,16 +63,7 @@ var status: Label
 
 
 func _ready() -> void:
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("a6dbff")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("d2e7ff")
-	env.ambient_light_energy = 0.33
-	env.fog_enabled = true
-	env.fog_density = 0.044
-	env.fog_light_color = env.background_color
-	get_viewport().world_3d.environment = env
+	daylight = Daylight.new($Sun)
 	var map_layer := CanvasLayer.new()
 	map_layer.layer = 11
 	add_child(map_layer)
@@ -91,12 +84,9 @@ func _ready() -> void:
 
 func apply_settings() -> void:
 	eyes.fov = Prefs.values.fov
-	var env := get_viewport().world_3d.environment
 	if not Prefs.values.flashes:
 		flash = 0.0
-	env.ambient_light_energy = 0.33*Prefs.values.brightness
-	env.fog_density = 1.65/(Prefs.radius()*16.0)
-	$Sun.light_energy = (0.47+flash)*Prefs.values.brightness
+	daylight.paint(terrain,weather,flash)
 	if terrain:
 		terrain.apply_settings()
 	if playing and radius!=Prefs.radius():
@@ -242,9 +232,8 @@ func _process(delta: float) -> void:
 			var strike := 0.0
 			if weather.storm and Prefs.values.flashes:
 				strike = maxf(0,1.0-fposmod(terrain.server_ms*0.001,14.7)*3.2)*0.43
-			if flash!=strike:
-				flash = strike
-				$Sun.light_energy = (0.47+flash)*Prefs.values.brightness
+			flash = strike
+			daylight.paint(terrain,weather,flash)
 
 
 func _controls(now: float) -> void:

@@ -4,7 +4,10 @@ extends Node3D
 const Grove = preload("res://world/grove.gd")
 const Job = preload("res://world/chunk_job.gd")
 const Movement = preload("res://world/movement.gd")
-const NEIGHBORS := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+const NEIGHBORS := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN,
+		Vector2i(-1,-1),Vector2i(-1,1),Vector2i(1,-1),Vector2i(1,1)]
+var light := preload("res://world/skylight.gd").new()
+var ground := ShaderMaterial.new()
 var blocks := {}
 var cylinders := {}
 var parts := {}
@@ -38,6 +41,7 @@ func _ready() -> void:
 	for mat in [_solid, _liquid]:
 		mat.vertex_color_use_as_albedo = true
 		mat.vertex_color_is_srgb = true
+	ground.shader = preload("res://world/ground.gdshader")
 	_cube.material = _solid
 	blade.material = grass
 	grass.shader = preload("res://world/grass.gdshader")
@@ -55,6 +59,8 @@ func _mark(at: Vector2i) -> void:
 
 func put(at: Vector2i, data: PackedByteArray, objects: Array = []) -> void:
 	blocks[at] = data
+	light.put(at,data)
+	light.trees(at,objects)
 	_furniture(at,objects)
 	_objects[at] = objects
 	parts[at] = []
@@ -68,6 +74,9 @@ func objects(at: Vector2i, items: Array) -> void:
 	if blocks.has(at):
 		_furniture(at,items)
 		_objects[at] = items
+		light.trees(at,items)
+		for n in NEIGHBORS:
+			_mark(at+n)
 		parts[at] = []
 		cylinders[at] = Movement.obstacles(items, parts[at])
 		_mark(at)
@@ -80,6 +89,7 @@ func edit(at: Vector2i, index: int, id: int) -> void:
 	var data: PackedByteArray = blocks[at].duplicate()
 	data[index] = id
 	blocks[at] = data
+	light.edit(at,data,index)
 	_mark(at)
 	for n: Vector2i in NEIGHBORS:
 		if ((index & 15) + n.x) >> 4 or (((index >> 4) & 15) + n.y) >> 4:
@@ -88,6 +98,7 @@ func edit(at: Vector2i, index: int, id: int) -> void:
 
 func forget(at: Vector2i) -> void:
 	blocks.erase(at)
+	light.forget(at)
 	_furniture(at,[])
 	_objects.erase(at)
 	_ripening.erase(at)
@@ -134,7 +145,7 @@ func _build(budget_us: int) -> void:
 		if _job == null:
 			var at: Vector2i = _dirty.keys()[0]
 			_dirty.erase(at)
-			_job = Job.new(at, _revisions[at], blocks, _palette)
+			_job = Job.new(at, _revisions[at], blocks, _palette, light.sample(at))
 		if _revisions.get(_job.at) != _job.revision:
 			_job = null
 		elif _job.advance(4):
@@ -159,7 +170,7 @@ func _parallel_build(until: int) -> void:
 	while _workers.size() < 2 and not _dirty.is_empty() and Time.get_ticks_usec() < until:
 		var at: Vector2i = _dirty.keys()[0]
 		_dirty.erase(at)
-		var job := Job.new(at, _revisions[at], blocks, _palette)
+		var job := Job.new(at, _revisions[at], blocks, _palette, light.sample(at))
 		var task := WorkerThreadPool.add_task(job.advance.bind(int(Contract.catalog.world.height)), false, "R4Craft terrain")
 		_workers[task] = job
 
@@ -180,7 +191,7 @@ func _upload(job: Job) -> void:
 		if part.indices.is_empty():
 			continue
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part.arrays())
-		mesh.surface_set_material(mesh.get_surface_count()-1, _solid if part == job.land else _liquid)
+		mesh.surface_set_material(mesh.get_surface_count()-1, ground if part == job.land else _liquid)
 	node.mesh = mesh
 	node.position = Vector3(key.x * 16, 0, key.y * 16)
 	_visible[key] = node

@@ -1,0 +1,61 @@
+shader_type spatial;
+render_mode specular_disabled;
+uniform vec3 meadow : source_color = vec3(0.52,0.72,0.27);
+uniform float wetness = 0.0;
+uniform float snow = 0.0;
+varying vec3 world;
+varying vec3 side;
+varying float sky;
+
+float speckle(vec3 cell) {
+	vec3 v = fract(cell * vec3(0.1031, 0.1030, 0.0973));
+	v += dot(v, v.yxz + 33.33);
+	return fract((v.x + v.y) * v.z);
+}
+
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	side = NORMAL;
+	sky = COLOR.a;
+}
+
+void fragment() {
+	vec3 inner = world - side * 0.002;
+	vec3 cell = floor(inner);
+	float top = max(side.y, 0.0);
+	float flank = 1.0 - abs(side.y);
+	vec2 plane = side.y != 0.0 ? world.xz : (side.x != 0.0 ? world.zy : world.xy);
+	vec2 fw = max(fwidth(plane),vec2(0.0001));
+	float span = max(fw.x,fw.y);
+	float close_up = 1.0 - smoothstep(0.035,0.17,span);
+	float scatter = speckle(cell);
+	float grain = speckle(floor(inner * 8.0));
+	float broad = sin(world.x * 0.29 + world.z * 0.23) * cos(world.z * 0.34 - world.x * 0.04);
+	vec3 tint = COLOR.rgb;
+	if (abs(UV.x-3.0)<0.2) {
+		float rim = step(0.72 + 0.11 * scatter, fract(inner.y));
+		tint = mix(vec3(0.49,0.32,0.22),meadow,max(top,flank*rim));
+		tint += vec3(0.038,0.028,-0.01)*broad;
+	} else if (abs(UV.x-1.0)<0.2) {
+		tint = vec3(0.52,0.48,0.53) + vec3(0.033,0.029,0.018)*broad;
+	} else if (abs(UV.x-2.0)<0.2) {
+		tint = vec3(0.55,0.36,0.24);
+	}
+	// Filter narrow seams and small flecks when they become subpixel.
+	vec2 gap = min(fract(plane),1.0-fract(plane));
+	vec2 edge = 1.0-smoothstep(vec2(0.0),max(vec2(0.014),fw*1.25),gap);
+	tint *= 1.0-0.09*max(edge.x,edge.y)*close_up;
+	tint *= 0.95+0.1*scatter + (grain-0.5)*0.13*close_up;
+	float exposure = smoothstep(0.3,1.0,sky);
+	tint = mix(tint,vec3(0.89,0.93,0.99),top*exposure*snow);
+	tint *= 1.0-wetness*exposure*(0.17+top*0.08);
+	tint *= 1.0-0.08*flank;
+	ALBEDO = tint*(0.20+0.80*sky);
+	EMISSION = tint*vec3(0.05,0.065,0.11)*(1.0-sky);
+	ROUGHNESS = 1.0;
+}
+
+void light() {
+	float lit = LIGHT_IS_DIRECTIONAL ? smoothstep(0.15,0.85,sky) : 1.0;
+	DIFFUSE_LIGHT += mix(ALBEDO,vec3(1.0),0.38) * LIGHT_COLOR * ATTENUATION * max(dot(NORMAL,LIGHT),0.0) * lit / PI;
+}

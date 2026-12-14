@@ -2,6 +2,7 @@ extends "res://ui/widgets.gd"
 ## Persistent title art. Only the small form below the wordmark is rebuilt.
 
 var night: TextureRect
+var twilight: TextureRect
 var dusk: Tween
 var dark := false
 var sound := false
@@ -49,6 +50,8 @@ func _fade(a: Vector2, b: Vector2, colors: PackedColorArray) -> void:
 func _ready() -> void:
 	super()
 	_cover(preload("res://ui/art/light.webp"))
+	twilight = _cover(preload("res://ui/art/dusk.webp"))
+	twilight.modulate.a = 0
 	night = _cover(preload("res://ui/art/night.webp"))
 	night.modulate.a = 0
 	_fade(Vector2.ZERO, Vector2(0.69, 0), [Color("101027d1"), Color("18163484"), Color("19193500")])
@@ -80,7 +83,13 @@ func _ready() -> void:
 		if dusk:
 			dusk.kill()
 		dusk = create_tween().set_trans(Tween.TRANS_SINE)
-		dusk.tween_property(night, "modulate:a", 1.0 if dark else 0.0, 1.35))
+		var duration := 0.94 if Prefs.values.motion else 0.0
+		if dark:
+			dusk.tween_property(twilight, "modulate:a", 1.0, duration)
+			dusk.tween_property(night, "modulate:a", 1.0, duration)
+		else:
+			dusk.tween_property(night, "modulate:a", 0.0, duration)
+			dusk.tween_property(twilight, "modulate:a", 0.0, duration))
 	volume = _button("Ton an", false)
 	bar.add_child(volume)
 	volume.pressed.connect(func():

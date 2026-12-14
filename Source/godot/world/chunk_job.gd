@@ -15,14 +15,18 @@ class Surface:
 	var colors := PackedColorArray()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
+	var info := PackedVector2Array()
 
-	func quad(origin: Vector3, u: Vector3, v: Vector3, normal: Vector3, color: Color) -> void:
+	func quad(origin: Vector3, u: Vector3, v: Vector3, normal: Vector3, color: Color, id: int, job) -> void:
 		var i := points.size()
 		points.append(origin)
 		points.append(origin + u)
 		points.append(origin + u + v)
 		points.append(origin + v)
-		for _vertex in 4:
+		for vertex in range(i,i+4):
+			if id!=WATER:
+				color.a = job.light(points[vertex])
+			info.append(Vector2(id,0))
 			colors.append(color)
 			normals.append(normal)
 		indices.append_array(PackedInt32Array([i, i+1, i+2, i, i+2, i+3]))
@@ -32,6 +36,7 @@ class Surface:
 		result.resize(Mesh.ARRAY_MAX)
 		result[Mesh.ARRAY_VERTEX] = points
 		result[Mesh.ARRAY_COLOR] = colors
+		result[Mesh.ARRAY_TEX_UV] = info
 		result[Mesh.ARRAY_NORMAL] = normals
 		result[Mesh.ARRAY_INDEX] = indices
 		return result
@@ -49,10 +54,12 @@ var _north: PackedByteArray
 var _colors: Dictionary
 var _layer := 0
 var _end: int
+var _roof := PackedByteArray()
 var _faces := PackedInt32Array()
 
 
-func _init(key: Vector2i, rev: int, chunks: Dictionary, palette: Dictionary) -> void:
+func _init(key: Vector2i, rev: int, chunks: Dictionary, palette: Dictionary, roof := PackedByteArray()) -> void:
+	_roof = roof
 	at = key
 	revision = rev
 	_colors = palette
@@ -63,6 +70,20 @@ func _init(key: Vector2i, rev: int, chunks: Dictionary, palette: Dictionary) -> 
 	_north = chunks.get(key + Vector2i.UP, PackedByteArray())
 	_end = _blocks.size() >> 8
 	_faces.resize(6 * 256)
+
+
+func light(point: Vector3) -> float:
+	if _roof.is_empty():
+		return 1.0
+	var x := int(point.x)
+	var z := int(point.z)
+	var i := x+18*z
+	var y := int(point.y)
+	# Four shared columns agree on both sides of a chunk seam. A one-block
+	# step casts a soft contact shadow, an overhang closes the hemisphere.
+	var shade := mini(3,maxi(0,_roof[i]-y))+mini(3,maxi(0,_roof[i+1]-y))
+	shade += mini(3,maxi(0,_roof[i+18]-y))+mini(3,maxi(0,_roof[i+19]-y))
+	return maxf(0.06,1.0-shade*0.081-_roof[324+x+17*z]/255.0)
 
 
 func advance(layers: int) -> bool:
@@ -156,7 +177,7 @@ func _strips(y: int, face: int) -> void:
 		while start < 16:
 			var id := _faces[offset + start]
 			var end := start + 1
-			while end < 16 and _faces[offset + end] == id:
+			while end < 16 and _faces[offset + end] == id and (id==0 or end-start<4):
 				end += 1
 			if id != 0:
 				var p := Vector3(row, y, start) if face == 2 or face == 3 else Vector3(start, y, row)
@@ -177,5 +198,5 @@ func _strips(y: int, face: int) -> void:
 				var color: Color = _colors[absi(id)]
 				if face == 1:
 					color = color.darkened(0.35)
-				surface.quad(p, v if FLIP[face] else u, u if FLIP[face] else v, normal, color)
+				surface.quad(p, v if FLIP[face] else u, u if FLIP[face] else v, normal, color, absi(id), self)
 			start = end

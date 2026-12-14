@@ -47,7 +47,7 @@ def web_page(folder, command, presets, threads, version):
     (folder / "start.js").write_text("const variants = " + json.dumps(variants) + "\n" + (web / "start.js").read_text())
 
 
-def export(targets, reference=False, threads=False, party=False):
+def export(targets, reference=False, threads=False, party=False, valley=False):
     if not set(targets) <= PRESETS.keys():
         raise SystemExit("Ziele: Web Linux Windows")
     engine = subprocess.check_output([ENGINE, "--version"], text=True).strip()
@@ -56,7 +56,7 @@ def export(targets, reference=False, threads=False, party=False):
     version = (SOURCE / "VERSION").read_text().strip()
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise SystemExit("Ungültige Spielversion")
-    build = BUILD / "reference" if reference else BUILD / "party" if party else BUILD
+    build = BUILD / "valley" if valley else BUILD / "reference" if reference else BUILD / "party" if party else BUILD
     build.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=build) as temp:
         project = Path(temp) / "client"
@@ -80,6 +80,12 @@ def export(targets, reference=False, threads=False, party=False):
                                .replace('export_filter="scenes"', 'export_filter="resources"')
                                .replace('"res://compare.tscn")', '"res://compare.tscn", "res://world/terrain.gd", "res://world/chunk_job.gd", "res://world/movement.gd", "res://world/grove.gd")')
                                .replace("contracts/*.json", "contracts/*.json,route.json"))
+        if valley:
+            for name in ("valley.gd", "valley.tscn", "cottage.gd"):
+                shutil.copyfile(SOURCE / "next" / name, project / name)
+            shutil.copyfile(BUILD.parent / "valley.json", project / "valley.json")
+            config.write_text(config.read_text().replace("res://main.tscn", "res://valley.tscn"))
+            presets.write_text(presets.read_text().replace("contracts/*.json", "contracts/*.json,valley.json"))
         if party:
             shutil.copyfile(SOURCE / "next/party.gd", project / "party.gd")
             config.write_text(config.read_text().replace("res://main.tscn", "res://online.tscn"))
@@ -102,7 +108,7 @@ def export(targets, reference=False, threads=False, party=False):
                 raise SystemExit(f"Unvollständiger Export für {target}")
             if target == "Web":
                 web_page(folder, command, presets, threads, version)
-            if target == "Windows" and not (party or reference):
+            if target == "Windows" and not (party or reference or valley):
                 compiler = os.environ.get("MINGW_CC", "x86_64-w64-mingw32-gcc")
                 subprocess.run([compiler, "-Wall", "-Werror", "-Os", "-s", "-Wl,--no-insert-timestamp",
                                 str(SOURCE / "native/vault.c"), "-o", str(folder / "R4Vault.exe"),
@@ -118,8 +124,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--reference", action="store_true")
+    mode.add_argument("--valley", action="store_true", help="Lokale Bildreferenz am Flussbogen")
     mode.add_argument("--party", action="store_true", help="Lokale gemeinsame Partie")
     parser.add_argument("--threads", action="store_true", help="Zusätzlich den parallelen Webexport bauen")
     parser.add_argument("targets", nargs="*")
     args = parser.parse_args()
-    export(args.targets or list(PRESETS), args.reference, args.threads, args.party)
+    export(args.targets or list(PRESETS), args.reference, args.threads, args.party, args.valley)

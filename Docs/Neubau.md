@@ -460,3 +460,20 @@ Im Hauptmenü und im Spiel über Tab lassen sich Darstellung, Steuerung und Ton 
 Ein Klick ins Spiel fängt die Maus. Bei gefangener Maus bleibt in Inventar, Karte, Chat und Menü ein goldener Zeiger bedienbar. Tab schließt die Ansicht. Mit Esc lässt sich die Maus freigeben, im Browser kann das der Browser selbst übernehmen. Der erste Klick nach der Freigabe dient nur dem Mausfang. Mit gedrückter mittlerer Maustaste lässt sich auch ohne Mausfang die Blickrichtung ändern. Ein Fensterwechsel beendet laufende Eingaben.
 
 F3 zeigt Client, Server, Protokoll, Renderer, Threadmodus, Position, Sichtweite und die letzten Bildzeiten einschließlich des 95. Perzentils. Der Meshwert misst den letzten Aufbau auf dem Hauptthread einschließlich Übergabe an die Grafikkarte. Die Blockdaten sind separat vom Speicher der Engine und der Grafik ausgewiesen. Ein Strich kennzeichnet nicht verfügbare Messwerte. Beim Netzwerk sind der Abstand der Serverbilder, ausgefallene Zwischenbilder, Ping, Eingaben und Aktionen ohne Bestätigung, Zeit seit dem letzten bestätigten Eingabefortschritt und Positionskorrekturen sichtbar. Unter hoher Grafiklast enthält der Ping auch die Wartezeit bis zur Verarbeitung im Client.
+
+### Bildreferenz am Flussbogen
+
+Der offline erzeugte Ausschnitt hat Startwert 13, Maßstab 1 und Meereshöhe 28. Die Hütte, der Zaun und die Obstwiese gehören ausschließlich zu diesem Vergleich. Der Generator und der Server starten weiterhin mit einer unbebauten Welt. Im Spielpaket liegen drei aus dem Wiesenblick gerenderte Titelbilder. Beim Wechsel der Tagesansicht erscheint dazwischen die Dämmerung.
+
+Aus dem Projektstamm mit der gleichen Rust- und Godot-Umgebung wie für das Spiel ausführen.
+
+```sh
+mkdir -p Temp/v04
+cargo run --manifest-path Source/rust/Cargo.toml --release --locked --example valley >Temp/v04/valley.json
+python3 Source/next/export.py --valley
+Temp/v04/build/valley/linux/R4Craft.x86_64 -- --set=album --output="$PWD/Temp/v04/bilder"
+```
+
+Ohne Zusatzargumente wechseln 1 bis 5 zwischen Wiese, Fenster, Ufer, Wald und Höhle. Die Leertaste wechselt die Lichtstimmung. `--set=title` rendert die Titelbilder in der gewählten Fensterauflösung. `--radius=4` ist der Standard. Die Testdaten befinden sich nur in `Temp/v04/build/valley/`. Die normale Auslieferung erfolgt ohne `--valley`.
+
+Das Gelände verwendet auf WebGL 2 und Desktop denselben Shader. Er variiert Material und Farbe anhand der Weltposition und blendet feine Muster anhand des Pixelabstands aus. Die vier angrenzenden Spalten bestimmen die Helligkeit jeder Blockecke. Beim Chunkwechsel bekommt der Meshaufbau eine eigene Kopie des Randes und der Schatten benachbarter Baumkronen. Nach Änderungen aktualisiert der Client den betroffenen Bereich. Das gerichtete Licht verwendet zwei Schattenbereiche bis 31 Blöcke.
