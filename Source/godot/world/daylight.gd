@@ -75,7 +75,7 @@ func paint(terrain, weather, flash := 0.0) -> void:
 		for i in 4:
 			a[i] = weather.horizon[i]
 			b[i] = weather.horizon[i+4]
-	var signature := [terrain,snappedf(weather.hour,0.001),weather.light,weather.sun,weather.season,weather.blend,
+	var signature := [terrain,snappedf(weather.hour,0.001),weather.light,weather.sun,weather.season,weather.blend,weather.autumn,
 			weather.wet,weather.cover,weather.cloud,weather.mist,brightness,r,flash,weather.depth,weather.rain,weather.snow,a,b]
 	if signature==last:
 		return
@@ -122,9 +122,11 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	if terrain:
 		var color: Color = GRASS[(weather.season+3)%4].lerp(GRASS[weather.season],weather.blend)
 		var previous: int = (weather.season+3)%4
-		var density := [1.0,1.0,1.0,0.0]
+		var density := [1.0,1.0,0.24,0.0]
 		var fruit := [0.85,1.0,0.86,0.0]
 		var leaves := lerpf(density[previous],density[weather.season],weather.blend)
+		if weather.season==2:
+			leaves = lerpf(1.0,density[2],weather.autumn)
 		terrain.woodland.shadow.set_shader_parameter("leaves",leaves)
 		for material in [terrain.woodland.material,terrain.foliage]:
 			material.set_shader_parameter("crown_a",LEAVES[previous].lerp(LEAVES[weather.season],weather.blend))

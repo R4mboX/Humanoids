@@ -12,6 +12,7 @@ var horizon := PackedFloat64Array()
 var hour := 0.0
 var day := 1
 var season := 0
+var autumn := 0.0
 var sun := 0.0
 var light := 0.0
 var blend := 1.0
@@ -43,6 +44,8 @@ func accept(packet: Dictionary, now: int) -> void:
 	received = now
 	day = int(r.clock.server_day)
 	season = int(r.clock.season)
+	# Remaining civil day, independent of the adjustable sun clock.
+	autumn = 1.0-smoothstep(0.0,57600000.0,float(r.clock.next)) if season==2 else 0.0
 	sun = r.clock.sun
 	light = r.clock.day
 	blend = r.clock.blend

@@ -65,15 +65,15 @@ try {
           if (coarse.length) indices = coarse
         } else if (kind === 5 && far) {
           // The young tree has many separate, curled leaves. Keep a
-          // diamond from every fifth leaf instead of pruning whole twigs.
+          // diamond per leaf on seedlings and one in three on taller trees.
           indices = []
-          for (let i = 0; i < position.count; i += 39 * 5) {
+          for (let i = 0; i < position.count; i += 39 * (name === 'Seed' ? 1 : 3)) {
             indices.push(i + 1, i + 18, i + 20, i + 20, i + 18, i + 37)
           }
         } else if (cards) {
           // Keep the original branch tips and thin out the sprays. Widen
           // those that survive so the crown stays full against the sky.
-          indices = indices.filter((_, i) => Math.floor(i / 6) % 4 === 1)
+          indices = indices.filter((_, i) => Math.floor(i / 6) % 3 === 1)
         } else if (budget && indices.length > 3 * budget) {
           ;[indices] = opt.simplify(indices, position.array, 3, 3 * budget, far ? 0.08 : 0.01, ['Prune'])
         }
@@ -84,12 +84,16 @@ try {
             const v = p(i)
             if (cards) {
               const middle = p(i & ~3).lerp(p((i & ~3) + 2), 0.5)
-              v.lerp(middle, shadow ? 0.31 : -0.51)
+              v.lerp(middle, shadow ? 0.4 : -0.39)
             }
             pos.push(...v.multiply(scale).toArray())
             if (coords) uv.push(2 * kind + coords.getX(i), 1 - coords.getY(i))
             else uv.push(2 * kind, 0)
             for (const c of [tint.getX(i), tint.getY(i), tint.getZ(i)]) color.push(Math.min(255, Math.round(c * 127.5)))
+            // A whole leaf or spray shares one autumn drop time across
+            // levels of detail, the standing tree, its shadow and its fall.
+            const leaf = Math.floor(i / (kind === 4 ? 4 : 39))
+            color.push(kind === 4 || kind === 5 ? (leaf * 149 + 47) % 251 : 255)
           }
           ix.push(remap.get(i))
         }
@@ -97,7 +101,7 @@ try {
       const g = new T.BufferGeometry()
       g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
       g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-      g.setAttribute('color', new T.Uint8BufferAttribute(color, 3, true))
+      g.setAttribute('color', new T.Uint8BufferAttribute(color, 4, true))
       g.setIndex(ix)
       g.computeVertexNormals()
       const mesh = new T.Mesh(g, material)
@@ -133,7 +137,7 @@ try {
       for (const far of [false, true]) {
         await model(sapling ? 'Seed' : 'Young',
           [[stem, 0, far ? 102 : 820], [leaves, 5, far ? 244 : 3050]],
-          sapling ? size(0.82, 0.68) : size(0.75, 0.71), far)
+          sapling ? size(1, 1) : size(0.86, 0.84), far)
       }
     }
     for (let i = 0; i < 3; i++) {

@@ -1,6 +1,6 @@
 {
   "name": "humanoids",
-  "version": "0.5.27",
+  "version": "0.5.28",
   "type": "module",
   "private": true,
   "engines": {

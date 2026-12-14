@@ -31,7 +31,7 @@ try {
       if (/ERROR:|SCRIPT ERROR|SHADER ERROR/.test(t)) throw Error(t.slice(0, 340))
       if (t.startsWith('HUMANOIDS_READY')) report.ready = performance.now() - start
       if (t.startsWith('HUMANOIDS_SHOT ')) {
-        const shot = JSON.parse(t.slice(8))
+        const shot = JSON.parse(t.slice('HUMANOIDS_SHOT '.length))
         report.shots.push(shot)
         if (mode === 'travel') readings.push(peak().then((n) => { shot.peak_KiB = n }))
       }

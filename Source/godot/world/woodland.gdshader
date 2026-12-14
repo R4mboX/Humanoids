@@ -40,20 +40,20 @@ void vertex() {
 		top = 0.86;
 		vec3 anchor = MODEL_MATRIX[3].xyz;
 		float d = distance(anchor,CAMERA_POSITION_WORLD);
-		float lightness = COLOR.g;
+		float lightness = min(COLOR.g,1.02);
 		float t = clamp(0.65*lightness+0.38*INSTANCE_CUSTOM.r-0.18,0.0,1.0);
 		vec3 hue = mix(crown_a,crown_b,t);
 		// Preserve the generator's blue shade and warm sunlit leaf tips.
-		vec3 shade = mix(vec3(0.29,0.51,0.61),vec3(1.11,1.05,0.67),lightness);
-		COLOR.rgb = hue*shade*(0.29+0.94*lightness);
-		if (leaves<=0.0) {
+		vec3 shade = mix(vec3(0.29,0.51,0.61),vec3(1.01,0.98,0.84),lightness);
+		COLOR.rgb = hue*shade*(0.36+0.78*lightness);
+		if (leaves<=fract(COLOR.a+INSTANCE_CUSTOM.r)) {
 			VERTEX = anchor;
 		} else {
 			vec2 sway = breeze(VERTEX,1.0-smoothstep(8.0,37.0,d));
 			VERTEX.xz += sway*clamp((VERTEX.y-anchor.y)*0.019,0.0,0.16);
 		}
 	} else if (surface==0) {
-		COLOR.rgb *= 0.83;
+		COLOR.rgb = COLOR.rgb*0.86+vec3(0.058,0.057,0.055);
 	}
 	world = VERTEX;
 	haze = ground_mist(world,CAMERA_POSITION_WORLD,1.0);
@@ -76,7 +76,6 @@ void fragment() {
 	} else if (surface==3 && tint.g>tint.r) {
 		tint *= 0.65+0.64*texture(bark,world.xz*1.6).g;
 	}
-	if ((surface==4 || surface==5) && leaves<1.0 && 0.5+0.5*sin(dot(world,vec3(2.7,1.0,1.9)))>leaves) { discard; }
 	tint = mix(tint*(1.0-damp*0.13),vec3(0.87,0.91,0.99),top*cover*(surface==7 ? 0.24 : 0.74));
 	ALBEDO = tint*(1.0-haze.a);
 	EMISSION = haze.rgb*haze.a+tint*(surface==0 ? 0.015 : (surface==7 ? 0.22 : 0.085))*(1.0-haze.a);

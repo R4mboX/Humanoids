@@ -133,7 +133,10 @@ func update(camera: Camera3D, now: int) -> void:
 					break
 			if not visible:
 				continue
-			if distance>obj.detail*(0.68 if light else 1.0):
+			# Keep the current mesh when the player paces along its boundary.
+			var limit: float = obj.detail*(0.68 if light else 1.0)
+			obj.far = distance>limit+(0.0 if not obj.has("far") else -1.2 if obj.far else 1.2)
+			if obj.far:
 				name += "Far"
 			if not groups.has(name):
 				groups[name] = []
