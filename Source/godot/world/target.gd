@@ -268,7 +268,7 @@ func open_bench() -> void:
 
 func interact(build: bool) -> void:
 	update(true)
-	if not mining.is_empty() or not eating.is_empty() or game.bag.waiting:
+	if not mining.is_empty() or not eating.is_empty() or game.bag.waiting or game.bag.injured:
 		return
 	if build and hit.get("block")==Contract.catalog.ids.workbench:
 		open_bench()
@@ -281,6 +281,10 @@ func interact(build: bool) -> void:
 		food_slot = game.bag.selected
 		_eat()
 		return
+	if not build:
+		game.hands.stroke("mine")
+		if hit.is_empty():
+			game.connection.send({"t":"swing"})
 	if hit.is_empty():
 		return
 	var c: Vector3i = hit.cell
@@ -313,7 +317,7 @@ func cancel() -> void:
 
 func receive(m: Dictionary) -> void:
 	if m.t == "hurt":
-		hurt_until = Time.get_ticks_msec()+int(m.remaining)
+		hurt_until = Time.get_ticks_msec()+int(m.remaining) if m.remaining else 0
 	elif m.uid == mining or m.uid == eating:
 		if m.t == "progress":
 			start = Time.get_ticks_msec()

@@ -1,7 +1,6 @@
 extends "res://world/figure.gd"
 ## Play between two confirmed poses. Never bridge teleports or predict remote input.
 
-var carried := preload("res://world/held.gd").new()
 var previous := Vector3.ZERO
 var destination := Vector3.ZERO
 var start_yaw := 0.0
@@ -18,8 +17,6 @@ var float_height := 0.0
 
 func setup(nickname: String, named := true) -> void:
 	super(nickname,named)
-	arms[1].add_child(carried)
-	carried.position.y = -0.55
 	var font := FontVariation.new()
 	font.base_font = preload("res://ui/art/manrope.ttf")
 	font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"):750}

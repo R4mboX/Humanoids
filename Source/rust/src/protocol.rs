@@ -120,6 +120,7 @@ pub enum Client {
         uid: String,
         text: String,
     },
+    Swing,
     Input(Input),
     Action {
         uid: String,
@@ -179,6 +180,7 @@ impl Client {
                     && known.len() <= 256
             }
             Self::Chat { uid, .. } => identifier(uid),
+            Self::Swing => true,
             Self::Input(i) => {
                 i.seq <= MAX_INT
                     && (0.0..=f64::from(limits.input_ms)).contains(&i.span_ms)

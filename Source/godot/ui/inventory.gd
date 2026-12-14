@@ -12,6 +12,7 @@ const CELL := Vector2(59, 59)
 var font := FontVariation.new()
 var slots := []
 var selected := 0
+var injured := false
 var rev := -1
 var owner_id := ""
 var crafting := false
@@ -330,7 +331,9 @@ func _draw() -> void:
 			fill = Color("4b526f")
 		_box(p, CELL, fill, 10, GOLD if chosen else Color("777b98") if hover == i else Color("424967"), 3 if chosen else 1)
 		if hands:
-			draw_texture_rect(HANDS,Rect2(p+Vector2(13,10), Vector2(38,38)),false)
+			if injured:
+				_box(p,CELL,Color("641f3c"),10,Color("ff7f73"),2)
+			draw_texture_rect(HANDS,Rect2(p+Vector2(13,10), Vector2(38,38)),false,Color("ff5656") if injured else Color.WHITE)
 		elif slots[i] != null:
 			var n := int(slots[i].n) - (amount if carrying == i else 0)
 			if n > 0:

@@ -227,9 +227,10 @@ impl Player {
     }
 
     pub(super) fn injure(&mut self, now: i64) {
+        self.gesture = ("swing".to_string(), now);
         self.state.pain_until = now + CATALOG.timing.hand_lock_ms;
         self.peer
-            .send(json!({"t":"hurt","remaining":CATALOG.timing.hand_lock_ms}));
+            .send(json!({"t":"hurt","remaining":CATALOG.timing.hand_lock_ms,"fresh":true}));
     }
 
     fn place(&mut self, t: &mut Turn, hit: Hit) -> Result<(), &'static str> {

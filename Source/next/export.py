@@ -66,7 +66,7 @@ def export(targets, reference=False, threads=False, party=False):
         )
         definitions = project / "contracts"
         definitions.mkdir()
-        for name in ("catalog.json", "protocol.json"):
+        for name in ("catalog.json", "protocol.json", "grips.json"):
             shutil.copyfile(SOURCE / "contracts" / name, definitions / name)
         config = project / "project.godot"
         config.write_text(config.read_text().replace('config/version="Entwicklung"', f'config/version="{version}"'))

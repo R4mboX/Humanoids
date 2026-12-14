@@ -24,6 +24,7 @@ var world := ""
 var player_id := ""
 var players := {}
 var markers := {}
+var hands := preload("res://world/first_person.gd").new()
 var chat := preload("res://ui/chat.gd").new()
 var figures := {}
 var revisions := {}
@@ -72,6 +73,9 @@ func _ready() -> void:
 	map_layer.add_child(atlas)
 	add_child(dialog)
 	add_child(chat)
+	hands.game = self
+	$Hud.add_child(hands)
+	$Hud.move_child(hands,0)
 	status = $Hud.hint
 	notice("Verbinde …")
 
@@ -86,6 +90,7 @@ func notice(text: String) -> void:
 
 
 func begin(url: String, session := "", trust: X509Certificate = null) -> void:
+	hands.reset()
 	chat.clear()
 	markers.clear()
 	atlas.clear(0)
@@ -195,6 +200,7 @@ func _process(delta: float) -> void:
 			notice("F    Bruchstein einsammeln")
 			hint_until = Time.get_ticks_msec()+120
 		var pain := aim.hurt_until-Time.get_ticks_msec()
+		hands.update_hand(delta,now)
 		if pain > 0:
 			notice("Hand verletzt   ·   Noch %d s" % ceili(pain/1000.0))
 			hint_until = aim.hurt_until
@@ -294,6 +300,9 @@ func _message(m: Dictionary) -> void:
 				dialog.close(false)
 				aim.cancel()
 				aim.hurt_until = 0
+				bag.injured = false
+				bag.queue_redraw()
+				hands.reset()
 				tick = maxi(tick,int(m.tick)-1)
 				prediction.reset(m.body)
 				weather.region.clear()
@@ -308,6 +317,13 @@ func _message(m: Dictionary) -> void:
 			_frame(m)
 		"progress", "hurt":
 			aim.receive(m)
+			if m.t=="hurt":
+				bag.injured = m.remaining>0
+				bag.queue_redraw()
+				if m.fresh:
+					hands.injury()
+				elif not bag.injured:
+					notice("Du kannst deine Hand wieder benutzen.")
 		"result":
 			dialog.result(m)
 			aim.receive(m)
@@ -478,6 +494,8 @@ func _action(kind: String, args: Dictionary, inventory := false) -> String:
 	action_id += 1
 	var uid := action_prefix + "-" + str(action_id)
 	pending[uid] = inventory
+	if kind in ["build","drop","pickup","collect","harvest"] and not bag.injured:
+		hands.stroke(kind)
 	connection.send({"t":"action", "uid":uid, "kind":kind, "args":args})
 	return uid
 

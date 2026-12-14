@@ -16,7 +16,7 @@ func refresh(bag) -> void:
 	if not viewport:
 		viewport = SubViewport.new()
 		viewport.size = Vector2i(FRAME.size*2)
-		viewport.own_world_3d = true
+		viewport.world_3d = World3D.new()
 		viewport.transparent_bg = true
 		viewport.msaa_3d = Viewport.MSAA_2X
 		bag.add_child(viewport)
@@ -44,6 +44,8 @@ func refresh(bag) -> void:
 		figure.arms[0].rotation.z = -0.09
 		figure.arms[1].rotation.z = 0.09
 	figure.dress(bag.gear)
+	figure.carried.equip(bag.hand())
+	figure.arms[1].rotation.x = 0.63 if bag.hand() else 0.0
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 

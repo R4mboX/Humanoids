@@ -1,35 +1,97 @@
 extends Node3D
-## Attachment point at the center of the right palm.
+## Shared palm origin and local grip axes for both cameras and the wardrobe.
+const PALM = preload("res://world/models/palm.glb")
+const FINGERS = preload("res://world/models/fingers.glb")
+const MODELS := {
+	83:preload("res://world/models/83.glb"),
+	84:preload("res://world/models/84.glb"),
+	85:preload("res://world/models/85.glb"),
+	86:preload("res://world/models/86.glb"),
+	87:preload("res://world/models/87.glb"),
+	92:preload("res://world/models/92.glb"),
+	93:preload("res://world/models/93.glb")
+}
 var current := -1
+var hand: Node3D
+var prop: Node3D
 
 
 func equip(id: int) -> void:
 	if current==id:
 		return
 	current = id
-	for previous in get_children():
-		remove_child(previous)
-		previous.queue_free()
-	if not id or not Contract.items.has(id):
+	if hand:
+		remove_child(hand)
+		hand.queue_free()
+	if prop:
+		remove_child(prop)
+		prop.queue_free()
+		prop = null
+	var hold: Dictionary = Contract.grips.get(str(id),{})
+	hand = (PALM if hold.is_empty() else FINGERS).instantiate()
+	add_child(hand)
+	if not id:
 		return
-	var item: Dictionary = Contract.items[id]
-	if item.block:
-		var box := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3.ONE*0.32
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(item.color)
-		mesh.material = material
-		box.mesh = mesh
-		box.position = Vector3(0,0.05,-0.17)
-		add_child(box)
-	else:
-		var sprite := Sprite3D.new()
-		sprite.texture = Contract.icon(id)
-		sprite.double_sided = true
-		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		var large := id in [83,84,86,87,81]
-		sprite.pixel_size = (0.72 if large else 0.39)/sprite.texture.get_width()
-		sprite.position = Vector3(0,0.15,-0.22) if large else Vector3(0,0.06,-0.13)
-		sprite.rotation = Vector3(-0.49,0.64,-0.28)
-		add_child(sprite)
+	if MODELS.has(id):
+		prop = MODELS[id].instantiate()
+		add_child(prop)
+		if not hold.is_empty():
+			var ratio: float = hold.view.scale
+			prop.rotation = Vector3(0,hold.turn,PI/2 if hold.get("crossbar",false) else 0)
+			prop.position = prop.basis*Vector3(0,-hold.grip*ratio,0)
+			prop.scale = Vector3.ONE*ratio
+			if id==Contract.catalog.ids.pick:
+				hand.scale = Vector3.ONE*0.94
+			elif hold.get("crossbar",false):
+				hand.scale = Vector3(0.9,0.78,0.9)
+		elif id==Contract.catalog.ids.workbench:
+			prop.scale = Vector3.ONE*0.17
+			prop.position.y = 0.085
+			prop.rotation.y = -0.72
+		else:
+			prop.position = Vector3(-0.018,0.14,-0.024)
+		return
+	prop = Node3D.new()
+	add_child(prop)
+	prop.rotation.y = -0.65
+	var color := Color(Contract.items[id].color)
+	match id:
+		80,81:
+			var log_size := 0.22 if id==81 else 0.085
+			for i in (1 if id==81 else 3):
+				var mid := Vector3((i-1)*0.089 if id==80 else 0,0.08+log_size*0.5,0)
+				_box(mid,Vector3(log_size,log_size,0.36),color)
+				_box(mid+Vector3.BACK*0.18,Vector3(log_size*0.81,log_size*0.81,0.006),Color("efb16b"))
+		82,94,95:
+			for i in range(-1,2):
+				_box(Vector3(0.058*i,0.095,0.018*i),Vector3(0.053,0.046,0.073),Color("bc7c3f"))
+			_box(Vector3(0,0.155,0),Vector3(0.023,0.097,0.023),Color("769948"))
+			for i in [-1,1]:
+				_box(Vector3(0.042*i,0.184,0),Vector3(0.084,0.031,0.07),Color("94b54e")).rotation.z = i*0.47
+		96:
+			_box(Vector3(0,0.125,0),Vector3(0.19,0.104,0.15),color)
+			_box(Vector3(-0.022,0.196,-0.011),Vector3(0.13,0.038,0.109),color.lightened(0.16))
+		88,89,90,91:
+			var sprite := Sprite3D.new()
+			sprite.texture = Contract.icon(id)
+			sprite.pixel_size = 0.29/sprite.texture.get_width()
+			sprite.position.y = 0.212
+			sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			prop.add_child(sprite)
+		_:
+			_box(Vector3(0,0.194,0),Vector3.ONE*0.245,color)
+			if id==Contract.catalog.ids.grass:
+				_box(Vector3(0,0.164,0),Vector3(0.246,0.188,0.246),Color("965637"))
+
+
+func _box(center: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+	var box := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	mesh.material = material
+	box.mesh = mesh
+	box.position = center
+	prop.add_child(box)
+	return box

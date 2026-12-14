@@ -35,6 +35,7 @@
     "view": "radius:u8",
     "sync": "world:id at:grid",
     "action": "uid:id kind:action args:object",
+    "swing": "",
     "map": "world:id epoch:u53 at:grid size:grid known:grid[]",
     "chat": "uid:id text:string",
     "ping": "seq:u53"
@@ -52,7 +53,7 @@
     "block": "world:id at:grid rev:u53 changes:delta[]",
     "forget": "world:id at:grid",
     "progress": "uid:id duration:u32",
-    "hurt": "remaining:u32",
+    "hurt": "remaining:u32 fresh:bool",
     "result": "uid:id ok:bool reason:string",
     "inventory": "now:u53 xp:u32 armor:u8 rev:u53 selected:u8 slots:stack[] gear:stack[] jobs:job[]",
     "station": "id:id now:u53 closed:bool rev:u53 jobs:job[] output:stack[]",

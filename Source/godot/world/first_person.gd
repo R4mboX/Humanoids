@@ -1,0 +1,257 @@
+extends TextureRect
+## A small separate depth buffer keeps the wrist clear of nearby terrain.
+## The transparent result is below all HUD text, menus and the hotbar.
+
+const SLEEVE = preload("res://world/models/sleeve.glb")
+var game
+var view := SubViewport.new()
+var camera := Camera3D.new()
+var wrist := preload("res://world/held.gd").new()
+var sleeve: Node3D
+var sun := DirectionalLight3D.new()
+var warning := AudioStreamPlayer.new()
+var droplets := []
+var impact := Vector3.ZERO
+var splashed := -1
+var started := -1
+var action := ""
+var contact := false
+var delayed_pain := false
+var last_point := Vector3.ZERO
+var amplitude := 0.0
+var stride := 0.0
+var last_size := Vector2.ZERO
+var last_pose := []
+var motion := true
+var swapped := -1
+var next_id := -1
+var old_pose: Transform3D
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	view.world_3d = World3D.new()
+	view.transparent_bg = true
+	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(view)
+	texture = view.get_texture()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color.TRANSPARENT
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_energy = 0.72
+	env.ambient_light_color = Color("ffe6dd")
+	view.world_3d.environment = env
+	camera.near = 0.025
+	camera.far = 3.0
+	view.add_child(camera)
+	sun.rotation_degrees = Vector3(-32,-42,0)
+	sun.light_energy = 0.8
+	view.add_child(sun)
+	view.add_child(wrist)
+	sleeve = SLEEVE.instantiate()
+	view.add_child(sleeve)
+	var cube := BoxMesh.new()
+	var red := StandardMaterial3D.new()
+	red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	red.albedo_color = Color("cd3d44")
+	cube.material = red
+	for i in 12:
+		var dot := MeshInstance3D.new()
+		dot.mesh = cube
+		dot.hide()
+		view.add_child(dot)
+		droplets.append(dot)
+	warning.stream = _sound()
+	add_child(warning)
+	hide()
+
+
+func _sound() -> AudioStreamWAV:
+	var wave := AudioStreamWAV.new()
+	wave.format = AudioStreamWAV.FORMAT_16_BITS
+	wave.mix_rate = 22050
+	var samples := PackedByteArray()
+	samples.resize(9702)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 225
+	var prev := 0.0
+	for i in 4851:
+		var t := i/22050.0
+		var value := rng.randf_range(-1,1)
+		var chirp := sin(TAU*(995.0-1840.0*t)*t)
+		var envelope := minf(1,t*150)*exp(-17*t)
+		samples.encode_s16(i*2,roundi(((value-prev)*0.43+chirp*0.52)*envelope*12400))
+		prev = value
+	wave.data = samples
+	return wave
+
+
+func reset() -> void:
+	hide()
+	amplitude = 0.0
+	started = -1
+	swapped = -1
+	splashed = -1
+	delayed_pain = false
+	last_pose.clear()
+	for dot in droplets:
+		dot.hide()
+
+
+func stroke(kind: String) -> void:
+	if started>=0:
+		return
+	action = kind
+	contact = false
+	started = Time.get_ticks_msec()
+
+
+func injury() -> void:
+	if started>=0 and not contact:
+		delayed_pain = true
+	else:
+		_splash()
+
+
+func _splash() -> void:
+	delayed_pain = false
+	warning.play()
+	splashed = Time.get_ticks_msec()
+	impact = wrist.transform * Vector3(0,0.06,-0.1)
+
+
+func _particles(now: float) -> void:
+	if splashed<0:
+		return
+	var t := (now-splashed)/340.0
+	for i in droplets.size():
+		var dot: MeshInstance3D = droplets[i]
+		dot.visible = t<1 and (motion or i<4)
+		var force := 1.0 if motion else 0.3
+		dot.position = impact+Vector3(sin(i*4)*0.18,0.14+(i%5)*0.054-0.36*t,cos(i*3)*0.1)*t*force
+		dot.scale = Vector3.ONE*(0.012+(i%3)*0.004)*maxf(0.001,1-t)
+	if t>=1:
+		splashed = -1
+
+
+func _grip(id: int, now: float) -> void:
+	if id!=next_id:
+		next_id = id
+		swapped = -1
+		if motion and Contract.grips.has(str(id)) and Contract.grips.has(str(wrist.current)):
+			swapped = int(now)
+			old_pose = wrist.transform
+	if swapped<0 or now-swapped>=45:
+		wrist.equip(id)
+	if swapped>=0 and now-swapped>=110:
+		swapped = -1
+
+
+func _stroke_weights(tool: Dictionary, now: float) -> Vector3:
+	if started<0:
+		return Vector3.ZERO
+	var t := clampf((now-started)/float(tool.get("duration",330)),0,1)
+	var windup: float = tool.get("windup",0.30)
+	var strike: float = tool.get("contact",0.56)
+	var follow: float = tool.get("follow",0.68)
+	if not contact and t>=strike:
+		contact = true
+		t = strike
+	elif t>=1:
+		started = -1
+	var down := smoothstep(windup,strike,t)
+	var through := smoothstep(strike,follow,t)
+	var force := 1.0 if motion else 0.13
+	if action!="mine":
+		force *= 0.48
+	if tool.is_empty():
+		return Vector3(smoothstep(0,windup,t)-down+0.17*(through-smoothstep(follow,0.94,t)),down-smoothstep(strike,1,t),0)*force
+	return Vector3(smoothstep(0,windup,t)-down,down-through,through-smoothstep(follow,1,t))*force
+
+
+func _tool_pose(poses: Dictionary, weights: Vector3, aspect: float) -> void:
+	var pose := PackedFloat32Array(poses.rest)
+	for i in 6:
+		pose[i] += (poses.lift[i]-poses.rest[i])*weights.x+(poses.contact[i]-poses.rest[i])*weights.y+(poses.follow[i]-poses.rest[i])*weights.z
+	var reach := weights.y+weights.z
+	var width := clampf(aspect,1.4,2.18)
+	pose[0] += (width-16.0/9)*(0.25-0.28*reach)-maxf(0,16.0/9-width)*0.15*weights.x
+	wrist.position = Vector3(pose[0],pose[1],pose[2])
+	wrist.rotation = Vector3(pose[3],pose[4],pose[5])
+
+
+func _free_pose(weights: Vector3, aspect: float, bite: float) -> void:
+	var lift := weights.x
+	var reach := weights.y
+	var edge := minf(0.76,aspect*0.337)
+	wrist.position = Vector3(edge*(1+0.05*lift-0.54*reach)+(0.07 if wrist.current else 0.0)*reach,
+			-0.29+0.48*lift+0.05*reach,-1.02+0.04*lift-0.035*reach)
+	var angles := Vector3(0.49+0.65*lift-0.32*reach,0.31-0.19*lift+0.36*reach,-0.21+0.48*lift-0.52*reach)
+	if bite>0:
+		wrist.position.x = lerpf(wrist.position.x,0.075,bite)
+		wrist.position += Vector3(0,0.045,0.385)*bite
+		angles += Vector3(-0.4,0.53,0.48)*bite
+	wrist.basis = Basis.from_euler(angles,EULER_ORDER_XYZ)
+
+
+func update_hand(delta: float, now: float) -> void:
+	var options: Variant = game.profile.get("settings")
+	if not options is Dictionary:
+		options = {}
+	motion = options.get("motion",true)
+	warning.volume_db = linear_to_db(maxf(0.0001,options.get("effects",1.0)))
+	visible = not game.bag.opened and not game.dialog.visible and not game.atlas.visible
+	if not visible:
+		started = -1
+		if delayed_pain:
+			_splash()
+		last_pose.clear()
+		return
+	var point: Vector3 = game.eyes.position
+	var pace := Vector2(point.x-last_point.x,point.z-last_point.z).length()/maxf(0.001,delta)
+	last_point = point
+	if pace>12 or not game.body.ground:
+		pace = 0
+	amplitude = lerpf(amplitude,minf(1,pace/4),1.0-exp(-10*delta))
+	if not motion or amplitude<0.0001:
+		amplitude = 0
+	stride = fmod(stride+minf(10,pace*1.8)*delta,TAU)
+	var bob := sin(stride)*0.005*amplitude
+	_grip(game.bag.hand(),now)
+	var hold: Dictionary = Contract.grips.get(str(wrist.current),{})
+	var aspect := size.x/maxf(1,size.y)
+	if last_size!=size:
+		view.size = Vector2i((size*minf(1,1600.0/size.x)).ceil())
+		last_size = size
+		last_pose.clear()
+	camera.fov = rad_to_deg(2*atan(tan(deg_to_rad(27))/minf(1,aspect/1.4)))
+	var aim = game.aim
+	if not aim.mining.is_empty() and aim.duration>0 and started<0:
+		stroke("mine")
+	var weights := _stroke_weights(hold,now)
+	var bite := 0.0
+	if not aim.eating.is_empty() and aim.duration>0:
+		var phase := clampf((now-aim.start)/aim.duration,0,1)
+		bite = smoothstep(0,0.38,phase)*(1-smoothstep(0.68,1,phase))
+		bite *= 1-0.085*pow(sin(TAU*smoothstep(0.38,0.68,phase)),2) if motion else 0.25
+	if hold.is_empty():
+		_free_pose(weights,aspect,bite)
+	else:
+		_tool_pose(hold.view,weights,aspect)
+	wrist.position.y += bob
+	if swapped>=0:
+		var mid := Transform3D(Basis.from_euler(Vector3(-0.17,0.4,-0.12)),Vector3(0.47,-0.255,-1.145))
+		var elapsed := now-swapped
+		wrist.transform = old_pose.interpolate_with(mid,smoothstep(0,45,elapsed)) if elapsed<45 else mid.interpolate_with(wrist.transform,smoothstep(45,110,elapsed))
+	sleeve.position = wrist.transform*Vector3(0.025,0,0.033)
+	sleeve.rotation = Vector3(0.56+0.13*weights.x-0.152*(weights.y+weights.z),0.57+0.324*(weights.y+weights.z),0.37*wrist.rotation.z)
+	if contact and delayed_pain:
+		_splash()
+	_particles(now)
+	var pose := [wrist.transform,sleeve.transform,wrist.current,splashed]
+	if pose!=last_pose or splashed>=0:
+		last_pose = pose
+		view.render_target_update_mode = SubViewport.UPDATE_ONCE

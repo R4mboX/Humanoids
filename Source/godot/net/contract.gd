@@ -6,6 +6,7 @@ var wire: Dictionary
 var version: String
 var blocks := {}
 var items := {}
+var grips: Dictionary
 var icons := {}
 
 
@@ -15,6 +16,7 @@ func _init() -> void:
 	if OS.has_feature("editor"):
 		root = ProjectSettings.globalize_path(root).path_join("../")
 		version = FileAccess.get_file_as_string(root + "VERSION").strip_edges()
+	grips = JSON.parse_string(FileAccess.get_file_as_string(root + "contracts/grips.json"))
 	catalog = JSON.parse_string(FileAccess.get_file_as_string(root + "contracts/catalog.json"))
 	wire = JSON.parse_string(FileAccess.get_file_as_string(root + "contracts/protocol.json"))
 	assert(wire.catalog == catalog.schema)

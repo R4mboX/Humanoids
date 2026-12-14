@@ -446,3 +446,9 @@ Die Karte zeigt die natürliche Landschaft des neuen Generators. Unter der Maus 
 Namen erscheinen bei freier Sicht. Alle sehen den zuletzt bestätigten Gegenstand in der Hand, angelegte Rüstung und die Bewegung der nahen Figuren. Außerhalb der sichtbaren Umgebung gibt es bei offener Karte nur noch Positionsmarkierungen.
 
 Enter oder die Eingabetaste am Ziffernblock öffnet den Weltchat. Während des Schreibens ruht die Steuerung. Erneut Enter sendet, Tab oder Esc verwirft den Entwurf. Pro Person sind vier Nachrichten in fünf Sekunden und 240 Zeichen je Nachricht möglich. Bis zu drei Meldungen bleiben acht Sekunden im Bild. Beim Schreiben sind die letzten 60 Zeilen dieser Sitzung einsehbar. Die Trennung löscht diesen Verlauf.
+
+### Hand und Gegenstände
+
+Die rechte Hand nutzt für Werkzeuge dieselben Griffe wie die Figur im Inventar und andere Spieler. Ein Antippen führt eine Bewegung bis zum Ende aus. Gedrückthalten wiederholt sie während des Abbaus. Beim Essen wandert die Beere zum Mund. Reduzierte Bewegung dämpft das Ausholen und schaltet das Wippen beim Gehen aus. Bei einer Handverletzung wird das Handsymbol rot. Die Meldung zur Freigabe kommt vom Server.
+
+Die Geometrie aus R4Craft 0.3.29 liegt als GLB in `Source/godot/world/models/`, die lokalen Griffpunkte und Phasen in `Source/contracts/grips.json`. Nur bei Änderungen an den ursprünglichen Modellen ist die Konvertierung mit `node Source/next/models.mjs` aus dem Projektstamm nötig. Godot lädt die fertigen Ressourcen direkt. Die Ego-Hand verwendet einen eigenen Tiefenpuffer unter den Bedienflächen.

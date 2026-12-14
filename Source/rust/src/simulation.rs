@@ -130,7 +130,7 @@ impl Player {
                 {
                     if self.state.pain_until > t.now {
                         self.peer
-                            .send(json!({"t":"hurt","remaining":self.state.pain_until-t.now}));
+                            .send(json!({"t":"hurt","remaining":self.state.pain_until-t.now,"fresh":false}));
                     }
                     self.enter(t);
                     if self.ready {
@@ -155,6 +155,16 @@ impl Player {
                     known,
                 } if self.ready && world == t.world.id && self.atlas.epoch == epoch => {
                     self.atlas.view(at, size, known)
+                }
+                Client::Swing
+                    if self.ready
+                        && self.clock.keys.active
+                        && self.state.death.is_empty()
+                        && self.task.is_none()
+                        && self.state.pain_until <= t.now
+                        && t.now - self.gesture.1 >= 250 =>
+                {
+                    self.gesture = ("swing".to_string(), t.now);
                 }
                 Client::Input(i) if self.ready && self.state.death.is_empty() => {
                     self.clock.record(i);
@@ -324,6 +334,12 @@ impl Game {
             .values_mut()
             .filter(|p| p.ready && p.state.death.is_empty())
         {
+            if player.state.pain_until > 0 && player.state.pain_until <= t.now {
+                player.state.pain_until = 0;
+                player
+                    .peer
+                    .send(json!({"t":"hurt","remaining":0,"fresh":false}));
+            }
             player.hunger();
             player.landing =
                 player

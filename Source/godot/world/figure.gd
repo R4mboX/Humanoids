@@ -8,6 +8,7 @@ const WOOD := Color("995329")
 const RIM := Color("e4a654")
 const SCARF := Color("ed6044")
 var layers := [[],[],[],[]]
+var carried := preload("res://world/held.gd").new()
 var arms := []
 var legs := []
 var head: Node3D
@@ -74,7 +75,14 @@ func setup(nickname: String, named := true) -> void:
 		arms.append(arm)
 		_box(arm,Vector3(0,-0.166,0),Vector3(0.202,0.524,0.27),coat.darkened(0.09))
 		_box(arm,Vector3(0,-0.407,0),Vector3(0.214,0.09,0.288),Color("f9d491"))
-		_box(arm,Vector3(0,-0.545,0),Vector3(0.198,0.188,0.217),SKIN)
+		if side>0:
+			arm.add_child(carried)
+			carried.position.y = -0.523
+			carried.rotation.x = -PI/2
+			carried.scale = Vector3.ONE*1.1
+			carried.equip(0)
+		else:
+			_box(arm,Vector3(0,-0.545,0),Vector3(0.198,0.188,0.217),SKIN)
 		_box(arm,Vector3(0,0.007,0),Vector3(0.249,0.224,0.316),WOOD,1)
 		_box(arm,Vector3(0,-0.094,0),Vector3(0.263,0.059,0.326),RIM,1)
 		var leg := _joint(self,Vector3(0.134*side,0.636,0))
