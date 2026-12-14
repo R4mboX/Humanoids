@@ -73,6 +73,8 @@ Version der Seite mit `/opt/r4craft/current/VERSION`, Ausgabe von `bin/r4craft-s
 
 Für jeden Stand einen eigenen Release-Ordner verwenden. Den [gemeinsamen Entwurf und die Reihenfolge der Freigabe](Desktop.md#gemeinsamer-veröffentlichungsentwurf) beachten. Bei unverändertem Protokoll und passender Mindestversion funktionieren ältere Wartungsstände weiter. Der Browser bietet ein Neuladen an. Beide Desktop-Launcher prüfen denselben stabilen GitHub-Kanal. Anleitungen und Betriebskonfigurationen mit derselben Spielversion archivieren. Wenn sich die Caddy-Konfiguration ändert, vor dem Neustart mit `/opt/r4craft/caddy validate --config /etc/r4craft/Caddyfile --adapter caddyfile` prüfen.
 
+Bei 0.5.4 stammt der Anmeldehinweis vom Rust-Server. Er wurde nach der Veröffentlichung für die laufende Welt korrigiert. Der private Stand `0.5.4-notice` führt in `release-draft.json` den Quellstand des Servers unter `server_commit`. Das Feld `commit` bezeichnet weiter den unveränderten Clientstand vom Tag `v0.5.4`. Bei einem erneuten Bau des Servers den korrigierten Stand verwenden. Der ältere Servertext kündigt noch den Weltwechsel aus 0.4 an.
+
 ## Daten, Sicherungen und Rückkehr
 
 - Die Kontoablage heißt `server.sqlite`. Zur aktiven Welt gehört `worlds/<Welt-ID>.sqlite`. In 0.4.44 verwenden beide Datenbanken Schema 1 mit getrennten Anwendungskennungen. Lichttal verwendet Generator 1, die Sicherungsmanifeste haben Format 1. Der Rust-Server hält die exklusive Sperre der Ablage. Das Panel erteilt Aufträge über den lokalen Steuerdienst. Es öffnet keine Datenbank selbst.

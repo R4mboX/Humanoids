@@ -24,7 +24,7 @@ use unicode_normalization::UnicodeNormalization;
 use uuid::Uuid;
 
 const PERMIT_MS: i64 = 600_000;
-pub const NOTICE: &str = "Dein Konto und deine Einstellungen bleiben erhalten. Melde dich nach dem Wechsel einmal neu an. Die neue Welt beginnt mit leerem Inventar und ohne bisherigen Spielfortschritt.";
+pub const NOTICE: &str = "Gib zuerst das Zugangspasswort des Servers ein. Melde dich danach mit deinem Spielkonto an. Mit demselben Konto spielst du im Browser und auf dem PC weiter.";
 
 type Limits = HashMap<(String, &'static str), (i64, u16)>;
 
