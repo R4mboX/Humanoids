@@ -17,6 +17,7 @@ try {
       resolveDir: source,
       contents: `
         export * from './client/botany.js'
+        export { plant } from './client/berries.js'
         export * as T from 'three'
         export { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
         export { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js'
@@ -27,14 +28,14 @@ try {
   await page.exposeFunction('save', (name, data) =>
     writeFile(join(target, name), Buffer.from(data.split(',')[1], 'base64')))
   await page.evaluate(async () => {
-    const { T, MeshoptSimplifier: opt, GLTFExporter, tree, juvenile, deadwood } = art
+    const { T, MeshoptSimplifier: opt, GLTFExporter, tree, juvenile, deadwood, plant } = art
     await opt.ready
     const scene = new T.Scene()
     const saved = new Set()
     const material = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide })
     const maps = ['bark', 'rings', 'worn', 'moss', 'sprig', 'vein']
     const texture = async (mesh, kind) => {
-      if (kind === 3 || saved.has(kind)) return
+      if (kind === 3 || kind >= maps.length || saved.has(kind)) return
       saved.add(kind)
       const image = mesh.material.uniforms.atlas.value.image
       const canvas = document.createElement('canvas')
@@ -53,11 +54,16 @@ try {
         if (!mesh) continue
         await texture(mesh, kind)
         const g = mesh.geometry
-        const { position, tint, uv: coords } = g.attributes
-        let indices = g.index.array
+        const { position, tint = g.attributes.color, uv: coords } = g.attributes
+        let indices = g.index?.array ?? Uint32Array.from({ length: position.count }, (_, i) => i)
         const p = i => new T.Vector3().fromBufferAttribute(position, i)
         const cards = kind === 4 && far
-        if (kind === 5 && far) {
+        if (kind >= 6 && far && indices.length > 3 * budget) {
+          // Flat-shaded leaves and berries split vertices along colour seams.
+          // Cluster in position space only on the distant version.
+          const [coarse] = opt.simplifySloppy(indices, position.array, 3, null, 3 * budget, 0.1)
+          if (coarse.length) indices = coarse
+        } else if (kind === 5 && far) {
           // The young tree has many separate, curled leaves. Keep a
           // diamond from every fifth leaf instead of pruning whole twigs.
           indices = []
@@ -81,7 +87,8 @@ try {
               v.lerp(middle, shadow ? 0.31 : -0.51)
             }
             pos.push(...v.multiply(scale).toArray())
-            uv.push(2 * kind + coords.getX(i), 1 - coords.getY(i))
+            if (coords) uv.push(2 * kind + coords.getX(i), 1 - coords.getY(i))
+            else uv.push(2 * kind, 0)
             for (const c of [tint.getX(i), tint.getY(i), tint.getZ(i)]) color.push(Math.min(255, Math.round(c * 127.5)))
           }
           ix.push(remap.get(i))
@@ -135,6 +142,14 @@ try {
         await model('Wood' + (i + 1), [[worn, 2, far ? 116 : 1150],
           [ends, 1, far ? 44 : 410], [moss, 3, far ? 78 : 1500]],
         [size(0.59, 0.78), size(0.64, 0.84), size(0.62, 0.81)][i], far)
+      }
+    }
+    // Keep leaf and fruit origins identical through growth and harvest.
+    for (const [type, name] of ['Bramble', 'Strawberry'].entries()) {
+      const { body, berries } = plant(type)
+      for (const far of [false, true]) {
+        await model(name, [[body, 6, 480]], size(1, 1), far)
+        await model(name + 'Fruit', [[berries, 7, 180]], size(1, 1), far)
       }
     }
     // A single folded leaf, using the existing foliage material and atlas.

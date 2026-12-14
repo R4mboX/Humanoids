@@ -12,7 +12,7 @@ var models := []
 var transforms := []
 var colors := []
 # Per-instance attributes keep bark rigid and let each type share the shader.
-enum Style { STATIC, SHRUB = 2, ORCHARD, GATHER, BERRY }
+enum Style { STATIC, ORCHARD = 3, GATHER }
 var styles := []
 var detail := []
 var variation := 0.0
@@ -129,35 +129,21 @@ func _scatter(elapsed: float, slope: float) -> void:
 
 
 func _berries(t: Dictionary) -> void:
-	var shrub: bool = t.kind==4
+	var name := "Bramble" if t.kind==4 else "Strawberry"
 	var ripe := int(t.get("ripeAt",0))
 	if now<ripe:
 		var change := ripe
 		if t.has("planted"):
-			var step := int(Contract.catalog.timing.regrow_ms)/4.0
-			var stage := clampi(floori((now-t.planted)/step),0,3)
-			scale = 0.35+0.16*stage
-			change = mini(ripe,int(t.planted+step*(stage+1)))
+			# Only newly planted shrubs grow. Picking leaves the mature plant.
+			var duration := int(Contract.catalog.timing.regrow_ms)
+			var progress := clampf(float(now-t.planted)/duration,0.0,1.0)
+			scale = lerpf(0.23,1.0,progress)
+			change = mini(ripe,now+duration/24)
 		if next_stage==0 or change<next_stage:
 			next_stage = change
-	var h := 1.06 if shrub else 0.45
-	var r := 0.45 if shrub else 0.35
-	var leaves := Color("33653d") if shrub else Color("4a872e")
-	_box(Vector3(0,h*0.32,0),Vector3(0.09,h*0.64,0.09),WOOD)
-	style = Style.SHRUB
-	_box(Vector3(0,h*0.68,0),Vector3(r*1.22,h*0.6,r*1.14),leaves.lightened(0.08))
-	for i in 5:
-		var a := i*TAU/5.0
-		var axis := Vector3(cos(a),0,sin(a))
-		var y := (0.36+0.11*(i%3))*h
-		style = Style.SHRUB
-		_box(axis*r*0.61+Vector3.UP*y,Vector3(r*0.78,h*0.47,r*0.9),leaves.lightened((i%3)*0.07),Basis(Vector3.UP,-a))
-		if now>=ripe and (shrub or i%2==0):
-			var fruit := axis*r*0.88+Vector3.UP*(y+h*0.24)
-			style = Style.BERRY
-			var color := Color("5f3f99") if shrub else Color("ec3740")
-			_box(fruit,Vector3(0.135,0.15,0.135),color)
-			_box(fruit+Vector3.UP*0.067,Vector3(0.096,0.045,0.096),Color("c789c7") if shrub else Color("97be46"))
+	_model(name,1.4,8.0)
+	if now>=ripe:
+		_model(name+"Fruit",1.4,8.0)
 
 
 func _floor_item(t: Dictionary) -> void:

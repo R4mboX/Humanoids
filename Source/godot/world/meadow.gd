@@ -93,7 +93,7 @@ func batch(key: Vector2i, points: PackedVector3Array, objects: Array) -> void:
 	var low := PackedVector3Array()
 	for t in objects:
 		covered[Vector2i(floori(t.x),floori(t.z))] = true
-		if t.kind in [1,2,3] or (t.kind==0 and t.get("age",INF)<Contract.catalog.timing.tree_ms[0]):
+		if t.kind in [1,2,3,4,5] or (t.kind==0 and t.get("age",INF)<Contract.catalog.timing.tree_ms[0]):
 			low.append(Vector3(t.x,t.y,t.z))
 	clearings[key] = low
 	var origin := Vector3(key.x*16,0,key.y*16)
@@ -115,7 +115,7 @@ func update(eye: Vector3) -> void:
 	last_eye = eye
 	var groups := [PackedVector3Array(),PackedVector3Array(),PackedVector3Array()]
 	var radius2 := (reach+1.0)*(reach+1.0)
-	# Keep short grass around deadwood and seedlings even if the adjacent
+	# Keep short grass around deadwood, berries and seedlings even if the adjacent
 	# grass belongs to another chunk. Only the exact footprint stays bare.
 	var shorter := {}
 	for key: Vector2i in patches:

@@ -24,7 +24,18 @@ void vertex() {
 	COLOR.rgb *= 2.0;
 	NORMAL = normalize(NORMAL);
 	top = max(0.0,NORMAL.y);
-	if (surface>=4) {
+	if (surface==6 || surface==7) {
+		// The original vertex pigments are linear. The compatibility
+		// renderer shades these custom colours in display space.
+		COLOR.rgb = pow(max(COLOR.rgb,vec3(0.0)),vec3(0.52))*0.88;
+		// Share the bending field at the attachment point of every fruit.
+		vec3 anchor = MODEL_MATRIX[3].xyz;
+		float h = max(0.0,VERTEX.y-anchor.y);
+		VERTEX.xz += breeze(anchor,1.0-smoothstep(7.0,20.0,distance(anchor,CAMERA_POSITION_WORLD)))*h*0.065;
+		if (surface==6 && COLOR.g>COLOR.r) {
+			COLOR.rgb = mix(COLOR.rgb,crown_b,0.1);
+		}
+	} else if (surface==4 || surface==5) {
 		NORMAL = vec3(0.0,1.0,0.0);
 		top = 0.86;
 		vec3 anchor = MODEL_MATRIX[3].xyz;
@@ -62,12 +73,12 @@ void fragment() {
 		tint *= texture(rings,coord).rgb;
 	} else if (surface==2) {
 		tint *= texture(worn,coord).rgb;
-	} else if (tint.g>tint.r) {
+	} else if (surface==3 && tint.g>tint.r) {
 		tint *= 0.65+0.64*texture(bark,world.xz*1.6).g;
 	}
-	if (surface>=4 && leaves<1.0 && 0.5+0.5*sin(dot(world,vec3(2.7,1.0,1.9)))>leaves) { discard; }
-	tint = mix(tint*(1.0-damp*0.13),vec3(0.87,0.91,0.99),top*cover*0.74);
+	if ((surface==4 || surface==5) && leaves<1.0 && 0.5+0.5*sin(dot(world,vec3(2.7,1.0,1.9)))>leaves) { discard; }
+	tint = mix(tint*(1.0-damp*0.13),vec3(0.87,0.91,0.99),top*cover*(surface==7 ? 0.24 : 0.74));
 	ALBEDO = tint*(1.0-haze.a);
-	EMISSION = haze.rgb*haze.a+tint*(surface==0 ? 0.015 : 0.085)*(1.0-haze.a);
+	EMISSION = haze.rgb*haze.a+tint*(surface==0 ? 0.015 : (surface==7 ? 0.22 : 0.085))*(1.0-haze.a);
 	ROUGHNESS = 1.0;
 }
