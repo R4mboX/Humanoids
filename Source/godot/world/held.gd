@@ -12,26 +12,52 @@ const MODELS := {
 	93:preload("res://world/models/93.glb")
 }
 var current := -1
-var hand: Node3D
+var palm: Node3D
+var fingers: Node3D
 var prop: Node3D
+var props: Dictionary[int, Node3D] = {}
 
 
 func equip(id: int) -> void:
 	if current==id:
 		return
 	current = id
-	if hand:
-		remove_child(hand)
-		hand.queue_free()
-	if prop:
-		remove_child(prop)
-		prop.queue_free()
-		prop = null
+	if not palm:
+		palm = PALM.instantiate()
+		fingers = FINGERS.instantiate()
+		add_child(palm)
+		add_child(fingers)
 	var hold: Dictionary = Contract.grips.get(str(id),{})
-	hand = (PALM if hold.is_empty() else FINGERS).instantiate()
-	add_child(hand)
+	palm.visible = hold.is_empty()
+	fingers.visible = not palm.visible
+	if fingers.visible:
+		if id==Contract.catalog.ids.pick:
+			fingers.scale = Vector3.ONE*0.94
+		elif hold.get("crossbar",false):
+			fingers.scale = Vector3(0.9,0.78,0.9)
+		else:
+			fingers.scale = Vector3.ONE
+	if prop:
+		prop.hide()
+	prop = null
 	if not id:
 		return
+	# Keep one hotbar's worth of instances per hand. Touching a cached prop
+	# moves it to the end of the dictionary, leaving the oldest at the front.
+	if props.has(id):
+		prop = props[id]
+		props.erase(id)
+		prop.show()
+	else:
+		if props.size() >= Contract.catalog.inventory.hotbar:
+			var oldest: int = props.keys()[0]
+			props[oldest].queue_free()
+			props.erase(oldest)
+		_make_prop(id,hold)
+	props[id] = prop
+
+
+func _make_prop(id: int, hold: Dictionary) -> void:
 	if MODELS.has(id):
 		prop = MODELS[id].instantiate()
 		add_child(prop)
@@ -40,10 +66,6 @@ func equip(id: int) -> void:
 			prop.rotation = Vector3(0,hold.turn,PI/2 if hold.get("crossbar",false) else 0)
 			prop.position = prop.basis*Vector3(0,-hold.grip*ratio,0)
 			prop.scale = Vector3.ONE*ratio
-			if id==Contract.catalog.ids.pick:
-				hand.scale = Vector3.ONE*0.94
-			elif hold.get("crossbar",false):
-				hand.scale = Vector3(0.9,0.78,0.9)
 		elif id==Contract.catalog.ids.workbench:
 			prop.scale = Vector3.ONE*0.17
 			prop.position.y = 0.085

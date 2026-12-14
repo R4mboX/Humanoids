@@ -11,7 +11,13 @@ const PITCH := 64
 const CELL := Vector2(59, 59)
 var font := FontVariation.new()
 var slots := []
-var selected := 0
+# Show the latest local choice, but keep the server's slot for gameplay.
+var confirmed := 0
+var _wanted := -1
+var _sent := -1
+var selected: int:
+	get:
+		return confirmed if _wanted < 0 else _wanted
 var injured := false
 var rev := -1
 var owner_id := ""
@@ -50,13 +56,13 @@ func _ready() -> void:
 func receive(m: Dictionary) -> void:
 	if m.rev < rev or m.slots.size() != Contract.catalog.inventory.slots:
 		return
-	selected = int(m.selected)
+	confirmed = int(m.selected)
 	rev = int(m.rev)
 	slots = m.slots
 	xp = int(m.xp)
 	gear = m.gear
 	armor = int(m.armor)
-	if wardrobe.viewport:
+	if opened and wardrobe.viewport:
 		wardrobe.refresh(self)
 	workshop.jobs = m.jobs
 	workshop.clock_delta = int(m.now)-Time.get_ticks_msec()
@@ -68,7 +74,35 @@ func receive(m: Dictionary) -> void:
 func complete(reason: String) -> void:
 	waiting = false
 	message = reason
+	# The server publishes the new inventory before the corresponding result.
+	# A rejected request must also release its preview. Never retry it forever.
+	if _sent >= 0 and _wanted == _sent:
+		_wanted = -1
+	_sent = -1
+	_flush_choice()
+	if opened and wardrobe.viewport:
+		wardrobe.refresh(self)
 	queue_redraw()
+
+
+func _choose(slot: int) -> void:
+	if rev < 0 or slot == selected:
+		return
+	_wanted = slot
+	_flush_choice()
+	if opened and wardrobe.viewport:
+		wardrobe.refresh(self)
+	queue_redraw()
+
+
+func _flush_choice() -> void:
+	if waiting or _wanted < 0:
+		return
+	if _wanted == confirmed:
+		_wanted = -1
+		return
+	_sent = _wanted
+	request("select", {"slot":_sent})
 
 
 func _cancel() -> void:
@@ -117,6 +151,8 @@ func toggle() -> void:
 		skills = false
 		wardrobe.dragging = false
 		crafting = false
+	elif wardrobe.viewport:
+		wardrobe.refresh(self)
 	_cancel()
 	message = ""
 	hover = -1
@@ -206,8 +242,7 @@ func handle(event: InputEvent) -> bool:
 			return true
 		if key >= KEY_0 and key <= KEY_9:
 			var to := int(Contract.catalog.inventory.empty_hand) if key == KEY_0 else key-KEY_1
-			if selected != to:
-				request("select", {"slot":to})
+			_choose(to)
 			return true
 		if event.is_action_pressed("drop"):
 			var i := hover if opened else selected
@@ -217,7 +252,7 @@ func handle(event: InputEvent) -> bool:
 	if not opened:
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			var step := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
-			request("select", {"slot":posmod(selected+step, int(Contract.catalog.inventory.hotbar)+1)})
+			_choose(posmod(selected+step, int(Contract.catalog.inventory.hotbar)+1))
 			return true
 		return false
 	if event is InputEventMouseMotion or event is InputEventMouseButton:

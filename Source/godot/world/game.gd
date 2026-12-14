@@ -253,7 +253,7 @@ func _controls(now: float) -> void:
 	var input := {"x":roundi(move.x), "z":roundi(move.y), "yaw":float(eyes.rotation.y),
 			"pitch":float(eyes.rotation.x), "jump":active and Input.is_action_pressed("jump"),
 			"run":active and Input.is_action_pressed("run"),
-			"slow":active and Input.is_action_pressed("sneak"), "active":active, "slot":bag.selected}
+			"slow":active and Input.is_action_pressed("sneak"), "active":active, "slot":bag.confirmed}
 	var gap := now - prediction.last
 	var reset: bool = prediction.last >= 0 and gap > Contract.catalog.timing.max_backlog_ms
 	if not reset and not prediction.keys.is_empty() and gap < Contract.catalog.timing.step_ms - 0.001:
@@ -600,7 +600,7 @@ func interrupt() -> void:
 		Input.action_release(action)
 	if players.has(player_id) and not connection.stopped:
 		_motion({"x":0,"z":0,"jump":false,"slow":false,"run":false,"yaw":eyes.rotation.y,
-				"pitch":eyes.rotation.x,"active":false,"slot":bag.selected},Time.get_ticks_usec()/1000.0,true)
+				"pitch":eyes.rotation.x,"active":false,"slot":bag.confirmed},Time.get_ticks_usec()/1000.0,true)
 
 
 func _notification(what: int) -> void:
@@ -645,8 +645,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_sync_look()
 			aim.open_bench()
 			return
+	var old_slot := bag.selected
 	if playing and bag.handle(event):
-		if bag.opened:
+		if bag.opened or old_slot != bag.selected:
 			aim.cancel()
 		get_viewport().set_input_as_handled()
 		return
