@@ -20,7 +20,8 @@ Das Spiel lädt vor dem Einstieg unter anderem Handmodelle, Symbole, Menüs und 
 | Leertaste | Springen. Im Wasser gedrückt halten und zum flachen Ufer schwimmen |
 | Linke Umschalttaste, linke Strg-Taste | Rennen, an Kanten schleichen |
 | 1–9, 0, Mausrad | Schnellplatz oder leere Hände wählen |
-| Linksklick halten | Abbauen oder fortlaufend essen |
+| Linksklick | Eine ausgewählte Frucht in einer halben Sekunde essen |
+| Linksklick halten | Abbauen |
 | Rechtsklick | Platzieren, pflanzen, Werkbank öffnen oder eine Frucht essen |
 | R | Werkbank vor dem Aufstellen drehen |
 | F | Totholz, Bruchsteine und Gegenstände aufheben, ernten oder Werkbank öffnen |
@@ -57,7 +58,7 @@ Halte das Fadenkreuz beim Abbau auf dem Ziel. Loslassen oder Wegschauen bricht d
 
 ## Nahrung und Überleben
 
-Ernte mit **F** fünf Brombeeren oder zwei Walderdbeeren an einer reifen Pflanze. Nach einer Stunde trägt sie wieder Früchte. Jede Brombeere gibt zwei Nahrungspunkte, jede Walderdbeere vier. Mit dem Holzschwert kannst du die Pflanze entfernen. Bei jeder vierten Entfernung ist im Durchschnitt ein Samen dabei. Für neue Pflanzen brauchst du freie Wiese.
+Ernte mit **F** fünf Brombeeren oder zwei Walderdbeeren an einer reifen Pflanze. Nach einer Stunde trägt sie wieder Früchte. Ein kurzer Klick genügt. Auch bei gedrückter Taste isst du nur eine Frucht. Jede Brombeere gibt zwei Nahrungspunkte, jede Walderdbeere vier. Mit dem Holzschwert kannst du die Pflanze entfernen. Bei jeder vierten Entfernung ist im Durchschnitt ein Samen dabei. Für neue Pflanzen brauchst du freie Wiese.
 
 Oben links zeigt das Herz dein Leben und der Apfel deine Nahrung. Beide Werte beginnen bei 100. Im Spiel kostet dich jede Viertelminute einen Nahrungspunkt. Bei leerem Balken wirst du langsamer und die Heilung pausiert. Mit Nahrung und ausreichend Luft erholst du dich nach der Schutzzeit um einen Lebenspunkt alle zehn Sekunden. Unter Wasser zeigt ein eigener Balken den Luftvorrat. Meide tiefe Stürze und tauche rechtzeitig auf.
 

@@ -214,11 +214,7 @@ func _process(delta: float) -> void:
 			_show_names()
 		aim.update(focused and not bag.opened and not chat.writing and not atlas.visible and not dialog.visible)
 		aimed_drop = drops.target(eyes.position,-eyes.global_basis.z,block)
-		if not aim.eating.is_empty():
-			var percent := clampi(int((Time.get_ticks_msec()-aim.start)*100.0/maxi(aim.duration,1)),0,100) if aim.duration else 0
-			notice("Essen   ·   %d %%" % percent)
-			hint_until = Time.get_ticks_msec()+120
-		elif not Prefs.values.hints:
+		if not Prefs.values.hints or not aim.eating.is_empty():
 			pass
 		elif not aimed_drop.is_empty():
 			var stack: Dictionary = drops.records[aimed_drop].stack
@@ -641,7 +637,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if playing and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		if aim.eating.is_empty() or aim.repeat_bite:
+		if not aim.mining.is_empty():
 			aim.cancel()
 	if playing and not bag.opened and event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER]:

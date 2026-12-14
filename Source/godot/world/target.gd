@@ -6,7 +6,6 @@ var game
 var hit := {}
 var mining := ""
 var eating := ""
-var repeat_bite := false
 var food_slot := -1
 var start := 0
 var duration := 0
@@ -355,9 +354,8 @@ func interact(build: bool) -> void:
 		if game.food>=100:
 			game.notice("Du bist satt.")
 			return
-		repeat_bite = not build
 		food_slot = game.bag.selected
-		_eat()
+		eating = game._action("eat",{"rev":game.bag.rev,"slot":food_slot,"item":game.bag.hand()})
 		return
 	if not build:
 		if hit.get("part") in [-2,-5]:
@@ -381,17 +379,12 @@ func interact(build: bool) -> void:
 		mining = game._action("mine",args)
 
 
-func _eat() -> void:
-	eating = game._action("eat",{"rev":game.bag.rev,"slot":food_slot,"item":game.bag.hand()})
-
-
 func cancel() -> void:
 	for uid in [mining,eating]:
 		if not uid.is_empty():
 			game._action("cancel",{"target":uid})
 	mining = ""
 	eating = ""
-	repeat_bite = false
 	duration = 0
 
 
@@ -406,12 +399,6 @@ func receive(m: Dictionary) -> void:
 		duration = 0
 		mining = ""
 		eating = ""
-		if m.ok and repeat_bite and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and game.focused \
-				and not game.bag.opened and not game.bag.waiting and game.bag.selected==food_slot \
-				and game.food<100 and Contract.items[game.bag.hand()].get("food",0):
-			_eat()
-		else:
-			repeat_bite = false
 
 
 func clear_sight(origin: Vector3, end: Vector3) -> bool:
