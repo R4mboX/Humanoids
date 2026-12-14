@@ -1,0 +1,1261 @@
+# 0.5.X Flüssige Itemwechsel, dichtere Wiesen und natürliche Wälder
+
+**Status:** Abgeschlossen
+
+## Leitbild
+Beim Wechsel über die Schnellleiste sollen Hand und Gegenstand im Browser sofort auf die Eingabe reagieren. Gras, Rotbuchen und Totholz sollen wieder so detailreich und lebendig wirken wie vor dem Godot-Umstieg. Maßstab ist der frühere Webclient von 0.3.29. Die gemeinsame Darstellung muss auch auf WebGL 2 flüssig bleiben.
+
+## Notizen
+## Vergleich und Spielbetrieb
+
+- Als Bildvorlage den früheren Webclient von 0.3.29 aus dem Git-Stand 7d34151 verwenden. Für den Leistungsvergleich mit Godot 0.4.44 dieselbe Szene, Kamera, Auflösung und Beleuchtung verwenden. Die vorhandene Strecke mit Wiese, Flussufer und Wald sowie die Grafikprofile Standard und Sparsam nutzen.
+- Die Änderungen betreffen die Darstellung und Bedienung. Lichttal, Konten, Spielfortschritt und die vom Rust-Server bestimmten Treffflächen bleiben erhalten. Für lokale Vergleiche eigene Daten unter Temp/ verwenden.
+- 0.5.1 bis 0.5.3 als Entwicklungsstände einzeln abschließen. Erst mit 0.5.4 die Webversion und beide Desktop-Clients gemeinsam veröffentlichen. Die Windows-EXE wie bisher unter Wine prüfen.
+Grafik ab 0.5.28 zusammen mit den Beeren aus 0.5.27
+Der letzte WebGL-Client 0.3.29 ist die gestalterische Referenz für das gesamte Spielbild in Godot. Die früheren Vorlagen unter Source/client/ und vorhandene Vergleichsbilder verwenden. Die Hütte an der Flussbiegung mit Wiese und Baum ist das gemeinsame Motiv. Nahaufnahmen, Fernblick und Bewegung vergleichen. Vorhandene Stärken aus 0.5.X erhalten. Weltgenerator 2, Lichttal, Spielstände, Serverzeiten, Treffflächen, Spielregeln und die Bedienung bleiben erhalten. Die Arbeiten betreffen die Spielgrafik. Die Gestaltung der Humanoids Administration bleibt bestehen.
+Die vorhandene Bildstrecke aus Docs/Entwicklung.md für Vergleiche bei gleichem Blickwinkel, Bildausschnitt, Licht, Jahreszeit und Wetter nutzen. Bei unterschiedlichem Gelände vergleichbare lokale Szenen wählen. Die bisherige Godot-Version dient als Ausgangswert für Bildzeiten, Speicher und Ladezeit. Detailgrad für Standard und Sparsam abstufen. Bewegungs- und Blitzeinstellungen, Vorladen der Spielinhalte und bedarfsgerechtes Laden der Chunks berücksichtigen. Keine Abhängigkeit der Auslieferung von Temp/ oder dem alten Webclient.
+Begleitende Änderung für das nächste Update der Humanoids Administration nach 0.5.35. Unter Wettersteuerung übermittelt „Wetter ändern“ die ausgewählte Wetterart und das Tempo direkt. Die Rückfrage entfällt nur für diese Schaltfläche. „Automatik · 1×“ und „Spielzeit verschieben“ behalten ihre Bestätigung. Lokal im Browser mit einer isolierten laufenden Welt geprüft. Karte und Zoom blieben erhalten, auch bei erneutem Absenden desselben Formulars entstand nur ein Auftrag. In Docs/Verwaltung.md dokumentiert.
+
+## 0.5.1 Gegenstände im Webclient ohne Ruckler wechseln
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Auch beim schnellen Scrollen soll die zuletzt gewählte Position stimmen. Die kurze Griffbewegung darf weiterlaufen, ohne das Bild oder die Bedienung anzuhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Webexport den ersten sowie wiederholte Wechsel zwischen freier Hand, Blöcken, Werkzeugen und Nahrung mit Zifferntasten und Mausrad messen. Zeit bis zur sichtbaren Auswahl, Serverantwort und längste Einzelbilder getrennt erfassen.
+- [Erledigt] #2 Den gemessenen Aufwand beim Aufbau und ersten Zeichnen verringern. Wiederverwendbare Handmodelle, Geometrien und Materialien prüfen. Bei Bedarf die belegten Schnellplätze während des Einstiegs schrittweise vorbereiten, ohne eine neue lange Ladepause oder stetig wachsenden Speicherverbrauch zu erzeugen.
+- [Erledigt] #3 Bei rascher Eingabe die letzte gewünschte Auswahl erhalten. Schnellleiste und Hand unmittelbar gemeinsam anzeigen und mit der Serverbestätigung abgleichen. Auch bei Verzögerung, leerem Platz oder Ablehnung darf keine Aktion mit dem falschen Gegenstand ausgeführt werden.
+- [Erledigt] #4 Die Wechselserie vor und nach der Änderung im Browser vergleichen. Auf Bildpausen, ausgelassene Eingaben, Griffanimation, Einstiegszeit und Speicher achten. Darstellung im Inventar und bei Mitspielern kurz mitprüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/godot/world/held.gd sind die GLB-Modelle bereits vorgeladen. equip() erzeugt Hand und Gegenstand bei einem Wechsel neu. Source/godot/ui/inventory.gd nimmt während einer ausstehenden Bestätigung keine weitere Anfrage an. Beide Stellen und die Griffanimation in first_person.gd getrennt untersuchen.
+Vergleich auf isoliertem Rust-Server unter Chromium mit WebGL 2 und SwiftShader bei 960 × 540 im Profil Sparsam. In 0.4.44 benötigten je neun Wechsel vom Eingang in Godot bis zum Zeichenende im Median 519 und 534 ms, einschließlich 165 ms künstlicher Rückwegverzögerung. Der Client verlor rasche Eingaben. Das Erzeugen der Hand war kurz, deutlich teurer waren das Warten auf die Serverbestätigung und das erstmalige Zeichnen einzelner Materialien.
+Die Hand behält beide Griffe und höchstens neun benutzte Gegenstände. WebGL zeichnet beim Beitritt in zwei kleinen verdeckten Bildern ein Block- und ein Beerenmodell. Die lokale Auswahl wird sofort gezeichnet und bis zur bestätigten Revision von Spielaktionen getrennt. Bei laufender Anfrage merkt sich die Schnellleiste den letzten Eingabewunsch. 1, 4, 8 endet auf 8 und vier Mausradschritte ab freier Hand auf 4. In der alten Fassung waren es 1 und 2. Leere Plätze, Ablehnung, Werkzeugbewegung, Inventar und Mitspieler separat geprüft.
+Im selben Webversuch brauchten beide Serien vom Eingang des Events in Godot bis zum Zeichenende im Median 10 und 9 ms bei Inventarantworten nach 483 und 490 ms. Die längsten Browserbilder sanken von 450 und 217 auf 167 und 117 ms. Der Beitritt bis R4_PLAY stieg von 2,17 auf 2,93 s, das erste Handbild danach sank von 0,84 auf 0,47 s. Der Cache blieb bei wiederholten Wechseln begrenzt. Messwerte von einem Linux-Host mit Softwaregrafik und verzögertem Rückweg, keine Messung der Monitorlatenz.
+
+## 0.5.2 Dichte, windbewegte Wiesen wie vor dem Godot-Umstieg
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Wiesen sollen aus der Nähe einzelne feine Halme zeigen und aus der Ferne eine zusammenhängende, sanft bewegte Fläche bilden. Wege, Blockkanten und Sammelobjekte bleiben erkennbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Nahaufnahme, Blick über die Wiese und Bewegung am Flussufer in 0.3.29 und Godot gegenüberstellen. Dichte, Höhe, Farbverlauf, Gegenlicht und Wind bei vergleichbarem Wetter beurteilen.
+- [Erledigt] #2 In chunk_job.gd, meadow.gd und grass.gdshader mehrere versetzt stehende Büschel pro geeigneter Fläche erproben. Schlanke, unterschiedlich hohe und geneigte Halme mit dunklerem Fuß, hellen Spitzen und zusammenhängenden Farbflächen gestalten.
+- [Erledigt] #3 Wind und Böen durch die Wiese laufen lassen. Die Wurzeln bleiben ortsfest. Details mit der Entfernung weich reduzieren und an den Boden angleichen. Grasregler, reduzierte Bewegung, Regen, Schnee und Jahreszeiten berücksichtigen.
+- [Erledigt] #4 Auf der vorhandenen Strecke die bei WebGL 2 tragbare Dichte für beide Profile wählen. Vorher und nachher Bilder und Bildzeiten vergleichen. Beim Gehen, Bauen und Entfernen von Blöcken auf Flimmern, Lücken an Chunkgrenzen und Bewuchs in belegten Flächen achten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Vorlage sind Source/client/mesh-worker.ts und meadow.ts. Der frühere Client verteilte bis zu 25 Büschel pro freier Grasfläche eines Blocks und zeigte in der Nähe bis zu sieben Halme je Büschel. Godot erzeugt derzeit höchstens ein Büschel mit drei Halmen pro Fläche. Entscheidend ist der Bildeindruck im Browser. Die früheren Mengen dienen als Vergleich.
+Lokale Bildvorlage aus der Entwicklung vor dem Port ist Temp/Wildgras/1.png, passend zu Temp/Wildgras/Wildgras.html mit Taste 1.
+Alten Webclient aus 7d34151 aufgerufen und mit der Wildgras-Vorlage sowie der Godot-Strecke verglichen. Statt einzelner verstreuter Halme bilden bis zu 25 Büschel mit je fünf Halmen, dunklem Ansatz und hellen Spitzen ein Feld. Drei gemeinsame Geometrien mit festen Wurzeln und weichem Übergang begrenzen den Aufwand. Sparsam verwendet neun Büschel mit je vier Halmen. Jahresfarbe, Nässe, Schnee, Wind und Bewegungsoption einbezogen.
+An der Hütte im Chromium-Webexport bei 960 × 540 mit SwiftShader ergab der erste volle Entwurf 422 ms pro Bild im Median. Mit Entfernungsstufen lag Standard bei 297 ms gegenüber 303 ms in 0.4.44, Sparsam bei 134 gegenüber 91 ms. Am Ufer lagen die Mediane bei 386 gegenüber 376 bzw. 119 gegenüber 94 ms. Softwaregrafik auf dem Testhost, kein Leistungsversprechen für einzelne Geräte. Bildvergleich im Web und Nahansichten im Jahresverlauf. Zwei angrenzende Chunks mit 512 Flächen, Bewegung, Überbau, Rückbau, Busch, Profilwechsel und Entladen geprüft.
+
+## 0.5.3 Rotbuchen und Totholz nach dem Vorbild von 0.3.29 gestalten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Rotbuchen sollen durch Wurzeln, Stammverlauf und lichte, unregelmäßige Kronen wieder individuell wirken. Die drei Totholzformen sollen sich schon beim Annähern unterscheiden lassen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Übernahmen aus den früheren prozeduralen Modellen mit vereinfachten Godot-Modellen vergleichen. Einzelbaum, Waldrand, Jungbaum und alle drei Totholzformen aus der Nähe und auf Entfernung gegenüberstellen.
+- [Erledigt] #2 Rotbuchen mit Wurzelansätzen, sich verjüngenden Stämmen, strukturierter Rinde und verzweigten Ästen ausarbeiten. Kronen aus unterschiedlich großen Blattgruppen mit Lichtlücken aufbauen. Wind, Herbstfarben und die winterliche Silhouette erhalten.
+- [Erledigt] #3 Verzweigten Ast, hohlen bemoosten Stamm und Asthaufen mit unregelmäßigen Bruchkanten, hellen Holzflächen und feinen Zweigen ausarbeiten. Die sichtbaren Formen an den bestehenden Sammel- und Treffflächen ausrichten.
+- [Erledigt] #4 Geometrie und Materialien zwischen Varianten wiederverwenden und entfernte Details vereinfachen. Bildzeiten und Speicher im Wald mit 0.4.44 vergleichen. Wachstum, Fällen, Stumpf, fünf Stammabschnitte und das Sammeln von Totholz auch über Chunkgrenzen prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die frühere Geometrie und Materialgestaltung stehen in Source/client/botany.js und woods.ts. In Godot sind Source/godot/world/grove.gd und foliage.gdshader die Ausgangspunkte. Die vorhandenen Formvarianten, Positionen, Größen und Ausrichtungen der Spielwelt weiterverwenden.
+Für den Bildvergleich die damaligen Vorlagen Temp/Rotbuche/3.png, Temp/Wachstum/Stufen.png und Temp/Totholz/1.png bis 3.png heranziehen.
+Sechs Rotbuchen, Setzling, Jungbaum, Stumpf, Stammstück und die drei Totholzformen aus der eigenen 0.3.29-Vorlage ins Godot-Format konvertiert. Wiederverwendete Geometrien für Nähe und Ferne, eigene Blattsilhouetten für Schatten, Blattbewegung sowie Jahresfarben und kahle Winteräste. Kleine Lichtungen halten Setzlinge und Totholz sichtbar. Bilder aus der Nähe und vom Waldrand mit den bisherigen Ansichten verglichen.
+Isolierte Rust-Probe mit zwei Spielern und Neustarts für Wachstum, alle Totholzarten, Fällen und getrenntes Abernten. In Godot alle drei Stufen, Stumpf, fünf schräg liegende Abschnitte und die drei Sammelobjekte mit den bestehenden Treffflächen über eine Chunkgrenze abgeglichen.
+Chromium bei 960 × 540 mit Softwaregrafik. Der erste Waldvergleich in Standard ergab 1065 statt 505 ms bei einem gemessenen Prozessmaximum auf der Strecke von 413516 statt 406316 KiB. Licht und Nebel danach auf die Eckpunkte verlagert. Sparsam lag damit im Wald bei 200 statt 180 ms, Maximum 413204 statt 405460 KiB. Erneute Messung mit dem gemeinsamen Veröffentlichungsexport in 0.5.4.
+
+## 0.5.4 Webclient, Windows und Linux gemeinsam aktualisieren
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Alle drei Verbesserungen zusammen als 0.5.4 ausliefern. Bestehende Desktop-Installationen erhalten das Update über den Launcher. Im Browser wird der neue Stand unter https://r4craft.r4server.eu aktiviert.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die festen Versionsprüfungen im Paketbau und beim Einlesen von Sicherungen für 0.5.X anpassen. Versionsnummern vollständig vergleichen. Kompatible Sicherungen aus 0.4.44 und neue 0.5.4-Sicherungen auf isolierten Daten wiederherstellen. Unbekannte Formate und neuere, nicht unterstützte Stände weiterhin ablehnen.
+- [Erledigt] #2 Den gemeinsamen Godot-Stand für WebGL 2, Windows und Linux exportieren. Schnellwechsel, Wiese, Wald und Totholz auf derselben Strecke im Browser, nativ unter Linux und mit der Windows-EXE unter Wine vergleichen. Die gewählten Kompromisse bei Bildqualität und Leistung dokumentieren.
+- [Erledigt] #3 Versionshinweise, Spiel- und Startpakete vorbereiten. Die Manifeste für Erstinstallation und Update mit dem bestehenden Schlüssel signieren und die Paketprüfsummen prüfen. Das Update von 0.4.44 über beide Launcher, den ersten Spielstart und den Rückweg bei fehlgeschlagenem Start mit getrennten Testdaten prüfen.
+- [Erledigt] #4 Nach bestätigtem Git-Stand den laufenden Spielstand sichern, den passenden Serverstand bereitstellen, den stabilen GitHub-Release veröffentlichen und die Webdateien aktivieren. Lichttal mit allen bestehenden Konten und Fortschritten weiterführen.
+- [Erledigt] #5 Öffentliche Versionsanzeige, Serverkompatibilität, Neuladen eines alten Browser-Tabs und beide Downloadlinks prüfen. Kontrollieren, dass die Launcher die signierte Version 0.5.4 erkennen und alle drei Clients dieselbe Welt erreichen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Veröffentlichung nach Docs/Entwicklung.md, Docs/Desktop.md und Docs/Betrieb.md. Die Versionsprüfungen in Source/next/desktop.py und Source/rust/src/storage/backup.rs sind in 0.4.44 noch auf 0.4.X beschränkt.
+Der gemeinsame numerische Parser vergleicht alle drei Bestandteile von Sicherungsständen. Vollständige Sicherungen und Einzelwelten von 0.4.44 und 0.5.4 auf getrennten Daten wiederhergestellt und Konten, Spielerzustände, Blöcke, Objekte und Ablagen verglichen. Zehn ungültige oder nicht unterstützte Varianten der Version, des Formats oder des Schemas abgewiesen. Rust-Release und Clippy erfolgreich. Paketbau mit dem exakten Versions-Tag geprüft.
+Neuinstallation, Rückkehr und Update mit je einer isolierten Installation aus 0.4.44 und dem separaten Probekanal geprüft. Linux und Windows unter Wine kehrten beim absichtlich fehlenden Spielpaket zur funktionsfähigen 0.4.44 zurück. Nach fehlerfreiem Update auf 0.5.4 bestätigten beide Launcher den ersten gezeichneten Bildschirm beim Wiederöffnen. Persönliche Testdaten blieben erhalten. Beide offiziellen Manifeste für c8ff0af mit dem bestehenden Schlüssel signiert und die Prüfsummen aller sechs Veröffentlichungsdateien lokal abgeglichen.
+Der gemeinsame Godot-Export für WebGL 2, Linux und Windows unter Wine zeigt auf der Strecke die gleichen Modelle. Zusätzlich alle drei Spielclients in derselben isolierten Rust-Welt mit den drei Totholzformen und schnellen Wechseln über Tasten und Mausrad geprüft. Wine meldet eine fehlende DispatcherQueue-Funktion und eine nicht ermittelte SDR-Helligkeit. Bilder, Eingaben, Beitritt und Launcher funktionierten. Bei Chromium und SwiftShader kostet der Wald in Standard deutlich mehr Bildzeit. Sparsam begrenzt die Mehrkosten. Werte einschließlich Speicher und Vergleich zu 0.4.44 stehen in Docs/Entwicklung.md. Lokaler Bildvergleich unter Temp/v05/Vergleich-0.5.4.html.
+Nach dem bestätigten Push c8ff0af Lichttal gespeichert und gesichert. Prüfsummen, SQLite-Integrität und Welt-ID vor und nach dem Dienstwechsel bestätigt. Release v0.5.4 ist stabil auf GitHub, alle sechs Dateien öffentlich per SHA-256 abgeglichen. Die Seite liefert 0.5.4-32c48e16dbe95b3a mit beiden passenden Downloadlinks. Im offenen Tab von 0.4.44 erschien der Hinweis und ein Klick lud 0.5.4. Die beiden zuvor installierten 0.4.44-Launcher erkannten das signierte öffentliche Angebot, installierten, starteten und bestätigten 0.5.4.
+Im veröffentlichten Anmeldebild war serverseitig noch der Hinweis zum damaligen Weltwechsel zu sehen. Nach Push b743321 den Hinweis im privaten Serverpaket 0.5.4-notice berichtigt und die Anmeldung erneut im öffentlichen Browser geprüft. Die signierten Pakete und der Tag bleiben bei c8ff0af. Lichttal mit denselben Konten und Spielerständen läuft, Spielzeit schreitet fort, Speicherung und Sicherung geprüft. Protokoll 10, Mindestversion 0.4.17 und Netzwerkzugänge bleiben unverändert.
+
+## 0.5.5 Spielerereignisse im Protokoll der Verwaltung filtern
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Unter Verwaltung → Protokoll lässt sich „Spieler“ auswählen. Die Liste zeigt für jedes Konto, wann sich der Spieler an- oder abgemeldet hat, wann das Konto erstellt wurde und wann sich das Kennwort geändert hat.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Rust-Server erfolgreiche Kontoerstellungen, Anmeldungen, Abmeldungen, Kennwortänderungen und abgeschlossene Kennwortrücksetzungen mit Serverzeit und Spielername erfassen. Erzwungene Abmeldungen, Sperren und Entsperrungen kenntlich machen. Einen Verbindungsabbruch bei weiter gültiger Sitzung nicht als Abmeldung zählen.
+- [Erledigt] #2 Die Ereignisse über Neustarts hinweg mit begrenzter Historie speichern und ausschließlich über die lokale Verwaltung abrufbar machen. Keine Kennwörter, Prüfwerte, Rücksetzcodes oder Sitzungsschlüssel protokollieren. Die Aufbewahrung in Docs/Verwaltung.md beschreiben.
+- [Erledigt] #3 Im Admin-Panel unter „Protokoll“ die Filter „Alle“, „Verwaltung“ und „Spieler“ anbieten. „Alle“ führt beide Verläufe zusammen. Spielerereignisse mit Datum, Uhrzeit (Europe/Berlin), Spielername und Aktion anzeigen, neueste zuerst. Beim Aktualisieren die Auswahl beibehalten und bei leerer Liste einen passenden Hinweis zeigen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Das Panel zeigt bisher nur Verwaltungsaufträge. Die Spielerereignisse getrennt vom Auftragsprotokoll in control.json speichern, damit sie keine Aufträge verdrängen. Anknüpfungspunkte sind Source/rust/src/auth/, die lokale Verwaltungsschnittstelle und Source/panel/templates/log.html. Die Erfassung beginnt mit der Einführung der Funktion.
+Mit isoliertem Rust-Server, lokaler Steuerung und Panel zehn Ereignisse von Registrierung bis Rücksetzung einschließlich Neustart, Sperre und erzwungener Abmeldung geprüft. Die drei Filter und der Aktualisierungslink liefern die erwarteten Einträge. 500 Einträge in der vorhandenen audit-Tabelle, getrennt von den Verwaltungsaufträgen.
+
+## 0.5.6 Weltkarte flüssig verschieben und aktive Welt mit Zufallsseed neu erzeugen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im Tab „Welten“ folgt die Karte beim Ziehen der Maus oder dem Finger. Die Seite bleibt an ihrer Position und lädt beim Loslassen nicht neu. Für die aktive Welt gibt es eine eigene Aktion „Mit neuem Zufallsseed neu erzeugen“.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim Ziehen mit Maus oder Touch den Kartenausschnitt unmittelbar mitbewegen. Innerhalb der Karte das Scrollen der Seite verhindern, außerhalb normal scrollen lassen. Loslassen außerhalb der Karte und abgebrochene Gesten sauber behandeln. Nur ein Klick oder kurzes Antippen wählt einen Einstieg.
+- [Erledigt] #2 Beim Loslassen nur die Geländevorschau mit Koordinaten, Markierungen und Einstiegsinformationen nachladen. Scrollposition, Eingaben, Zoom und gewählten Einstieg erhalten. Bei schnellen Bewegungen nur die neueste Antwort übernehmen. Das Verhalten der Wetterkarte beibehalten.
+- [Erledigt] #3 Bei der aktiven Welt die Aktion „Mit neuem Zufallsseed neu erzeugen“ anbieten. Weltname, Maßstab und Meeresspiegel übernehmen, einen vom bisherigen abweichenden Seed ziehen und einen sicheren Einstieg ermitteln. Die Vorschau zeigt genau den Seed und Einstieg, die nach Bestätigung verwendet werden. Abbrechen lässt die aktive Welt unverändert.
+- [Erledigt] #4 Vor der Ausführung die Auswirkungen auf Bauwerke, Inventare und weltgebundenen Fortschritt klar anzeigen. Den bisherigen Weltnamen bestätigen lassen und die aktive Welt-ID erneut prüfen. Erst nach erfolgreicher Sicherung die neue Welt mit eigener ID aktivieren. Konten und Einstellungen erhalten, die bisherige Welt wiederherstellbar halten und bei Fehlern den bisherigen Betrieb wiederherstellen. Den Ablauf in Docs/Verwaltung.md beschreiben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/panel/static/panel.js setzt move() beim Loslassen location.search und löst damit eine Navigation aus. Die Funktion wird auch von der Wetterkarte verwendet. „Zufälliger Seed“ unter „Neue Welt“ dient bislang nur der Vorschau und bleibt erhalten. Für die neue Aktion den vorhandenen Ablauf für Weltenwechsel aus Docs/Verwaltung.md nutzen. Den Neubau ausschließlich mit isolierten Daten unter Temp/ erproben.
+In Chromium mit Maus und Touch geprüft. Scrollposition, Einstieg und Eingaben blieben beim Ziehen erhalten. Testtal im isolierten Betrieb mit neuem Seed neu erzeugt. Die Vorschau stimmte mit dem aktivierten Seed überein. Alte Welt, vollständige Vorabsicherung und Spielbetrieb bestätigt. Für die Umschaltung wird der vorhandene bestätigte Erstellungsauftrag mit Prüfung der alten Welt und Rückkehr bei Fehlern verwendet.
+
+## 0.5.7 Assets im Webclient vorladen und Ruckler beim ersten Einsammeln vermeiden
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Vor der ersten Spielereingabe sollen alle statischen Spielressourcen im Webclient vorbereitet sein und während der Sitzung verfügbar bleiben. Beim ersten Fällen eines Baums und Einsammeln des Holzes soll das Bild genauso flüssig weiterlaufen wie bei Wiederholungen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim frischen Browserstart das erste und wiederholte Fällen, Zerlegen und Einsammeln in derselben Szene vergleichen. Bildzeiten, Aktualisierung des Geländes, Darstellung des Holzes, Ton und Inventarwechsel von der serverseitigen Freigabe und Netzlaufzeit unterscheiden.
+- [Erledigt] #2 Alle statischen Spielressourcen einschließlich Gegenstandssymbolen, Texturen, Modellen und Klängen vor Spielbeginn laden und in der Sitzung gemeinsam im Speicher halten. Bestehende Vorlademechanismen nutzen, doppelte Ressourcen vermeiden und den Fortschritt im Ladebild anzeigen. Veränderliche Weltabschnitte weiterhin nach Bedarf aufbauen und freigeben.
+- [Erledigt] #3 Die im Webclient benötigten Material- und Shader-Varianten für herumliegende Gegenstände, Hand und Inventar bereits während des Ladens einmal verdeckt zeichnen. Nachgewiesene verbleibende Spitzen beim ersten Fällen und Einsammeln gezielt beheben, einschließlich aufwendiger Geländeaktualisierungen, falls diese das Bild anhalten.
+- [Erledigt] #4 Mit der bestehenden Messstrecke in Standard und Sparsam die längsten Einzelbilder bei erster und wiederholter Aktion, Zeit bis zur Spielbereitschaft und Speicherbedarf vor und nach der Änderung vergleichen. Beim erneuten Beitritt auf mehrfach belegten Speicher achten und die Ergebnisse in Docs/Entwicklung.md festhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In 0.5.4 lädt Contract.icon() Symbole beim ersten Zugriff und Soundscape.emit_at() fordert einzelne Klänge beim Abspielen an. Die Handansicht zeichnet bereits zwei Materialbeispiele vorab. Für Gegenstände in der Welt verwendet drops.gd eigene Sprite3D-Instanzen. Der Server gibt Gegenstände 350 ms nach dem Aufkommen frei (Source/rust/src/items.rs). Diese Spielregel getrennt von Bildaussetzern betrachten und unverändert lassen.
+Vorher und nachher in Chromium auf der Wiese der Messroute geprüft. Die erste Holzanzeige benötigt in Standard 0,3 statt 3,4 ms, der Geländeaufbau beim ersten Schnitt 1,9 statt 99,3 ms. Die längsten Gesamtbilder sind unter SwiftShader teilweise langsamer. Einzelwerte und Grenzen stehen in Docs/Entwicklung.md. Drei Szenenwechsel mit unveränderten Ressourcen und Knotenzahlen geprüft.
+
+## 0.5.8 Rotbuchen beim Fällen wieder sichtbar umfallen lassen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Nach dem letzten Schlag kippt die Rotbuche zuerst langsam und dann immer schneller um. Der Stumpf bleibt stehen. Beim Aufprall federn die Äste kurz nach, einige Blätter wirbeln auf und die Krone löst sich auf. Die fünf Stammabschnitte bleiben in der vom Server bestimmten Lage liegen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim bestätigten Fällen die bisherige Baumform und Größe erhalten. Den Stamm samt Krone um die Schnittstelle kippen, ohne dass Stumpf oder Wurzeln mitwandern. Fallrichtung und Hangneigung aus angle und slope übernehmen. Bei abgewiesenem Fällen bleibt der Baum stehen.
+- [Erledigt] #2 Die Bewegung aus dem Serverzeitpunkt fallen ableiten. Nach etwa 1,45 Sekunden aufsetzen und die Stammabschnitte bis zur Freigabe nach 1,55 Sekunden exakt an den serverseitigen Treffflächen ausrichten. Blätter dürfen danach noch ausklingen. Schnitte, entfernter Stumpf und spätere Änderungen bleiben sichtbar.
+- [Erledigt] #3 Für alle Beobachter dieselbe Fallphase zeigen. Bei verspäteten Nachrichten, Wiederbeitritt oder erneut geladenen Weltabschnitten direkt die passende Phase oder Endlage darstellen. Schatten mitführen und doppelte Bäume, sichtbare Sprünge sowie wiederholte Effekte vermeiden.
+- [Erledigt] #4 Die beweglichen Modelle und Effekte beim Vorladen berücksichtigen und nur während des Falls separat zeichnen. Im Webclient und auf dem Desktop die erste Fällung, Hanglagen und den Übergang zum Zerlegen in Standard und Sparsam prüfen. Bei reduzierter Bewegung die Blatteffekte zurücknehmen und die Spielkamera ruhig halten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Vorbild ist Source/client/woods.ts aus dem früheren Webclient. Source/godot/world/grove.gd wechselt derzeit direkt von _tree zu _fallen. Die Rotbuchen in Source/next/botany.mjs werden für die stehende Darstellung zusammengefasst. Für die Bewegung Stumpf, Stamm und Krone getrennt verfügbar machen. Die Serverlogik in Source/rust/src/simulation/grove.rs gibt die weitere Bearbeitung nach 1.550 ms frei.
+Am 14.12.2026 hat der Nutzer die Vorschau als Vorlage für die Umsetzung in Godot bestätigt. Lokale Referenzen sind Temp/v05/Baumfall/Baumfall.html (interaktiv mit Zeitlupe) und Temp/v05/Baumfall/Baumfall.webp (Animation). Die Rotbuche kippt nach dem letzten Schlag erst langsam, dann zunehmend schneller um die Schnittstelle. Beim Aufsetzen nach etwa 1,45 Sekunden federt die Krone kurz nach und löst sich mit aufwirbelnden Blättern auf. Der Stumpf und fünf Stammabschnitte bleiben zurück. Kamerafahrt, Zeitlupe und Bedienelemente dienen nur der Vorschau. Im Spiel behält der Spieler die Kontrolle über die Kamera.
+An zwei Hanglagen in Web und Linux in beiden Profilen geprüft. Fünf Stämme bis zur Freigabe, vier nach dem ersten Schnitt, anschließend Ende der Effekte. Separater Godot-Lauf prüfte fünf Treffflächen über die Abschnittsgrenze. Ein Linux-Messlauf meldete beim Beenden zwei noch verwendete Ressourcen.
+
+## 0.5.9 Totholz und lose Steine mit F aufheben
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Reisighaufen, Moosstämme, Astgabeln und lose Bruchsteine anvisieren und mit einem Druck auf F direkt ins Inventar aufnehmen. Das funktioniert auch mit einem Gegenstand in der Hand. Schlagen und Gedrückthalten entfallen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Godot-Client auf allen Plattformen beim Anvisieren den passenden Hinweis zum Aufheben mit der belegten Benutzen-Taste anzeigen (Standard F). Ein Tastendruck sammelt genau das anvisierte Objekt ein. Für Totholz und Bruchsteine keinen Abbau per Maustaste und keine Schlaganimation mehr auslösen.
+- [Erledigt] #2 Im Rust-Server collect für alle drei Totholzformen und Bruchsteine verwenden. Sichtlinie und Reichweite prüfen, die bisherigen Holz- und Steinmengen direkt ins Inventar geben und das Objekt erst bei vollständiger Aufnahme entfernen. Bei Platzmangel bleibt es liegen. Gleichzeitiges Aufheben darf den Ertrag nur einmal vergeben. Den bisherigen Abbau von Totholz mit freien Händen ablösen und Docs/Protokoll.md aktualisieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Bruchsteine (part −5) nutzen bereits collect. Diesen Ablauf auf Totholz (part −2) erweitern. Der Abbau von festen Steinblöcken, das Fällen von Bäumen und das Zerlegen von Stümpfen und gefällten Stämmen bleiben unverändert.
+Im isolierten Spiel mit belegter Hand alle drei Totholzformen und drei Steine direkt eingesammelt. Entfernung beim zweiten Spieler, abgewiesener Abbau, erneute Anfrage, falsches Ziel und volles Inventar geprüft. Spielanleitung und Protokoll aktualisiert.
+
+## 0.5.10 „R4Craft Administration“ als offiziellen Titel anzeigen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Oben links neben dem Logo steht auf allen Seiten der vollständige Name „R4Craft Administration“. Der Spielname bleibt „R4Craft“.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/panel/templates/base.html den Schriftzug oben links, den Seitentitel im Browser und die Bezeichnung in der Fußzeile auf „R4Craft Administration“ vereinheitlichen. Den jeweiligen Seitennamen im Browsertab und den Link zur Statusseite am Logo beibehalten. Auch auf schmalen Bildschirmen müssen der vollständige Name, die Navigation und die Version lesbar bleiben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Sechs Seiten in Chromium bei acht Breiten zwischen 300 und 1180 Pixeln geprüft. Statuslink, Titel, Versionsnummer, Navigation und Fußzeile bleiben sichtbar.
+
+## 0.5.11 Welten in der R4Craft Administration entladen und laden
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im Tab „Welten“ lässt sich die aktive Welt speichern und entladen. Anschließend steht unter „Aktive Welt“ der Text „Keine Aktiv“. Unter „Gespeicherte Welten“ kann man dieselbe Welt oder eine andere gespeicherte Welt laden.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In Source/panel/templates/worlds.html nur den Sprunglink „Sicherungen“ oben rechts entfernen. Das Sicherungsarchiv unten, die manuelle Sicherung und der automatische Sechs-Stunden-Rhythmus bleiben erhalten. Bei aktiver Welt „Entladen“ neben „Sichern“ anzeigen.
+- [Erledigt] #2 Beim Entladen die ausgewählte Welt prüfen, verbundene Spieler informieren und den aktuellen Welt- und Spielerstand vollständig speichern. Erst nach erfolgreichem Speichern die Welt deaktivieren. Sie bleibt mit gleicher ID und allen Fortschritten unter „Gespeicherte Welten“ erhalten. Ohne aktive Welt „Keine Aktiv“ anzeigen, „Entladen“ ausblenden und keine Ersatzwelt starten.
+- [Erledigt] #3 Unter „Gespeicherte Welten“ für jede inaktive Welt einen direkt sichtbaren Button „Welt laden“ anbieten. Die aktive Welt als „Aktiv“ kennzeichnen. Beim Laden den gespeicherten Stand mit derselben Welt-ID aktivieren. Auch den direkten Wechsel von einer aktiven Welt zur anderen mit dem bisherigen sicheren Speicherablauf beibehalten.
+- [Erledigt] #4 Bei Fehlern den bisherigen Zustand erhalten oder wiederherstellen und die Ursache anzeigen. Mit isolierten Daten das Entladen, erneute Laden derselben Welt und Wechseln zwischen zwei Welten samt Spielerfortschritt und Serverzustand prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die bestehende Wechselsteuerung in Source/rust/src/admin/jobs.rs und data.rs nutzen. Entladen ist ein eigener Vorgang ohne Löschen der Weltdatei. Beim Laden nach dem Entladen einen zuvor laufenden Spielbetrieb wieder aufnehmen. Ein ausdrücklich gestoppter Server bleibt gestoppt. Den Ablauf in Docs/Verwaltung.md beschreiben.
+Zwei isolierte Welten mit gleicher Bezeichnung und verschiedenen IDs geprüft. Erneutes Laden im Browser, direkter Wechsel, Spielerstand, veraltete Bestätigung, Rückkehr nach fehlerhaftem Ziel und ausdrücklich gestoppter Betrieb geprüft. Automatische Sicherungen bleiben unverändert.
+
+## 0.5.12 Wetterkarte flüssig verschieben und per Mausrad zoomen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im Tab „Wetter“ der R4Craft Administration folgt die Karte beim Ziehen direkt dem Mauszeiger oder Finger. Das Mausrad vergrößert und verkleinert den Ausschnitt an der Zeigerposition. Die Seite bleibt an ihrer Position und lädt bei beiden Aktionen auch nach dem Loslassen nicht neu.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den Wetterkartenausschnitt bereits während des Ziehens verschieben. Auch beim Loslassen außerhalb der Karte oder bei abgebrochener Geste darf die Seite nicht springen. Ein einzelner Klick zentriert weiterhin den gewählten Ort.
+- [Erledigt] #2 Mit dem Mausrad über der Karte um den Punkt unter dem Mauszeiger hinein- und herauszoomen. Außerhalb der Karte bleibt normales Seitenscrollen möglich. Den sichtbaren Bereich in Blöcken je Zoomstufe korrekt angeben und Windpfeile sowie Markierung lesbar halten.
+- [Erledigt] #3 Nur die benötigten Wetterdaten nachladen. Koordinaten, Kartenmitte und Ortsvorhersage für den neuen Ausschnitt gemeinsam aktualisieren. Bei schnellen Eingaben veraltete Antworten ignorieren. Zoom beim Ziehen, die gewählte Ansicht „Wetterfronten“ oder „Temperatur“ sowie Eingaben in der Wetter- und Zeitsteuerung erhalten.
+- [Erledigt] #4 Im Tab „Wetter“ der R4Craft Administration den Link „Zum Einstieg“ oben rechts neben „Wetter & Zeit“ entfernen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Auf der Kartenbedienung aus 0.5.6 aufbauen. Source/panel/static/panel.js nutzt für beide Karten move(). Die Wetterabfrage in Source/rust/src/climate/field.rs liefert bisher 41 × 41 Zellen im Abstand von 64 Blöcken. Die Wetterberechnung und die Einstellungen der Spielwelt bleiben unverändert.
+Chromium mit Maus und Touch geprüft. Klick, Ziehen über den Rand, Abbruch, Zoomfolge am Mauszeiger, Koordinaten, Vorhersage, Beibehaltung von Temperaturansicht und Formularwerten sowie Scrollen außerhalb der Karte funktionieren. Weltkarte nach der gemeinsamen Änderung erneut per Touch geprüft.
+
+## 0.5.13 Blöcke in Spielwelt, Inventar und Katalog einheitlich darstellen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Jeder Block soll als platzierter Block, fallengelassener Gegenstand und Inventarsymbol möglichst gleich aussehen. Der Tab „Katalog“ der R4Craft Administration zeigt zu jedem Block die passende Grafik aus derselben Quelle.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Darstellung eines einzelnen Blocks aus denselben Geometrie- und Materialdaten wie die Godot-Spielwelt ableiten. Unterschiede zwischen Ober-, Unter- und Seitenflächen, Farbgebung, Texturen und Transparenz übernehmen. Der Grasblock muss etwa seine grüne Oberseite und erdigen Seiten behalten.
+- [Erledigt] #2 Fallengelassene Blöcke in Source/godot/world/drops.gd als 3D-Modelle mit 50 % der ursprünglichen Kantenlänge auf jeder Achse darstellen. Eine langsame Drehung um die Hochachse ist optional und entfällt bei reduzierter Bewegung. Bodenkontakt, Anvisieren und Aufheben beibehalten. Die Darstellung anderer Gegenstände bleibt erhalten.
+- [Erledigt] #3 Beim Erstellen der Spielressourcen pro Block ein freigestelltes 2D-Icon aus dem 3D-Modell rendern. Mit fester orthografischer Kamera schräg von oben, einheitlicher Beleuchtung und gleichmäßigem Rand die Oberseite und zwei Seitenflächen zeigen. Bei Änderungen neu erzeugen und die Bilder über den gemeinsamen Katalog in Inventar und Schnellleiste verwenden.
+- [Erledigt] #4 Im Tab „Katalog“ der R4Craft Administration zu jedem Block dieselbe Grafik neben den Blockdaten anzeigen. Auch nicht platzierbare Blöcke berücksichtigen. Für die unsichtbare Luft eine dezente Umrissgrafik vorsehen. Bilder mit dem Panel ausliefern, damit sie auch bei gestopptem Spielserver sichtbar sind. Suche nach Name und ID beibehalten.
+- [Erledigt] #5 Die Darstellung aller Blocktypen in der Welt und im Katalog sowie bei verfügbaren Gegenständen im Inventar, in der Schnellleiste und am Boden vergleichen. Kleine Icongrößen und das erste Ablegen im Webclient auf Lesbarkeit und flüssige Darstellung prüfen.
+- [Erledigt] #6 Im Tab „Katalog“ der R4Craft Administration den Link „Zu den Rezepten“ oben rechts neben „Spielkatalog“ entfernen. Der Rezeptbereich bleibt erhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die bestehende Weltdarstellung ist die Vorlage. Den Standard auch für zukünftige Blöcke in Docs/Entwicklung.md beschreiben. Die Ressourcenvorbereitung aus 0.5.7 nutzen und auf allen Plattformen dieselben Grafiken ausliefern.
+Alle zehn Katalogbilder samt Luft und Wasser mit den Spielressourcen bytegenau verglichen. Suche und Rezepte bei gestopptem Testserver geprüft. In Godot Gelände, 3D-Drops, Treffpunkte, Hand, Inventar und Schnellleiste verglichen. Linux und Chromium in Standard und Sparsam geprüft. Erstes Erzeugen der neun Modelle zusammen 0,2–0,3 ms im Webtest, gesamte Bildzeit mit Software-Rendering 53–331 ms. Die sporadische Linux-Ausgabemeldung beim sofortigen Testende betrifft zwei laufende Musikklänge (pad.wav und felt.wav).
+0.5.13 am 14.12.2026 veröffentlicht. GitHub-Tag v0.5.13 und main zeigen auf 12c6d45. Alle sechs Downloads nach Größe und SHA-256 geprüft. Linux und Windows unter Wine bestätigten den ersten Titelbildschirm. Wine meldete wie beim vorherigen Stand einen WinRT-Fehler. Webstart auf der öffentlichen Seite, Versionsnummer, Serververbindung und fortlaufende Ticks bestätigt. Manuelle Sicherungen vor und nach dem Wechsel auf unverändertem Lichttal geprüft. Privates Panel vom Host aus mit HTTP 403, installiertes Paket separat mit isolierten Daten auf sechs Seiten geprüft. Automatische Sicherungen bleiben aktiv.
+
+## 0.5.14 Mondlicht für die R4Craft Administration
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Den ausgewählten Entwurf Mondlicht mit dunkelblauem Hintergrund, violetten Akzenten, klaren Statusfarben und einer nächtlichen Pixelgrafik umsetzen. Vorhandene Inhalte, Abläufe und Berechtigungen bleiben erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Alle sechs Bereiche sowie Bestätigungen, Hinweise und Fehlerseiten einheitlich gestalten. Auf dem Desktop eine linke Navigation mit Symbolen und Versionsnummer, auf schmalen Geräten eine kompakte Kopfzeile verwenden.
+- [Erledigt] #2 Spielbetrieb mit der bestätigten Mondlicht-Szene, Serveraktionen, vier Messwerten, Spielerübersicht, offenen Arbeiten und Auftragsverlauf gestalten. Grafiken und Symbole lokal ausliefern.
+- [Erledigt] #3 An schmalen und breiten Ansichten die Navigation, Schrift, Kontraste, Schaltflächen, Karten, Suche und Filter mit isolierten Daten prüfen und die gemeinsame Version veröffentlichen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Alle sechs Bereiche mit eigenen Testdaten in Chromium bei 300 bis 1440 Pixeln geprüft. Die 17 Kombinationen aus Fensterbreite und Eingabeart blieben ohne Überlauf. Textkontraste, lange Namen, Bestätigungen, Protokollfilter, Katalogbilder, Suche, Weltwechsel und die Kartenbedienung mit Maus und Touch geprüft.
+0.5.14 als 98b66e5 auf GitHub veröffentlicht und auf dem Produktionsserver aktiviert. Sechs öffentliche Dateien geprüft. Webclient, Linux und Windows unter Wine erreichten den Start. Wine meldete Hinweise zu DispatcherQueue und SDR. Die paketierte Administration wurde mit separaten Testdaten geprüft. Die Sicherungen vor und nach dem Wechsel wurden verifiziert. Lichttal, Konten und Spielerdaten blieben erhalten. Öffentliche Startseite, WebGL-Start und Spielserver mit 0.5.14 bestätigt.
+
+## 0.5.15 Wechsel zu Humanoids für bestehende Installationen vorbereiten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die bereits angelegte Subdomain https://humanoids.r4server.eu und den Updateweg für bestehende Spieler vorbereiten. Bis zur gemeinsamen Umstellung bleibt R4Craft erreichbar. Beide Adressen verwenden denselben Spielstand von Lichttal.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Alle aktiven Verwendungen von R4Craft und der bisherigen Domain erfassen, einschließlich gezeichneter Schriftzüge, Downloads, lokaler Werkzeuge und externer Verweise. Abhängigkeiten nach sichtbaren Namen, technischen Bezeichnern und notwendigen Übergangsnamen ordnen.
+- [Erledigt] #2 Die vom Betreiber eingerichtete DNS-Zuordnung prüfen und auf dem Host HTTPS für humanoids.r4server.eu einrichten. Startseite, Webexport, API und WebSocket unter /play mit passenden Origins und Caddy-Regeln vorbereiten. Die bisherige Domain bleibt bis zur Umschaltung funktionsfähig. Die Administration bleibt privat.
+- [Erledigt] #3 Den bisherigen Windows- und Linux-Launchern einen unterstützten Wechsel auf den Humanoids-Launcher anbieten. Die fest erwarteten Paketnamen, GitHub-Adressen, Versionsprüfung und signierten Manifeste berücksichtigen. Einen funktionierenden Weg auch für Nutzer vorsehen, die die Übergangsversion überspringen, und den bisherigen Signierschlüssel beibehalten.
+- [Erledigt] #4 Bestehende Installationsverzeichnisse, Godot-Einstellungen, Verknüpfungen und die Rückkehr zur vorherigen Version berücksichtigen. Bei einer erforderlichen Neuanmeldung auf der neuen Domain transparent auf das vorhandene Konto hinweisen. Keine zweite Registrierung verlangen.
+- [Erledigt] #5 Den Wechsel ausgehend von 0.5.14 sowie eine Neuinstallation mit isolierten Daten unter Linux und Windows über Wine prüfen. Das Vorgehen für eine Rückkehr zum bisherigen Stand dokumentieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+DNS und HTTPS bestätigt. Die neue Domain leitet bis zum gemeinsamen Wechsel vorübergehend auf die bisherige Spielseite. Server und Launcher geprüft. Signierte Testpakete mit zwölf Dateien und beiden Kanälen bestätigt. Unter Linux und Windows mit Wine waren Neuinstallation, Wechsel von 0.5.14, Start und Rückkehr nach simuliertem Fehlstart erfolgreich. Gemeinsame Veröffentlichung nach 0.5.17.
+Der bisherige Launcher 1.0.2 hat über den alten GitHub-Link das signierte Startpaket von 0.5.17 heruntergeladen. Mit Launcher 1.1.0 wurde eine isolierte Linux-Installation von 0.5.14 direkt auf 0.5.17 aktualisiert. Beide Updatewege funktionieren nach der Umbenennung des Repositorys.
+
+## 0.5.16 Humanoids auf der neuen Domain veröffentlichen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Spiel, Website, Desktop-Clients und Humanoids Administration gemeinsam auf den neuen Namen umstellen. Die offizielle Spieladresse ist https://humanoids.r4server.eu. Das bestehende Spiel, Lichttal und das Design Mondlicht bleiben erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den Schriftzug Humanoids in der bestehenden Pixeloptik im Grafikgenerator Source/art/logo.mjs gestalten und die gemeinsame title.svg für Website und Godot neu erzeugen. Symbole, Favicon und Programmbilder auf alte Namensbestandteile prüfen. Die längere Wortmarke auf kleinen und großen Bildschirmen kontrollieren.
+- [Erledigt] #2 Godot-Projektname, Fenster- und Spieltitel, Startbildschirm, Ladeanzeige, Menüs, Pause, Versionsanzeige, Diagnose, Meldungen, Updatehinweise und Verweise im Spiel auf Humanoids umstellen. Den neuen Server als Standardadresse verwenden.
+- [Erledigt] #3 Website, Browsertitel, Alternativtexte, Start- und Fehlerseiten, Downloadlinks, Installationshinweise und die öffentliche Spieladresse aktualisieren. Den Direktstart mit /?spielen erhalten.
+- [Erledigt] #4 Die Verwaltung offiziell in „Humanoids Administration“ umbenennen. Kopfzeile, Seitentitel, Navigation, Fußzeile, Hinweise und Fehlerseiten in allen sechs Bereichen prüfen. Die längere Bezeichnung muss auch mobil in das Mondlicht-Layout passen.
+- [Erledigt] #5 Launcher, Startpakete, Spielarchive, ausführbare Dateien, Fenstertitel, Menüeinträge, Verknüpfungen, Versionsinformationen und Veröffentlichungstexte für Windows und Linux auf Humanoids umstellen. Neue Downloads und den vorbereiteten Wechsel bestehender Installationen zusammen veröffentlichen.
+- [Erledigt] #6 humanoids.r4server.eu zur Hauptadresse machen. Alte Webseitenlinks mit Pfad und Abfrageparametern weiterleiten. Bisherige API-, WebSocket- und Updateziele für den Übergang gezielt funktionsfähig halten. Für Spieler den Namenswechsel, die neue Adresse und gegebenenfalls nötige Anmeldeschritte erklären.
+- [Erledigt] #7 Vor der Umschaltung Lichttal und die Konten sichern. Nach dem Wechsel Website, Browserstart, Anmeldung mit bestehendem Konto, Spielbeitritt, Speichern, Administration, beide Desktop-Starts und Updates prüfen. Welt-ID, Bauwerke, Inventare, Fortschritt, Rollen und Sicherungen müssen erhalten bleiben.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Pixel-Schriftzug, Website und Godot-Titelbild im Testexport visuell kontrolliert. WebGL-Start und beide Downloads auf sieben Breiten von 320 bis 1440 Pixeln geprüft. Bestehendes lokales Testkonto angemeldet, Welt betreten, Spielfigur und Inventar geladen. Die sechs Bereiche der Humanoids Administration sind auf 17 Bildschirm- und Eingabekombinationen ohne Überlauf. Domain- und Produktionswechsel erfolgen gemeinsam mit 0.5.17.
+Die öffentliche Website und der WebGL-Start unter https://humanoids.r4server.eu zeigen Humanoids 0.5.17. Alte Seitenlinks einschließlich /?spielen werden mit HTTP 308 weitergeleitet. Die bisherige API bleibt für ältere Clients verfügbar. Die paketierte Humanoids Administration wurde mit separaten Testdaten geprüft.
+
+## 0.5.17 Projekt, Serverbetrieb und Dokumentation auf Humanoids umstellen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Umbenennung in der Entwicklung und im Betrieb abschließen. Historische Veröffentlichungen bleiben nachvollziehbar. Technisch notwendige Verweise auf R4Craft werden mit ihrem Zweck dokumentiert.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 GitHub-Repository und Projektbezeichnung, lokale Projektpfade, Git-Verweise, Roadmap-Titel und aktive Projektlinks auf Humanoids umstellen. Vor dem Repository-Wechsel die Verfügbarkeit des Zielnamens und die Erreichbarkeit alter Releases, Updateadressen und Git-Verbindungen klären. Vorhandene Historie, Tags und veröffentlichte Pakete erhalten.
+- [Erledigt] #2 Aktive npm-, Cargo- und Godot-Bezeichner, Build- und Exportskripte, Paketmetadaten, Releasewerkzeuge, Prüfungen, Logausgaben und interne Verweise konsistent umbenennen. Frühere Clients und historische Protokollstände bei der Kompatibilitätsprüfung berücksichtigen.
+- [Erledigt] #3 Dienste, Dienstkonto, Gruppen, Sockets, Timer, Pfade, Umgebungsvariablen, Proxykonfiguration und lokale Betriebswerkzeuge gemeinsam migrieren. Datenablage, Sperrdatei, Auftragsprotokoll und Sicherungsverzeichnisse eindeutig zuordnen. Doppelte Serverprozesse oder eine versehentlich neue Welt ausschließen.
+- [Erledigt] #4 Die Spielanleitung, Entwicklung, Betrieb, Administration, Desktop-Updates und die aktuellen Roadmap-Verweise aktualisieren. In AGENTS.md Projektbeschreibung, offizielle Bezeichnung „Humanoids Administration“, Domain, Git- und Betriebshinweise gemäß den dortigen Änderungsregeln angleichen. Lokale Dateien lokal belassen.
+- [Erledigt] #5 Nach einer geprüften Sicherung den migrierten Betrieb mit Neustart, Weltstand, automatischen Sicherungen, Wiederherstellungsprobe mit isolierten Daten und Updates aus dem alten und neuen Stand prüfen. Die öffentliche Seite und der Server müssen dieselbe Version ausweisen.
+- [Erledigt] #6 Abschließend nach dem alten Namen und der alten Domain in aktiven Quellen, erzeugten Dateien und Oberflächen suchen. Restverweise auf historische Dokumente und erforderliche Kompatibilität begrenzen. Alte Adressen erst dann außer Betrieb nehmen, wenn bestehende Installationen weiterhin aktualisiert werden können.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Repository R4mboX/Humanoids und bisherige Downloadadresse bestätigt. Projektpfade, Git-Werkzeuge, Roadmap-Titel, AGENTS.md, Dienste und aktive Dokumentation umgestellt. Cargo, Clippy, npm, beide Launcherziele, Caddy-Konfiguration und sechs Bereiche der Administration geprüft. Anmeldung, Weltbeitritt, Weltwechsel und vollständige Wiederherstellung mit einer isolierten Datenablage sowie automatische Sicherung erfolgreich.
+Am 14.12.2026 auf https://humanoids.r4server.eu aktiviert. GitHub-Hauptzweig und Tag v0.5.17 zeigen auf f42480d. Alle zwölf öffentlichen Dateien verifiziert. Spiel, Administration, Webdienst, Steuerung und Sicherungszeitgeber laufen unter Humanoids. Lichttal mit derselben Welt-ID geladen. Sicherungen vor und nach dem Wechsel auf Integrität geprüft, gleiche Kontenzahl und unveränderte Datensätze für Spieler, Bauänderungen und Objekte. Browser, Linux und Windows über Wine gestartet. Wine meldet weiterhin DispatcherQueue und SDR. Die bisherigen Dienste sind deaktiviert.
+
+## 0.5.18 Eigenständiger Humanoids-Launcher mit Game/ und Releases/
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Den Launcher für Linux und Windows überarbeiten und ohne mitgelieferte Spielversion veröffentlichen. Keine Pfadauswahl. Alle spielspezifischen Launcher-Dateien liegen relativ zum gestarteten Launcher.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Oberfläche mit Humanoids-Wortmarke, Landschaft und gut erkennbaren Aktionen, Versionsstand und Fortschritt überarbeiten. Changelog aus der Anzeige entfernen.
+- [Erledigt] #2 Startpakete ohne Spiel ausliefern. Beim Installieren und Aktualisieren signierte Downloads prüfen und in Releases/ neben dem Launcher aufbewahren. Vorhandene gültige Archive wiederverwenden.
+- [Erledigt] #3 Spiel unter Game/ neben dem Launcher installieren und dort starten. Startbestätigung, Updates, Rückkehr zur vorherigen Version, Verknüpfungen und Aufruf aus dem Spiel an das portable Layout anpassen.
+- [Erledigt] #4 Webseite, Pakethinweise und Dokumentation anpassen. Linux und Windows unter Wine mit neuen und bestehenden Installationen prüfen und veröffentlichen.
+- [Erledigt] #5 Verknüpfung anlegen erstellt nur eine Desktop-Verknüpfung zum gestarteten Launcher. Keine Einträge im Startmenü oder im Anwendungsmenü anlegen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Launcher 1.2.0 mit nächtlicher Landschaft, Pixel-Schriftzug und Status statt Changelog. Keine Ordnerauswahl. Linux und Windows über Wine haben das veröffentlichte Spiel heruntergeladen, unter Game installiert und ausschließlich eine Desktop-Verknüpfung angelegt. Wiederverwendung des geprüften Archivs unter Linux bestätigt. Clippy für beide Launcherziele, Server und npm-Bau erfolgreich.
+Commit 3feebd6 und Release v0.5.18 veröffentlicht. Alle zwölf öffentlichen Dateien geprüft. Spielseite und Server laufen mit 0.5.18, Sicherungen vor und nach dem Wechsel geprüft. Lichttal und Konten erhalten. Erstinstallation und reine Desktop-Verknüpfung mit den veröffentlichten Paketen unter Linux und Windows über Wine bestätigt. Unter Linux blieb beim Update von 0.5.17 auf 0.5.18 auch das vorige Archiv in Releases/ erhalten.
+
+## 0.5.19 Gemeinsames Zugangspasswort in Web- und Desktopversion entfernen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im Browser und nach dem Start über den Humanoids-Launcher direkt zum Spielkonto gelangen. Die Registrierung steht ohne gemeinsames Serverpasswort offen. Bestehende Konten und Spielstände bleiben erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im gemeinsamen Godot-Client für Web und Desktop den Einstieg mit Zugangspasswort entfernen. Ohne aktive Sitzung direkt „Anmelden“, „Neues Konto“ und „Passwort vergessen“ anbieten. Nach Abmeldung zur Anmeldung zurückkehren.
+- [Erledigt] #2 Den Spielserver so umstellen, dass Anmeldung, Registrierung und Passwortzurücksetzung ohne vorherige Freigabe mit dem gemeinsamen Passwort funktionieren. Persönliche Kontopasswörter, Kontosperren, Schutz vor Fehlversuchen und Anmeldung zum Spielen beibehalten. Den Zugang zur Humanoids Administration unverändert lassen.
+- [Erledigt] #3 Die Pflicht zum gemeinsamen Zugangspasswort beim Serverstart und in der Dienstkonfiguration entfernen. Hinweise in Spielanleitung, Entwicklung und Betrieb aktualisieren. Den Übergang für ältere Desktop-Clients berücksichtigen.
+- [Erledigt] #4 Im Browser sowie beim Spielstart über den Launcher prüfen, dass neue und bestehende Spieler ohne vorgeschaltete Passwortabfrage zum Konto gelangen. Anmeldung, gespeicherte Anmeldung, Abmeldung und erneute Anmeldung prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die Anmeldung und Registrierung im Web und auf dem PC erfordern nur das persönliche Konto. Kompatible ältere Spiele erhalten direkt das Loginformular. Das Anfragelimit bleibt bestehen. Nach fünf Fehlversuchen in kurzer Folge pausiert die Anmeldung für den Namen und die Adresse eine Minute. Keine Änderung der Administration. Registrierung, Status, Abmeldung und erneute Anmeldung mit eigenem Server unter Linux, Chromium und Windows über Wine geprüft. Die lokale Windows-Probe bestätigte auch das Speichern. Der bisherige Linux-Client 0.5.18 zeigte direkt das Loginformular.
+
+## 0.5.20 Alle Spielinhalte vorladen und Ruckler bei Holzauswahl und Inventar beseitigen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Vor dem Spielen sollen alle Spielinhalte außer entladenen Chunks bereitstehen. Die erste Auswahl von Holz und das erste Öffnen des Inventars mit E sollen so flüssig wie spätere Aufrufe sein.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim Start auf Windows, Linux und im Browser alle statischen Spielinhalte vor der Spielfreigabe laden und für die Spieldauer im Speicher halten. Modelle, Texturen, Blockdarstellungen, Symbole, Schriften, Klänge, Effekte, Oberflächen und benötigte Shader berücksichtigen. Entladene Chunks bleiben ausgenommen. Den Ladefortschritt anzeigen.
+- [Erledigt] #2 Den ersten Wechsel auf Holz (ID 80) in der Schnellleiste ohne Ruckler ermöglichen. Alle Handmodelle und Materialien vorab erzeugen und verdeckt zeichnen. Auch nach mehr Wechseln als verfügbaren Schnellleistenplätzen die vorbereiteten Ressourcen weiterverwenden.
+- [Erledigt] #3 Das Inventar (E) einschließlich 3D-Spielerfigur, Ausrüstung und gehaltenen Gegenständen im eigenen Vorschaufenster vorab aufbauen und verdeckt zeichnen. Den ersten Aufruf mit leeren Händen und mit Holz prüfen. Beim Öffnen den aktuellen Spielstand anzeigen.
+- [Erledigt] #4 Weitere Menüs, Spielaktionen und Ansichten auf verzögertes Laden und die erste Darstellung prüfen. Benötigte Varianten in den Startvorgang aufnehmen, ohne beim Laden sichtbare Menüwechsel, Töne oder Spielaktionen auszulösen.
+- [Erledigt] #5 Unter Windows, Linux und im Web jeweils den ersten und wiederholten Wechsel auf Holz und das Öffnen mit E nach frischem Start vergleichen. Auch unterschiedliche Reihenfolgen prüfen. Bildzeiten, Startdauer und Speicherbedarf vor und nach der Änderung festhalten. Beim Weltwechsel keine Ressourcen doppelt behalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Windows-Rückmeldung: kurzer Ruckler beim Auswählen von Holz und fast eine Sekunde Wartezeit beim ersten Öffnen mit E. In 0.5.18 überspringt world/game.gd auf dem Desktop world/warmup.gd. ui/wardrobe.gd erzeugt die 3D-Vorschau erst beim Zeichnen des Inventars. Isolierter Vergleich mit Godot 4.8 unter Linux (llvmpipe, separate Mesa-Caches, Zeit von der lokalen Auswahl bis frame_post_draw, keine Netzwerkverbindung): erste Holzauswahl 231 ms, Wiederholungen 9–10 ms. Erstes Öffnen mit Holz 786 ms, danach 23–27 ms. Mit bisheriger Web-Vorbereitung unter Linux 14 bzw. 808 ms. Zusätzliche Vorschau mit leerer Hand ließ noch 251 ms beim ersten Öffnen mit Holz. Mit vorab gezeichneter Vorschau samt Holz in zwei Durchläufen 14–23 ms für Holz und 34–47 ms für E. Vergleichswerte aus einem temporären Versuch, keine Windows-Messung.
+Vorbereitung für alle drei Plattformen aktiviert. Neue Messungen mit frischen Ansichten in beiden Reihenfolgen und Speicherwerte in Docs/Entwicklung.md. Das erste E mit Holz sank unter Wine von 159 auf 38 ms, in Chromium von 304 auf 28 ms und unter Linux von 86 auf 19 ms. Im Gegenzug verlängert sich die Vorbereitung und der Spitzenverbrauch steigt. Beide lokalen Weltbeitritte unter Linux mit je 26 Handmodellen erfolgreich.
+
+## 0.5.21 „Spiel beenden“ im Titelmenü ergänzen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im Desktop-Spiel soll man Humanoids direkt im Menü mit „Lichttal betreten“ schließen können.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Titelmenü nach der Anmeldung unter den bisherigen Aktionen einen eigenen Button „Spiel beenden“ für Windows und Linux ergänzen. Auch ohne aktive Welt anzeigen. Die Webversion bleibt unverändert.
+- [Erledigt] #2 Beim Klick Humanoids wie beim Schließen des Spielfensters beenden. Die gespeicherte Anmeldung beibehalten, „Abmelden“ als separate Aktion erhalten und den Launcher nicht erneut öffnen. Bedienung per Maus und Tastatur prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Der Button schließt das Spiel ohne Abmeldung und bleibt auch ohne aktive Welt sichtbar. Die Linux-Probe hat beide Zustände und das tatsächliche Beenden per Mausklick sowie über die Eingabetaste geprüft.
+
+## 0.5.22 Humanoids unter Windows und Linux direkt im Vollbild starten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Bei jedem Start des Desktop-Spiels soll bereits der erste sichtbare Bildschirm den Monitor ausfüllen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Unter Windows und Linux das Spiel bei jedem Start ab dem ersten sichtbaren Bild im Vollbild öffnen. Den kurzen Wechsel von einem Fenster ins Vollbild vermeiden. Das gilt beim Start über den Launcher und beim direkten Spielstart. Launcher und Browser bleiben unverändert.
+- [Erledigt] #2 Den bisherigen Fenstermodus aus window.cfg beim Start nicht übernehmen. Während der Sitzung den Wechsel zum Fenster und zurück weiterhin ermöglichen. Die zuletzt gespeicherte Fenstergröße für diesen Wechsel behalten und die Hinweise in Einstellungen und Spielanleitung anpassen.
+- [Erledigt] #3 Auf Windows und Linux den Erststart und den Neustart nach Beenden im Fenstermodus prüfen. Dabei auf das erste sichtbare Bild, die Darstellung des Titelmenüs und die Wiederherstellung der Fenstergröße beim Umschalten achten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Godot startet beide Desktop-Exporte per Projektkonfiguration im Vollbild. Unter Linux mit Openbox und Windows über Wine Meldung 1280 × 720 im Vollbild nach beiden Starts und 850 × 510 beim Wechsel ins zuletzt gespeicherte Fenster. Chromium blieb im Fenstermodus mit 960 × 540. Der Launcher übergibt keine Fensteroptionen.
+
+## 0.5.23 Weltgenerator 2 mit weitem Flachland, Gebirgsbiom und Ozeanen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Größere zusammenhängende Landschaften geben jeder Region einen eigenen Charakter. Im Flachland soll man weit sehen und bauen können, im Gebirge sollen die Gipfel aus der Landschaft herausragen. Die neue Generation bis zur gemeinsamen Freigabe mit Flüssen und Startauswahl in 0.5.25 nur für lokale Vergleiche verwenden.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die gespeicherte Generatorversion pro Welt auswerten. Generator 1 für vorhandene Welten und Sicherungen unverändert erhalten. Generator 2 separat entwickeln und erst nach vollständiger Integration für neue Welten aktivieren. Laden, Wechseln und Wiederherstellen dürfen die Landschaft einer vorhandenen Welt nicht ändern.
+- [Erledigt] #2 Aus Seed und Weltkoordinaten zuerst großräumig Land, Meeresbecken und Landschaftsregionen bestimmen. Echte zusammenhängende Ozeane mit offenem Wasser, unterschiedlicher Tiefe, Buchten, Halbinseln, Inseln, Stränden und vereinzelten Steilküsten erzeugen. Binnenseen getrennt behandeln. Der Meeresspiegel soll die Küstenlinie beeinflussen.
+- [Erledigt] #3 Flachland mit ausgedehnten Wiesen und wenigen sanften Höhenstufen vorsehen. Wälder und Lichtungen an Boden und Feuchtigkeit anpassen. Übergänge über Hügelland und Vorgebirge gestalten. Hohe Rücken, steile Felsstufen und verschneite Gipfel auf zusammenhängende Gebirgsregionen begrenzen.
+- [Erledigt] #4 Die Region unabhängig von der Reihenfolge geladener Chunks berechnen. Ergebnisse an negativen Koordinaten und Chunkgrenzen abgleichen. Höhlen, Oberflächen, Bewuchs, Höhenklima und die Vorschau aus denselben Geländedaten ableiten. Regionale Daten nur begrenzt im Speicher halten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Befund zu 0.5.18 aus Source/rust/src/generator/mod.rs und storage/maps.rs. Höhenrücken und steile Felsstufen werden unabhängig vom Biom in das Gelände eingerechnet. Erst danach wird das Biom aus Höhe, Feuchte und Bewuchs abgeleitet. Der Meeresspiegel verschiebt aktuell weitgehend den gesamten Boden mit. Der Katalog führt Ozean als Biom 9, der Generator vergibt nur 7 und 8 für Wasser. Stichprobe mit 32 Seeds, Maßstab 1, Meeresspiegel 28, je 129 × 129 Punkte im Abstand von 16 Blöcken um den Ursprung. Mittlerer Wasseranteil 9,36 %, davon kein Ozean. Alle bestehenden Welten, auch Lichttal und bisher unbesuchte Chunks, bleiben auf Generator 1.
+Der neue Landschaftsaufbau bleibt bis 0.5.25 vom Anlegen neuer Welten getrennt. Bei Seed −42 stieg der Ozeananteil auf demselben Raster von 29,71 % bei Meereshöhe 21 über 40,92 % bei 28 auf 59,28 % bei 36. Fünf Karten mit je 262.144 Stichproben verglichen. Alle 756 Vergleichschunks von Generator 1 blieben einschließlich Objekten und Strömung identisch. Lokale Sicherung und Wiederherstellung erfolgreich.
+
+## 0.5.24 Flusssysteme mit Zuflüssen, Seen und Mündungen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Flüsse von Generator 2 folgen dem regionalen Höhenprofil. Von verschiedenen Quellgebieten aus vereinigen sich Bäche zu Flüssen und erreichen Seen oder das Meer. Gekrümmte Täler und breite Auen lösen die parallelen Nord-Süd-Streifen ab.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Für größere Regionen aus dem Höhenprofil Wasserscheiden und Abflusswege bestimmen. Gemeinsame Übergabepunkte an Regionsgrenzen aus Weltkoordinaten und Seed bestimmen. Senken gezielt zu Seen mit plausiblen Zu- und Abflüssen oder zu geschlossenen Becken ausbilden. Unabhängig von der Ladefolge der Chunks und ohne eine ganze Welt vorab zu erzeugen arbeiten.
+- [Erledigt] #2 Quellen, kleinere Zuflüsse und sich vereinigende Hauptflüsse mit wechselnden Richtungen anlegen. Mit wachsendem Einzugsgebiet Breite und Tiefe variieren. Engere Täler an Hängen, sanfte Mäander und Auen im Flachland sowie natürliche Mündungen an Küsten und Seen ausformen.
+- [Erledigt] #3 Flussbett und Wasseroberfläche entlang des Verlaufs zusammenhängend und flussabwärts ohne Anstieg führen. Ufer begehbar gestalten und abrupte Einschnitte vermeiden. Strömungsvektoren für Spielphysik und Wasseranimation aus dem örtlichen Verlauf ableiten. Stehende Gewässer erhalten keine durchlaufende Flussströmung.
+- [Erledigt] #4 Mit mehreren positiven und negativen Seeds die Gewässerverläufe großräumig und am Boden prüfen. Auf regelmäßige Streifen, bevorzugte Achsen, trockene Unterbrechungen, unbegründete Enden, Übergänge zwischen Regionen und Sprünge der Strömung achten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Generator 1 legt bei Maßstab 1 alle 400 Blöcke entlang X ein Flussband an. Nur die seitliche Auslenkung variiert. Der Z-Anteil der Strömung ist immer nichtnegativ. Verlauf, Flussbett und Strömung müssen daher gemeinsam geändert werden. Vor der Freigabe in 0.5.25 lokal vergleichen.
+Die Fließrichtung folgt dem Höhenprofil mit Zuflüssen, Seen und Mündungen. Der gemeinsame Wasserspiegel hält die Kanäle zusammenhängend. Die Wasseranimation und beim Absinken auch Gegenstände nutzen die örtliche Strömung. Auf fünf Rastern mit je 768 × 768 Blöcken erreichten alle 61 Flussabschnitte einen See, Ozean oder den Kartenrand. Geteilte Strömungswerte an Chunkgrenzen stimmten überein. Generator 1 unverändert, Clippy mit allen Features und Webbau erfolgreich.
+
+## 0.5.25 Flachland als Startgebiet wählen und Generator 2 für neue Welten freigeben
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+In der Humanoids Administration lassen sich Startgebiete vergleichen und gezielt ebene Wiesen zum Bauen auswählen. Vorschau, Spielkarte und begehbare Welt müssen zusammenpassen. Die aktive Welt bleibt erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Geeignete Orte in alle Richtungen suchen und räumlich getrennte Vorschläge nach Biom und nutzbarer Fläche anbieten. Im Welten-Tab die Startpräferenz „Flachland“ ergänzen und bei automatischer Auswahl einen geeigneten Flachlandplatz bevorzugen. Manuelle Auswahl und alternative sichere Orte behalten.
+- [Erledigt] #2 Für Flachland eine zusammenhängende, gut bebaubare Wiese in einer weiträumig flachen Umgebung suchen. Richtwert für die Baufläche sind 25 × 25 trockene Blöcke mit höchstens zwei Blöcken Höhenunterschied. Steilkanten, dicht stehende Bäume und Wasser im Baufeld vermeiden. Trockene freie 3 × 3 Startfläche und begehbare Wege zu Totholz, Beeren und Wasser innerhalb von 24 Schritten behalten. Bei fehlendem Treffer die Suche erweitern und ein fehlendes Flachlandangebot kenntlich machen.
+- [Erledigt] #3 In der Humanoids Administration den Vorschlag mit Biom, Baufläche und Höhenunterschied anzeigen und die Vorschau auf den gewählten Einstieg zentrieren. Bestätigte Koordinaten und Generatorversion beim Anlegen serverseitig erneut prüfen. Auf der Übersicht Küsten und Flussläufe auch bei grober Abtastung sichtbar halten. Ozean, Fluss, See, Flachland und Gebirge in Legende, Farben und Bezeichnungen mit der Spielkarte abstimmen.
+- [Erledigt] #4 Vor der Freigabe mehrere Seeds und die zulässigen Maßstäbe und Meeresspiegel vergleichen. Vorschau und Spielwelt am gleichen Punkt prüfen, vorgeschlagene Flachlandplätze begehen und die Verfügbarkeit von Wasser, Holz und Beeren bestätigen. Rechenzeit für Kartenvorschau, Startsuche und Chunkerzeugung sowie Speicher mit Generator 1 vergleichen.
+- [Erledigt] #5 Generator 2 für neu angelegte und ausdrücklich neu erzeugte Welten in Administration und Serverwerkzeugen aktivieren. Bestehende Welten einschließlich Lichttal weder neu erzeugen noch umstellen. Beide Generationen einschließlich Karten, Spielständen, Sicherung und Wiederherstellung prüfen und die Bedienung dokumentieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Generator 1 sucht nur am mittleren Fluss und prüft dort eine freie ebene Fläche von 3 × 3. Für 32 Seeds bei Maßstab 1 und Meeresspiegel 28 lagen 19 erste Vorschläge in Auen und 13 im Laubwald. Keiner der 128 Startvorschläge hatte mittig 25 × 25 trockene Blöcke mit höchstens zwei Blöcken Höhenunterschied. Das ist der vorgeschlagene Vergleichsmaßstab für Flachland. Die bisherige sichere manuelle Ortswahl und andere Startlandschaften bleiben möglich.
+Alle 160 Kombinationen aus 32 Seeds und fünf Parameterpaaren lieferten vier Vorschläge und mindestens zwei geeignete Wiesen. In der Humanoids Administration die Auswahl, Bestätigung, Zufallsseed und Kartenbewegung im Browser von 320 bis 1440 Pixeln geprüft. Die Vorschau für Seed 13 stimmt mit dem tatsächlichen Einstieg und der Spielkarte überein. Für beide Generatoren Gehen und erneute Anmeldung, Sicherung und Wiederherstellung geprüft. Server verwirft ungeeignete Startplätze und falsche Generatorversionen. Lokale Kosten und Bedienung in Docs/Entwicklung.md und Docs/Verwaltung.md.
+0.5.25 ist auf GitHub als v0.5.25 veröffentlicht und auf https://humanoids.r4server.eu aktiv. Alle zwölf öffentlichen Downloads einschließlich der signierten Updatekanäle geprüft. Linux-Launcher von 0.5.18 aktualisiert und Vollbildstart bestätigt. Windows-Paket unter Wine und öffentliche WebGL-Anmeldung in Chromium geprüft. Die erste Umschaltung wurde wegen einer unzutreffenden Prüfung der systemd-Eigenschaft zurückgesetzt. Nach korrigierter Prüfung erfolgreich aktiviert. Sicherungen vor und nach dem Wechsel auf Integrität geprüft. Lichttal mit derselben Welt-ID und Generator 1, Spielstände und Konten erhalten. Die laufende Administration liefert für neue Welten Generator 2 und für Seed 13 vier Vorschläge.
+
+## 0.5.26 Windgeräusch von Laufrichtung und Tempo entkoppeln
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Bei gleicher Windstärke und Umgebung bleibt der Wind beim Stehen, Gehen, Rennen und Anhalten gleich laut. Auch bei Gegenwind darf er nicht anschwellen. Die räumliche Windrichtung bleibt hörbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Windquelle direkt mit der Kameraposition mitführen und bei Wind drei Blöcke entgegen der Windrichtung halten. Nur die Richtung bei Bedarf weich nachführen. Bei Windstille einen stabilen Abstand erhalten. Keine ungewollte Änderung der Tonhöhe durch Bewegung.
+- [Erledigt] #2 Windstärke aus dem Wetter, sanfte Lautstärkeübergänge, Dämpfung unter Dächern, in Höhlen und unter Wasser sowie den Regler „Umgebung“ beibehalten. Schritte und ortsgebundene Geräusche wie Bäche unverändert lassen.
+- [Erledigt] #3 Bei konstantem Wetter und freiem Gelände auf derselben Strecke Stillstand, Gehen, Rennen, seitliches Laufen, Umkehren und Abbremsen vergleichen. West und Ost mit beiden Windrichtungen sowie Querwind einbeziehen. Den Pegel bei gleicher Blickrichtung kontrollieren und mit dem echten Windgeräusch im Desktop- und Webclient gegenhören.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Beim Laufen nach Westen gemeldet. In Source/godot/audio/soundscape.gd verschiebt _loop die 3D-Quelle verzögert zur Zielposition. Gegen den Wind kommt die Kamera dadurch zu nahe an die Quelle. Bei umgekehrtem Wind kehrt sich der Effekt um. Godot 4.8, isolierter Testton über die echte Windquelle und den Umgebungsbus, 60 Bewegungsschritte je Sekunde, konstante Windstärke 0,5 und fester Blick. Bei Gegenwind sank der Abstand von 3 auf 1,10 beim Gehen und 0,31 beim Rennen. Der Pegel stieg um 8,3 bzw. 14,4 dB. Mit Rückenwind fiel er um 4,1 bzw. 5,4 dB. Eine lokale Probe mit festem Abstand ergab in beiden Richtungen 0,0 dB Abweichung. Der Spielstand 0.5.25 ist unverändert.
+Die Windquelle bleibt unabhängig vom Laufweg drei Blöcke von der Kamera entfernt. Nur der Windwinkel wird geglättet. 15 Messungen über den Godot-Umgebungsbus mit Gegen-, Rücken- und Querwind ergaben beim Gehen und Rennen jeweils 0,00 dB Unterschied zum Stand. Mit echtem Windstream, Umkehren, Anhalten und Windstille in Linux und Chromium geprüft. Gemessen wurde das Signal, kein subjektiver Hörtest.
+
+## 0.5.27 Brombeeren und Walderdbeeren wie vor dem Godot-Umstieg darstellen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die früher freigegebenen Pflanzen und Früchte in Godot wiedererkennbar machen. Beide Arten sollen sich auch im Gras und nach der Ernte deutlich unterscheiden.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die freigegebenen Formen, Proportionen und Farben als Vorlage für Godot übernehmen. Den Brombeerstrauch mit verzweigten Ruten, gezähnten Blättern, hellen Blüten und fünf dunkelvioletten Früchten aus einzelnen Teilfrüchtchen gestalten. Die niedrige Walderdbeere mit Ausläufern, dreiteiligen Blättern, weißen Blüten und zwei roten, spitz zulaufenden Früchten mit hellen Nüsschen zeigen.
+- [Erledigt] #2 Pflanze und Früchte getrennt darstellen. Bei der Ernte verschwinden nur die Früchte. Sie kehren an denselben Stellen zurück. Jungpflanzen, Wachstum, Ernte mit F, Ertrag, Nährwerte, Reifezeit, Standorte und bestehende Welten beibehalten.
+- [Erledigt] #3 Die Früchte an der Pflanze mit den bestehenden Handmodellen, Inventar- und Schnellleistensymbolen sowie fallengelassenen Beeren vergleichen. Abweichungen in Form und Farbe angleichen und die Erkennbarkeit bei kleinen Symbolen erhalten.
+- [Erledigt] #4 Alle benötigten Ressourcen unter Source/ ablegen und vor dem ersten Einsatz laden. Geometrie für wiederkehrende Pflanzen teilen und Details in der Ferne reduzieren. Reife und abgeerntete Pflanzen im Web- und Desktopspiel mit den alten Ansichten vergleichen. Auch dichten Bewuchs, das sparsame Grafikprofil und erste Ernte auf Ruckler prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die Freigabe aus 0.3.11 in Docs/Changelogs/V0.3.X.txt und die Referenzbilder Temp/Beeren/Beeren.png und Temp/Beeren/Geerntet.png sind vorhanden. Temp/Beeren/Modelle/Brombeere.glb und Walderdbeere.glb enthalten jeweils getrennte Teile für Pflanze und Früchte. Die frühere Geometrie steht auch in Source/client/berries.js. In Source/godot/world/grove.gd baut _berries beide Pflanzen derzeit aus Quadern und zeigt an der Walderdbeere drei statt zwei Früchte. Die Handmodelle 92 und 93 stammen über Source/next/models.mjs bereits aus der früheren Darstellung.
+Die früheren Pflanzen besitzen wieder einzelne Blätter, Blüten und Früchte. In Godot unter Linux und in Chromium blieben beim Pflücken beide Pflanzen stehen. Nach dem Nachwachsen waren die beiden Fruchtgruppen wieder sichtbar. Handmodell und gemeinsame Itemgrafiken stammen aus derselben Vorlage.
+
+## 0.5.28 Rotbuchen vom Setzling bis zur ausgewachsenen Krone wie in 0.3.29 gestalten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die drei freigegebenen Wuchsformen wieder möglichst genau treffen. Setzlinge, Jungbäume und ausgewachsene Buchen sollen aus der Spielerperspektive und im Wald klar unterscheidbar sein.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Für die folgenden Grafikarbeiten die vorhandene Vergleichsstrecke mit Ansichten aus 0.3.29 und dem aktuellen Godot-Stand vorbereiten. Dabei die drei Baumstufen aus gleicher Augenhöhe sowie die freigegebenen Nahansichten einbeziehen.
+- [Erledigt] #2 Den feinen Setzling mit wenigen hellen, gefalteten Blättern, den schlanken Jungbaum mit abgestuften Seitenästen und die ausgewachsene Rotbuche mit hellem Stamm und unregelmäßiger Krone abgleichen. Größe, Wuchsrichtung, Blattadern, Lichtlücken und Schatten korrigieren. Den Setzling im Gras sichtbar halten.
+- [Erledigt] #3 Pflanzen, Stufenwechsel nach 30 und 60 Minuten aktiver Wachstumszeit, Pausieren bei inaktiver Umgebung und erneutes Laden prüfen. Position, Wuchsform und serverseitig bestimmte Stufe müssen bei allen Spielern übereinstimmen. Bei der Darstellung der Stufenwechsel ein plötzliches Versetzen der Wurzel vermeiden.
+- [Erledigt] #4 Alle sechs Kronenformen, Austrieb, Sommerlaub, Herbstfärbung, schrittweisen Blattverlust und kahle, verschneite Äste abgleichen. In Bewegung die Übergänge der Detailstufen verbessern. Die vorhandene Baumfallanimation, Stümpfe, fünf Stammabschnitte und Totholz erhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Vorlage aus 0.2.47 in Temp/Wachstum/Stufen.png und Temp/Wachstum/Wachstum.html. Source/client/botany.js und woods.ts entsprechen dem archivierten Stand 0.3.29. Die drei Stufen sind bereits vorhanden. Source/next/botany.mjs verkleinert Setzlinge und Jungbäume beim Export unterschiedlich und vereinfacht Blätter und Zweige. Die Darstellung in Source/godot/world/grove.gd, woodland.gd und woodland.gdshader mit den Vorlagen vergleichen.
+Vergleichsstrecke mit 0.3.29 und 0.5.25 vorbereitet. Setzling, Jungbaum, sechs Kronen, Herbst und Winter teilen Wurzel und stabile Blattgruppen über Detailstufen und Schatten hinweg. Lokaler Simulationstest mit zwei Spielern, Inaktivität und erneutem Einlesen bestätigte genau zwei Übergänge bei 1.800.000 und 3.600.000 aktiven Millisekunden. Fällablauf und Server unverändert.
+
+## 0.5.29 Große, plastische Wolken und natürliche Wolkenbewegung zurückbringen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Tagsüber sollen große weiße Quellwolken mit hellen Rändern und blaugrauen Unterseiten über der Landschaft stehen. Richtung Horizont sollen sie räumliche Tiefe vermitteln.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die frühere Dichteverteilung, fein ausgefranste Konturen, Licht an den Wolkenrändern und tiefe Schatten innerhalb der Wolkenpakete in Godot nachbilden. Wiederholungen, flache Streifen am Horizont und Flimmern in der Ferne reduzieren.
+- [Erledigt] #2 Große Formen und feinere Wolkenzüge mit leicht unterschiedlicher Geschwindigkeit bewegen. Die Formen langsam verändern und die Windrichtung aus dem Wetter übernehmen. Beim Gehen, Drehen und Überqueren von Chunkgrenzen bleiben die Wolken am Himmel verankert.
+- [Erledigt] #3 Sonne, Mond und Sterne je nach Wolkendichte teilweise verdecken. Den Himmel und seine Spiegelung im Wasser aus derselben Wolkenlage speisen. Klaren Himmel, lockere Bewölkung, aufziehenden Sturm und ruhende Wolken bei reduzierter Bewegung in beiden Grafikprofilen vergleichen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Source/client/clouds.ts erzeugt eine nahtlose 512 × 512-Textur mit Dichte, grober Struktur und Helligkeitsverläufen für die Beleuchtung. Source/client/shaders.ts und scene.ts ergänzen bewegte Details und langsame Formänderungen. Godot verwendet in daylight.gd und sky_color.gdshaderinc eine einkanalige 128 × 128-Tabelle mit mehreren Abtastungen. Die frühere Bildwirkung ist entscheidend.
+Die originale 512er-Wolkenkarte mit Dichte, Grobstruktur und Gradienten wird einmalig erzeugt und mit Mipmaps geladen. Zwei Windgeschwindigkeiten, ruhende Simulation bei reduzierter Bewegung und dieselben Parameter für Himmel und Wasser. Lokale Bildreihe über beide Profile, klar, locker, Front, Sturm und Nacht.
+
+## 0.5.30 Wetterfronten, Regen, Schnee und Wind in der Landschaft sichtbar machen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Spieler sollen ein heranziehendes Unwetter schon aus der Ferne erkennen. Nieselregen, Schauer, Landregen, Sturm, Schneefall und Schneesturm sollen sich auch in Bewegung klar unterscheiden.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Entfernte Regenvorhänge und dunklere Wolkenfronten in der gemeldeten Richtung aufbauen. Beim Eintreffen örtliche Sichtweite, Licht, Niederschlag und Wind weich überblenden. Übergänge zwischen Regionen und bei Wetterwechseln ohne sichtbare Sprünge darstellen.
+- [Erledigt] #2 Regenstreifen mit unterschiedlicher Länge, Helligkeit und Neigung sowie weiche, taumelnde Schneeflocken nach der alten Vorlage gestalten. Partikel nah an der Kamera ausblenden und unter Dächern, in Höhlen oder unter Wasser aussparen.
+- [Erledigt] #3 Nässe auf offenen Flächen mit dunklerem Material und leichtem Glanz zeigen. Langsames Trocknen, wachsende Schneedecke und Tauwetter auf Boden, Gras und Ästen nach den vorhandenen Wetterwerten abstimmen. Geschützte Flächen und dauerhaften Schnee berücksichtigen.
+- [Erledigt] #4 Böen zusammenhängend über Gras, Baumkronen, Niederschlag und Wasser ziehen lassen. Bei Windstille nur sehr leichte Bewegung. Die Wetterlage bleibt servergesteuert. Reduzierte Bewegung respektieren und die Trennung von Lauftempo und Windton aus 0.5.26 erhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Referenzen sind Source/client/precipitation.ts, scene.ts und shaders.ts sowie die Wettergestaltung aus 0.2.48. Godot erhält bereits lokale Wetterwerte und acht Horizontwerte. Die früheren Regenstreifen hatten weiche Ränder und unterschiedlich starke Transparenz. Die Anzahl der Partikel allein ist kein Maß für die Bildqualität.
+Die acht Horizontproben steuern Regenvorhänge und Wolkenbänke. Materialnässe, Sicht und Vegetation folgen der Wetterlage. Wetterwechsel blenden aus der letzten Messung über. Sechs lokale Szenen von trockener Front bis Schnee in Godot geprüft. Unter geschlossenem Dach blieben null Partikel. Windton bleibt unabhängig von der Bewegung.
+
+## 0.5.31 Verzweigte Erdblitze, Wolkenblitze und Doppelblitze wiederherstellen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die drei früher freigegebenen Gewitterbilder mit unterschiedlicher Form, Lichtwirkung und zeitlichem Verlauf wieder in Godot darstellen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den kräftigen blauweißen Erdblitz mit Nebenästen, die breite Entladung innerhalb der Wolken und zwei zeitversetzte Blitzkanäle nachbilden. Die ursprüngliche Gewichtung von 60 %, 30 % und 10 % übernehmen.
+- [Erledigt] #2 Hellen Kern, Verästelungen, Aufleuchten der Wolken, kurze Reflexion im Wasser und Abklingen aufeinander abstimmen. Bei entfernten Gewittern dezentes Wetterleuchten am Horizont zeigen. Zeitpunkt, Richtung und Variante für benachbarte Spieler konsistent halten und den vorhandenen entfernungsabhängigen Donner passend auslösen.
+- [Erledigt] #3 Mit ausgeschalteten Blitzen alle sichtbaren Entladungen und Lichtimpulse unterdrücken. Bei reduzierter Bewegung die Wirkung dämpfen. Bei pausiertem Wetter und beim Wiedereinstieg keine Entladungen nachholen. Auf den ersten Blitz ohne Nachladeruckler achten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Temp/Blitze/1.png, 2.png und 3.png sowie Temp/Blitze/Blitze.html dokumentieren die Freigabe aus 0.2.37. Source/client/bolt.js und scene.ts enthalten Verzweigung und Ablauf. Die aktuelle Kombination aus precipitation.gd und sky_color.gdshaderinc verwendet einen vereinfachten Blitzverlauf.
+Alle drei ursprünglichen Verzweigungen liegen vorgeladen vor. Serverzeit bestimmt den Verlauf mit 60/30/10-Gewichtung und 116 ms Versatz beim Doppelblitz. Ferne Fronten können aufleuchten. Die lokale Bildprüfung aller Varianten, Blitze aus, reduzierte Bewegung und Wetterpause waren erfolgreich.
+
+## 0.5.32 Licht, Schatten, Nebel und Jahreszeiten an die frühere Spielstimmung angleichen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Dieselbe Flussbiegung mit Hütte soll tagsüber warm und weit, in der Dämmerung weich und nachts geheimnisvoll wirken. Die Blockform und die Lesbarkeit der Umgebung bleiben erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Farben, Kontrast, Himmelshelligkeit, Schatten und indirektes Licht im Freien, unter Baumkronen, am Hüttenfenster und in Höhlen mit 0.3.29 vergleichen. Übergänge zwischen rosigem Morgen, tiefblauem Tag, orangeviolettem Abend und Nacht weich abstimmen.
+- [Erledigt] #2 Den großen Mond, feine Sterne, warmes Fensterlicht und den blauen Bodennebel aufeinander abstimmen. Morgendunst bevorzugt über Tälern und Gewässern bilden und sanft auflösen. Nebel darf Höhlen und Innenräume nicht aufhellen. Wege, Kanten und Ziele bleiben bei Nacht erkennbar.
+- [Erledigt] #3 Die früheren seltenen Effekte passend zur Wetterlage wiedergeben. Sonnenstrahlen durch Wolkenlücken, goldene Tropfen bei leichtem Sonnenregen und einen dezenten Regenbogen gegenüber der Sonne nach einem Schauer vorsehen.
+- [Erledigt] #4 Frühlingsgrün, sommerliche Lichtungen, warmes Herbstlaub und winterliche Landschaften gemeinsam auf Himmel, Wiese, Bäume und Boden abstimmen. Die gleiche Szene bei allen vier Jahreszeiten sowie beim Wechsel der Beleuchtung prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Source/client/shaders.ts und scene.ts mit Source/godot/world/daylight.gd, sky_color.gdshaderinc, skylight.gd und mist.gdshaderinc vergleichen. Die vier Jahreszeiten und der Tageslauf sind bereits an die Serverzeit gekoppelt. Die frühere Regenbogenwirkung berücksichtigt Restnässe, die aktuelle Fassung verwendet dafür den laufenden Regen.
+Alle 60 saisonalen Ansichten mit fünf Kameras, drei Tageszeiten und vier Jahreszeiten in Godot gerendert. Hütte, Wald, Ufer, Wiese und Höhleneingang verglichen. Morgennebel ist an die Wasserhöhe gebunden, der Regenbogen an Restnässe bei tief stehender Sonne. Blitze bleiben abschaltbar.
+
+## 0.5.33 Wasser, Spiegelungen und Ufer an die frühere Darstellung angleichen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Vom Flussufer bis zur offenen See soll das Wasser ruhig und zusammenhängend wirken. Wind, Regen und Strömung sollen an seiner Oberfläche ablesbar sein.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Grundfarbe der früheren Wasserflächen als Ausgangspunkt nutzen. Sicht auf den Untergrund, Licht, Spiegelung und Sichtwinkel natürlich variieren lassen. Harte Farbstufen, flimmernde Kanten und sichtbare Nähte am Chunkrand vermeiden.
+- [Erledigt] #2 Wellen und Glanzlichter bei Windstille, Brise und Sturm abgleichen. Wolken, Sonne, Mond, Gewitter und Uferlicht sollen zur Blickrichtung und zum sichtbaren Himmel passen. Unregelmäßige Tropfenringe nur auf beregneten Flächen zeigen.
+- [Erledigt] #3 An vorhandenen Gefällestufen fließende Streifen und Schaum am Auftreffpunkt ausarbeiten. Flussbiegung, See, Küste, Ozean sowie das Eintauchen und Auftauchen prüfen. Beide Weltgeneratoren, Wasserstand und Strömungssimulation unverändert lassen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die frühere Grundfarbe wurde mit 0.2.39 vereinheitlicht. Source/client/shaders.ts und mesh-worker.ts mit Source/godot/world/water.gdshader und chunk_job.gd vergleichen. Die aktuellen Strömungsrichtungen an Flussbiegungen und Mündungen aus 0.5.24 erhalten.
+Gemeinsame Wassergrundfarbe für flache und tiefe Gewässer. Bewegte Streifen und Schaum unterscheiden höhere Wassersäulen von Land. Referenzfluss, Küste mit offener Fläche, Regen an der Chunkgrenze und Tauchfolge lokal gerendert. Eintauchwert 0, 0,5, 1, 0. Wassericon aus Godot erneuert. Keine Änderung an Weltgenerierung oder Strömung.
+
+## 0.5.34 Wiesen, Blockoberflächen, Bruchsteine und Werkbank detailreicher darstellen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Auch aus der Nähe sollen Material, Form und kleine Details der Spielwelt wieder die Qualität des letzten WebGL-Clients erreichen. Die in 0.5.X bereits verbesserten Modelle bleiben die Grundlage.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Wiesen im Sonnenlicht und im Schatten mit der alten Darstellung vergleichen. Halmformen, natürliche Farbgruppen, freie Stellen um Pflanzen und Übergänge in die Ferne verbessern. Auch bei Bewegung, an Steilhängen und Chunkgrenzen keine sichtbaren Raster oder abrupten Ausblendungen erzeugen.
+- [Erledigt] #2 Grasnarbe, Erde, Fels, Sand, Holz und Schnee bei gleichem Licht abgleichen. Körnung, Oberseiten, Flanken, Fugen und Kontaktschatten gezielt verbessern. Geänderte Blockdarstellungen gemäß den Standards in Welt, Drop, Inventar, Schnellleiste und Katalog der Humanoids Administration nachführen.
+- [Erledigt] #3 Die drei früheren facettierten Bruchsteinformen und die Werkbank mit strukturierten Brettern, Bindungen und Schraubstock als Vorbild nutzen. Die aufgestellte Werkbank mit der tragbaren Darstellung abgleichen. Aufheben mit F, Ausrichtung, Platzbedarf und Treffflächen beibehalten.
+- [Erledigt] #4 Abbaurisse auf den sichtbaren Flächen, dezente materialgerechte Partikel und Platzierungsvorschau mit 0.3.29 vergleichen. Rückmeldung und Arbeitsfortschritt zeitlich an die bestehenden Spielaktionen binden. Reduzierte Bewegung berücksichtigen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Vergleichsquellen sind Source/client/meadow.ts, stone.js, workshop.js, shaders.ts und cracks.ts. Godot baut lose Steine und die aufgestellte Werkbank in world/grove.gd überwiegend aus Quadern. Das detaillierte Handmodell der Werkbank liegt bereits als world/models/85.glb vor.
+Nahmodell der Werkbank identisch mit der tragbaren Vorlage. Godot unter Linux und im Browser zeigte genau eine Werkbank an derselben Position über der Chunkgrenze, auch nach Entladen der ersten Hälfte. Drei Steinformen, kurze Halme, Materialkanten, Risse, Platzierung und wiederverwendbare Splitter überarbeitet. Gemeinsame Blockbilder neu gerendert. Bedienung und Maße bleiben gleich.
+
+## 0.5.35 Spielfiguren, Ausrüstung und Bewegungen mit 0.3.29 abgleichen und Gesamtbild prüfen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die frühere Detailtiefe auch an der eigenen Hand, an Mitspielern und in der Inventarvorschau erreichen. Danach die Grafikarbeiten im Zusammenspiel vergleichen und verbleibende sichtbare Abweichungen beheben.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Silhouette, Gesicht, Haare, Schal, Kleidung und die einzelnen Holzrüstungsteile mit der früheren Figur vergleichen. Fehlende Details wie Beschläge, Kanten und überlappende Holzlamellen ergänzen. Figur, Kleidung und angelegte Ausrüstung in Welt und Inventar konsistent zeigen.
+- [Erledigt] #2 Handhaltung und Bewegungsabläufe beim Gehen, Rennen, Schwimmen, Essen, Sammeln, Platzieren und Arbeiten aus eigener Sicht und bei Mitspielern abgleichen. Sichtbares Durchdringen oder Sprünge bei Wechseln beheben. Eingaben, Aktionszeiten und bestehende Einstellung für reduzierte Bewegung erhalten.
+- [Erledigt] #3 Vorher und nachher an Wiese, Waldrand, Flussufer, Hütte, Aussichtspunkt und Höhle mit passenden Tageszeiten und Wetterlagen vergleichen. Auch Beeren, alle Baumstufen und den Übergang vom Nahbereich in die Ferne in Bewegung ansehen. Die auffälligsten verbleibenden Unterschiede zu 0.3.29 korrigieren und eine kompakte Bildgegenüberstellung für den Nutzer festhalten.
+- [Erledigt] #4 Mit der bestehenden Messstrecke Bildzeiten, Spitzen, Speicher und Ladezeit vor und nach den Grafikarbeiten vergleichen. Unter WebGL 2, Windows und Linux in Standard und Sparsam prüfen. Wiederverwendbare Modelle und Effekte beim Start vorbereiten, Detailstufen nach Sichtweite abstimmen und Ruckler beim ersten Einsatz vermeiden. Unterschiede zwischen Softwaregrafik und echter Hardware bei der Auswertung kennzeichnen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Vorlagen in Source/client/outfit.js, character.ts, figures.ts und hands.ts. Die vorhandenen Godot-Handmodelle und Griffe aus Source/contracts/grips.json weiterverwenden. Vorbereitete Ansichten und kurze Wechselzeiten aus 0.5.20 erhalten. Die Messstrecke in Docs/Entwicklung.md und die Referenzkameras aus Docs/Neubau.md nutzen.
+Kleidung und Rüstung der alten Figur für Welt und Inventar übernommen. Handbewegungen, Gehen, Schwimmen und Arbeit überarbeitet. Bei bestätigtem Abbau bleibt die Grasfläche lesbar. Lokaler Vergleich mit 19 Motiven, den drei Entladungen und früheren Vorlagen unter Temp/v05/kunst/Grafikvergleich.html. Messstrecke in Standard und Sparsam mit Chromium WebGL 2, Linux und Windows über Wine auf Softwaregrafik in Docs/Entwicklung.md dokumentiert. Zwei Weltbeitritte und Inventaröffnungen je Client erfolgreich. Speicherbedarf und Windows-Bildzeit unter Wine im Standardprofil erhöht.
+0.5.35 ist auf https://humanoids.r4server.eu und als GitHub-Release v0.5.35 veröffentlicht. Hauptbranch und Tag zeigen auf 3f5997f. Zwölf öffentliche Dateien geprüft, signierte Pakete unter Linux und Wine gestartet. Produktionsserver, fortlaufende Ticks, Versionsanzeige, Downloadlinks und WebGL-Start bestätigt. Vor und nach dem Wechsel Sicherungen einschließlich Prüfsummen und Datenbankintegrität geprüft. Lichttal lief bereits unter 0.5.25 mit Generator 2. Welt-ID, Seed, Generator, Maßstab, Meereshöhe und Einstieg blieben unverändert. Unmittelbar vor dem Neustart war ein Spieler verbunden. Der lokale Bild- und Tonvergleich liegt unter Temp/v05/kunst/Grafikvergleich.html und als Humanoids-Grafikvergleich.zip im selben Ordner.
+
+## 0.5.36 „Alien Cave“ als Titelmelodie vor dem Weltbeitritt
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im Titelfenster von Humanoids soll das bereitgestellte Stück „Alien Cave“ spielen, bevor der Spieler die Welt betritt. Das gilt für den Webclient sowie für Windows und Linux. Die Musik in der Spielwelt bleibt unverändert.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die vollständige Aufnahme „Alien Cave“ als Titelmusik einbinden. Im Titelfenster einschließlich der Ansicht „Lichttal betreten“ sanft einblenden. Im Browser die vorhandene Audiofreigabe nach Nutzerinteraktion beachten. Die bisherige Menümusik darf nicht gleichzeitig laufen.
+- [Erledigt] #2 Bei länger geöffnetem Titelfenster das Stück nach dem Ausklang sanft wiederholen. Menüwechsel und Einstellungen unterbrechen die Wiedergabe nicht. Gesamtlautstärke, Musikregler, Stummschaltung und Fokuswechsel berücksichtigen.
+- [Erledigt] #3 Beim Weltbeitritt die Titelmelodie weich ausblenden. In der Welt übernimmt die vorhandene Spielmusik. Beim Zurückkehren ins Titelmenü, auch nach Abbruch oder Verbindungsfehler, die Titelmusik wieder einblenden. Auf Web, Windows und Linux auf doppelte Wiedergabe und hörbare Übergänge prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Vom Nutzer gelieferte Originalaufnahme „Alien Cave.wav“ lokal unter Temp/v05/titel/Alien Cave.wav gesichert (ca. 180 Sekunden, Stereo, PCM 16 Bit, 44,1 kHz). SHA-256 6ba717e02514414ebf57b6986b5dea4c1d811136405ee176ca3bc56348c1fafe. Für die Umsetzung eine platzsparende Spielversion unter Source/godot/audio/ ablegen. Die Auslieferung muss ohne Temp/ funktionieren. Die bestehende Menümusik wird in Source/godot/audio/director.gd gesteuert. Die Übergänge zum und vom Spiel liegen in Source/godot/main.gd und Source/godot/audio/soundscape.gd.
+Die vollständige Stereoaufnahme (180,001 s) läuft als Ogg Vorbis über einen einzigen Musikspieler. Godot 4.8 prüfte Freigabe, Stummschaltung, Wiederholung am Stückende, Beitritt, Weltmusik und Rückkehr. Die vorbereitete Änderung von „Wetter ändern“ ist wie in den Versionsnotizen vorgesehen enthalten. Die plattformspezifischen Pakete werden mit der letzten Unterversion geprüft.
+
+## 0.5.37 Natürliche Vorkommen von Brombeeren und Walderdbeeren halbieren
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+In der freien Landschaft sollen je Pflanzenart ungefähr halb so viele Brombeersträucher und Walderdbeerpflanzen wachsen wie bisher. Die gewünschte Reduktion betrifft die Häufigkeit der Pflanzen, nicht die Früchte pro Pflanze.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die natürlichen Vorkommen beider Arten auf jeweils rund 50 % des bisherigen Bestands reduzieren. Klima- und Standortbedingungen, Verteilung der Arten sowie Bäume, Totholz und lose Steine beibehalten. Gleicher Seed und gleiche Koordinaten ergeben bei erneutem Laden dieselben Standorte.
+- [Erledigt] #2 Von Spielern gesetzte Pflanzen und gespeicherte Zustände erhalten. Erntemengen von fünf Brombeeren bzw. zwei Walderdbeeren, Samenwahrscheinlichkeit und Nachwachszeit unverändert lassen. Keine Welt neu erzeugen.
+- [Erledigt] #3 Über mehrere identische Seeds und ausreichend große Vergleichsflächen die Anzahl je Art vor und nach der Anpassung vergleichen. Für beide Generatoren prüfen, dass die Startplatzsuche in Source/rust/src/generator/spawn.rs weiterhin erreichbare Beeren in der Nähe findet.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Beide Generatoren nutzen vegetation() in Source/rust/src/generator/mod.rs. Die bisherige Obergrenze von 0,05 teilt sich den Zufallswert mit Steinen und Totholz. Eine Halbierung auf 0,025 würde Beeren vollständig ausschließen. Stattdessen nach der bisherigen Standortprüfung mit einem eigenen, aus Seed und Koordinaten abgeleiteten Zufallswert etwa jeden zweiten geeigneten Standort beibehalten. In Source/rust/src/storage/maps.rs werden beim Laden gespeicherte Änderungen über die generierte Landschaft gelegt. Dies beim Umgang mit vorhandenen Pflanzen beachten.
+Vier Seeds mit jeweils 512 × 512 Spalten pro Generator verglichen. Generator 1 ergab 3295 statt 6616 Brombeersträuchern und 3516 statt 7064 Walderdbeerpflanzen, Generator 2 entsprechend 3034 statt 6117 und 3475 statt 7012. Alle 24 ermittelten Startplätze hatten erreichbare Beeren. Andere Objekte stimmen pro Koordinate überein. Gespeicherte Objekte werden weiterhin über die natürliche Verteilung gelegt. Ertrag, Samen und Nachwuchs bleiben unverändert.
+
+## 0.5.38 Dämpfung von Regen und Blätterrauschen beim Laufen beheben
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Bei gleichbleibendem Wetter und gleicher Umgebung sollen Wind, Regen und Blätterrauschen beim Loslaufen, Gehen, Rennen, Richtungswechsel und Anhalten gleich klingen. Besonders bei Gewitter ist der Regen derzeit während der Bewegung deutlich leiser.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In _loop Regen und Blätterrauschen wie den Wind ohne Verzögerung mit der Kamera bewegen. Regen zwei Blöcke und Blätterrauschen vier Blöcke über dem Hörpunkt halten. Laufrichtung und Tempo dürfen Lautstärke, Klangfarbe und räumliche Verteilung der Wettergeräusche nicht verändern.
+- [Erledigt] #2 Weiche Übergänge bei tatsächlichen Wetterwechseln, Windrichtung, Baumbestand und Dämpfung unter Dächern, in Höhlen und unter Wasser erhalten. Bach, Schritte und Donner bleiben räumlich an ihren Ursprungsort gebunden. Die Verzögerung des Donners beibehalten.
+- [Erledigt] #3 In Web- und Desktop-Client bei gleichbleibendem Regen und Gewitter im Freien die Pegel im Stand und in Bewegung vergleichen und mit den Spielgeräuschen gegenhören. Vorwärts, rückwärts, seitwärts, Sprint, Umkehren und abruptes Anhalten berücksichtigen. Anschließend den Wechsel unter ein Dach und zurück ins Freie prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In 0.5.35 lokal mit Godot 4.8 nachgestellt. In Source/godot/audio/soundscape.gd führt _loop seit 0.5.26 nur die Windquelle direkt mit. Die 3D-Quellen für Regen und Blätterrauschen folgen der Kamera verzögert. Bei konstantem Gewitter im Freien, festem Blick und 60 Bewegungsschritten pro Sekunde stieg der Abstand zur Regenquelle von 2,00 auf 2,76 Blöcke beim Gehen und 3,36 beim Rennen. Messung mit konstantem Testton pro Quelle gegenüber dem Stand ergab für Regen −2,7 bzw. −4,3 dB, für Blätterrauschen −0,9 bzw. −1,6 dB. Der Wind blieb konstant. In der lokalen Gegenprobe mit direkt mitgeführten Quellen verschwand die Dämpfung.
+Pegelprobe in Godot 4.8 und im Webexport in Chromium bei konstantem Gewitter mit Testton. Abstand für Regen 2, Blätter 4 und Wind 3 Blöcke in beide Richtungen beim Gehen, Sprinten und Stoppen. Keine systematische Dämpfung durch Bewegung. Dachwechsel senkt die Zielverstärkung weiterhin auf ein Viertel. Zusätzlich Position und Eingangspegel mit den Originalgeräuschen im Desktopclient geprüft.
+
+## 0.5.39 Sichtbare Fugen an stehenden Rotbuchen schließen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Stehende Bäume sollen vom Wurzelansatz bis zur Krone eine durchgehende Rinde haben. Auch aus nächster Nähe und bei Gegenlicht dürfen die späteren Schnittstellen weder als helle Spalten noch als dunkle Ringe sichtbar sein. Beim Fällen bleiben Stumpf und fünf zerlegbare Stammstücke erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Für die sechs stehenden Baumformen den Stamm vom Wurzelansatz bis zum Kronenansatz als gemeinsame Geometrie erzeugen. Die Übergänge über gemeinsame Querschnitte verbinden, Normalen glätten und Rindentextur sowie Färbung durchgehend führen. Natürliche Krümmung, Verjüngung und Astansätze beibehalten.
+- [Erledigt] #2 Den zusammenhängenden Stamm auch für Fernansicht und Schattenmodell als Ganzes vereinfachen. grove.glb über Source/next/botany.mjs neu erzeugen. Die separaten Modelle für Stumpf, Krone und Stammstücke beim Fällen, die Fallanimation, Treffflächen und das Zerlegen erhalten.
+- [Erledigt] #3 Alle sechs Varianten nah am Stamm mit Blick nach oben wie im Screenshot, bei Nacht, Tageslicht und Gegenlicht prüfen. Beim Umrunden und beim Wechsel der Detailstufe auf Lichtspalten, flackernde Kanten und harte Helligkeitssprünge achten. Anschließend einen Baum fällen und die Schnittflächen und fünf Stammstücke prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Der Screenshot zeigt waagerechte Linien am stehenden Stamm bei Nacht. In 0.5.35 haben alle sechs Nahmodelle Beech0 bis Beech5 in Source/godot/world/woods/grove.glb versetzte Kanten. An den Übergängen weichen zusammengehörende Randpunkte um bis zu 0,017 Blocklängen voneinander ab. Auch die Flächennormalen der benachbarten Abschnitte weichen ab. Die stehenden Modelle enthalten bereits keine Jahresringflächen. Source/client/botany.js richtet die Querschnitte mit tube() für jedes Stück separat aus. Source/next/botany.mjs übernimmt diese Stücke und vereinfacht sie für die Ferne einzeln.
+Alle sechs Formen in Godot bei Tag, Nacht, Seitenlicht und aus der Ferne gerendert. An den Schnittstellen aller 18 Nah-, Fern- und Schattenstämme gibt es keine offenen Kanten. Stumpf, Stämme und fallende Kronen stimmen in Geometrie, Materialattributen und Indizes mit dem vorigen Export überein. Godot zeigt in vier Phasen des Falls fünf Stammstücke.
+
+## 0.5.40 Dunkles Raster auf zusammenhängenden Blockflächen entfernen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Böden, Wände und Decken aus gleichen Blöcken sollen wie eine zusammenhängende Fläche wirken. Die regelmäßigen dunklen Linien zwischen den Blöcken aus dem Screenshot sollen verschwinden. Körnung, Materialwechsel, echte Stufen und die helle Umrandung des anvisierten Blocks bleiben erkennbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die künstlichen Fugen und wiederholten Schattenstreifen im Bodenshader entfernen. Großflächige Farbvariation über Blockgrenzen hinweg weich verlaufen lassen, falls die Helligkeit einzelner Blöcke weiterhin ein regelmäßiges Raster bildet. Pixelstruktur, Grasnarbe, Nässe, Schnee und natürliche Beleuchtung bewahren.
+- [Erledigt] #2 Wie im Screenshot im Regen bei Nacht eine große ebene Steinfläche aus flachem Blickwinkel prüfen. Bei Tageslicht auch Wände, Decken, Erde, Sand, Gras und Schnee aus der Nähe und in Bewegung über Chunkgrenzen hinweg ansehen. Die helle Auswahlumrandung soll nur das aktuelle Ziel hervorheben.
+- [Erledigt] #3 Darstellung der betroffenen Blöcke in der Welt und als fallengelassenes Item abgleichen. Die gemeinsamen Blockicons für Inventar, Schnellleiste und Katalog der Humanoids Administration nach der Materialänderung neu erzeugen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In 0.5.35 zeichnet Source/godot/world/ground.gdshader in fragment() über gap, edge und seam an jeder ganzzahligen Blockgrenze eine dunkle Linie. Auf Seitenflächen kommt ein wiederholter Schatten am unteren Rand jeder Blockreihe hinzu. Auch die Helligkeitsvariation über scatter pro Block kann ein Schachbrettmuster erzeugen. Die Zielmarkierung wird separat in Source/godot/world/target.gd gezeichnet. Gelände und einzelne Blockmodelle verwenden denselben Bodenshader.
+Die Helligkeit verläuft nun stetig über die Blockgrenzen. Nasse Steinfläche bei Nacht, Tageslicht, Materialübergänge und Wand mit Decke über Chunkgrenzen in Godot gerendert. Acht betroffene Icons aus dem Blockmodell neu erzeugt. Wasser, Grasnarbe und die getrennte Zielmarkierung bleiben erhalten.
+
+## 0.5.41 Musik im Titelmenü und in der Spielwelt bei jeder Reglerstellung doppelt so laut abspielen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Bei identischen Einstellungen den linearen Musikpegel in Humanoids verdoppeln (+6,02 dB). Das gilt für alle Musikstücke einschließlich „Alien Cave“ im Titelfenster, auch bei 100 % Musiklautstärke. Bei 0 % Musik oder 0 % Gesamtlautstärke bleibt die Musik stumm. Geräusche und Umgebung behalten ihren bisherigen Pegel.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den Pegel des Musikbusses bei jedem Anwenden der Einstellungen aus dem unveränderten Musikreglerwert mit Faktor 2 berechnen. Auch oberhalb von 50 % weiter verstärken. Standardwerte, gespeicherte Einstellungen, Gesamtlautstärke, Stummschaltung und Fokusverhalten beibehalten.
+- [Erledigt] #2 Die Titelmelodie und sämtliche Spielmusik über denselben Musikbus führen. Keine doppelte Anhebung an den Einzelstimmen. Insbesondere bei maximaler Lautstärke, lauten Passagen und Überblendungen hörbare Verzerrungen vermeiden.
+- [Erledigt] #3 Auf Web, Windows und Linux den Musikpegel vor und nach der Änderung für denselben Ausschnitt bei niedrigen, mittleren und maximalen Einstellungen vergleichen. Stille bei 0 %, erneutes Anwenden der Einstellungen, Wechsel zwischen Titel und Welt sowie unveränderte Lautstärke von Wind, Regen und Effekten prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Source/godot/ui/preferences.gd setzt in apply() die Lautstärke der einzelnen Audiobusse. Source/godot/audio/director.gd leitet die Musik bereits auf den Bus music. Die Verstärkung dort zentral einmal anwenden. Die Originalaufnahme von „Alien Cave“ aus 0.5.36 erreicht in der WAV-Datei bereits 0 dBFS Spitzenpegel. Beim Einpegeln der Titelmusik genügend Spielraum für die Verstärkung und die Übergänge vorsehen.
+Bei 10, 50 und 100 Prozent mit Alien Cave Eingang und Ausgang des Musikbusses zeitgleich gemessen. In Chromium, Linux und Windows unter Wine ergeben alle neun Vergleiche +6,02 dB. Mehrfaches Anwenden, Stummschaltung, Übergang zur Welt und zurück sowie unveränderte Umgebung und Effekte geprüft.
+
+## 0.5.42 Leben und Nahrung oben links wie in 0.3.29 kompakt mit Symbolen anzeigen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Zeile „Humanoids / VERSION“ aus der Spielansicht entfernen. Oben links rücken zwei schmale Statuszeilen an ihre Stelle. Ein rotes Herz steht für Leben, ein goldgelber Apfel für Nahrung. Wie vor der Godot-Umstellung stehen Symbol, Füllbalken und Zahlenwert jeweils nebeneinander. Die ausgeschriebenen Bezeichnungen entfallen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 In overlay.gd den permanenten Schriftzug mit Spielname und Version vollständig entfernen und den frei gewordenen Platz nutzen. Versionsangaben im Titelmenü und in der zuschaltbaren Diagnose erhalten.
+- [Erledigt] #2 In meters.gd Herz und Apfel aus der WebGL-Vorlage übernehmen. Pro Wert eine kompakte Zeile mit dezentem, abgerundetem Hintergrund, farbigem Balken und rechtsbündiger Zahl zeichnen. Die Beschriftungen „Leben“, „Nahrung“ und „Hungrig“ entfallen. Leere und kritische Werte bleiben klar erkennbar.
+- [Erledigt] #3 Die Atemanzeige bei Luftverlust und die vorübergehenden Hinweise auf Schaden und Schutzzeit ohne dauerhaften Leerraum darunter anordnen. Bei vollen, niedrigen und leeren Werten sowie verschiedenen Fenstergrößen und UI-Skalierungen auf Lesbarkeit und Überschneidungen prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Vorlage ist der WebGL-Stand 0.3.29 in Source/client/play.ts, Source/client/ui.ts und Source/client/style.css. Dort liegen die Anzeigen bei Standardskalierung 24 px vom linken und 22 px vom oberen Rand entfernt. Die Zeilen sind 185 px breit, mit 15 px großen Symbolen, 7 px hohen Balken und 8 px Abstand zwischen den Zeilen. In Godot erzeugt Source/godot/ui/overlay.gd die Versionszeile und Source/godot/ui/meters.gd zeichnet die bisherigen zweizeiligen Anzeigen ab Position (24, 56).
+Originale Symbolpfade aus 0.3.29 übernommen, zwei schmale Zeilen und dynamisch platzierte Atem-, Schadens- und Schutzhinweise. Bei 800 × 600 und 1280 × 720 mit 70, 100 und 130 Prozent UI-Skalierung und Werten von 0 bis 100 gerendert. Titelmenü und Diagnose behalten die Versionsangabe.
+
+## 0.5.43 Mit einem Linksklick in einer halben Sekunde essen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ist etwas Essbares ausgewählt, genügt ein kurzer Linksklick für genau ein Stück. Der Verzehr läuft nach dem Loslassen selbstständig zu Ende und dauert 0,5 statt 1 Sekunde. Es erscheint weder eine Prozentanzeige noch ein Fortschrittsbalken. Essanimation und Geräusch bleiben erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Bei essbaren Gegenständen pro Linksklick einen Bissen starten. Loslassen darf ihn auch vor der ersten Serverantwort nicht abbrechen. Gedrückthalten startet keinen weiteren Bissen. Während des Verzehrs Doppelaktionen verhindern. Das Verhalten beim Abbauen, bei Rechtsklick und beim Wechsel des ausgewählten Gegenstands erhalten.
+- [Erledigt] #2 Die Verzehrdauer für alle Lebensmittel im gemeinsamen Katalog von 1000 auf 500 ms setzen. Die sichtbare Fortschrittsanzeige beim Essen entfernen. Handbewegung und Bissgeräusch mit der kürzeren Dauer synchronisieren. Die normale Nahrungsanzeige und den Hinweis bei vollem Magen erhalten.
+- [Erledigt] #3 Mit kurzem Klick, langem Druck und schnellen Folgeklicks auf Web, Windows und Linux prüfen, dass pro abgeschlossenem Bissen genau ein Stück verbraucht wird. Sättigungswerte beibehalten, bei vollem Magen nichts verbrauchen und die Steuerung in Docs/Spielanleitung.md aktualisieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In 0.5.35 setzt Source/godot/world/target.gd bei Linksklick repeat_bite. Dadurch bricht Source/godot/world/game.gd den Bissen beim Loslassen ab und target.gd startet beim Gedrückthalten weitere Bissen. Der Rechtsklick kennt bereits den Einzelverzehr. Die Anzeige „Essen · … %“ entsteht in game.gd. Die interne progress-Nachricht des Servers liefert auch die Dauer für first_person.gd und audio/soundscape.gd. Source/rust/src/simulation/blocks.rs übernimmt die Dauer aus timing.eat_ms in Source/contracts/catalog.json.
+Lokale Testwelt mit acht Früchten pro Art und 94 Nahrung. Bei kurzem Klick einschließlich sofortigem Folgeklick sowie beim Halten jeweils genau ein Auftrag und ein Stück Verbrauch. Server meldet 500 ms. Nahrung 94 → 96 → 100, weiterer Klick bei vollem Magen ohne Verbrauch. Mit Godot im Browser, Linux und Windows über Wine geprüft. Animation und Geräusch verwenden die Serverdauer. Anleitung und Katalogtexte angepasst.
+
+## 0.5.44 „Kernholz“ für Axttreffer verwenden und den Axtschwung um 50 % absenken
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Beim Holzhacken soll die Axt wie im ausgewählten Vorschlag 1 „Kernholz“ klingen. Die kräftigen Treffer bleiben so laut wie in der Hörprobe. Das separate Schwunggeräusch der Axt erhält den halben linearen Pegel (−6,02 dB).
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die vier reinen „Kernholz“-Treffer nach Source/godot/audio/ übernehmen und beim Start vorladen. Beim Holzhacken mit der Axt die Varianten am Kontaktpunkt abwechseln. Pro Treffer genau einen Ton abspielen, ohne den bisherigen Holzton zu überlagern. Den Klang der ausgewählten Hörprobe bei wiederholten Schlägen erhalten.
+- [Erledigt] #2 Den Axtschwung bei der eigenen Figur in stroke() von 0,12 auf 0,06 und bei hörbaren Axtschwüngen anderer Spieler in _walk() von 0,15 auf 0,075 reduzieren. Treffer, Schritte, Bauen, andere Werkzeuge und die übrige Geräuschmischung von dieser Absenkung ausnehmen.
+- [Erledigt] #3 Beim Fällen und Zerlegen von Holz einzelne Treffer sowie eine Schlagfolge im bestehenden Rhythmus von 380 ms mit der Hörreferenz vergleichen. In Web- und Desktop-Client prüfen, dass Schwung und Aufprall synchron bleiben und bei einem Fehlschlag nur der leisere Schwung erklingt.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Vier geprüfte Einzelaufnahmen unter Temp/v05/holzklang/Treffer/01-Kernholz-1.wav bis 01-Kernholz-4.wav, jeweils 263 ms, 48 kHz, Mono, 16 Bit PCM. Die Dateien stehen auch in Temp/v05/holzklang/Auswahl/Humanoids-Holzhacken.zip. Hörreferenz mit halbiertem Schwung ist Temp/v05/holzklang/Auswahl/Kernholz-Schwung-50.wav. Der Referenzmix verwendet Faktor 0,61 für den Treffer und 0,06 für den Schwung. In Source/godot/audio/soundscape.gd werden wood und swish auch für andere Aktionen verwendet. Die Axt ist über Contract.catalog.ids.axe zu erkennen.
+Alle vier Treffer bytegleich zur Auswahl übernommen und unkomprimiert importiert. Fünf Schläge im 380-ms-Takt über die tatsächliche Handanimation in Godot und Chromium geprüft. Ab 213 ms je ein Treffer mit 0,61 in der Folge 1, 2, 3, 4, 1. Beim Fehlschlag nur 0,06 Schwung. Fremde Axt 0,075, anderes Werkzeug weiter 0,15 und eigener sonstiger Schwung 0,12.
+
+## 0.5.45 Beschriftung der aktuellen Auswahl über der Schnellleiste entfernen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+In der Spielansicht entfallen die Gegenstandsnamen und „Freie Hände“ samt dunklem Hintergrund über der Schnellleiste vollständig. Die goldene Umrandung zeigt weiterhin das ausgewählte Feld an.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Berechnung und Ausgabe von title samt zugehöriger Hintergrundfläche entfernen. Beim Wechsel mit Zifferntasten und Mausrad zwischen Gegenständen, leeren Feldern und freien Händen darf auch kurzzeitig keine Auswahlbeschriftung erscheinen. Position der Schnellleiste, Symbole, Tasten, Mengen, Auswahlrahmen und Aktionshinweise unverändert lassen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/godot/ui/inventory.gd zeichnet _draw() bei geschlossenem Inventar den Titel in einem eigenen abgerundeten Feld. Die Beschriftung „0   Freie Hände“ und die Gegenstandsinformationen im geöffneten Inventar sind separat und bleiben erhalten.
+Das Beschriftungsfeld mitsamt Hintergrund ist im Spiel entfallen. Gegenstand, Werkzeug, freie Hände und leeres Feld in Godot über die Tasten gewechselt und gerendert. Auswahlrahmen und Mengen bleiben erhalten. Mausrad und Tasten verwenden dieselbe Anzeige. Die Beschriftung im offenen Inventar bleibt verfügbar.
+
+## 0.5.46 Traummond als neue Mondtextur übernehmen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Den bisherigen Mond mit dem Wolkenmuster durch die ausgewählte Variante 3 „Traummond“ ersetzen. Die bläulich-violette Oberfläche mit hellen Kraterrändern und feinen leuchtenden Rissen soll wie in der Godot-Vorschau wirken. Mondgröße, Bahn, Lichtschein und Tageszeiten beibehalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die ausgewählte Textur unter Source/godot/world/ mit Mipmaps einbinden und vorladen. In sky_color.gdshaderinc das bisherige Wolkenmuster auf der Mondscheibe ersetzen. Den Rand sauber ausblenden, damit kein schwarzer Saum erscheint. Die Auslieferung muss ohne Temp/ funktionieren.
+- [Erledigt] #2 In daylight.gd Himmel und Wasserspiegelung mit derselben Mondtextur versorgen. Wolken sollen weiterhin vor dem Mond vorbeiziehen. Das gemeinsame Nachtbild für Titelmenü und Launcher unter Source/godot/ui/art/night.webp mit dem Traummond aus der bestehenden Szene neu rendern.
+- [Erledigt] #3 Im Webclient, unter Windows und Linux den Mond in normaler Spielgröße und aus der Nähe mit der gewählten Vorschau vergleichen. Bei Kamerabewegungen, wechselnder Bewölkung, Dämmerung und auf dem Wasser auf Flimmern, Ränder und korrekte Ausrichtung achten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Gewählte Originaltextur unter Temp/v05/mondproben/Rohtexturen/03-Traummond.png (1254 × 1254 Pixel, SHA-256 d4e90d8274a2b2a77d6a95018b114f1f1f308f2afe85d91839808686e98dc1f0). Vergleichsbilder in Temp/v05/mondproben/Ansichten/03-Traummond-Detail.png, 03-Traummond-Huette.png und 03-Traummond-Tal.png. Die Godot-Vorschau in Temp/v05/mondproben/moon.gd und game/world/sky_color.gdshaderinc nutzt den Mittelpunkt (624, 623) und die Radien (574, 577) mit Faktor 0,986 und gespiegelter V-Koordinate. Diese Werte direkt übernehmen oder beim Export berücksichtigen.
+Traummond mit geprüfter Original-Prüfsumme, Mipmaps und dem Bildausschnitt der Vorschau integriert. Himmel und Wasser erhalten dieselbe Textur. Hütte, Tal, Nahansicht, Wolken und Dämmerung auf Linux, Windows unter Wine und im Chromium-Webexport gerendert. Auf bewegtem Wasser die Spiegelung geprüft. Nachtbild für Titel und Launcher in 1920 × 1080 aus der Szene am Flussbogen neu erstellt.
+Auslieferung 0.5.36 bis 0.5.46 abgeschlossen. Alle elf Einzelcommits auf main bestätigt. GitHub-Release v0.5.46 und die zwölf öffentlichen Downloads einschließlich der signierten Desktop-Updates geprüft. Linux und Windows unter Wine meldeten den Start. Mit dem Webpaket in Chromium die lokale Testwelt betreten. Die öffentliche Spielseite, WebGL, die Downloadverweise und der laufende Server melden 0.5.46. Lichttal mit Generator 2, Seed, Maßstab, Meereshöhe, Welt-ID und Spawn erhalten. Sicherungen vor und nach dem Wechsel inklusive Prüfsummen und Datenbankintegrität erfolgreich.
+
+## 0.5.47 Größere zusammenhängende Biome im Weltgenerator
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die typischen Flächen der Biome in neuen Welten ungefähr verdoppeln. Wälder, Ebenen und Gebirge sollen in der Vorschau und beim Erkunden klar erkennbar bleiben. Bestehende Welten behalten ihre Landschaft.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Regionen und Klima für größere Biome abstimmen. Geländedetails, Flussbreiten und natürliche Übergänge erhalten.
+- [Erledigt] #2 Generator 3 für neue Welten und die Vorschau der Humanoids Administration verwenden. Für bestehende Welten und Sicherungen die gespeicherte Generatorversion beibehalten.
+- [Erledigt] #3 Fläche, Kartenbild, Gewässer und ebene Startplätze an mehreren Seeds prüfen und den Wechsel dokumentieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Nachtrag des Nutzers zum Betrieb. Das bisherige aktive Lichttal nach geprüfter Sicherung löschen und mit Generator 3 und einem neuen Seed als Lichttal neu anlegen. Maßstab 1 und Meeresspiegel 28 übernehmen. Die Konten und andere Welten bleiben erhalten.
+Generator 3 vergrößert Regionen und Seen um √2 je Achse. Bei 96 Seeds wuchs der flächengewichtete Median der fünf großen Landbiome im Sechs-Block-Raster von rund 97.000 auf 212.000 Quadratblöcke. Die Startplatzsuche ergab bei allen 160 Varianten mindestens zwei geeignete Wiesen. In fünf Gewässerproben keine isolierten Flussabschnitte. 1.512 Vergleichschunks der Generatoren 1 und 2 einschließlich Objekten und Strömung unverändert. Seed 13 liefert eine Wiese an einer Flussbiegung mit See und Wald in der Nähe. Rust-Format und Clippy mit allen Features geprüft.
+0.5.47 (b1f5bc3) auf GitHub und https://humanoids.r4server.eu aktiv. Alle zwölf öffentlichen Downloads geprüft. Linux und Windows unter Wine startbereit, Einstieg im lokalen Webclient geprüft. In der Probe beide Generatorstände wiederhergestellt. Auf dem Server das bisherige Lichttal nach geprüfter Sicherung gelöscht und mit Generator 3, Seed 13, Maßstab 1 und Meereshöhe 28 neu erstellt. Einstieg −309,5 / 31 / −111,5. Alle bisherigen Konto-IDs und andere Welten erhalten. Beide Sicherungen, die Kartenansichten der Administration, Spieluhr, Status, öffentliche Seite und WebGL-Start geprüft.
+
+## 0.5.48 Ebenes Flachland ohne Höhenstufen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Flachlandwiesen sollen wirklich eben sein, mit natürlichen Übergängen zu den anderen Biomen. Lichttal anschließend mit einem neuen Seed neu erstellen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Flachland mit durchgehend gleicher Bodenhöhe erzeugen. Ufer, Abfluss und angrenzendes Hügelland erhalten.
+- [Erledigt] #2 Für die Startwahl Flachland nur 25 × 25 trockene Blöcke ohne jeden Höhenunterschied akzeptieren. Vorschau, Spielkarte und begehbare Welt abgleichen.
+- [Erledigt] #3 Höhen und sichere Einstiege bei verschiedenen Seeds prüfen, ältere Generatoren beim Laden erhalten und den Wechsel dokumentieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Flachland liegt durchgehend bei Meeresspiegel + 2. Alle 1.400.606 Flachlandspalten im Raster aus 32 Seeds mit fünf Parameterpaaren lagen auf Sollhöhe. In 160 von 160 Fällen mindestens zwei Flachlandplätze mit 25 × 25 trockenen Blöcken und null Höhenunterschied. 2.268 Vergleichschunks der Generatoren 1 bis 3 unverändert. Seed 1458836482 für das neue Lichttal gewählt. Am Einstieg 28.224 ebene Blöcke in einem Quadrat von 168 × 168 in Vorschau und tatsächlichen Chunks einzeln geprüft.
+0.5.48 (d21e854) auf GitHub und https://humanoids.r4server.eu aktiv. Alle zwölf öffentlichen Downloads geprüft. Linux und Windows unter Wine startbereit, Einstieg im lokalen Webclient geprüft. In der Probe beide Generatorstände wiederhergestellt. Das aktive Lichttal mit Seed 1458836482 über die reguläre Neuerstellung mit Generator 4 ersetzt. Keine separate manuelle Sicherung. Bestehende Welten sind ladbar. Einstieg 72,5 / 31 / −415,5 am Rand einer Wiese von X 58 bis 225 und Z −583 bis −416, Boden Y 30. Vorschau, Spieluhr, Status, öffentliche Seite und WebGL-Start geprüft.

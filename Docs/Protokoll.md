@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Beim [Start von 0.4.44](Wechsel.md) verwendeten die drei Godot-Clients und der Rust-Server Protokoll 10 und Katalogschema 1. Die Mindestversion des Clients war 0.4.17. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
+Die drei Godot-Clients und der Rust-Server verwenden in 0.5.48 weiterhin Protokoll 10 und Katalogschema 1. Die Mindestversion des Clients bleibt wie beim [Start von 0.4.44](Wechsel.md) bei 0.4.17. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
 
 Der frühere Webclient und sein Node-Server verwendeten Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Version 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein, 0.4.13 Protokoll 9 für die Bewegungsbestätigung und 0.4.17 Protokoll 10 für serverseitige Treffer.
 
@@ -13,7 +13,7 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.4.44","protocols":[10],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.5.48","protocols":[10],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
@@ -58,9 +58,11 @@ Der lokale Testzugang ist nur im Entwicklungsbuild mit `reference` enthalten. Da
 
 ## Kontozugang
 
-Alle Kontoaufrufe verwenden HTTPS mit `POST /api/<Aktion>`, JSON und dem Feld `protocol`. `status` meldet die Zugangsfreigabe und bei gültiger Sitzung das Profil mit Einstellungen, Tagesmeldung und Hinweis zum Weltwechsel. `entry` prüft das gemeinsame `password`. Die Freigabe gilt zehn Minuten für diese Adresse. Danach verwenden `login` und `register` die Felder `name` und `password`. `reset` erwartet zusätzlich `code`. Bei aktiver Sitzung ändert `password` das eigene Passwort mit `old` und `password`. `logout` meldet ab. Fehler enthalten `error` und gegebenenfalls eine Wartezeit in `wait`.
+Seit 0.5.19 führen Browser und Desktop direkt zur Kontoanmeldung. Das gemeinsame Zugangspasswort entfällt. Die Clients senden ihre Kontoanfragen über HTTPS mit `POST /api/<Aktion>` und den JSON-Feldern `protocol` und `version`. Für ältere Clients enthält die Antwort auf `status` weiterhin `access: true`. Bei gültiger Sitzung liefert der Server zusätzlich das Profil mit Einstellungen und Tagesmeldung.
 
-Browser bleiben auf demselben Ursprung. Der Server prüft Host und Origin und setzt die geschützten Cookies `__Host-entry` und `__Host-sid` mit Secure, HttpOnly und SameSite Strict. Desktopprogramme senden bei Kontoaufrufen `X-R4-Client: desktop`. Sie erhalten die Freigabe in `permit` und nach der Anmeldung den Sitzungsschlüssel in `session`. Das jeweils gültige Geheimnis wird als Bearer im Authorization-Header übertragen. Beim WSS-Verbindungsaufbau verwendet der Desktop diesen Header mit der Sitzung, der Browser sein Sitzungscookie. Eine erneute Anmeldung widerruft die bisherige Sitzung des Kontos auf allen Plattformen. Geheimnisse gehören weder in URLs noch in Spielnachrichten oder Protokolldateien.
+`login` und `register` verwenden die Felder `name` und `password`. `reset` erwartet zusätzlich `code`. Bei aktiver Sitzung ändert `password` das eigene Passwort mit `old` und `password`. `logout` meldet ab. Fehler enthalten `error` und gegebenenfalls eine Wartezeit in `wait`.
+
+Browser bleiben auf demselben Ursprung. Der Server prüft Host und Origin und setzt das Sitzungscookie `__Host-sid` mit Secure, HttpOnly und SameSite Strict. Desktopprogramme senden bei Kontoaufrufen `X-R4-Client: desktop`. Sie erhalten nach der Anmeldung den Sitzungsschlüssel in `session` und verwenden ihn bei weiteren Kontoaufrufen und beim WSS-Verbindungsaufbau als Bearer im Authorization-Header. Der Browser verwendet dafür sein Sitzungscookie. Eine erneute Anmeldung widerruft die bisherige Sitzung des Kontos auf allen Plattformen. Geheimnisse gehören weder in URLs noch in Spielnachrichten oder Protokolldateien.
 
 ## Laufendes Gelände ab 0.4.12
 
@@ -114,7 +116,7 @@ Die beiden Werkbankhälften gehören als Objekte der Art 7 zu ihren jeweiligen C
 
 `welcome` und `frame` enthalten die reale Serverzeit `now` in Millisekunden. Bei Beerenpflanzen geben `state.planted` und `state.ripeAt` die Zeitpunkte für Aussaat und Reife an. Eine fehlende Reifezeit bedeutet erntereif. `harvest` übergibt Ziel und Inventarrevision. Die vollständige Ernte muss in den Rucksack passen.
 
-`eat` belegt wie der Abbau die laufende Aktion. Platz, Gegenstand und Inventarrevision müssen stimmen. `progress` startet die Anzeige. Nach einem erfolgreichen `result` kann der nächste Bissen beginnen. Der Server meldet `vitals` bei Änderungen an Leben, Atem, Nahrung oder Todesort. `body.starving` bestimmt den Tempofaktor der Simulation und der Vorhersage.
+Seit 0.5.43 löst ein einzelner Klick mit ausgewählter Frucht genau eine Aktion `eat` aus. Platz, Gegenstand und Inventarrevision müssen stimmen. Der Server sendet die Dauer von 500 ms in `progress`. Der Client zeigt beim Essen keinen Fortschrittsbalken. Nach dem bestätigten `result` ist für den nächsten Bissen ein neuer Klick nötig. Der Server meldet `vitals` bei Änderungen an Leben, Atem, Nahrung oder Todesort. `body.starving` bestimmt den Tempofaktor der Simulation und der Vorhersage.
 
 ### Tod und Neustart
 

@@ -7,7 +7,7 @@ Für das Spiel ab 0.4 gehören das Godot-Projekt, der Rust-Server und die lokale
 | `Source/godot/` | Spiel, Anmeldung, Oberfläche, Ton und Weltanzeige |
 | `Source/contracts/` | Gemeinsame Definitionen für Katalog, Protokoll, Griffpunkte und Einstellungen |
 | `Source/rust/` | Unabhängiger Linux-Server, Simulation, SQLite, Konten und Steuerung |
-| `Source/panel/` | Python 3.13, FastAPI, Jinja und HTTPX für die private [Verwaltung](Verwaltung.md) |
+| `Source/panel/` | Python 3.13, FastAPI, Jinja und HTTPX für die [Humanoids Administration](Verwaltung.md) |
 | `Source/launcher/` | Rust-Programm mit eigener Versionsnummer für Windows und Linux |
 | `Source/next/` | Exporte, Messwege, Startseite und Paketwerkzeuge |
 | `Source/deploy/` | Systemd, Polkit und Caddy für den [Betrieb](Betrieb.md) |
@@ -110,6 +110,7 @@ Der [Desktop-Paketbau](../Source/next/desktop.py) verlangt drei dezimale Version
 
 | Version | Inhalt |
 | --- | --- |
+| [0.5.X „Flüssige Itemwechsel, dichtere Wiesen und natürliche Wälder“](Changelogs/V0.5.X.txt) | 48 abgeschlossene Unterversionen und 175 erledigte Aufgaben. [Umbenennung in Humanoids](Namenswechsel.md), eigenständiger Launcher, [Humanoids Administration](Verwaltung.md) im Design Mondlicht, Grafik und Klang. Die Reihe endet mit [0.5.48 und dem ebenen Flachland von Generator 4](Neues-0.5.48.md). |
 | [0.4.X „Eine neue Welt für Browser, Windows und Linux“](Changelogs/V0.4.X.txt) | 44 abgeschlossene Unterversionen, 179 erledigte Aufgaben und 3 bestandene Abnahmen. Mit [0.4.44](https://github.com/R4mboX/Humanoids/releases/tag/v0.4.44) startete Lichttal auf dem Rust-Server mit drei Godot-Clients. |
 | [0.3.X](Changelogs/V0.3.X.txt) | 29 abgeschlossene Unterversionen mit 118 erledigten Aufgaben. Letzte Spielversion dieser Reihe ist 0.3.29. |
 | [0.2.X „Direction“](Changelogs/V0.2.X.txt) | 51 abgeschlossene und 4 verworfene Unterversionen. Die letzte Spielversion dieser Reihe ist 0.2.55. |
