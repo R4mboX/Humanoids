@@ -1,6 +1,7 @@
 //! The saved generator version selects terrain for the map, climate and every chunk.
 mod landscape;
 mod noise;
+mod rivers;
 mod spawn;
 
 use crate::{
@@ -229,14 +230,14 @@ impl Generator {
             }
         }
         let mut chunk = Chunk::new(Arc::from(blocks), objects, 1);
-        if self.version == 2 {
-            return chunk;
-        }
         // Nine shared world-space samples. Adjacent chunks compute identical
         // vectors on their common edge, even at negative coordinates.
         chunk.current = std::array::from_fn(|i| {
             let x = at[0] * 16 + (i as i32 % 3) * 8;
             let z = at[1] * 16 + (i as i32 / 3) * 8;
+            if self.version == 2 {
+                return self.current(x, z);
+            }
             let u = x as f64 / self.scale;
             let v = z as f64 / self.scale;
             let valley = ((u + 200.) / 400.).floor() * 400.;

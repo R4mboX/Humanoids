@@ -23,6 +23,7 @@ pub struct Chunk {
 }
 
 pub struct World {
+    pub rivers: Option<crate::generator::Generator>,
     pub sea: u8,
     pub name: String,
     pub id: String,

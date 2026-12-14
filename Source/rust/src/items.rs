@@ -215,6 +215,21 @@ impl Loose {
             }
         }
         self.p[1] = next;
+        // Loose items drift only while sinking. Use the same tangent as the
+        // water mesh, and never drift onto dry land or into unloaded chunks.
+        let level = next.floor() as i32;
+        let wet = |x, z| world.get([x, level, z]) == Some(CATALOG.ids["water"]);
+        if let Some(rivers) = world.rivers
+            && wet(x, z)
+        {
+            let [dx, dz] = rivers.current(x, z);
+            let u = self.p[0] + f64::from(dx) * 0.01 * dt;
+            let v = self.p[2] + f64::from(dz) * 0.01 * dt;
+            if wet(u.floor() as i32, v.floor() as i32) {
+                self.p[0] = u;
+                self.p[2] = v;
+            }
+        }
         true
     }
 }

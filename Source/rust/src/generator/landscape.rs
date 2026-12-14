@@ -66,18 +66,19 @@ impl Generator {
 
     pub(super) fn landscape_column(self, x: i32, z: i32) -> Column {
         let (u, v) = self.landscape_point(x, z);
-        let land = self.land(u, v);
+        let (land, water) = self.surface(u, v);
         let top = self.landscape_height(&land);
         let slope = [(1, 0), (-1, 0), (0, 1), (0, -1)]
             .into_iter()
             .map(|(i, j)| {
                 let (a, b) = self.landscape_point(x + i, z + j);
-                self.landscape_height(&self.land(a, b)).abs_diff(top)
+                self.landscape_height(&self.surface(a, b).0).abs_diff(top)
             })
             .max()
             .unwrap();
         let n = |size, salt| self.field(u, v, size, salt);
         let moisture = (0.45
+            + water.wetness * 0.12
             + 0.32 * n(158., 126)
             + 0.13 * n(65., 127)
             + 0.07 * n(24., 128)
@@ -88,7 +89,16 @@ impl Generator {
             * smooth(1., 8., temperature)
             * (1. - smooth(0.22, 0.64, land.mountains));
         let (biome, material) = if top < self.sea {
-            (9, if land.elevation < -9. { 6 } else { 4 })
+            (
+                water.biome,
+                if land.elevation < -9. {
+                    6
+                } else if water.biome != 9 && moisture > 0.71 {
+                    7
+                } else {
+                    4
+                },
+            )
         } else if top == self.sea {
             (6, if slope >= 3 { 1 } else { 4 })
         } else if land.mountains > 0.32 {
@@ -106,6 +116,8 @@ impl Generator {
             }
         } else if forest > 0.55 {
             (10, 3)
+        } else if water.wetness > 0.7 {
+            (3, 3)
         } else if land.mountains > 0.10 || land.hills > 0.23 {
             (1, 3)
         } else {

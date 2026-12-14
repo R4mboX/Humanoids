@@ -299,6 +299,11 @@ impl WorldDb {
 
     pub fn start(self) -> Result<crate::world::World> {
         Ok(crate::world::World {
+            rivers: if self.info.generator == 2 {
+                Some(crate::generator::Generator::from_map(&self.info)?)
+            } else {
+                None
+            },
             sea: self.info.sea,
             name: self.info.name.clone(),
             id: self.info.id.clone(),
