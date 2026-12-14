@@ -37,3 +37,8 @@ button {
   cursor: pointer;
 }
 a, small { color: #bce3e1; margin-top: 1rem }
+#update {
+  position:fixed; z-index:5; inset:1rem 1rem auto auto; background:#123338;
+  color:#fff9e4; border:1px solid #e6ca82; border-radius:.65rem; padding:.6rem 1rem;
+}
+#update button { margin-left:.5rem }

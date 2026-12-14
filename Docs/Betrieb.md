@@ -2,7 +2,49 @@
 
 Alle Shell-Beispiele beginnen im Projektstamm auf dem Linux-Server. Wartungsbefehle brauchen lokale Administratorrechte. Der Entwicklungsbetrieb ist in [Entwicklung.md](Entwicklung.md) beschrieben.
 
-## Dienste und Netzwerk
+## Linux-Paket ab 0.4.36
+
+Die Vorlagen für den neuen Betrieb stehen in `Source/deploy/`. Bis zum Weltwechsel läuft der bisherige Dienst weiter. Die folgenden Pfade beschreiben den neuen Zielzustand.
+
+| Zugang | Aufgabe | Reichweite |
+| --- | --- | --- |
+| TCP 80 | Caddy, Weiterleitung auf HTTPS und Zertifikatserneuerung | Öffentlich |
+| TCP 443 | HTTPS für Webdateien und Konten, WSS für `/play` | Öffentlich |
+| TCP 4071 | Rust, nur `127.0.0.1:4071`, Caddy leitet `/api/*` und `/play` weiter | Nur Loopback |
+| TCP 4070 | Privates Python-Panel an der bisherigen IPv4-Adresse, Gerät und Quellnetze eingeschränkt | Privates Netz |
+| `/run/r4craft-control.sock` | HTTP über Unix-Socket zwischen Panel und Verwaltung | Auf dem Host |
+| `/run/r4craft-game/control.sock` | Rust-Steuerung und Spiel | Nur Spielkonto |
+
+Für die Desktop-Downloads ist ausgehendes HTTPS erforderlich. Es gibt keinen zusätzlichen öffentlichen Anschluss und kein eingehendes UDP. Caddy nutzt HTTP/1.1 und HTTP/2. Der Webclient startet mit WebGL 2 ohne Threads. Er braucht keine Freigabe für gemeinsam genutzten Speicher.
+
+### Paket erstellen und bereitstellen
+
+Auf dem Buildhost den regulären Godot-Webexport ohne Messdaten und die Linux-Binärdatei derselben Version erzeugen. Das Paket ist für Debian mit Python 3.13 auf x86_64 ausgelegt. Das folgende Beispiel setzt eine Python-Umgebung mit pip voraus. Die Paketversionen und die Hashes der Wheels sind festgelegt.
+
+~~~bash
+python3 -m pip download --only-binary=:all: --require-hashes -r Source/panel/requirements.txt --dest Temp/wheels
+python3 Source/next/release.py assemble --server "$server" --web Temp/v04/build/web --wheels Temp/wheels --target "$paket"
+~~~
+
+Der neue Zielordner enthält `bin/`, `contracts/`, `panel/`, `python/`, `deploy/`, `web/` und `VERSION`. Darin liegen weder Datenablage noch Zugang oder Sicherungen. Für den Betrieb genügen die enthaltenen Programme, Systembibliotheken, Python 3.13, Zeitzonendaten, systemd, Polkit und Caddy. Der Runtime-Pfad des Panels verwendet das mitgelieferte Python-Verzeichnis. Ein Node-Prozess, npm und der Godot-Editor entfallen.
+
+Den vollständigen privaten Stand unter `/opt/r4craft/releases/` ablegen. Bei gestoppten Diensten `/opt/r4craft/current` über einen temporären Link und Umbenennen auf diesen Stand setzen. Die öffentliche Ausgabe ist getrennt und wird bei der Freigabe so aktiviert.
+
+~~~bash
+python3 Source/next/release.py activate-web "$paket" /opt/r4craft/web
+~~~
+
+Die Aktivierung prüft zuerst alle Webdateien und legt sie unter `v/<Version>-<Prüfsumme>/` ab. Erst danach wird die Startseite atomar ersetzt. Sie darf nicht im Cache verbleiben. Der darin festgelegte Basispfad gilt auch für WASM, PCK und Audio-Worklets. Ein alter Tab kann sein Paket weiterladen. Er zeigt nach Rückkehr in den Vordergrund oder der nächsten Versionsabfrage einen Hinweis zum Neuladen. Weitere Aktivierungen räumen unveränderte, seit mehr als 48 Stunden abgelöste Pakete auf. Für die Rückkehr lässt sich die frühere Ausgabe mit demselben Befehl aktivieren.
+
+### Dienste
+
+`systemd-sysusers - < Source/deploy/r4craft.sysusers` legt fehlende Dienstkonten an. `r4craft-game.service`, `r4craft-control.service` und `r4craft-backup.service` laufen als `r4craft`. Sie sehen dieselbe private Datenablage unter `/var/lib/r4craft`. Bei externer Ablage erhalten nur diese drei Einheiten den entsprechenden `BindPaths`-Eintrag. Das Verzeichnis im Eigentum des Spielkontos hat Modus 0700. Den getrennten Zugangshash liefert systemd mit `LoadCredential` ausschließlich an das Spiel. Der Pfad in der Vorlage kann lokal über eine eigene Unit-Ergänzung ersetzt werden. Die neue Polkit-Regel gestattet dem Spielkonto nur Start und Stopp von `r4craft-game.service`.
+
+Das Panel läuft als `r4craft-panel` und nutzt den privaten Socket und die bisherigen Werte für `ADMIN_HOST` und `ADMIN_PEERS`. Caddy läuft als `r4web` und verwendet den bisherigen Zertifikatsspeicher. Er liefert ausschließlich die Startseite und die versionierten Assets aus. Ein geplanter Stopp speichert den Zustand und lässt Titel und Verwaltung erreichbar. Caddy beantwortet Anfragen an das gestoppte Spiel mit HTTP 503 und einer Wartungsmeldung. Die Spieleinheit startet nach einem Fehler erneut, sofern Startwunsch und aktive Welt vorliegen. Verwaltungs- und Panel-Socket sowie der Sicherungszeitgeber bleiben unabhängig aktiv. Bedienung und Sicherungen sind in [Verwaltung.md](Verwaltung.md) beschrieben.
+
+## Bisheriger Betrieb bis 0.3.29
+
+### Dienste und Netzwerk
 
 | Dienst | Aufgabe |
 | --- | --- |

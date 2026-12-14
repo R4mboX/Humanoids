@@ -10,7 +10,8 @@ User=r4craft-panel
 Group=r4craft-panel
 WorkingDirectory=/opt/r4craft/current
 EnvironmentFile=/etc/r4craft/admin.env
-ExecStart=/opt/r4craft/current/venv/bin/python -B -m panel
+Environment=PYTHONPATH=/opt/r4craft/current/python
+ExecStart=/usr/bin/python3 -BS -m panel
 Restart=on-failure
 RestartSec=5
 UMask=0077

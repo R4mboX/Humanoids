@@ -1,0 +1,25 @@
+[Unit]
+Description=R4Craft HTTPS
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=notify
+User=r4web
+Group=r4web
+StateDirectory=r4web
+Environment=HOME=/var/lib/r4web
+ExecStart=/opt/r4craft/caddy run --config /etc/r4craft/Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=10
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+InaccessiblePaths=-/var/lib/r4craft -/run/r4craft-game -/run/r4craft-control.sock -/opt/r4craft/current -/opt/r4craft/releases
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+PrivateDevices=true
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+[Install]
+WantedBy=multi-user.target

@@ -11,4 +11,4 @@ BindToDevice=PRIVATE_INTERFACE
 FreeBind=yes
 
 [Install]
-WantedBy=sockets.target
+WantedBy=multi-user.target

@@ -1,0 +1,57 @@
+{
+	admin off
+	servers {
+		protocols h1 h2
+	}
+}
+
+r4craft.r4server.eu {
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' wss://r4craft.r4server.eu; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'"
+	}
+	@game path /api/* /play
+	handle @game {
+		header Cache-Control no-store
+		reverse_proxy 127.0.0.1:4071 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+	@web {
+		method GET HEAD
+		path / /index.html /v/*
+	}
+	handle @web {
+		root * /opt/r4craft/web
+		@entry path / /index.html
+		header @entry Cache-Control "no-store"
+		@immutable path /v/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+		@wasm path *.wasm
+		header @wasm Content-Type application/wasm
+		@pack path *.pck
+		header @pack Content-Type application/octet-stream
+		@js path *.js
+		header @js Content-Type text/javascript
+		encode zstd gzip {
+			match {
+				header Content-Type *
+			}
+		}
+		file_server
+	}
+	handle {
+		respond "Nicht verfügbar." 404
+	}
+	handle_errors {
+		@down expression {err.status_code} == 502 || {err.status_code} == 503 || {err.status_code} == 504
+		handle @down {
+			header Cache-Control no-store
+			header Content-Type application/json
+			respond `{"error":"Der Spielserver ist zurzeit angehalten. Versuche es später erneut.","maintenance":true}` 503
+		}
+		respond "Nicht verfügbar." {err.status_code}
+	}
+}

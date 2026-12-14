@@ -1,0 +1,41 @@
+[Unit]
+Description=R4Craft game and accounts
+After=network.target
+StartLimitIntervalSec=120
+StartLimitBurst=8
+
+[Service]
+Type=exec
+User=r4craft
+Group=r4craft
+UMask=0077
+RuntimeDirectory=r4craft-game
+RuntimeDirectoryMode=0700
+Environment=R4_DATA=/var/lib/r4craft
+Environment=R4_BIND=127.0.0.1:4071
+Environment=GAME_ORIGIN=https://r4craft.r4server.eu
+Environment=TRUST_LOCAL_PROXY=1
+Environment=R4_CONTROL=/run/r4craft-game/control.sock
+Environment=PASS_FILE=%d/access
+LoadCredential=access:/etc/r4craft/access.argon2
+ExecStart=/opt/r4craft/current/bin/r4craft-server --supervised
+Restart=on-failure
+RestartSec=8
+TimeoutStopSec=210
+ProtectSystem=strict
+ProtectHome=tmpfs
+ReadWritePaths=/var/lib/r4craft
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+PrivateDevices=true
+InaccessiblePaths=-/run/dbus
+RestrictAddressFamilies=AF_UNIX AF_INET
+LimitNOFILE=8192
+MemoryMax=3G
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+
+[Install]
+WantedBy=multi-user.target

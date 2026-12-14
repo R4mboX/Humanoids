@@ -2,7 +2,7 @@
 const canvas = document.querySelector('canvas')
 const overlay = document.querySelector('main')
 const progress = document.querySelector('progress')
-const retry = document.querySelector('button')
+const retry = overlay.querySelector('button')
 const message = document.querySelector('#message')
 let lost = false
 
@@ -74,3 +74,25 @@ start().catch((error) => {
   console.error(error)
   if (!lost) notice('R4Craft konnte nicht starten. Prüfe deine Verbindung und versuche es erneut.', true)
 })
+
+// An old tab may finish its download or keep playing until the user reloads.
+// Compare the entry document, even while the game server is stopped.
+const update = document.querySelector('#update')
+const build = document.documentElement.dataset.build
+if (build) {
+  let checking = false
+  async function checkVersion() {
+    if (checking || document.hidden || !update.hidden) return
+    checking = true
+    try {
+      const current = await fetch('/', { cache: 'no-store', signal: AbortSignal.timeout(6000) })
+      const revision = current.ok && (await current.text()).match(/<html [^>]*data-build="([^"]+)"/)
+      if (revision && revision[1] !== build) update.hidden = false
+    } catch { /* Offline tabs retry on focus or at the next interval. */ }
+    finally { checking = false }
+  }
+  update.querySelector('button').addEventListener('click', () => location.reload())
+  document.addEventListener('visibilitychange', checkVersion)
+  window.addEventListener('pageshow', checkVersion)
+  setInterval(checkVersion, 90000)
+}
