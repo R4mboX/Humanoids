@@ -350,12 +350,6 @@ func _draw() -> void:
 		_text(o+Vector2(35,498), "Rechts   Teilen / einzeln     ·     %s   Ablegen     ·     %s   Schließen" % [Prefs.label("drop"),Prefs.label("inv")], 15, MUTED)
 	else:
 		_box(_pos(0)-Vector2(6,6), Vector2((hot+1)*PITCH+7,71), Color("16182ede"), 16)
-		var title := "Freie Hände" if selected == Contract.catalog.inventory.empty_hand else ""
-		if hand():
-			title = Contract.items[hand()].name
-		if title:
-			_box(Vector2(size.x/2-130,size.y-116), Vector2(260,30), Color("1d2039da"), 15)
-			_text(Vector2(size.x/2-130,size.y-95),title,16,WHITE,260,HORIZONTAL_ALIGNMENT_CENTER)
 	for i in (slots.size() if opened else hot+1):
 		var hands := not opened and i == hot
 		var p := _pos(i)
