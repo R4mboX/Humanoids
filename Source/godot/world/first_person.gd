@@ -10,6 +10,10 @@ var view := SubViewport.new()
 var camera := Camera3D.new()
 var wrist := preload("res://world/held.gd").new()
 var sleeve: Node3D
+var support := Node3D.new()
+var left: Node3D
+var cuff: Node3D
+var phase := 0.0
 var sun := DirectionalLight3D.new()
 var warning := AudioStreamPlayer.new()
 var droplets := []
@@ -56,6 +60,12 @@ func _ready() -> void:
 	view.add_child(wrist)
 	sleeve = SLEEVE.instantiate()
 	view.add_child(sleeve)
+	view.add_child(support)
+	support.hide()
+	left = wrist.FINGERS.instantiate()
+	cuff = SLEEVE.instantiate()
+	support.add_child(left)
+	support.add_child(cuff)
 	var cube := BoxMesh.new()
 	var red := StandardMaterial3D.new()
 	red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -158,6 +168,7 @@ func _grip(id: int, now: float) -> void:
 
 
 func _stroke_weights(tool: Dictionary, now: float) -> Vector3:
+	phase = 0.0
 	if started<0:
 		return Vector3.ZERO
 	var t := clampf((now-started)/float(tool.get("duration",330)),0,1)
@@ -170,6 +181,7 @@ func _stroke_weights(tool: Dictionary, now: float) -> Vector3:
 		t = strike
 	elif t>=1:
 		started = -1
+	phase = t
 	var down := smoothstep(windup,strike,t)
 	var through := smoothstep(strike,follow,t)
 	var force := 1.0 if motion else 0.13
@@ -184,15 +196,75 @@ func _stroke_weights(tool: Dictionary, now: float) -> Vector3:
 	return Vector3(smoothstep(0,windup,t)-down,down-through,through-smoothstep(follow,1,t))*force
 
 
-func _tool_pose(poses: Dictionary, weights: Vector3, aspect: float) -> void:
+# Monotone tangents carry the arm through contact without stopping there.
+func _curve(keys: Array, times: Array, k: int, t: float, axis: int) -> float:
+	var value := lerpf(keys[k][axis],keys[k+1][axis],smoothstep(0,1,t))
+	if k==1 or k==2:
+		var a: float = (keys[2][axis]-keys[1][axis])/(times[2]-times[1])
+		var b: float = (keys[3][axis]-keys[2][axis])/(times[3]-times[2])
+		if a*b>0:
+			var tangent := t*t*(t-1) if k==1 else t*(1-t)*(1-t)
+			value += 2*a*b/(a+b)*(times[k+1]-times[k])*tangent
+	return value
+
+
+const GRIP := Vector3(-0.825,0.06,0.035)
+
+
+func _tool_pose(hold: Dictionary, weights: Vector3, aspect: float) -> void:
+	var times := [0.0,hold.windup,hold.contact,hold.follow,1.0]
+	var k := 0
+	while k<3 and phase>times[k+1]:
+		k += 1
+	var t := inverse_lerp(times[k],times[k+1],phase)
+	var arc := pow(sin(PI*t),2)
+	var force := (1.0 if motion else 0.13) if action=="mine" else 0.0
+	if wrist.current==Contract.catalog.ids.sword:
+		var start := Vector3(0.245,0.563,0.494+deg_to_rad(40))
+		var angles := [start,Vector3(0.105,0.47,0.805+0.69*deg_to_rad(40)),Vector3(0.198,0.321,0.161),Vector3(0.188,0.209,-0.064),start]
+		var arm := start
+		for i in 3:
+			arm[i] = lerpf(start[i],_curve(angles,times,k,t-0.066*arc if i==2 else t,i),force)
+		if k==3:
+			arm.x += 0.123*arc*force
+		var elbow := Vector3(0.55,-0.34,-0.215)+Basis.from_euler(Vector3(-arm.y,-arm.x,0))*Vector3.FORWARD*0.655
+		var fore := Basis.from_euler(Vector3(arm.z,0.57,0.022))
+		wrist.position = elbow+fore*Vector3.FORWARD*0.73
+		wrist.basis = fore*Basis.from_euler(GRIP)
+		return
+	var poses: Dictionary = hold.view
+	var keys := [poses.rest,poses.lift,poses.contact,poses.follow,poses.rest]
 	var pose := PackedFloat32Array(poses.rest)
 	for i in 6:
-		pose[i] += (poses.lift[i]-poses.rest[i])*weights.x+(poses.contact[i]-poses.rest[i])*weights.y+(poses.follow[i]-poses.rest[i])*weights.z
+		if action=="mine":
+			pose[i] = lerpf(pose[i],_curve(keys,times,k,t,i),force)
+		else:
+			pose[i] += (poses.lift[i]-poses.rest[i])*weights.x+(poses.contact[i]-poses.rest[i])*weights.y+(poses.follow[i]-poses.rest[i])*weights.z
 	var reach := weights.y+weights.z
 	var width := clampf(aspect,1.4,2.18)
 	pose[0] += (width-16.0/9)*(0.25-0.28*reach)-maxf(0,16.0/9-width)*0.15*weights.x
 	wrist.position = Vector3(pose[0],pose[1],pose[2])
 	wrist.rotation = Vector3(pose[3],pose[4],pose[5])
+	if hold.get("crossbar",false):
+		if k==2:
+			wrist.position.y += 0.035*arc*force
+	elif k==1:
+		wrist.position += Vector3(0,0.026,-0.04)*arc*force
+	elif k==3:
+		wrist.position += Vector3(0.058,-0.04,0.037)*arc*force
+
+
+func _support_hand(reach: float) -> void:
+	var axis := wrist.basis
+	var across := Vector3(0.28,0.68,-0.62)
+	var roll := atan2(across.dot(axis.x),-across.dot(axis.y))
+	var grip := axis*Basis(Vector3.BACK,roll)*Basis(Vector3.RIGHT,-PI/2)
+	left.position = wrist.transform*Vector3(0,0,-0.355)
+	left.basis = grip*Basis.from_scale(Vector3(-0.92,0.94,0.92))
+	cuff.position = left.position+grip*Vector3(-0.025,0,0.033)
+	var aim := Vector3(-0.225+0.25*reach,-0.81,-0.525)-cuff.position
+	var pitch := atan2(-aim.y,Vector2(aim.x,aim.z).length())
+	cuff.basis = Basis.from_euler(Vector3(pitch,atan2(aim.x,aim.z),-0.18))*Basis.from_scale(Vector3(-1,1,1.48))
 
 
 func _free_pose(weights: Vector3, aspect: float, bite: float) -> void:
@@ -253,7 +325,7 @@ func update_hand(delta: float, now: float) -> void:
 	if hold.is_empty():
 		_free_pose(weights,aspect,bite)
 	else:
-		_tool_pose(hold.view,weights,aspect)
+		_tool_pose(hold,weights,aspect)
 	var free := 1.0-maxf(bite,clampf(weights.length(),0,1))
 	var stroke_x := sin(stride)*amplitude*free
 	wrist.position.y += bob*free
@@ -268,10 +340,15 @@ func update_hand(delta: float, now: float) -> void:
 		wrist.transform = old_pose.interpolate_with(mid,smoothstep(0,45,elapsed)) if elapsed<45 else mid.interpolate_with(wrist.transform,smoothstep(45,110,elapsed))
 	sleeve.position = wrist.transform*Vector3(0.025,0,0.033)
 	sleeve.rotation = Vector3(0.56+0.13*weights.x-0.152*(weights.y+weights.z),0.57+0.324*(weights.y+weights.z),0.37*wrist.rotation.z)
+	if wrist.current==Contract.catalog.ids.sword:
+		sleeve.basis = wrist.basis*Basis.from_euler(GRIP).transposed()
+	support.visible = hold.get("crossbar",false)
+	if support.visible:
+		_support_hand(weights.y+weights.z)
 	if contact and delayed_pain:
 		_splash()
 	_particles(now)
-	var pose := [wrist.transform,sleeve.transform,wrist.current,splashed]
+	var pose := [wrist.transform,sleeve.transform,cuff.transform,wrist.current,splashed]
 	if pose!=last_pose or splashed>=0:
 		last_pose = pose
 		view.render_target_update_mode = SubViewport.UPDATE_ONCE
