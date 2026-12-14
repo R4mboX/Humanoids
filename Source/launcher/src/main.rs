@@ -3,7 +3,7 @@
     windows_subsystem = "windows"
 )]
 mod window;
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result};
 use r4craft_launcher::{
     VERSION,
     channel::{self, Offer},
@@ -47,9 +47,9 @@ struct Launcher {
 }
 impl Launcher {
     fn new(sender: mpsc::Sender<Event>) -> Result<Self> {
-        let (home, state) = Home::open()?;
+        let (home, mut state) = Home::open()?;
         home.register()?;
-        let mut message = String::new();
+        let mut message = home.recover(&mut state)?;
         let offer = match Offer::bundled() {
             Ok(o) => o.filter(|o| {
                 state
@@ -120,13 +120,7 @@ impl Launcher {
                 let _ = std::fs::remove_dir_all(self.home.root.join("versions/.install"));
                 match result? {
                     Finished::Game(game) => {
-                        let next = State {
-                            active: Some(game),
-                            ..self.state.clone()
-                        };
-                        self.home.save(&next)?;
-                        self.state = next;
-                        self.message = "Installation abgeschlossen.".to_owned();
+                        self.message = self.home.stage(&mut self.state, game)?;
                     }
                     Finished::Starter(folder) => {
                         self.message =
@@ -197,6 +191,19 @@ impl Launcher {
                 v.detail =
                     "Neues Startpaket laden, entpacken und den enthaltenen Launcher starten."
                         .into();
+            } else if Some(m.version) == self.state.failed {
+                v.detail =
+                    "Diese Version hatte einen Fehlstart. Bitte auf ein neueres Paket warten."
+                        .into();
+            } else if self
+                .state
+                .pending
+                .as_ref()
+                .is_some_and(|p| m.version <= p.version)
+            {
+                v.detail =
+                    "Spiel beenden und den Launcher erneut öffnen, um das Update zu aktivieren."
+                        .into();
             } else if active.is_none_or(|g| m.version > g.version)
                 && self
                     .state
@@ -260,9 +267,7 @@ impl Launcher {
                 return Ok(action == Action::Exit);
             }
             Action::Play => {
-                let game = self.state.active.as_ref().context("Spiel fehlt")?;
-                ensure!(self.state.compatible(game), "Bitte zuerst aktualisieren.");
-                self.home.spawn(game)?;
+                self.home.play(&mut self.state)?;
                 return Ok(true);
             }
             Action::Install => {

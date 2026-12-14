@@ -619,7 +619,7 @@ dependencies = [
 
 [[package]]
 name = "r4craft-launcher"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "ed25519-dalek",

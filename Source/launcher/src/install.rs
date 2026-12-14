@@ -113,6 +113,7 @@ pub fn install(
     );
     output.sync_all()?;
     drop(output);
+    ensure!(!cancel.load(Ordering::Relaxed), "Installation abgebrochen");
     if starter {
         let folder = home.root.join("Startpakete");
         fs::create_dir_all(&folder)?;
@@ -134,13 +135,10 @@ pub fn install(
         bail!("Installation abgebrochen")
     }
     let target = home.folder(game.version);
-    if target.try_exists()? {
-        ensure!(
-            Game::read(&target)? == game,
-            "Versionsverzeichnis bereits belegt"
-        );
-        fs::rename(&target, staging.join("incomplete"))?;
-    }
+    ensure!(!target.try_exists()?, "Versionsverzeichnis bereits belegt");
+    File::create_new(dir.join(".managed"))?.sync_all()?;
+    #[cfg(unix)]
+    File::open(&dir)?.sync_all()?;
     fs::rename(&dir, &target)?;
     #[cfg(unix)]
     File::open(target.parent().unwrap())?.sync_all()?;

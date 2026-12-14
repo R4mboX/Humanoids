@@ -20,8 +20,27 @@ func _ready() -> void:
 	add_child(options)
 	Prefs.changed.connect(_sound)
 	menu.sound_changed.connect(_toggle_sound)
+	# Only the first rendered title frame confirms a local installation.
+	# Waiting for HTTPS here would turn a service outage into a rollback.
+	if not OS.has_feature("web") and not OS.has_feature("editor"):
+		await RenderingServer.frame_post_draw
+		_confirm_start()
 	await account.start()
 	_request("status")
+
+
+func _confirm_start() -> void:
+	var folder := OS.get_executable_path().get_base_dir()
+	var versions := folder.get_base_dir()
+	if versions.get_file()!="versions" or folder.get_file()!=Contract.version:
+		return
+	var state := versions.get_base_dir().path_join("state")
+	if not FileAccess.file_exists(state.path_join("launcher.txt")):
+		return
+	var file := FileAccess.open(state.path_join("ready-" + Contract.version),FileAccess.WRITE)
+	if file:
+		file.store_string(Contract.version)
+		file.close()
 
 
 func _notification(what: int) -> void:

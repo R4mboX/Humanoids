@@ -82,6 +82,11 @@ impl Server {
 #[serde(default)]
 pub struct State {
     pub active: Option<Game>,
+    pub previous: Option<Game>,
+    pub pending: Option<Game>,
+    pub awaiting: bool,
+    pub attempted: bool,
+    pub failed: Option<Version>,
     pub server: Option<Server>,
     pub seen: Option<Seen>,
 }
