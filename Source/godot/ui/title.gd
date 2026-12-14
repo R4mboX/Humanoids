@@ -5,6 +5,7 @@ var night: TextureRect
 var dusk: Tween
 var dark := false
 var sound := false
+var volume: Button
 var status: Button
 var dot: ColorRect
 var form := VBoxContainer.new()
@@ -80,7 +81,7 @@ func _ready() -> void:
 			dusk.kill()
 		dusk = create_tween().set_trans(Tween.TRANS_SINE)
 		dusk.tween_property(night, "modulate:a", 1.0 if dark else 0.0, 1.35))
-	var volume := _button("Ton an", false)
+	volume = _button("Ton an", false)
 	bar.add_child(volume)
 	volume.pressed.connect(func():
 		sound = not sound
@@ -219,6 +220,6 @@ func failure(message: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and not busy and event.is_action_pressed("ui_cancel") and back.is_valid():
+	if visible and not busy and not Prefs.modal and event.is_action_pressed("ui_cancel") and back.is_valid():
 		get_viewport().set_input_as_handled()
 		back.call()

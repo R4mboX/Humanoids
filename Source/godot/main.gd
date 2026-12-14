@@ -7,20 +7,50 @@ const Scene = preload("res://online.tscn")
 @onready var account: Account = $Account
 @onready var menu: Title = $Title
 var game: Game
+var options := preload("res://ui/options.gd").new()
 var page := ""
 var username := ""
 var progress: Label
 
 
 func _ready() -> void:
+	Prefs.restore_window()
 	$Chime.stream = _make_chime()
-	AudioServer.set_bus_mute(0, true)
-	menu.sound_changed.connect(func(on: bool):
-		AudioServer.set_bus_mute(0, not on)
-		if on:
-			$Chime.play())
+	options.account = account
+	add_child(options)
+	Prefs.changed.connect(_sound)
+	menu.sound_changed.connect(_toggle_sound)
 	await account.start()
 	_request("status")
+
+
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_WM_CLOSE_REQUEST:
+		Prefs.save_window()
+
+
+func _sound() -> void:
+	menu.sound = Prefs.values.volume>0
+	menu.volume.text = "Ton aus" if menu.sound else "Ton an"
+
+
+func _toggle_sound(on: bool) -> void:
+	if menu.busy:
+		_sound()
+		return
+	Prefs.values.volume = 0.6 if on else 0.0
+	Prefs.apply()
+	if on:
+		$Chime.bus = "effects"
+		$Chime.play()
+	if page=="home":
+		menu.lock(true)
+		var answer := await account.call_api("settings",{"settings":Prefs.values.duplicate(true)})
+		menu.lock(false)
+		if answer.has("error"):
+			menu.failure(answer.error)
+		else:
+			account.profile.settings = Prefs.values.duplicate(true)
 
 
 func _form(where: String, message := "") -> void:
@@ -115,8 +145,11 @@ func _request(op: String, data := {}, join := false) -> void:
 			menu.failure(message)
 		return
 	menu.server("Server online", Color("91efa1"))
+	if op=="logout":
+		Prefs.install(null)
 	if not account.profile.is_empty():
 		username = account.profile.name
+		Prefs.install(account.profile.get("settings"))
 		if join and account.profile.world:
 			_join()
 		else:
@@ -144,6 +177,7 @@ func _home(message := "") -> void:
 		menu.note("Momentan ist keine Spielwelt aktiv.")
 		menu.action("Aktualisieren", _request.bind("status"), true)
 	var row := menu.pair()
+	menu.action("Einstellungen",options.open.bind(0))
 	menu.action("Passwort ändern", _form.bind("password"), false, row)
 	menu.action("Abmelden", _request.bind("logout"), false, row)
 	menu.finish(message)
@@ -181,10 +215,12 @@ func _join() -> void:
 	menu.action("Abbrechen", _leave)
 	menu.finish()
 	if menu.sound:
+		$Chime.bus = "effects"
 		$Chime.play()
 	game = Scene.instantiate()
 	game.profile = account.profile
 	add_child(game)
+	game.options_requested.connect(options.open)
 	game.leave.connect(_leave, CONNECT_DEFERRED)
 	game.progress.connect(func(text: String):
 		if page == "joining":
@@ -199,6 +235,7 @@ func _join() -> void:
 func _leave() -> void:
 	if game:
 		game.ended.disconnect(_ended)
+		game.pointer.release()
 		game.connection.close()
 		game.queue_free()
 		game = null
@@ -209,6 +246,7 @@ func _leave() -> void:
 func _ended(code: String, reason: String) -> void:
 	if not game:
 		return
+	options.discard(true)
 	game.queue_free()
 	game = null
 	if code in ["replaced", "login"]:

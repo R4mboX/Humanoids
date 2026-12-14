@@ -10,6 +10,7 @@ var stopped := false
 var started := 0
 var last := 0
 var ping := 0
+var rtt := -1
 var bytes := 0
 
 
@@ -68,6 +69,8 @@ func poll() -> void:
 			close("Unbekannte Servernachricht.")
 			return
 		last = now
+		if message.t=="pong":
+			rtt = now-int(message.seq)
 		received.emit(message)
 	if socket.get_ready_state() == WebSocketPeer.STATE_CLOSED:
 		close("Die Verbindung zum Server wurde beendet.")

@@ -12,6 +12,7 @@ const Figure = preload("res://world/other.gd")
 
 @onready var eyes: Camera3D = $Eyes
 signal ended(code: String, reason: String)
+signal options_requested(page: int)
 signal leave
 signal entered
 signal progress(text: String)
@@ -25,6 +26,10 @@ var player_id := ""
 var players := {}
 var markers := {}
 var hands := preload("res://world/first_person.gd").new()
+var pointer := preload("res://ui/pointer.gd").new()
+var stats := preload("res://ui/diagnostics.gd").new()
+var radius := -1
+var flash := 0.0
 var chat := preload("res://ui/chat.gd").new()
 var figures := {}
 var revisions := {}
@@ -61,7 +66,7 @@ func _ready() -> void:
 	env.background_color = Color("a6dbff")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("d2e7ff")
-	env.ambient_light_energy = 0.47
+	env.ambient_light_energy = 0.33
 	env.fog_enabled = true
 	env.fog_density = 0.044
 	env.fog_light_color = env.background_color
@@ -73,11 +78,32 @@ func _ready() -> void:
 	map_layer.add_child(atlas)
 	add_child(dialog)
 	add_child(chat)
+	add_child(stats)
+	add_child(pointer)
+	Prefs.changed.connect(apply_settings)
+	apply_settings()
 	hands.game = self
 	$Hud.add_child(hands)
 	$Hud.move_child(hands,0)
 	status = $Hud.hint
 	notice("Verbinde …")
+
+
+func apply_settings() -> void:
+	eyes.fov = Prefs.values.fov
+	var env := get_viewport().world_3d.environment
+	if not Prefs.values.flashes:
+		flash = 0.0
+	env.ambient_light_energy = 0.33*Prefs.values.brightness
+	env.fog_density = 1.65/(Prefs.radius()*16.0)
+	$Sun.light_energy = (0.47+flash)*Prefs.values.brightness
+	if terrain:
+		terrain.apply_settings()
+	if playing and radius!=Prefs.radius():
+		radius = Prefs.radius()
+		connection.send({"t":"view","radius":radius})
+	if bag:
+		bag.queue_redraw()
 
 
 func notice(text: String) -> void:
@@ -119,6 +145,7 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	aim = Target.new()
 	add_child(aim)
 	bag = Inventory.new()
+	bag.pointer = pointer
 	bag.action.connect(func(kind: String,args: Dictionary): _action(kind,args,true))
 	$Hud.add_child(bag)
 	drops = Drops.new()
@@ -126,6 +153,7 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	aimed_drop = ""
 	acknowledged = 0
 	tick = -1
+	radius = -1
 	prediction = null
 	weather = Weather.new()
 	$Hud.clock.hide()
@@ -147,7 +175,7 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 func _disconnected(reason: String) -> void:
 	chat.clear()
 	playing = false
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	pointer.release()
 	notice(reason + "   ·   Eingabetaste zum Verbinden")
 	print("R4_DISCONNECT ", reason)
 	ended.emit(failure_code, reason)
@@ -177,27 +205,29 @@ func _process(delta: float) -> void:
 			var percent := clampi(int((Time.get_ticks_msec()-aim.start)*100.0/maxi(aim.duration,1)),0,100) if aim.duration else 0
 			notice("Essen   ·   %d %%" % percent)
 			hint_until = Time.get_ticks_msec()+120
+		elif not Prefs.values.hints:
+			pass
 		elif not aimed_drop.is_empty():
 			var stack: Dictionary = drops.records[aimed_drop].stack
-			notice("F    %s × %d aufheben" % [Contract.items[int(stack.id)].name, stack.n])
+			notice(Prefs.label("use")+"    %s × %d aufheben" % [Contract.items[int(stack.id)].name, stack.n])
 			hint_until = Time.get_ticks_msec() + 120
 		elif aim.hit.get("block") == Contract.catalog.ids.workbench:
-			notice("F    Werkbank öffnen")
+			notice(Prefs.label("use")+"    Werkbank öffnen")
 			hint_until = Time.get_ticks_msec()+120
 		elif aim.hit.get("part")==-4:
 			var tree: Dictionary = aim.hit.tree
 			var fruit: Dictionary = Contract.catalog.crops[int(tree.kind)-4]
 			var left: int = int(tree.get("ripeAt",0))-terrain.server_ms
 			if left<=0:
-				notice("F    %s ernten   × %d" % [fruit.name,fruit["yield"]])
+				notice(Prefs.label("use")+"    %s ernten   × %d" % [fruit.name,fruit["yield"]])
 			else:
 				notice("%s   ·   Reif in %d min" % [fruit.name, ceili(left/60000.0)])
 			hint_until = Time.get_ticks_msec()+120
 		elif bag.hand() == Contract.catalog.ids.workbench:
-			notice("R    Werkbank drehen")
+			notice(Prefs.label("rotate")+"    Werkbank drehen")
 			hint_until = Time.get_ticks_msec()+120
 		elif aim.hit.get("part") == -5:
-			notice("F    Bruchstein einsammeln")
+			notice(Prefs.label("use")+"    Bruchstein einsammeln")
 			hint_until = Time.get_ticks_msec()+120
 		var pain := aim.hurt_until-Time.get_ticks_msec()
 		hands.update_hand(delta,now)
@@ -209,6 +239,12 @@ func _process(delta: float) -> void:
 			weather.update(body.p, Time.get_ticks_msec(), delta)
 			$Hud.clock.show_sky(weather)
 			$Hud.clock.show()
+			var strike := 0.0
+			if weather.storm and Prefs.values.flashes:
+				strike = maxf(0,1.0-fposmod(terrain.server_ms*0.001,14.7)*3.2)*0.43
+			if flash!=strike:
+				flash = strike
+				$Sun.light_energy = (0.47+flash)*Prefs.values.brightness
 
 
 func _controls(now: float) -> void:
@@ -216,8 +252,8 @@ func _controls(now: float) -> void:
 	var move := Input.get_vector("left", "right", "forward", "back") if active else Vector2.ZERO
 	var input := {"x":roundi(move.x), "z":roundi(move.y), "yaw":float(eyes.rotation.y),
 			"pitch":float(eyes.rotation.x), "jump":active and Input.is_action_pressed("jump"),
-			"run":active and Input.is_physical_key_pressed(KEY_SHIFT),
-			"slow":active and Input.is_physical_key_pressed(KEY_CTRL), "active":active, "slot":bag.selected}
+			"run":active and Input.is_action_pressed("run"),
+			"slow":active and Input.is_action_pressed("sneak"), "active":active, "slot":bag.selected}
 	var gap := now - prediction.last
 	var reset: bool = prediction.last >= 0 and gap > Contract.catalog.timing.max_backlog_ms
 	if not reset and not prediction.keys.is_empty() and gap < Contract.catalog.timing.step_ms - 0.001:
@@ -254,6 +290,7 @@ func _message(m: Dictionary) -> void:
 		if not profile.is_empty() and (profile.id != m.self or profile.world != m.world):
 			connection.close("Das Konto oder die Welt hat sich geändert. Bitte erneut verbinden.")
 			return
+		stats.server = m.version
 		world = m.world
 		terrain.server_ms = int(m.now)
 		player_id = m.self
@@ -436,6 +473,7 @@ func _eye(pos: Array) -> Vector3:
 func _frame(m: Dictionary) -> void:
 	if m.tick <= tick:
 		return
+	stats.frame(int(m.tick),int(m.seq),int(m.now))
 	tick = int(m.tick)
 	acknowledged = int(m.seq)
 	players.clear()
@@ -452,14 +490,19 @@ func _frame(m: Dictionary) -> void:
 			air = p.air
 			if playing:
 				prediction.acknowledge(p.body, acknowledged, int(m.discarded))
+				stats.correction = maxf(stats.correction,prediction.correction)
 			else:
 				eyes.position = point
 				eyes.rotation = Vector3(p.body.pitch, p.body.yaw, 0)
 				body = p.body.duplicate(true)
 				prediction = Prediction.new(terrain, p.body)
 				playing = true
+				apply_settings()
 				entered.emit()
-				notice("WASD   Gehen      ·      E   Inventar      ·      Q   Ablegen      ·      Enter   Chat      ·      Esc   Menü")
+				if Prefs.values.hints:
+					notice("Klick   Umsehen      ·      %s   Inventar      ·      %s   Ablegen      ·      Enter   Chat      ·      Tab   Menü" % [Prefs.label("inv"),Prefs.label("drop")])
+				else:
+					hint_until = 0
 				print("R4_PLAY ", player_id, " ", Time.get_ticks_msec() - connection.started, " ms ", connection.bytes, " Byte")
 		else:
 			if p.dead:
@@ -520,21 +563,35 @@ func _sync_look() -> void:
 	_motion(sample,Time.get_ticks_usec()/1000.0)
 
 
+func interrupt() -> void:
+	if not playing:
+		return
+	aim.cancel()
+	bag._cancel()
+	bag.wardrobe.dragging = false
+	bag.queue_redraw()
+	atlas.dragging = false
+	if chat.writing:
+		chat.end(false,false)
+	for action in Prefs.values["keys"]:
+		Input.action_release(action)
+	if players.has(player_id) and not connection.stopped:
+		_motion({"x":0,"z":0,"jump":false,"slow":false,"run":false,"yaw":eyes.rotation.y,
+				"pitch":eyes.rotation.x,"active":false,"slot":bag.selected},Time.get_ticks_usec()/1000.0,true)
+
+
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_IN:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_IN,NOTIFICATION_WM_WINDOW_FOCUS_IN]:
 		focused = true
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_WM_WINDOW_FOCUS_OUT] and focused:
 		focused = false
-		if playing and players.has(player_id):
-			aim.cancel()
-			_motion({"x":0, "z":0, "jump":false, "slow":false, "run":false, "yaw":eyes.rotation.y,
-					"pitch":eyes.rotation.x, "active":false, "slot":bag.selected}, Time.get_ticks_usec() / 1000.0, true)
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		for action in ["forward", "back", "left", "right", "jump"]:
-			Input.action_release(action)
+		interrupt()
+		pointer.release()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not playing or not focused or Prefs.modal:
+		return
 	if playing and chat.writing:
 		return
 	if playing and dialog.visible:
@@ -554,18 +611,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			chat.start()
 			get_viewport().set_input_as_handled()
 			return
-		if event.physical_keycode==KEY_TAB and not (event.alt_pressed or event.ctrl_pressed or event.meta_pressed or event.shift_pressed):
-			dialog.pause_game()
-			get_viewport().set_input_as_handled()
-			return
-		if event.physical_keycode == KEY_M:
+		if event.is_action_pressed("map"):
 			atlas.open()
 			get_viewport().set_input_as_handled()
 			return
-		if event.physical_keycode == KEY_R and bag.hand()==Contract.catalog.ids.workbench:
+		if event.is_action_pressed("rotate") and bag.hand()==Contract.catalog.ids.workbench:
 			aim.offset_turn = (aim.offset_turn+1)%4
 			return
-		if event.physical_keycode in [KEY_F,KEY_C] and aim.hit.get("block")==Contract.catalog.ids.workbench:
+		if (event.is_action_pressed("use") or event.is_action_pressed("craft")) and aim.hit.get("block")==Contract.catalog.ids.workbench:
 			_sync_look()
 			aim.open_bench()
 			return
@@ -575,24 +628,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if playing and event is InputEventKey and not event.echo:
-		if event.pressed and event.physical_keycode == KEY_F and not aimed_drop.is_empty():
+		if event.is_action_pressed("use") and not aimed_drop.is_empty():
 			_sync_look()
 			bag.request("pickup", {"target":aimed_drop})
 			return
-		if event.pressed and event.physical_keycode == KEY_F and aim.hit.get("part") in [-5,-4]:
+		if event.is_action_pressed("use") and aim.hit.get("part") in [-5,-4]:
 			_sync_look()
 			bag.request("harvest" if aim.hit.part==-4 else "collect",{"target":aim.hit.target})
 			return
 		_controls(Time.get_ticks_usec() / 1000.0)
 	if event.is_action_pressed("ui_cancel"):
-		if playing:
+		if pointer.locked or pointer.manual:
+			pointer.release()
+			notice("Zum Umsehen ins Spiel klicken.")
+		else:
 			dialog.pause_game()
-			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.pressed and playing:
-		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		elif event.button_index in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_LEFT]:
-			interact(event.button_index == MOUSE_BUTTON_RIGHT)
-	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		eyes.rotation.y -= event.screen_relative.x * 0.002
-		eyes.rotation.x = clampf(eyes.rotation.x - event.screen_relative.y * 0.002, -1.5, 1.5)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_LEFT]:
+		if pointer.locked or pointer.manual:
+			interact(event.button_index==MOUSE_BUTTON_RIGHT)
+		else:
+			pointer.capture()
+	elif event is InputEventMouseMotion and (pointer.locked or pointer.middle):
+		var factor: float = Prefs.values.sensitivity*0.002
+		eyes.rotation.y -= event.screen_relative.x*factor
+		eyes.rotation.x = clampf(eyes.rotation.x-event.screen_relative.y*factor,-1.5,1.5)

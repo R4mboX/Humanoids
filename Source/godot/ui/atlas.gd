@@ -14,7 +14,6 @@ var game
 var epoch := 0
 var tiles := {}
 var window := Rect2i()
-var captured := false
 var focus_id := ""
 var shown := {}
 var dragging := false
@@ -50,8 +49,6 @@ func clear(serial: int) -> void:
 
 func open() -> void:
 	game.aim.cancel()
-	captured = Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	cursor = get_local_mouse_position()
 	dragging = false
 	focus_id = game.player_id
@@ -67,8 +64,6 @@ func close() -> void:
 	dragging = false
 	if game.connection and not game.connection.stopped and game.world:
 		_send([])
-	if captured:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _area() -> Rect2:
@@ -197,20 +192,21 @@ func _activate(id: String) -> void:
 
 func handle(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.is_action_pressed("map") or event.is_action_pressed("ui_cancel"):
+			close()
+			return
 		match event.physical_keycode:
-			KEY_ESCAPE,KEY_M: close()
 			KEY_HOME,KEY_SPACE: _activate("home")
 			KEY_PLUS,KEY_EQUAL,KEY_KP_ADD: _activate("+")
 			KEY_MINUS,KEY_KP_SUBTRACT: _activate("-")
 	if event is InputEventMouseMotion:
-		cursor = (cursor+event.relative).clamp(Vector2.ZERO,size) if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else event.position
+		cursor = event.position
 		if dragging:
 			middle -= event.relative/_scale_px()
 			focus_id = ""
 			_limit()
 	if event is InputEventMouseButton:
-		if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:
-			cursor = event.position
+		cursor = event.position
 		if event.button_index==MOUSE_BUTTON_LEFT:
 			dragging = event.pressed and _area().has_point(cursor)
 			if event.pressed:
@@ -281,7 +277,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),INK)
 	_text(Vector2(28,52),game.profile.get("world_name","Weltkarte"),30,GOLD,int(sidebar-452))
 	_text(Vector2(sidebar-434,49),"Persönliche Karte     ·     Raster 8 × 8",17,DIM)
-	_button(Rect2(size.x-198,18,174,42),"close","M    Schließen")
+	_button(Rect2(size.x-198,18,174,42),"close",Prefs.label("map")+"    Schließen")
 	draw_rect(area,Color("232a44"))
 	for at in tiles:
 		var origin := _screen(Vector2(at*SIDE)).round()

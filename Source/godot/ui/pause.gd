@@ -6,7 +6,6 @@ var stack := VBoxContainer.new()
 var mode := ""
 var waiting := ""
 var error: Label
-var captured := false
 
 
 func _ready() -> void:
@@ -33,12 +32,9 @@ func _ready() -> void:
 
 
 func _page(kind: String, heading: String) -> void:
-	if not visible:
-		captured = Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
 	game.aim.cancel()
 	if game.bag.opened:
 		game.bag.toggle()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	mode = kind
 	waiting = ""
 	for child in stack.get_children():
@@ -56,6 +52,7 @@ func _page(kind: String, heading: String) -> void:
 
 func _note(text: String, color := PALE) -> void:
 	var label := _text(text,18,color,body)
+	label.custom_minimum_size.x = 448
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(label)
@@ -72,6 +69,8 @@ func pause_game() -> void:
 	_page("pause",game.profile.get("world_name","R4Craft"))
 	_note("Die Welt läuft weiter.")
 	_add("Weiterspielen",close,true).grab_focus()
+	_add("Einstellungen",game.options_requested.emit.bind(0))
+	_add("Steuerung",game.options_requested.emit.bind(1))
 	_add("Zum Titel",game.leave.emit)
 	_add("Charakter zurücksetzen …",confirm_reset)
 
@@ -120,9 +119,7 @@ func back() -> void:
 			close()
 
 
-func close(recapture := true) -> void:
+func close(_recapture := true) -> void:
 	waiting = ""
 	mode = ""
 	hide()
-	if captured and recapture:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

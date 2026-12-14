@@ -2,6 +2,7 @@
 //! without a database lock. The transaction rechecks the affected rows.
 pub mod offline;
 pub mod password;
+mod settings;
 use crate::{
     protocol::WIRE,
     simulation::Identity,
@@ -47,6 +48,8 @@ pub struct Request {
     pub old: Option<String>,
     #[serde(default)]
     pub code: String,
+    #[serde(default)]
+    pub settings: Value,
 }
 
 pub struct Visitor {
@@ -226,6 +229,23 @@ impl Auth {
                 blocked(&store.server, &visitor.ip, now_ms())?;
                 let open = allowed(&store.server, &visitor, &self.access()?)?;
                 return Ok(Reply::new(json!({"access":open,"notice":NOTICE})));
+            }
+            "settings" => {
+                let store = self.store()?;
+                let user =
+                    lookup(&store.server, &sid)?.ok_or(Denied(401, "Bitte erneut anmelden.", 0))?;
+                if !settings::valid(&data.settings) {
+                    bail!(Denied(
+                        400,
+                        "Ungültige Einstellungen oder doppelte Belegung.",
+                        0
+                    ))
+                }
+                store.server.execute(
+                    "INSERT INTO profiles(player,data) VALUES(?,?) ON CONFLICT(player) DO UPDATE SET data=excluded.data",
+                    params![user.id, data.settings.to_string()],
+                )?;
+                return Ok(Reply::new(json!({"settings":data.settings})));
             }
             "logout" => {
                 let mut store = self.store()?;

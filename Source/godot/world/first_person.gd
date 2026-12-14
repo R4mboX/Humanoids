@@ -64,6 +64,7 @@ func _ready() -> void:
 		dot.hide()
 		view.add_child(dot)
 		droplets.append(dot)
+	warning.bus = "effects"
 	warning.stream = _sound()
 	add_child(warning)
 	hide()
@@ -198,11 +199,7 @@ func _free_pose(weights: Vector3, aspect: float, bite: float) -> void:
 
 
 func update_hand(delta: float, now: float) -> void:
-	var options: Variant = game.profile.get("settings")
-	if not options is Dictionary:
-		options = {}
-	motion = options.get("motion",true)
-	warning.volume_db = linear_to_db(maxf(0.0001,options.get("effects",1.0)))
+	motion = Prefs.values.motion
 	visible = not game.bag.opened and not game.dialog.visible and not game.atlas.visible
 	if not visible:
 		started = -1

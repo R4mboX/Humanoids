@@ -23,7 +23,10 @@ var _palette := {}
 var _solid := StandardMaterial3D.new()
 var _liquid := StandardMaterial3D.new()
 var _cube := BoxMesh.new()
+var blade := BoxMesh.new()
+var grass := ShaderMaterial.new()
 var last_uploads := 0
+var mesh_us := 0
 
 
 func _ready() -> void:
@@ -36,6 +39,9 @@ func _ready() -> void:
 		mat.vertex_color_use_as_albedo = true
 		mat.vertex_color_is_srgb = true
 	_cube.material = _solid
+	blade.material = grass
+	grass.shader = preload("res://world/grass.gdshader")
+	apply_settings()
 	_liquid.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_liquid.cull_mode = BaseMaterial3D.CULL_DISABLED
 
@@ -105,6 +111,13 @@ func busy() -> bool:
 
 
 func build(budget_us := 0) -> void:
+	var started := Time.get_ticks_usec()
+	_build(budget_us)
+	if last_uploads or busy():
+		mesh_us = Time.get_ticks_usec()-started
+
+
+func _build(budget_us: int) -> void:
 	for key in _ripening.keys():
 		if server_ms >= _ripening[key]:
 			_ripening.erase(key)
@@ -175,6 +188,7 @@ func _upload(job: Job) -> void:
 	var grove := Grove.new()
 	grove.now = server_ms
 	grove.batch(node,_objects[key],_cube)
+	_meadow(node,job.meadow)
 	_ripening.erase(key)
 	if grove.next_stage > 0:
 		_ripening[key] = grove.next_stage
@@ -192,3 +206,31 @@ func _furniture(at: Vector2i, list: Array) -> void:
 	for t in list:
 		if t.kind == 7:
 			benches[Vector3i(Vector3(t.x,t.y,t.z).floor())] = t.bench
+
+
+func pending_meshes() -> int:
+	return _workers.size()+_dirty.size()+int(_job!=null)
+
+
+func apply_settings() -> void:
+	var reach: float = Prefs.values.grass if Prefs.values.grass else Prefs.radius()*4.0
+	grass.set_shader_parameter("reach",reach)
+	grass.set_shader_parameter("motion",Prefs.values.motion)
+
+
+func _meadow(root: Node3D, points: PackedVector3Array) -> void:
+	if points.is_empty():
+		return
+	var instances := MultiMesh.new()
+	instances.transform_format = MultiMesh.TRANSFORM_3D
+	instances.mesh = blade
+	instances.instance_count = points.size()
+	for i in points.size():
+		var h := 0.13+0.026*(i%6)
+		var shape := Basis(Vector3.UP,i*2.4).scaled_local(Vector3(0.13,h,0.038))
+		instances.set_instance_transform(i,Transform3D(shape,points[i]+Vector3.UP*h*0.5))
+	var tufts := MultiMeshInstance3D.new()
+	tufts.multimesh = instances
+	tufts.visibility_range_end = 52
+	tufts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(tufts)

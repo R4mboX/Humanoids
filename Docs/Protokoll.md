@@ -127,3 +127,9 @@ Die Eingabe `chat` sendet eine Nachrichtenkennung und Text. Der Server verwendet
 ### Handbewegung und Verletzung
 
 `swing` zeigt den nahen Mitspielern auch kurze Gesten ohne Treffer. Die Geste selbst ändert keine Blöcke. Der Server meldet `hurt` mit der Restzeit in Millisekunden. Nur beim ersten Treffer setzt er `fresh` für den einmaligen Warnlaut und die Partikel. Beim erneuten Beitritt gilt die verbleibende Zeit. Nach fünf Sekunden gibt der Server die Hand mit `remaining = 0` wieder frei.
+
+### Kontoeinstellungen
+
+`POST /api/settings` benötigt die bestehende Anmeldung, `protocol` und das vollständige Objekt `settings`. Die Namen, Grenzen und Voreinstellungen stehen in `Source/contracts/preferences.json`. Tasten verwenden physische DOM-Codes, beispielsweise `KeyW` oder `ControlLeft`. Der Server lehnt doppelte oder reservierte Belegungen, zusätzliche Felder und Werte außerhalb der Grenzen ab. Das gespeicherte Konto bleibt bei einer Ablehnung unverändert. `status` und die Anmeldung liefern die Einstellungen wieder aus.
+
+Die tatsächlich nutzbare Sichtweite wird zusätzlich im Client begrenzt und mit `view` übermittelt. Diese lokale Begrenzung verändert den gespeicherten Wunschwert nicht. Angaben zum Desktopfenster bleiben lokal.

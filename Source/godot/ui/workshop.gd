@@ -50,15 +50,15 @@ func handle(bag, event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		bag.queue_redraw()
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.is_action_pressed("ui_cancel") or event.physical_keycode==KEY_C:
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("craft"):
 			bag.toggle()
-		elif event.physical_keycode==KEY_E:
+		elif event.is_action_pressed("inv"):
 			bag.close_station()
 			bag.crafting = false
 			bag.queue_redraw()
 	if not (event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT):
 		return
-	var mouse: Vector2 = bag.get_local_mouse_position()-_origin(bag)
+	var mouse: Vector2 = bag.mouse()-_origin(bag)
 	if Rect2(938,12,72,56).has_point(mouse):
 		bag.toggle()
 		return
@@ -86,7 +86,7 @@ func handle(bag, event: InputEvent) -> void:
 
 func draw(bag) -> void:
 	var o := _origin(bag)
-	var mouse: Vector2 = bag.get_local_mouse_position()-o
+	var mouse: Vector2 = bag.mouse()-o
 	bag.draw_rect(Rect2(Vector2.ZERO,bag.size),Color("10162d99"))
 	bag._box(o,PANEL,INK,25,Color("626486"),2)
 	bag._text(o+Vector2(30,53),"Herstellen",32)
@@ -175,4 +175,4 @@ func draw(bag) -> void:
 	else:
 		bag._text(o+Vector2(400,492),"Fertige Gegenstände landen im Rucksack.",18)
 		bag._text(o+Vector2(400,522),"Ist kein Platz frei, wartet die Herstellung.",16,MUTED)
-	bag._text(o+Vector2(400,602),bag.message if bag.message else "E    Inventar       ·       C    Schließen",16,RED if bag.message else MUTED,570)
+	bag._text(o+Vector2(400,602),bag.message if bag.message else "%s    Inventar       ·       %s    Schließen" % [Prefs.label("inv"),Prefs.label("craft")],16,RED if bag.message else MUTED,570)

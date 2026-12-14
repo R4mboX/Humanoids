@@ -2,7 +2,6 @@ extends "res://ui/widgets.gd"
 
 var game
 var writing := false
-var captured := false
 var field := LineEdit.new()
 var log_area := ScrollContainer.new()
 var history := VBoxContainer.new()
@@ -112,9 +111,7 @@ func _process(_delta: float) -> void:
 
 func start() -> void:
 	writing = true
-	captured = Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
 	game.aim.cancel()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	game._controls(Time.get_ticks_usec()/1000.0)
 	_count("")
 	panel.show()
@@ -122,7 +119,7 @@ func start() -> void:
 	_bottom.call_deferred()
 
 
-func end(send: bool, restore := true) -> void:
+func end(send: bool, _restore := true) -> void:
 	var text := field.text.strip_edges()
 	if send and text.to_utf16_buffer().size()>2*field.max_length:
 		return
@@ -130,8 +127,6 @@ func end(send: bool, restore := true) -> void:
 	field.release_focus()
 	field.clear()
 	panel.hide()
-	if captured and restore and game.focused:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if send and not text.is_empty():
 		serial+=1
 		game.connection.send({"t":"chat","uid":game.action_prefix+"-c"+str(serial),"text":text})
