@@ -1,6 +1,5 @@
 extends Node3D
 ## Shared palm origin and local grip axes for both cameras and the wardrobe.
-const PALM = preload("res://world/models/palm.glb")
 const FINGERS = preload("res://world/models/fingers.glb")
 const MODELS := {
 	83:preload("res://world/models/83.glb"),
@@ -13,7 +12,6 @@ const MODELS := {
 }
 var current := -1
 var keep_all := false
-var palm: Node3D
 var fingers: Node3D
 var prop: Node3D
 var props: Dictionary[int, Node3D] = {}
@@ -23,21 +21,18 @@ func equip(id: int) -> void:
 	if current==id:
 		return
 	current = id
-	if not palm:
-		palm = PALM.instantiate()
+	if not fingers:
 		fingers = FINGERS.instantiate()
-		add_child(palm)
 		add_child(fingers)
 	var hold: Dictionary = Contract.grips.get(str(id),{})
-	palm.visible = hold.is_empty()
-	fingers.visible = not palm.visible
-	if fingers.visible:
-		if id==Contract.catalog.ids.pick:
-			fingers.scale = Vector3.ONE*0.94
-		elif hold.get("crossbar",false):
-			fingers.scale = Vector3(0.9,0.78,0.9)
-		else:
-			fingers.scale = Vector3.ONE
+	fingers.rotation = Vector3.ZERO
+	fingers.scale = Vector3.ONE
+	if id==Contract.catalog.ids.pick:
+		fingers.scale = Vector3.ONE*0.94
+	elif hold.get("crossbar",false):
+		fingers.scale = Vector3(0.9,0.78,0.9)
+	elif hold.is_empty():
+		fingers.rotation = Vector3(0.1,-0.06,0.08) if id else Vector3(-0.15,0.12,0.18)
 	if prop:
 		prop.hide()
 	prop = null
@@ -66,7 +61,6 @@ func prepare_all() -> void:
 	# Exercise every material in a single hidden draw.
 	for model in props.values():
 		model.show()
-	palm.show()
 	fingers.show()
 
 

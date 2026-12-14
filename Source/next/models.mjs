@@ -28,13 +28,24 @@ const result = await build({
       import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
       export { tools }
 
-      function bake(set: T.InstancedMesh, skip = 0) {
+      function bake(set: T.InstancedMesh, thumb = -1) {
         const parts = []
         const matrix = new T.Matrix4(), tint = new T.Color()
-        for (let i = skip; i < set.count; i++) {
+        for (let i = 0; i < set.count; i++) {
           set.getMatrixAt(i, matrix)
           set.getColorAt(i, tint)
-          const shape = set.geometry.clone().applyMatrix4(matrix)
+          let shape = set.geometry.clone()
+          if (i === thumb) {
+            // Bevel in model units so that the thumb has a uniform radius.
+            const pose = new T.Object3D()
+            matrix.decompose(pose.position, pose.quaternion, pose.scale)
+            shape = new RoundedBoxGeometry(...pose.scale.toArray(), 1, 0.005)
+            shape.computeVertexNormals()
+            pose.scale.setScalar(1)
+            pose.updateMatrix()
+            matrix.copy(pose.matrix)
+          }
+          shape.applyMatrix4(matrix)
           const data = new Float32Array(shape.attributes.position.count * 3)
           for (let j = 0; j < data.length; j += 3) tint.toArray(data, j)
           shape.setAttribute('color', new T.BufferAttribute(data, 3))
@@ -47,7 +58,7 @@ const result = await build({
       // Keep independently equipped layers separate, merge the rest per joint.
       function suit() {
         const [base, helmet, body, legs, boots] = outfit()
-        const [shirt, head, scarf, eyeL, legL, sleeveL, handL, eyeR, legR, sleeveR, ,
+        const [shirt, head, scarf, eyeL, legL, sleeveL, , eyeR, legR, sleeveR, ,
           details, cuffR, shoeR, cuffL, shoeL, face] = base.children
         const [chest, shoulderR, shoulderL] = body.children
         const result = new T.Group()
@@ -76,9 +87,8 @@ const result = await build({
         part('Chest', chest)
         for (const [i, side] of ['Left', 'Right'].entries()) {
           part('Cloth' + side, i ? sleeveR : sleeveL)
-          // The right hand already follows the shared grip model.
           if (i) part('CuffRight', cuffR)
-          else part('CuffLeft', cuffL, handL)
+          else part('CuffLeft', cuffL)
           part('Shoulder' + side, i ? shoulderR : shoulderL)
           part('Leg' + side, i ? legR : legL, i ? shoeR : shoeL)
           part('Shin' + side, legs.children[1 - i])
@@ -90,8 +100,7 @@ const result = await build({
       const [bench, hatchet, spade, hammer, blade] = workshop()
       export const shapes = {
         outfit: suit(),
-        palm: bake(arm(), sleeveParts().length),
-        fingers: bake(grasp()),
+        fingers: bake(grasp(), 3),
         sleeve: bake(model(sleeveParts(true))),
         83: hatchet, 84: hammer, 85: bench, 86: spade, 87: blade,
         92: heldFruit(92), 93: heldFruit(93)

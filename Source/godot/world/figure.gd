@@ -60,6 +60,11 @@ func setup(nickname: String, named := true) -> void:
 	carried.rotation.x = -PI/2
 	carried.scale = Vector3.ONE*1.1
 	carried.equip(0)
+	var left := preload("res://world/held.gd").new()
+	arms[0].add_child(left)
+	left.transform = carried.transform
+	left.scale.x *= -1
+	left.equip(0)
 	dress([])
 	if named:
 		label = Label3D.new()
