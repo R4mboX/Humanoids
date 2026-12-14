@@ -76,3 +76,5 @@ Die Sternenuhr folgt der Berliner Zeit mit dem eingestellten Versatz. Um Mittern
 Die Welt läuft im Menü weiter. Der Server sichert deine Position, die Auswahl in der Schnellleiste, deine Ausrüstung und den Fortschritt regelmäßig und beim Verlassen. Ist deine Position inzwischen verbaut, sucht das Spiel eine freie Stelle am Einstieg. Bei einer unterbrochenen Verbindung kannst du erneut beitreten.
 
 Ein zweiter Login mit deinem Konto beendet die vorherige Sitzung. Auf dem Desktop kannst du die Anmeldung mit dem Systemschlüsselspeicher behalten. Im Browser bleibt die Anmeldung im Cookie. Auf gemeinsam genutzten Geräten wählst du **Tab → Zum Titel → Abmelden**. Dein Passwort änderst du am Titelbildschirm. Falls du es vergessen hast, bitte das Serverteam um einen Einmalcode und wähle **Passwort vergessen**.
+
+Mit **Spiel beenden** schließt du das Desktop-Spiel direkt im Titelmenü. Deine gespeicherte Anmeldung bleibt erhalten.

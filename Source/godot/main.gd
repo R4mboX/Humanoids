@@ -192,7 +192,14 @@ func _home(message := "") -> void:
 	menu.action("Einstellungen",options.open.bind(0))
 	menu.action("Passwort ändern", _form.bind("password"), false, row)
 	menu.action("Abmelden", _request.bind("logout"), false, row)
+	if not account.web:
+		menu.action("Spiel beenden", _quit_game)
 	menu.finish(message)
+
+
+func _quit_game() -> void:
+	Prefs.save_window()
+	get_tree().quit()
 
 
 func _problem(code: String, text: String) -> void:
