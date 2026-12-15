@@ -37,7 +37,8 @@
     "torch": 101,
     "flax": 102,
     "flax_seed": 103,
-    "cord": 104
+    "cord": 104,
+    "rod": 105
   },
   "reserved": [
     [
@@ -455,6 +456,18 @@
       "block": false,
       "hits": {},
       "icon": "item-104.png"
+    },
+    {
+      "id": 105,
+      "name": "Astangel",
+      "color": "#b78d57",
+      "stack": 1,
+      "place": false,
+      "info": "Einfache Angel aus Holz und Schnur",
+      "block": false,
+      "hits": {},
+      "icon": "item-105.png",
+      "crafted_hotbar": true
     }
   ],
   "recipes": [
@@ -638,6 +651,24 @@
         [
           102,
           5
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000
+    },
+    {
+      "code": 105,
+      "out": 105,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          1
+        ],
+        [
+          104,
+          1
         ]
       ],
       "level": 0,

@@ -74,7 +74,7 @@ Stelle eine Fackel aus einem Holz und einer Kohle her. Ziehe sie vom Rucksack in
 
 In Welten ab Generator 9 wächst **Flachs** in Gruppen auf Gras. Ziele auf eine reife Pflanze und drücke **F**. Du erhältst einen Flachs und mit 50 % Wahrscheinlichkeit zusätzlich einen Flachssamen. Setze ihn mit Rechtsklick auf freie Erde oder einen Grasblock. Nach Aussaat oder Ernte braucht Flachs eine Stunde bis zur Reife.
 
-An der Werkbank kannst du **5 Flachs in 5 Sekunden zu 1 Schnur** verarbeiten. Bei langen Rezeptlisten blätterst du mit dem Mausrad oder den Pfeilen neben „Rezepte“.
+An der Werkbank kannst du **5 Flachs in 5 Sekunden zu 1 Schnur** verarbeiten. Bei langen Rezeptlisten blätterst du mit dem Mausrad oder den Pfeilen neben „Rezepte“. Aus **1 Holz und 1 Schnur** entsteht an der Werkbank in 5 Sekunden eine Astangel.
 
 Ernte mit **F** fünf Brombeeren oder zwei Walderdbeeren an einer reifen Pflanze. Nach einer Stunde trägt sie wieder Früchte. Ein kurzer Klick genügt. Auch bei gedrückter Taste isst du nur eine Frucht. Jede Brombeere gibt zwei Nahrungspunkte, jede Walderdbeere vier. Mit dem Holzschwert kannst du die Pflanze entfernen. Bei jeder vierten Entfernung ist im Durchschnitt ein Samen dabei. Setze Bucheckern, Fichtensamen, Brombeerensamen und Walderdbeerensamen per Rechtsklick auf die freie Oberseite eines Erd- oder Grasblocks. Auch selbst platzierte Erde eignet sich dafür.
 

@@ -1,7 +1,10 @@
 extends Node3D
 ## Shared palm origin and local grip axes for both cameras and the wardrobe.
 const FINGERS = preload("res://world/models/fingers.glb")
+const ROD_TIP := Vector3(0.83586,1.62983,0.00963)
+const RIG := ["Schnur","Schwimmer","Haken"]
 const MODELS := {
+	105:preload("res://world/models/105.glb"),
 	99:preload("res://world/models/99.glb"),
 	100:preload("res://world/models/99.glb"),
 	83:preload("res://world/models/83.glb"),
@@ -85,6 +88,14 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 			prop.rotation = Vector3(0,hold.turn,PI/2 if hold.get("crossbar",false) else 0)
 			prop.position = prop.basis*Vector3(0,-hold.grip*ratio,0)
 			prop.scale = Vector3.ONE*ratio
+			if id==Contract.catalog.ids.rod:
+				# Undo the display tilt of the shaft. The line hangs from the tip.
+				prop.rotation.z = 0.279
+				var rest: Array = hold.view.rest
+				var wrist := Basis.from_euler(Vector3(rest[3],rest[4],rest[5]))
+				var hanging := (wrist*prop.basis.orthonormalized()).inverse()*Basis(Vector3.UP,-0.45)
+				for part in RIG:
+					prop.find_child(part,true,false).transform = Transform3D(hanging,ROD_TIP-hanging*ROD_TIP)
 		elif id in [99,100]:
 			prop.scale = Vector3.ONE*0.34
 			prop.position.y = 0.09
@@ -114,7 +125,7 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 				var mid := Vector3((i-1)*0.089 if id==80 else 0,0.08+log_size*0.5,0)
 				_box(mid,Vector3(log_size,log_size,0.36),color)
 				_box(mid+Vector3.BACK*0.18,Vector3(log_size*0.81,log_size*0.81,0.006),Color("efb16b"))
-		82,94,95,97:
+		82,94,95,97,103:
 			for i in range(-1,2):
 				_box(Vector3(0.058*i,0.095,0.018*i),Vector3(0.053,0.046,0.073),Color("bc7c3f"))
 			_box(Vector3(0,0.155,0),Vector3(0.023,0.097,0.023),Color("769948"))
@@ -123,7 +134,7 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 		96:
 			_box(Vector3(0,0.125,0),Vector3(0.19,0.104,0.15),color)
 			_box(Vector3(-0.022,0.196,-0.011),Vector3(0.13,0.038,0.109),color.lightened(0.16))
-		88,89,90,91,98:
+		88,89,90,91,98,102,104:
 			var sprite := Sprite3D.new()
 			sprite.texture = Contract.icon(id)
 			sprite.pixel_size = 0.29/sprite.texture.get_width()
