@@ -271,7 +271,18 @@ func _draw_objects(key: Vector2i) -> void:
 	if grove.next_stage > 0:
 		_ripening[key] = grove.next_stage
 
+signal tree_falling(point: Vector3, elapsed: float)
+
+
 func change_object(at: Vector2i, id: String, replacement: Dictionary) -> void:
+	# Only a live delta from standing to fallen may start audio, never a chunk snapshot.
+	if replacement.get("fallen",0) and replacement.kind==0:
+		for old in _objects[at]:
+			if old.id==id and not old.get("fallen",0):
+				var elapsed := maxf(0.0,(visual_time()-int(replacement.fallen))*0.001)
+				if elapsed<Grove.IMPACT:
+					tree_falling.emit(Vector3(old.x,old.y,old.z),elapsed)
+				break
 	var list: Array = _objects[at].filter(func(t: Dictionary) -> bool: return t.id != id)
 	if not replacement.is_empty():
 		list.append(replacement)

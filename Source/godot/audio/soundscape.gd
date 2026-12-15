@@ -47,7 +47,12 @@ func _exit_tree() -> void:
 	Sound.scene = "menu"
 
 
-func emit_at(key: String, where: Vector3, level: float, ambient := false) -> void:
+func tree_fall(point: Vector3, elapsed: float) -> void:
+	if game.eyes.position.distance_squared_to(point)<24.0*24.0:
+		emit_at("tree_fall",point,0.86,false,elapsed)
+
+
+func emit_at(key: String, where: Vector3, level: float, ambient := false, elapsed := 0.0) -> void:
 	if not Sound.audible or (Prefs.values.ambient if ambient else Prefs.values.effects)==0:
 		return
 	var player: AudioStreamPlayer3D
@@ -62,11 +67,11 @@ func emit_at(key: String, where: Vector3, level: float, ambient := false) -> voi
 	player.unit_size = 5.0 if ambient else 2.3
 	player.max_distance = 56.0 if ambient else 24.0
 	var pitch := 1.0 if key in CHOPS or key in GRANITE else rng.randf_range(0.935,1.065)
-	player.pitch_scale = pitch*(0.72 if game.weather.depth>0.6 else 1.0)
+	player.pitch_scale = 1.0 if key=="tree_fall" else pitch*(0.72 if game.weather.depth>0.6 else 1.0)
 	player.max_db = linear_to_db(level)
 	player.volume_db = linear_to_db(level)
 	player.global_position = where
-	player.play()
+	player.play(elapsed)
 
 
 func _material(id: int) -> String:

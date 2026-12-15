@@ -171,6 +171,7 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	ready_sent = false
 	playing = false
 	terrain = Terrain.new()
+	terrain.tree_falling.connect(sound.tree_fall)
 	add_child(terrain)
 	drops.ground = terrain.ground
 	flash = 0.0
