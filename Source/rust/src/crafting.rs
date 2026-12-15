@@ -1,4 +1,4 @@
-//! One FIFO per character or two-cell workbench. Ingredients leave the inventory
+//! One FIFO per character or two-cell workbench. Ingredients leave their source
 //! when a job is queued. A full destination holds the completed job at the front.
 use crate::{CATALOG, Recipe, items::deposit, storage::Stack, world::Cell};
 use serde::{Deserialize, Serialize};
@@ -13,6 +13,9 @@ pub struct Job {
     pub ms: i64,
     pub end_ms: i64,
     pub cost: Vec<[u16; 2]>,
+    // Per cost entry. Older jobs drew exclusively from player slots.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub from_output: Vec<u16>,
     pub product: Stack,
 }
 
@@ -293,18 +296,37 @@ impl Workshops {
     }
 }
 
+fn consume(slots: &mut [Option<Stack>], id: u16, mut left: u16) -> u16 {
+    for slot in slots {
+        if left == 0 {
+            break;
+        }
+        if let Some(s) = slot
+            && s.id == id
+        {
+            let taken = s.n.min(left);
+            s.n -= taken;
+            left -= taken;
+            if s.n == 0 {
+                *slot = None;
+            }
+        }
+    }
+    left
+}
+
 pub fn enqueue(
     jobs: &mut Vec<Job>,
     slots: &mut [Option<Stack>],
     recipe: &Recipe,
     owner: &str,
     now: i64,
-    bench: bool,
+    output: Option<&mut [Option<Stack>]>,
 ) -> Result<(), &'static str> {
     if jobs.len() >= CATALOG.inventory.jobs {
         return Err("Alle Auftragsplätze sind belegt.");
     }
-    let ms = i64::from(if bench {
+    let ms = i64::from(if output.is_some() {
         recipe.bench_ms
     } else {
         recipe.hand_ms
@@ -312,34 +334,22 @@ pub fn enqueue(
     if ms == 0 {
         return Err("Wähle einen anderen Herstellungsort.");
     }
-    if !recipe.cost.iter().all(|&[id, n]| {
-        slots
-            .iter()
-            .flatten()
-            .filter(|s| s.id == id)
-            .map(|s| s.n)
-            .sum::<u16>()
-            >= n
-    }) {
-        return Err("Es fehlen noch Zutaten.");
-    }
-    for &[id, mut left] in &recipe.cost {
-        for slot in slots.iter_mut() {
-            if let Some(s) = slot
-                && s.id == id
-            {
-                let taken = s.n.min(left);
-                s.n -= taken;
-                left -= taken;
-                if s.n == 0 {
-                    *slot = None
-                }
-                if left == 0 {
-                    break;
-                }
-            }
+    // Stage both sources so missing ingredients cannot consume a partial cost.
+    let output = output.unwrap_or_default();
+    let mut next_output = output.to_owned();
+    let mut next_slots = slots.to_owned();
+    let mut from_output = Vec::new();
+    for &[id, n] in &recipe.cost {
+        let left = consume(&mut next_output, id, n);
+        if consume(&mut next_slots, id, left) != 0 {
+            return Err("Es fehlen noch Zutaten.");
+        }
+        if !output.is_empty() {
+            from_output.push(n - left);
         }
     }
+    output.copy_from_slice(&next_output);
+    slots.copy_from_slice(&next_slots);
     jobs.push(Job {
         id: Uuid::new_v4().to_string(),
         owner: owner.into(),
@@ -347,6 +357,7 @@ pub fn enqueue(
         ms,
         end_ms: if jobs.is_empty() { now + ms } else { 0 },
         cost: recipe.cost.clone(),
+        from_output,
         product: Stack {
             id: recipe.out,
             n: recipe.n,
@@ -358,6 +369,7 @@ pub fn enqueue(
 pub fn cancel(
     jobs: &mut Vec<Job>,
     slots: &mut [Option<Stack>],
+    output: &mut [Option<Stack>],
     id: &str,
     owner: &str,
     now: i64,
@@ -376,7 +388,13 @@ pub fn cancel(
         next.end_ms = now + next.ms
     }
     let mut excess = Vec::new();
-    for [id, n] in job.cost {
+    for (i, [id, n]) in job.cost.into_iter().enumerate() {
+        let reserved = job.from_output.get(i).copied().unwrap_or(0).min(n);
+        let overflow = deposit(output, Stack { id, n: reserved });
+        let n = n - reserved + overflow;
+        if n == 0 {
+            continue;
+        }
         let left = deposit(&mut slots[CATALOG.inventory.hotbar..], Stack { id, n });
         if left > 0 {
             excess.push(Stack { id, n: left })

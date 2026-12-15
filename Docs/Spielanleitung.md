@@ -41,7 +41,7 @@ Mit **E** öffnest du das Inventar. Oben wechselst du per Klick, Pfeiltaste oder
 
 Fundstücke und Ernte landen ausschließlich im Rucksack. Nur frisch hergestellte Werkzeuge und Waffen kommen automatisch auf den ersten freien Schnellplatz oder bei voller Leiste in den Rucksack. Das gilt auch beim Entnehmen aus der Werkbank.
 
-Das Herstellungsmenü zeigt nur freigeschaltete Rezepte. Der Rucksack und jede Werkbank nehmen je fünf Aufträge an. Die Zutaten werden beim Start reserviert. Nimm die fertigen Produkte aus einem der neun Ausgabefächer. Bei voller Ausgabe wartet der Auftrag. Die Werkbank lässt sich erst leer abbauen.
+Das Herstellungsmenü zeigt nur freigeschaltete Rezepte für den jeweiligen Ort. Der Rucksack und jede Werkbank nehmen je fünf Aufträge an. Beim Start nimmt die Werkbank passende Zutaten zuerst aus ihrer eigenen Ausgabe und ergänzt fehlende Mengen aus deinem Inventar. Du kannst zum Beispiel eine fertige Schnur direkt für eine Angel verwenden. Beim Abbrechen gehen Zutaten aus der Ausgabe nach Möglichkeit dorthin zurück. Nimm die fertigen Produkte aus einem der neun Ausgabefächer. Bei voller Ausgabe wartet der Auftrag. Die Werkbank lässt sich erst leer abbauen.
 
 | Ergebnis | Zutaten | Im Rucksack | An der Werkbank |
 | --- | --- | --- | --- |

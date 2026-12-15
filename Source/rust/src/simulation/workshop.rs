@@ -261,7 +261,7 @@ impl Player {
                 t.halves(&station, false);
                 return Ok(());
             }
-            (&mut b.jobs, Some(&mut b.output))
+            (&mut b.jobs, Some(b.output.as_mut_slice()))
         } else {
             (&mut self.state.jobs, None)
         };
@@ -281,13 +281,19 @@ impl Player {
                     recipe,
                     &self.owner,
                     t.now,
-                    bench,
+                    output,
                 )?;
             }
             "cancel_job" => {
                 let target = a["target"].as_str().ok_or("Kein Auftrag ausgewählt.")?;
-                let excess =
-                    crafting::cancel(jobs, &mut self.state.slots, target, &self.owner, t.now)?;
+                let excess = crafting::cancel(
+                    jobs,
+                    &mut self.state.slots,
+                    output.unwrap_or_default(),
+                    target,
+                    &self.owner,
+                    t.now,
+                )?;
                 let [x, y, z] = self.body.p;
                 for stack in excess {
                     t.world.spawn_drop(t.drops, [x, y + 0.5, z], stack, t.now);

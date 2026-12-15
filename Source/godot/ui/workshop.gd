@@ -178,7 +178,7 @@ func draw(bag) -> void:
 				bag._box(o+p+Vector2(10,95),Vector2(width,5),GREEN,2)
 		bag._text(o+p+Vector2(0,82),title,15,WHITE if job.owner==bag.owner_id else MUTED,106,HORIZONTAL_ALIGNMENT_CENTER)
 	if not station.is_empty():
-		bag._text(o+Vector2(400,449),"Ausgabe     ·     Zum Entnehmen anklicken",17)
+		bag._text(o+Vector2(400,449),"Ausgabe   ·   Zutaten zuerst von hier   ·   Klick zum Entnehmen",17)
 		for i in station.output.size():
 			var p := _slot(i)
 			var over := Rect2(p,bag.CELL).has_point(mouse)
@@ -206,7 +206,7 @@ func _details(bag,o: Vector2,mouse: Vector2,list: Array,chosen: Dictionary) -> v
 	var cost := []
 	for ingredient in chosen.cost:
 		var id := int(ingredient[0])
-		var count: int = _count(bag.slots,id)
+		var count: int = _count(bag.slots,id) + _count(station.get("output",[]),id)
 		available = available and count>=ingredient[1]
 		cost.append("%s    %d / %d" % [Contract.items[id].name,count,ingredient[1]])
 	bag._text(o+Vector2(400,191),"Zutaten     " + "     ·     ".join(cost),18,GREEN if available else RED)
