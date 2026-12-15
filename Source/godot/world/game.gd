@@ -580,7 +580,7 @@ func _frame(m: Dictionary) -> void:
 				apply_settings()
 				entered.emit()
 				if Prefs.values.hints:
-					notice("Klick   Umsehen      ·      %s   Inventar      ·      %s   Ablegen      ·      Enter   Chat      ·      Tab   Menü" % [Prefs.label("inv"),Prefs.label("drop")])
+					notice("Klick   Umsehen      ·      %s   Inventar      ·      %s   Ablegen      ·      Enter   Chat      ·      %s   Menü" % [Prefs.label("inv"),Prefs.label("drop"),"Tab" if Prefs.web else "Tab / Esc"])
 				else:
 					hint_until = 0
 				print("HUMANOIDS_PLAY ", player_id, " ", Time.get_ticks_msec() - connection.started, " ms ", connection.bytes, " Byte")
@@ -756,7 +756,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			bag.request("harvest" if aim.hit.part==-4 else "collect",{"target":aim.hit.target})
 			return
 		_controls(Time.get_ticks_usec() / 1000.0)
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") and (Prefs.web or not event is InputEventKey):
 		fishing.cancel()
 		if pointer.locked or pointer.manual:
 			pointer.release()

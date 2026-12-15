@@ -4,7 +4,7 @@
 
 Öffne [Humanoids](https://humanoids.r4server.eu) und wähle **Im Browser spielen**. Du brauchst WebGL 2, WebAssembly, Maus und Tastatur. Alternativ kannst du dort das Startpaket für Windows oder Linux herunterladen. Entpacke den Launcher in einen eigenen Ordner. Mit **Installieren** lädst du das Spiel in den Unterordner `Releases/` herunter. Es wird in `Game/` installiert. Wähle anschließend **Spielen**. [Installation und Updates](Desktop.md) erklärt auch den direkten Start.
 
-Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte es gerade lädt. Mit **Abbrechen** oder **Esc** kehrst du zur Weltauswahl zurück. Der Browser reduziert während des Ladens nur die 3D-Auflösung und stellt deine gewählte Auflösung vor dem Einstieg wieder her. Die Landschaft lädt beim Erkunden abschnittsweise nach. „Alien Cave“ beginnt bereits bei der Anmeldung. Im Browser kann dafür ein Klick, eine Taste oder eine Berührung nötig sein. **Ton aus** und **Ton an** steuern die Anmeldung auf diesem Gerät. Sobald du angemeldet bist, gelten die Toneinstellungen deines Kontos.
+Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte es gerade lädt. Mit **Abbrechen** oder **Esc** kehrst du zur Weltauswahl zurück. Der Browser reduziert während des Ladens nur die 3D-Auflösung und stellt deine gewählte Auflösung vor dem Einstieg wieder her. Die Landschaft lädt beim Erkunden abschnittsweise nach. „Alien Cave“ beginnt bereits bei der Anmeldung. Im Browser kann dafür ein Klick, eine Taste oder eine Berührung nötig sein. Das Lautsprechersymbol schaltet den Ton um. Vor der Anmeldung verwendet das Spiel die zuletzt auf diesem Gerät gespeicherte Gesamt- und Musiklautstärke. Sobald du angemeldet bist, gelten die Toneinstellungen deines Kontos.
 
 1. Melde dich mit deinem Spielkonto an oder wähle **Neues Konto**. Im Browser und auf dem PC kannst du dasselbe Konto verwenden.
 2. Wähle **Lichttal betreten**. Klicke ins Bild, um dich mit der Maus umzusehen. Falls der Browser die Maus nicht einfängt, halte beim Umsehen die mittlere Maustaste gedrückt.
@@ -30,10 +30,10 @@ Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte 
 | Q | Ein Stück ablegen |
 | Enter | Weltchat öffnen oder Nachricht absenden |
 | Tab | Menü öffnen oder zurück. Im Chat den Entwurf verwerfen |
-| Esc | Maus freigeben, Dialog schließen oder bei freier Maus das Menü öffnen |
+| Esc | Unter Windows und Linux wie Tab das Menü öffnen oder schließen. Im Browser die Maus freigeben oder bei freier Maus das Menü öffnen. In Dialogen abbrechen |
 | F3 | Messwerte, Koordinaten und Verbindungsdaten anzeigen |
 
-**Tab → Einstellungen** öffnet Darstellung, Steuerung und Ton. Bei doppelt belegten Tasten werden die Zuordnungen getauscht. **Speichern** übernimmt die Auswahl für dein Konto. Unter Windows und Linux startet das Spiel im Vollbild. Wenn du **Vollbild** ausschaltest, kehrst du zur letzten Fenstergröße auf diesem Gerät zurück. Beim nächsten Start ist das Vollbild wieder aktiv. Beim Profil **Standardgrafik** beginnt die Sichtweite bei vier Chunks mit voller 3D-Auflösung. **Sparsam** verwendet zwei Chunks und 50 Prozent Auflösung. Die Schrift bleibt scharf. Bewegte Details, Blitze und die Entfernung für Gras lassen sich separat einstellen.
+**Tab → Einstellungen** öffnet Darstellung, Steuerung und Ton. Bei doppelt belegten Tasten werden die Zuordnungen getauscht. **Speichern** übernimmt die Auswahl für dein Konto. Unter Windows und Linux startet das Spiel im Vollbild. Wenn du **Vollbild** ausschaltest, kehrst du zur letzten Fenstergröße auf diesem Gerät zurück. Beim nächsten Start ist das Vollbild wieder aktiv. Beim Profil **Standard** beginnt die Sichtweite bei vier Chunks mit voller 3D-Auflösung. **Sparsam** verwendet zwei Chunks und 50 Prozent Auflösung. Die Schrift bleibt scharf. Bewegte Details, Blitze und die Entfernung für Gras lassen sich separat einstellen.
 
 ## Inventar, Ausrüstung und Herstellung
 

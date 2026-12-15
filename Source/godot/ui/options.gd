@@ -254,7 +254,7 @@ func _show_page(section: int) -> void:
 			_slider(a,"sensitivity")
 			for id in ["inv","craft","skills","map","use","drop","rotate"]:
 				_key(b,id)
-			_description(b,"1–0 oder Mausrad wählen aus. Enter öffnet den Chat, Tab das Menü und F3 die Diagnose.")
+			_description(b,"1–0 oder Mausrad wählen aus. Enter öffnet den Chat, %s das Menü und F3 die Diagnose." % ("Tab" if Prefs.web else "Tab oder Esc"))
 		2:
 			a.add_child(_text("Lautstärke",21,GOLD,title))
 			for id in ["volume","effects","ambient","music"]:

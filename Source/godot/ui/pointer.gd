@@ -89,7 +89,8 @@ func _input(event: InputEvent) -> void:
 		if event.physical_keycode==KEY_F3:
 			game.stats.toggle()
 			get_viewport().set_input_as_handled()
-		if event.physical_keycode==KEY_TAB and not (event.ctrl_pressed or event.alt_pressed or event.meta_pressed or event.shift_pressed):
+		var desktop_escape: bool = event.physical_keycode==KEY_ESCAPE and not Prefs.web and not game.fishing.locked()
+		if (event.physical_keycode==KEY_TAB or desktop_escape) and not event.get_modifiers_mask():
 			get_viewport().set_input_as_handled()
 			if game.bag.opened:
 				game.bag.toggle()
