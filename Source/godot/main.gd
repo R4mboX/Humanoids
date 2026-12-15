@@ -12,6 +12,7 @@ var page := ""
 var username := ""
 const LOGIN_AUDIO := "user://login-audio.cfg"
 var login_audio := false
+var last_volume := 0.6
 var progress: Label
 
 
@@ -19,6 +20,7 @@ func _ready() -> void:
 	Prefs.restore_window()
 	$Chime.stream = _make_chime()
 	options.account = account
+	options.saved.connect(_remember_audio)
 	add_child(options)
 	Prefs.changed.connect(_sound)
 	menu.sound_changed.connect(_toggle_sound)
@@ -55,16 +57,39 @@ func _sound() -> void:
 	menu.volume.text = "Ton aus" if menu.sound else "Ton an"
 
 
+# Before authentication only the last local mix is available. The first
+# byte remains compatible with the previous on/off preference.
+func _remember_audio() -> void:
+	if Prefs.values.volume > 0:
+		last_volume = Prefs.values.volume
+	var file := FileAccess.open(LOGIN_AUDIO, FileAccess.WRITE)
+	if file:
+		file.store_8(int(Prefs.values.volume > 0))
+		file.store_double(last_volume)
+		file.store_double(Prefs.values.music)
+
+
+func _restore_audio() -> void:
+	var file := FileAccess.open(LOGIN_AUDIO, FileAccess.READ)
+	var enabled := not file or file.get_length() == 0 or file.get_8() != 0
+	var settings := {}
+	if file and file.get_length() >= 17:
+		last_volume = file.get_double()
+		settings.music = file.get_double()
+	settings.volume = last_volume if enabled else 0.0
+	Prefs.install(settings)
+
+
 func _toggle_sound(on: bool) -> void:
 	if menu.busy:
 		_sound()
 		return
-	if login_audio:
-		var file := FileAccess.open(LOGIN_AUDIO,FileAccess.WRITE)
-		if file:
-			file.store_8(int(on))
-	Prefs.values.volume = 0.6 if on else 0.0
+	if Prefs.values.volume > 0:
+		last_volume = Prefs.values.volume
+	Prefs.values.volume = last_volume if on else 0.0
 	Prefs.apply()
+	if login_audio:
+		_remember_audio()
 	if on:
 		$Chime.bus = "effects"
 		$Chime.play()
@@ -76,6 +101,7 @@ func _toggle_sound(on: bool) -> void:
 			menu.failure(answer.error)
 		else:
 			account.profile.settings = Prefs.values.duplicate(true)
+			_remember_audio()
 
 
 func _form(where: String, message := "") -> void:
@@ -83,10 +109,7 @@ func _form(where: String, message := "") -> void:
 		username = menu.fields.name.text
 	if where=="login" and not login_audio:
 		login_audio = true
-		var file := FileAccess.open(LOGIN_AUDIO,FileAccess.READ)
-		Prefs.install(null)
-		Prefs.values.volume = 0.6 if not file or file.get_8()!=0 else 0.0
-		Prefs.apply()
+		_restore_audio()
 	page = where
 	menu.begin_form({"login":"Anmelden", "register":"Konto erstellen",
 			"reset":"Passwort zurücksetzen", "password":"Passwort ändern"}[where])
@@ -175,6 +198,7 @@ func _request(op: String, data := {}, join := false) -> void:
 		login_audio = false
 		username = account.profile.name
 		Prefs.install(account.profile.get("settings"))
+		_remember_audio()
 		if join and account.profile.world:
 			_join()
 		else:

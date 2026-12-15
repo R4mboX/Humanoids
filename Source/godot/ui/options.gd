@@ -1,5 +1,7 @@
 extends "res://ui/widgets.gd"
 
+signal saved
+
 const NAMES := {
 	"radius":"Sichtweite", "resolution":"3D-Auflösung", "fov":"Sichtfeld", "brightness":"Helligkeit",
 	"grass":"Gras bis", "scale":"Menügröße", "sensitivity":"Mausgeschwindigkeit",
@@ -280,6 +282,7 @@ func _save() -> void:
 		hint.text = answer.error
 		return
 	account.profile.settings = Prefs.values.duplicate(true)
+	saved.emit()
 	_close()
 
 
