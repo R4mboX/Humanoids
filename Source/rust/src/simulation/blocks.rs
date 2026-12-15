@@ -285,13 +285,17 @@ impl Player {
             if hits.is_empty() || hit.cell[1] < 1 {
                 return Err("Grundgestein ist unzerstörbar.");
             }
-            if !hits.contains_key(&tool) && !hits.contains_key(&0) {
+            let Some(&required) = hits.get(&tool) else {
                 if tool == 0 {
-                    self.injure(t.now)
+                    self.injure(t.now);
                 }
-                return Err("Für Fels brauchst du eine Spitzhacke.");
-            }
-            hits.get(&tool).copied().unwrap_or_else(|| hits[&0])
+                return Err(if hits.contains_key(&0) {
+                    "Benutze die Spitzhacke oder die leere Hand."
+                } else {
+                    "Hier brauchst du eine Spitzhacke."
+                });
+            };
+            required
         };
         self.begin(t.now, uid, Work::Break(hit), required);
         Ok(())

@@ -66,7 +66,7 @@ Fälle eine ausgewachsene Rotbuche oder Fichte mit der Axt. Nach dem Fallen kann
 
 Fichten wachsen genauso schnell. Setze Bucheckern oder Fichtensamen mit Rechtsklick auf die freie Oberseite eines Erd- oder Grasblocks. Beide Baumarten lassen beim Fällen mit 25 % Wahrscheinlichkeit ihren eigenen Samen fallen.
 
-Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeige zählt bestätigte Treffer. Du kannst zwischen Flächen desselben Blocks wechseln. Bei einem anderen Ziel geht es wieder bei null los. Loslassen beendet den Abbau. Für Fels brauchst du die Spitzhacke. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Sammle kleine graue Bruchsteine mit **F** ein. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den Platz über dem Erd- oder Grasblock.
+Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeige zählt bestätigte Treffer. Du kannst zwischen Flächen desselben Blocks wechseln. Bei einem anderen Ziel geht es wieder bei null los. Loslassen beendet den Abbau. Blöcke baust du mit der Spitzhacke ab. Bei weicheren Blöcken wie Erde reicht auch die leere Hand (**0**). Fels und Kohleerz erfordern die Spitzhacke. Grundgestein bleibt unzerstörbar. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Sammle kleine graue Bruchsteine mit **F** ein. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den Platz über dem Erd- oder Grasblock.
 
 ## Kohle und Lagerfeuer
 

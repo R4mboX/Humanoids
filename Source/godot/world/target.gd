@@ -401,6 +401,9 @@ func interact(build: bool) -> void:
 		paused_at.clear()
 		if hit.get("part") in [-2,-5,-6] or game.hands.started>=0:
 			return
+		if tool!=0 and not hit.is_empty() and not hit.has("target") and not _eligible():
+			game.notice("Zum Blockabbau brauchst du eine Spitzhacke oder eine freie Hand." if Contract.items[hit.block].hits.has("0") else "Mit diesem Gegenstand kannst du den Block nicht abbauen.")
+			return
 		# A deliberate first click can still trigger the empty-hand injury.
 		if hit.is_empty():
 			game.hands.stroke("mine")
@@ -425,7 +428,7 @@ func _eligible() -> bool:
 			-1: return tool==Contract.catalog.ids.axe and hit.tree.get("age",INF)>=Contract.catalog.timing.tree_ms[1]
 			_: return tool==Contract.catalog.ids.axe and game.terrain.server_ms-hit.tree.get("fallen",0)>=1550
 	var counts: Dictionary = Contract.items[hit.block].hits
-	return hit.cell.y>=1 and (counts.has(str(tool)) or counts.has("0"))
+	return hit.cell.y>=1 and counts.has(str(tool))
 
 
 func _start_block(build: bool) -> void:
