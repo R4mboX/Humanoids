@@ -51,9 +51,11 @@ func _arguments() -> Dictionary:
 func visible_recipes(bag) -> Array[int]:
 	var indices: Array[int] = []
 	for i in Contract.catalog.recipes.size():
-		if Contract.catalog.recipes[i].level <= bag.level():
+		var entry: Dictionary = Contract.catalog.recipes[i]
+		if entry.level <= bag.level() and (station.is_empty() or entry.bench_ms>0):
 			indices.append(i)
 	if not indices.has(recipe):
+		page = 0
 		recipe = -1 if indices.is_empty() else indices[0]
 		valid = false
 	page = clampi(page,0,maxi(0,(indices.size()-1)/PAGE_SIZE))
