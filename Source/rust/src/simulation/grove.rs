@@ -77,7 +77,8 @@ impl Player {
         if state["ripeAt"].as_i64().unwrap_or(0) > t.now {
             return Err("Noch nicht reif.");
         }
-        let seed = crop.fruit == CATALOG.ids["flax"] && random() < CATALOG.seed_chance["flax"];
+        let flax = crop.fruit == CATALOG.ids["flax"];
+        let seed = flax && random() < CATALOG.seed_chance["flax"];
         let original = seed.then(|| self.state.slots.clone());
         if !self.state.give(Stack {
             id: crop.fruit,
@@ -94,13 +95,15 @@ impl Player {
             self.state.slots = slots;
             return Err("Kein Platz für Flachs und Samen.");
         }
-        state.as_object_mut().unwrap().remove("planted");
-        if crop.fruit == CATALOG.ids["flax"] {
-            state["planted"] = json!(t.now);
-        }
-        state["ripeAt"] = json!(t.now + CATALOG.timing.regrow_ms);
+        let remaining = if flax {
+            None
+        } else {
+            state.as_object_mut().unwrap().remove("planted");
+            state["ripeAt"] = json!(t.now + CATALOG.timing.regrow_ms);
+            Some(obj)
+        };
         t.world
-            .set_object(target.key, &target.id, Some(obj), &mut t.changes);
+            .set_object(target.key, &target.id, remaining, &mut t.changes);
         self.state.inv_rev += 1;
         Ok(())
     }
