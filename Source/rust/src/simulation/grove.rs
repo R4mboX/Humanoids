@@ -93,8 +93,10 @@ impl Player {
 
     pub(super) fn plant(&mut self, t: &mut Turn, hit: Hit, kind: u8) -> Result<(), &'static str> {
         let [x, y, z] = hit.before;
-        if hit.block != CATALOG.ids["grass"] || hit.cell != [x, y - 1, z] {
-            return Err("Pflanze auf einer freien Wiese.");
+        if ![CATALOG.ids["grass"], CATALOG.ids["soil"]].contains(&hit.block)
+            || hit.cell != [x, y - 1, z]
+        {
+            return Err("Pflanze auf der freien Oberseite eines Erd- oder Grasblocks.");
         }
         let p = [f64::from(x) + 0.5, f64::from(y), f64::from(z) + 0.5];
         let key = stream::center(p);
