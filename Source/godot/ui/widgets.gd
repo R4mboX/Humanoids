@@ -73,3 +73,10 @@ func _ready() -> void:
 	body = _font(Manrope, 580)
 	bold = _font(Manrope, 800)
 	title = _font(Space, 700)
+
+
+func _symbol(index: int) -> AtlasTexture:
+	var icon := AtlasTexture.new()
+	icon.atlas = preload("res://ui/art/options.svg")
+	icon.region = Rect2(index*24,0,24,24)
+	return icon
