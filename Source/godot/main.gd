@@ -53,8 +53,7 @@ func _notification(what: int) -> void:
 
 
 func _sound() -> void:
-	menu.sound = Prefs.values.volume>0
-	menu.volume.text = "Ton aus" if menu.sound else "Ton an"
+	menu.set_sound(Prefs.values.volume>0)
 
 
 # Before authentication only the last local mix is available. The first

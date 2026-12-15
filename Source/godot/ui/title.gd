@@ -1,10 +1,8 @@
 extends "res://ui/widgets.gd"
 ## Persistent title art. Only the small form below the wordmark is rebuilt.
 
-var night: TextureRect
-var twilight: TextureRect
-var dusk: Tween
-var dark := false
+var coast: SubViewport
+var background: TextureRect
 var sound := false
 var volume: Button
 var status: Button
@@ -47,13 +45,29 @@ func _fade(a: Vector2, b: Vector2, colors: PackedColorArray) -> void:
 	_cover(gradient).stretch_mode = TextureRect.STRETCH_SCALE
 
 
+func _background() -> void:
+	if visible and not coast:
+		coast = preload("res://ui/coast.gd").new()
+		add_child(coast)
+		background.texture = coast.get_texture()
+	elif not visible and coast:
+		background.texture = null
+		coast.queue_free()
+		coast = null
+
+
+func set_sound(enabled: bool) -> void:
+	sound = enabled
+	volume.icon = _symbol(2 if sound else 6)
+	volume.tooltip_text = "Ton ausschalten" if sound else "Ton einschalten"
+	volume.accessibility_name = volume.tooltip_text
+
+
 func _ready() -> void:
 	super()
-	_cover(preload("res://ui/art/light.webp"))
-	twilight = _cover(preload("res://ui/art/dusk.webp"))
-	twilight.modulate.a = 0
-	night = _cover(preload("res://ui/art/night.webp"))
-	night.modulate.a = 0
+	background = _cover(null)
+	visibility_changed.connect(_background)
+	_background()
 	_fade(Vector2.ZERO, Vector2(0.69, 0), [Color("101027d1"), Color("18163484"), Color("19193500")])
 	_fade(Vector2.DOWN, Vector2(0, 0.74), [Color("101326ae"), Color("10132600")])
 	var bar := HBoxContainer.new()
@@ -75,27 +89,11 @@ func _ready() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(spacer)
-	var theme_button := _button("Nachtansicht", false)
-	bar.add_child(theme_button)
-	theme_button.pressed.connect(func():
-		dark = not dark
-		theme_button.text = "Tagansicht" if dark else "Nachtansicht"
-		if dusk:
-			dusk.kill()
-		dusk = create_tween().set_trans(Tween.TRANS_SINE)
-		var duration := 0.94 if Prefs.values.motion else 0.0
-		if dark:
-			dusk.tween_property(twilight, "modulate:a", 1.0, duration)
-			dusk.tween_property(night, "modulate:a", 1.0, duration)
-		else:
-			dusk.tween_property(night, "modulate:a", 0.0, duration)
-			dusk.tween_property(twilight, "modulate:a", 0.0, duration))
-	volume = _button("Ton an", false)
+	volume = _button("", false)
+	volume.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bar.add_child(volume)
-	volume.pressed.connect(func():
-		sound = not sound
-		volume.text = "Ton aus" if sound else "Ton an"
-		sound_changed.emit(sound))
+	set_sound(false)
+	volume.pressed.connect(func(): sound_changed.emit(not sound))
 	var center := CenterContainer.new()
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)

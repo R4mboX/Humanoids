@@ -52,7 +52,7 @@ func _init(source: DirectionalLight3D) -> void:
 	sun.get_world_3d().environment = env
 
 
-func paint(terrain, weather, flash := 0.0) -> void:
+func paint(terrain, weather, flash := 0.0, title_direction := Vector3.ZERO) -> void:
 	var brightness: float = Prefs.values.brightness
 	var r := Prefs.radius()
 	# Moving the clouds changes only their sampling point.
@@ -78,7 +78,7 @@ func paint(terrain, weather, flash := 0.0) -> void:
 		for i in 4:
 			a[i] = weather.horizon[i]
 			b[i] = weather.horizon[i+4]
-	var signature := [terrain,Prefs.values.resolution,snappedf(weather.hour,0.001),weather.light,weather.sun,weather.season,weather.blend,weather.autumn,
+	var signature := [title_direction,terrain,Prefs.values.resolution,snappedf(weather.hour,0.001),weather.light,weather.sun,weather.season,weather.blend,weather.autumn,
 			weather.wet,weather.cover,weather.cloud,weather.mist,brightness,r,flash,weather.phase,weather.bolt,weather.pulses,weather.strike,
 			weather.depth,weather.rain,weather.snow,a,b]
 	if signature==last:
@@ -99,6 +99,9 @@ func paint(terrain, weather, flash := 0.0) -> void:
 	var phase: float = (weather.hour-12)*PI/12
 	var solar := Vector3(-sin(phase),weather.sun,0.55).normalized()
 	var lunar := Vector3(0.53-0.56*sin(phase),0.17+0.198*night,-0.83).normalized()
+	if title_direction!=Vector3.ZERO:
+		solar = title_direction
+		lunar = title_direction
 	var rainbow: float = weather.wet*weather.light*(1.0-smoothstep(0.03,0.16,weather.rain))
 	rainbow *= (1.0-smoothstep(0.28,0.65,solar.y))*smoothstep(0.0,0.09,solar.y)
 	dome = {"after_rain":0.0 if weather.snow else rainbow,"cloud_map":preload("res://world/clouds.png"),"fine_clouds":Prefs.values.resolution>=80,
