@@ -49,6 +49,7 @@ func pick(id: String, collector: Node3D, local: bool) -> void:
 	if not Prefs.values.motion or not is_instance_valid(collector):
 		model.queue_free()
 		return
+	model.show()
 	flights[id] = {"model":model,"start":model.position,"scale":model.scale,
 		"collector":collector,"local":local,"time":0.0}
 
@@ -79,7 +80,7 @@ func target(eye: Vector3, direction: Vector3, block: Callable) -> String:
 		var item: Dictionary = records[id]
 		var offset: Vector3 = item.p-eye
 		var depth := offset.dot(direction)
-		if not item.ready or depth <= 0 or depth >= best or offset.length_squared()-depth*depth > 0.0484:
+		if not sprites[id].visible or not item.ready or depth <= 0 or depth >= best or offset.length_squared()-depth*depth > 0.0484:
 			continue
 		var steps := ceili(offset.length()*20)
 		var occluded := false

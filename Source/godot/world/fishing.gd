@@ -10,6 +10,8 @@ var pending := 0
 var bite := 0
 var signal_at := 0
 var struck := false
+var pulling := false
+var hidden_drops := []
 
 
 func _ready() -> void:
@@ -30,9 +32,11 @@ func steer(up: bool) -> void:
 	game.connection.send({"t":"fish","op":"raise" if up else "lower","ms":0,"bite":int(line.thrown)})
 
 
-func finish() -> void:
+func finish(caught := false) -> void:
 	meter.hide()
-	slot = -1
+	pulling = caught and slot>=0
+	if not pulling:
+		slot = -1
 	line.clear()
 	bite = 0
 
@@ -42,8 +46,9 @@ func _send(op: String, ms := 0) -> void:
 
 
 func cancel() -> void:
-	if held_since>=0 or not line.is_empty() or pending:
+	if held_since>=0 or not line.is_empty() or pending or pulling:
 		_send("reel")
+	game.hands.stop_cast()
 	held_since = -1
 	pending = 0
 	finish()
@@ -66,6 +71,7 @@ func press() -> void:
 		cancel()
 		return
 	if held_since<0:
+		pulling = false
 		slot = game.bag.selected
 		held_since = Time.get_ticks_msec()
 		_send("hold")
@@ -107,23 +113,31 @@ func _rig(id: String) -> MeshInstance3D:
 	return wire
 
 
-func _draw_line(id: String, wrist, cast: Dictionary, now: int) -> void:
-	var start := Vector3(cast.start[0],cast.start[1],cast.start[2])
-	var end := Vector3(cast.end[0],cast.end[1],cast.end[2])
+func _tip(id: String, wrist) -> Vector3:
 	var tip: Vector3 = wrist.prop.global_transform*wrist.ROD_TIP
 	if id==game.player_id:
 		# Match the separate field of view of the hand camera.
 		var camera: Camera3D = game.hands.camera
 		var point := camera.unproject_position(tip)/Vector2(game.hands.view.size)
 		tip = game.eyes.project_position(point*get_viewport().get_visible_rect().size,1.1)
+	return tip
+
+
+func _draw_line(id: String, tip: Vector3, cast: Dictionary, now: int) -> void:
+	var start := Vector3(cast.start[0],cast.start[1],cast.start[2])
+	var end := Vector3(cast.end[0],cast.end[1],cast.end[2])
 	var k := clampf(float(now-cast.thrown)/maxf(1,cast.landed-cast.thrown),0,1)
 	var pos := start.lerp(end,k)+Vector3.UP*float(cast.arc)*k*(1.0-k)
+	pos = tip.lerp(pos,smoothstep(0,0.2,k))
 	if k==1 and cast.water:
 		pos.y += 0.025*sin(now*0.004)
 		var dip: bool = bite>0 and Time.get_ticks_msec()-signal_at<=1000 if id==game.player_id else cast.get("bite",0)>0
 		if dip:
 			pos.y -= 0.28
-	var wire := _rig(id)
+	_wire(_rig(id),tip,pos,0.52)
+
+
+func _wire(wire: MeshInstance3D, tip: Vector3, pos: Vector3, slack: float) -> void:
 	var bob := wire.get_child(0) as MeshInstance3D
 	bob.position = pos-bob.basis*bob.get_aabb().get_center()
 	var mesh := wire.mesh as ImmediateMesh
@@ -131,20 +145,88 @@ func _draw_line(id: String, wrist, cast: Dictionary, now: int) -> void:
 	mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
 	for i in 13:
 		var u := i/12.0
-		mesh.surface_add_vertex(tip.lerp(pos,u)+Vector3.DOWN*0.52*u*(1-u))
+		mesh.surface_add_vertex(tip.lerp(pos,u)+Vector3.DOWN*slack*u*(1-u))
 	mesh.surface_end()
+
+
+func _draw_haul(id: String, wrist, haul: Dictionary, t: float) -> void:
+	var wire := _rig(id)
+	if wire.get_child_count()==1:
+		wire.add_child(wrist.MODELS[int(haul.item)].instantiate())
+	var fish := wire.get_child(1) as Node3D
+	var start := Vector3(haul.start[0],haul.start[1],haul.start[2])
+	var target: Vector3 = wrist.global_position
+	if id==game.player_id:
+		target = game.eyes.global_transform*Vector3(0.18,-0.23,-1.05)
+	if haul.drop_id!=null:
+		var drop: Node3D = game.drops.sprites[haul.drop_id]
+		target = drop.position
+		drop.hide()
+		hidden_drops.append(drop)
+	var k := smoothstep(0.04,0.97,t)
+	var height := clampf(start.distance_to(target)*0.13,0.78,1.8)
+	var pos := start.lerp(target,k)+Vector3.UP*height*sin(PI*k)
+	var direction := target-start
+	fish.position = pos
+	fish.rotation = Vector3(0.22*sin(t*24),atan2(direction.x,direction.z),0.38-0.65*k+0.16*sin(t*33))
+	if haul.drop_id==null:
+		fish.scale = Vector3.ONE*(1.0-smoothstep(0.87,1.0,t))
+	_wire(wire,_tip(id,wrist),pos+Vector3.UP*0.105,0.52*(1.0-smoothstep(0,0.18,t)))
 
 
 func update() -> void:
 	var now := Time.get_ticks_msec()
-	if (held_since>=0 or pending or not line.is_empty()) and (not enabled() or slot!=game.bag.selected):
+	if slot>=0 and (not enabled() or slot!=game.bag.selected):
 		cancel()
 	if pending and now>pending:
 		pending = 0
 	if held_since>=0 and now-held_since>=500:
 		game.notice("Wurfweite   %d %%"%clampi(roundi(20+(now-held_since-500)*0.032),20,100))
 		game.hint_until = now+100
+	var player: Dictionary = game.players[game.player_id]
+	var cast = player.get("line")
+	game.hands.rod_lift = 0.0
+	if pulling and player.get("haul")!=null:
+		var t: float = float(game.terrain.visual_time()-player.haul.at)/Contract.catalog.timing.rod_pull_ms
+		if Prefs.values.motion:
+			game.hands.rod_lift = game.hands.wrist.pull_lift(t)
+	elif pulling and cast==null:
+		finish()
+	line = cast.duplicate() if cast!=null and not pulling and slot>=0 else {}
+	var was_playing := locked()
+	meter.show_round(line.get("fight"))
+	if locked() and not was_playing:
+		game.notice("Halten ↑   ·   Loslassen ↓   ·   Rechtsklick zum Abbrechen")
+		steer(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+	var event := int(line.get("bite",0))
+	if event!=bite:
+		bite = event
+		if bite:
+			signal_at = now
+			struck = false
+			game.sound.emit_at("splash",game.eyes.position-game.eyes.global_basis.z,0.42)
+	if bite and not struck and now-signal_at<=1000:
+		game.notice("Biss!   ·   Jetzt klicken")
+		game.hint_until = signal_at+1000
+	if not line.is_empty():
+		if pending and game.hands.action=="cast":
+			# Align the predicted wind-up with the server's release point once.
+			var elapsed: int = game.terrain.visual_time()-int(line.thrown)+int(Contract.catalog.timing.rod_cast_ms*0.5)
+			game.hands.started = now-maxi(0,elapsed)
+		pending = 0
+		if not line.water and game.terrain.visual_time()>=line.landed:
+			game.notice("Der Köder hat kein Wasser getroffen.")
+	# Wait for both the first-person hand and the other players' arms to move.
+	_draw_rigs.call_deferred()
+
+
+func _draw_rigs() -> void:
+	var now: int = game.terrain.visual_time()
 	var active := {}
+	for drop in hidden_drops:
+		if is_instance_valid(drop):
+			drop.show()
+	hidden_drops.clear()
 	for id in game.players:
 		var player: Dictionary = game.players[id]
 		var own: bool = id==game.player_id
@@ -153,35 +235,20 @@ func update() -> void:
 		var wrist = game.hands.wrist if own else game.figures[id].carried
 		if wrist.current!=Contract.catalog.ids.rod:
 			continue
-		var cast = player.get("line")
-		if own:
-			line = cast.duplicate() if cast!=null and enabled() and slot==game.bag.selected else {}
-			var was_playing := locked()
-			meter.show_round(line.get("fight"))
-			if locked() and not was_playing:
-				game.notice("Halten ↑   ·   Loslassen ↓   ·   Rechtsklick zum Abbrechen")
-				steer(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
-			var event := int(line.get("bite",0))
-			if event!=bite:
-				bite = event
-				if bite:
-					signal_at = now
-					struck = false
-					game.sound.emit_at("splash",game.eyes.position-game.eyes.global_basis.z,0.42)
-			if bite and not struck and now-signal_at<=1000:
-				game.notice("Biss!   ·   Jetzt klicken")
-				game.hint_until = signal_at+1000
-			if not line.is_empty():
-				pending = 0
-				if not line.water and game.terrain.visual_time()>=line.landed:
-					game.notice("Der Köder hat kein Wasser getroffen.")
-			cast = line if not line.is_empty() else null
-		if wrist.extend_line(cast!=null) and own:
-			game.hands.last_pose.clear()
-		if cast!=null:
+		var cast = line if own else player.get("line")
+		var haul = player.get("haul")
+		if cast and now>=cast.thrown:
 			active[id] = true
-			_draw_line(id,wrist,cast,game.terrain.visual_time())
+			_draw_line(id,_tip(id,wrist),cast,now)
+		elif haul!=null and (not own or pulling) and Prefs.values.motion:
+			var t: float = float(now-haul.at)/Contract.catalog.timing.rod_pull_ms
+			if t<1 and (haul.drop_id==null or game.drops.sprites.has(haul.drop_id)):
+				active[id] = true
+				_draw_haul(id,wrist,haul,t)
+		if wrist.extend_line(active.has(id)) and own:
+			game.hands.view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for id in rigs.keys():
 		if not active.has(id):
+			rigs[id].hide()
 			rigs[id].queue_free()
 			rigs.erase(id)

@@ -96,7 +96,8 @@ impl Player {
             "incarnation":self.incarnation,"run":active&&input.run,"slow":active&&input.slow,
             "swim":world.get([x,y+1,z])==Some(CATALOG.ids["water"]),
             "work":work,"started":self.gesture.1,"eating":work=="eat",
-            "line":self.fishing.line,"hand":self.state.hand(),"gear":self.state.gear
+            "line":self.fishing.line,"haul":self.fishing.haul,
+            "hand":self.state.hand(),"gear":self.state.gear
         })
     }
 }

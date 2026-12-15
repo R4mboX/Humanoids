@@ -45,7 +45,7 @@ func refresh(bag) -> void:
 		figure.arms[1].rotation.z = 0.09
 	figure.dress(bag.gear)
 	figure.carried.equip(bag.hand())
-	figure.arms[1].rotation.x = 0.63 if bag.hand() else 0.0
+	figure.arms[1].rotation.x = (figure.carried.ROD_ARM if bag.hand()==Contract.catalog.ids.rod else 0.63) if bag.hand() else 0.0
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 

@@ -1,6 +1,7 @@
 extends Node3D
 ## Shared palm origin and local grip axes for both cameras and the wardrobe.
 const FINGERS = preload("res://world/models/fingers.glb")
+const ROD_ARM := 1.12
 const ROD_TIP := Vector3(0.83586,1.62983,0.00963)
 const RIG := ["Schnur","Schwimmer","Haken"]
 const MODELS := {
@@ -95,6 +96,8 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 				prop.rotation.z = 0.279
 				var rest: Array = hold.view.rest
 				var wrist := Basis.from_euler(Vector3(rest[3],rest[4],rest[5]))
+				if get_parent() is Node3D:
+					wrist = Basis(Vector3.RIGHT,ROD_ARM-PI/2)
 				var hanging := (wrist*prop.basis.orthonormalized()).inverse()*Basis(Vector3.UP,-0.45)
 				for part in RIG:
 					prop.find_child(part,true,false).transform = Transform3D(hanging,ROD_TIP-hanging*ROD_TIP)
@@ -162,6 +165,10 @@ func _box(center: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	box.position = center
 	prop.add_child(box)
 	return box
+
+
+static func pull_lift(t: float) -> float:
+	return smoothstep(0,0.28,t)*(1.0-smoothstep(0.58,1.0,t))
 
 
 func extend_line(extended: bool) -> bool:

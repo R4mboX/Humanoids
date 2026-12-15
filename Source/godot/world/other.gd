@@ -119,7 +119,17 @@ func _pose(delta: float) -> void:
 	if actor.hand and not actor.swim:
 		right = (1.42 if actor.hand==101 else 0.67)+right*0.35
 	var work := maxf(0,clock-actor.started*0.001)
-	if actor.work=="eat":
+	if actor.hand==Contract.catalog.ids.rod and not actor.swim and actor.work!="swing":
+		right = carried.ROD_ARM+stride*0.08
+		var line = actor.get("line")
+		var haul = actor.get("haul")
+		if line!=null:
+			var t: float = 0.5+(clock*1000-line.thrown)/Contract.catalog.timing.rod_cast_ms
+			var forward := smoothstep(0.30,0.50,t)
+			right += motion*(0.68*(smoothstep(0,0.30,t)-forward)-0.76*(forward-smoothstep(0.67,1,t)))
+		elif haul!=null:
+			right += motion*0.56*carried.pull_lift((clock*1000-haul.at)/Contract.catalog.timing.rod_pull_ms)
+	elif actor.work=="eat":
 		right = 2.03+0.13*motion*sin(work*20)
 	elif actor.work=="mine":
 		var grip: Dictionary = Contract.grips.get(str(actor.hand),{})

@@ -78,11 +78,11 @@ An der Werkbank kannst du **5 Flachs in 5 Sekunden zu 1 Schnur** verarbeiten. Be
 
 ### Angeln
 
-Mit der Astangel schlägst du bei einem kurzen Linksklick zu. Halte die linke Maustaste mindestens eine halbe Sekunde und lasse sie zum Auswerfen los. Nach drei Sekunden ist die höchste Wurfweite erreicht. Ein Rechtsklick holt die Schnur ein.
+Mit der Astangel schlägst du bei einem kurzen Linksklick zu. Halte die linke Maustaste mindestens eine halbe Sekunde und lasse sie zum Auswerfen los. Nach drei Sekunden ist die höchste Wurfweite erreicht. Beim Loslassen holst du mit der aufrecht gehaltenen Angel aus. Die Wurfbewegung dauert etwa eine Sekunde. Ein Rechtsklick holt die Schnur ein.
 
 Beobachte den Schwimmer im Wasser. Taucht er mit einem Platschen ab, drücke innerhalb einer Sekunde die linke Maustaste. Verpasst du den Biss, warte auf den nächsten. Während des Fangspiels bleibst du stehen. Halte die Taste, um den grünen Bereich anzuheben, und lasse sie zum Sinken los. Solange sich Fisch und grüner Bereich überlappen, füllt sich die seitliche Anzeige. Bei voller Anzeige gelingt der Fang, bei leerer entkommt der Fisch. Rechtsklick bricht ab.
 
-Bei jedem Fang bekommst du einen **Lachs** oder eine **Forelle**. Ist dein Rucksack voll, liegt der Fisch zu deinen Füßen. Beide geben roh je 5 Nahrungspunkte.
+Bei einem erfolgreichen Fang ziehst du einen **Lachs** oder eine **Forelle** aus dem Wasser. Du kannst dich dabei schon wieder bewegen. Mit reduzierter Bewegung entfällt der Flug des Fisches. Ist dein Rucksack voll, liegt der Fisch zu deinen Füßen. Beide geben roh je 5 Nahrungspunkte.
 
 Jeder Fang bringt **1 EP in Angeln**. Für Stufe 1 bis 4 brauchst du der Reihe nach 10, 20, 40 und 80 EP. Bei jedem Aufstieg beginnt der Zähler wieder bei 0. Der grüne Fangbereich wächst von 24 % der Bahn auf 28 %, 32 %, 36 % und schließlich 40 %. Unter **K** siehst du die Fertigkeiten und deinen Fortschritt.
 

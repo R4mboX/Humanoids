@@ -14,6 +14,7 @@ var support := Node3D.new()
 var left: Node3D
 var cuff: Node3D
 var phase := 0.0
+var rod_lift := 0.0
 var sun := DirectionalLight3D.new()
 var warning := AudioStreamPlayer.new()
 var droplets := []
@@ -119,7 +120,7 @@ func reset() -> void:
 
 
 func stroke(kind: String) -> void:
-	if started>=0:
+	if started>=0 and kind!="cast":
 		return
 	action = kind
 	stroke_phase.emit(action,false)
@@ -155,8 +156,15 @@ func _particles(now: float) -> void:
 		splashed = -1
 
 
+func stop_cast() -> void:
+	if action=="cast":
+		started = -1
+	rod_lift = 0.0
+
+
 func _grip(id: int, now: float) -> void:
 	if id!=next_id:
+		stop_cast()
 		next_id = id
 		swapped = -1
 		if motion and not last_pose.is_empty():
@@ -171,10 +179,12 @@ func _stroke_weights(tool: Dictionary, now: float) -> Vector3:
 	phase = 0.0
 	if started<0:
 		return Vector3.ZERO
-	var t := clampf((now-started)/float(tool.get("duration",330)),0,1)
-	var windup: float = tool.get("windup",0.30)
-	var strike: float = tool.get("contact",0.56)
-	var follow: float = tool.get("follow",0.68)
+	var casting := action=="cast"
+	var duration: float = Contract.catalog.timing.rod_cast_ms if casting else tool.get("duration",330)
+	var t := clampf((now-started)/duration,0,1)
+	var windup: float = 0.30 if casting else tool.get("windup",0.30)
+	var strike: float = 0.50 if casting else tool.get("contact",0.56)
+	var follow: float = 0.67 if casting else tool.get("follow",0.68)
 	if not contact and t>=strike:
 		contact = true
 		stroke_phase.emit(action,true)
@@ -245,7 +255,10 @@ func _tool_pose(hold: Dictionary, weights: Vector3, aspect: float) -> void:
 	pose[0] += (width-16.0/9)*(0.25-0.28*reach)-maxf(0,16.0/9-width)*0.15*weights.x
 	wrist.position = Vector3(pose[0],pose[1],pose[2])
 	wrist.rotation = Vector3(pose[3],pose[4],pose[5])
-	if hold.get("crossbar",false):
+	if wrist.current==Contract.catalog.ids.rod and rod_lift>0:
+		wrist.position += Vector3(0.055,0.12,0.105)*rod_lift
+		wrist.rotation.x += 0.32*rod_lift
+	elif hold.get("crossbar",false):
 		if k==2:
 			wrist.position.y += 0.035*arc*force
 	elif k==1:

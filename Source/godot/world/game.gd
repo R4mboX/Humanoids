@@ -292,8 +292,8 @@ func _process(delta: float) -> void:
 			hint_until = Time.get_ticks_msec()+120
 		var pain := aim.hurt_until-Time.get_ticks_msec()
 		hand_light.visible = bag.hand()==Contract.catalog.ids.torch
-		hands.update_hand(delta,now)
 		fishing.update()
+		hands.update_hand(delta,now)
 		if pain > 0:
 			notice("Hand verletzt   ·   Noch %d s" % ceili(pain/1000.0))
 			hint_until = aim.hurt_until
@@ -397,7 +397,7 @@ func _message(m: Dictionary) -> void:
 			if m.has("id"):
 				drops.pick(m.id,eyes if own else figures.get(m.player),own)
 		"catch":
-			fishing.finish()
+			fishing.finish(m.caught)
 			if m.caught:
 				notice("%s gefangen!"%Contract.items[int(m.item)].name+("   ·   Rucksack voll, der Fang liegt vor dir." if m.dropped else ""))
 			else:

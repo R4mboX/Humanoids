@@ -8,6 +8,16 @@ pub(super) struct Fishing {
     slot: u8,
     charging: Option<i64>,
     pub line: Option<Cast>,
+    pub haul: Option<Haul>,
+}
+
+// A short-lived visual in player snapshots. The reward is already committed.
+#[derive(Serialize)]
+pub(super) struct Haul {
+    at: i64,
+    start: Position,
+    item: u16,
+    drop_id: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -101,14 +111,15 @@ fn cast(world: &World, body: &Body, ms: u16, now: i64) -> Cast {
         previous = p;
         end = p;
     }
-    let landed = now + (duration * fraction) as i64;
+    let thrown = now + CATALOG.timing.rod_cast_ms / 2;
+    let landed = thrown + (duration * fraction) as i64;
     Cast {
         start,
         end,
         cell,
         water,
         arc: 4. * rise * fraction * fraction,
-        thrown: now,
+        thrown,
         landed,
         next: landed + wait_ms(),
         bite: 0,
@@ -236,6 +247,7 @@ impl Player {
             }
             "hold" if f.line.is_none() && f.charging.is_none() => {
                 f.slot = self.state.selected;
+                f.haul = None;
                 f.charging = Some(t.now);
             }
             "release" if f.slot == self.state.selected => {
@@ -254,6 +266,15 @@ impl Player {
     }
     pub(super) fn update_fishing(&mut self, t: &mut Turn) {
         let f = &self.fishing;
+        if let Some(haul) = &f.haul {
+            if t.now - haul.at >= CATALOG.timing.rod_pull_ms
+                || f.slot != self.state.selected
+                || !self.rod_ready(t.now)
+            {
+                self.fishing.haul = None;
+            }
+            return;
+        }
         if f.line.is_none() && f.charging.is_none() {
             return;
         }
@@ -276,7 +297,8 @@ impl Player {
         };
         if let Some(round) = &mut c.fight {
             if let Some(caught) = round.advance() {
-                self.fishing = Fishing::default();
+                let start = c.end;
+                self.fishing.line = None;
                 let mut item = 0;
                 let mut dropped = false;
                 if caught {
@@ -286,10 +308,15 @@ impl Player {
                         "trout"
                     }];
                     let fish = crate::storage::Stack { id: item, n: 1 };
-                    if !self.state.give(fish) {
-                        t.world.spawn_drop(t.drops, self.body.p, fish, t.now);
-                        dropped = true;
-                    }
+                    let drop_id = (!self.state.give(fish))
+                        .then(|| t.world.spawn_drop(t.drops, self.body.p, fish, t.now));
+                    dropped = drop_id.is_some();
+                    self.fishing.haul = Some(Haul {
+                        at: t.now,
+                        start,
+                        item,
+                        drop_id,
+                    });
                     self.state.record_fish();
                     self.state.inv_rev += 1;
                 }

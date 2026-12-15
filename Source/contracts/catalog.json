@@ -783,6 +783,8 @@
     "food_ms": 15000,
     "heal_ms": 10000,
     "regrow_ms": 3600000,
+    "rod_cast_ms": 1020,
+    "rod_pull_ms": 1000,
     "roast_ms": 10000,
     "tree_ms": [
       1800000,

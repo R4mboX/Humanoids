@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Die drei Godot-Clients und der Rust-Server verwenden in 0.6.31 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.6.30. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
+Die drei Godot-Clients und der Rust-Server verwenden in 0.6.33 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.6.30. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
 
 Der frühere Webclient und sein Node-Server verwendeten Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Version 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein, 0.4.13 Protokoll 9 für die Bewegungsbestätigung und 0.4.17 Protokoll 10 für serverseitige Treffer.
 
@@ -13,7 +13,7 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.6.31","protocols":[11],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.6.33","protocols":[11],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
@@ -35,6 +35,8 @@ Während des Ladens wartet der Webclient selbst bis zu 60 Sekunden auf eine Serv
 | Client → Server | input | Aufsteigende Sequenznummer und vergangene Dauer des vorherigen Tastenzustands. Achsen −1, 0 oder 1, horizontaler Blickwinkel und Neigung in Radiant. |
 | Server → Client | frame, teleport | Bewegungsstände samt Tick und letzter verarbeiteter Eingabe, neue Position bei Versetzung oder Wiedereinstieg |
 | Client → Server | action, chat | Einmalige Vorgangskennung je Verbindung. Für action bestimmen kind und args den gewünschten Vorgang. |
+| Client → Server | fish | Angel aufladen, auswerfen, einholen, auf einen Biss reagieren oder den Fangbereich steuern |
+| Server → Client | catch | Ausgang des Fangspiels, Fischart und Ablage bei vollem Rucksack |
 | Client → Server | swing | Kurze Handbewegung ohne Treffer anzeigen |
 | Server → Client | result, progress, picked, inventory, station | Ergebnis und Fortschritt einer Aktion, Aufnahme eines Stapels, Plätze und Aufträge |
 | Server → Client | hurt, vitals, damage, chat | Handverletzung, Überlebenswerte, erlittener Schaden und Nachrichten |
@@ -42,6 +44,8 @@ Während des Ladens wartet der Webclient selbst bis zu 60 Sekunden auf eine Serv
 | Client → Server | map, ping | Kartenausschnitt anfordern, Laufzeitmessung beginnen |
 | Server → Client | map, pong | Kartenkacheln liefern, Laufzeitmessung beantworten |
 | Server → Client | weather | Serverzeit und räumliche Wetterwerte zum Interpolieren |
+
+Beim Auswurf gibt `player.line.thrown` den Abflug des Schwimmers in Serverzeit an. Er liegt in der Mitte der 1.020 ms langen Wurfbewegung. Die Flugbahn endet bei `line.end` zum Zeitpunkt `line.landed`. Nach einem erfolgreichen Fang enthält `player.haul` für eine Sekunde den Startzeitpunkt `at`, die letzte Schwimmerposition `start`, die Fischart `item` und bei vollem Rucksack die Kennung `drop_id` des abgelegten Fisches. Dieses Feld dient nur der Darstellung. Der Server vergibt Fisch und EP einmal beim Ende des Fangspiels. Nur während `line.fight` ist die Bewegung gesperrt.
 
 Nur der noch ungesendete vollständige `frame` darf durch einen neueren ersetzt werden. Die größte bestätigte Eingabesequenz bleibt erhalten. Alle übrigen Nachrichten werden geordnet übertragen. Bei erneuter Vorgangskennung wird dasselbe Ergebnis zurückgegeben, ohne die Wirkung zu wiederholen. Bislang gibt es nur WebSocket. Eine mögliche spätere UDP-Übertragung kann veraltete Bewegungsstände anhand von Tick und Sequenz erkennen. Inventar und Aktionen behalten den geordneten Kanal.
 

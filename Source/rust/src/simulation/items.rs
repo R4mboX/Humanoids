@@ -13,7 +13,7 @@ impl World {
         }
     }
 
-    pub fn spawn_drop(&mut self, drops: &mut Drops, p: Position, stack: Stack, now: i64) {
+    pub fn spawn_drop(&mut self, drops: &mut Drops, p: Position, stack: Stack, now: i64) -> String {
         let id = Uuid::new_v4().to_string();
         let item = Loose {
             p,
@@ -23,7 +23,8 @@ impl World {
             until: now + CATALOG.timing.drop_ms,
         };
         self.record_drop(&id, Some(item));
-        drops.insert(id, item);
+        drops.insert(id.clone(), item);
+        id
     }
 
     pub(super) fn step_drops(&mut self, drops: &mut Drops, now: i64) {
