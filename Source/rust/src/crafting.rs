@@ -20,10 +20,19 @@ const LOG_MS: i64 = 180_000;
 const FULL: &str = "Ausgabe voll. Nimm zuerst etwas heraus.";
 const EMPTY: &str = "Kein Brennstoff vorhanden. Lege Holz nach.";
 
+#[derive(Clone, Deserialize, Serialize)]
+pub struct Meal {
+    pub raw: u16,
+    pub left: i64,
+    pub due: i64,
+}
+
 /// Wood includes the current log. A running fire stores the next deadline,
 /// a paused one stores the unspent milliseconds of that same log.
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Fire {
+    #[serde(default)]
+    pub meal: Option<Meal>,
     pub wood: u16,
     pub left: i64,
     pub due: i64,
@@ -31,7 +40,9 @@ pub struct Fire {
 
 impl Fire {
     fn room(output: &[Option<Stack>]) -> u16 {
-        let id = CATALOG.ids["coal"];
+        Self::space(output, CATALOG.ids["coal"])
+    }
+    fn space(output: &[Option<Stack>], id: u16) -> u16 {
         let limit = crate::items::item(id).unwrap().stack;
         output
             .iter()
@@ -42,41 +53,136 @@ impl Fire {
             })
             .sum()
     }
+    // Project the same events for the flame timer in distant chunks, even
+    // when the pending meal will take the last free output slot.
     pub fn until(&self, output: &[Option<Stack>]) -> i64 {
-        let count = self.wood.min(Self::room(output));
-        if self.due == 0 || count == 0 {
-            0
-        } else {
-            self.due + i64::from(count - 1) * LOG_MS
+        if self.due == 0 {
+            return 0;
         }
-    }
-    pub fn advance(&mut self, output: &mut [Option<Stack>], now: i64) -> bool {
-        if self.due == 0 || now < self.due {
-            return false;
-        }
-        while self.due > 0 && self.due <= now {
-            if self.wood == 0
-                || deposit(
-                    output,
-                    Stack {
-                        id: CATALOG.ids["coal"],
-                        n: 1,
-                    },
-                ) != 0
-            {
-                self.due = 0;
-                break;
+        let mut fire = self.clone();
+        let mut slots = output.to_owned();
+        loop {
+            let at = fire.next_event();
+            fire.advance(&mut slots, at);
+            if fire.due == 0 {
+                return at;
             }
-            self.wood -= 1;
-            self.left = LOG_MS;
-            self.due = if self.wood > 0 && Self::room(output) > 0 {
-                self.due + LOG_MS
-            } else {
-                0
-            };
         }
-        true
     }
+
+    fn next_event(&self) -> i64 {
+        self.meal
+            .as_ref()
+            .filter(|m| m.due > 0)
+            .map_or(self.due, |m| self.due.min(m.due))
+    }
+    fn pause(&mut self, now: i64) {
+        if self.due > 0 {
+            self.left = (self.due - now).max(1);
+            self.due = 0;
+        }
+        if let Some(m) = &mut self.meal
+            && m.due > 0
+        {
+            m.left = (m.due - now).max(0);
+            m.due = 0;
+        }
+    }
+    pub fn resume_meal(&mut self, output: &[Option<Stack>], now: i64) {
+        if self.due > 0
+            && let Some(m) = &mut self.meal
+            && m.due == 0
+            && Self::space(output, CATALOG.ids["roast"]) > 0
+        {
+            m.due = now + m.left;
+        }
+    }
+    pub fn cook(
+        &mut self,
+        raw: u16,
+        slots: &mut [Option<Stack>],
+        output: &[Option<Stack>],
+        now: i64,
+    ) -> Result<(), &'static str> {
+        if self.meal.is_some() {
+            return Err("Ein Fisch liegt schon auf dem Feuer.");
+        }
+        if self.due == 0 {
+            return Err("Entfache zuerst das Lagerfeuer.");
+        }
+        if Self::space(output, CATALOG.ids["roast"]) == 0 {
+            return Err(FULL);
+        }
+        if !crate::items::item(raw).is_some_and(|i| i.raw_fish) {
+            return Err("Wähle einen rohen Fisch.");
+        }
+        let slot = slots
+            .iter_mut()
+            .find(|s| s.is_some_and(|v| v.id == raw))
+            .ok_or("Kein passender Fisch im Inventar.")?;
+        let fish = slot.as_mut().unwrap();
+        fish.n -= 1;
+        if fish.n == 0 {
+            *slot = None;
+        }
+        let ms = CATALOG.timing.roast_ms;
+        self.meal = Some(Meal {
+            raw,
+            left: ms,
+            due: now + ms,
+        });
+        Ok(())
+    }
+
+    pub fn advance(&mut self, output: &mut [Option<Stack>], now: i64) -> bool {
+        let mut changed = false;
+        while self.due > 0 && self.next_event() <= now {
+            let at = self.next_event();
+            changed = true;
+            // Coal gets priority on a tie. Never remove the raw ingredient
+            // from the pending order until its product fits.
+            if self.due == at {
+                if self.wood == 0
+                    || deposit(
+                        output,
+                        Stack {
+                            id: CATALOG.ids["coal"],
+                            n: 1,
+                        },
+                    ) != 0
+                {
+                    self.pause(at);
+                    break;
+                }
+                self.wood -= 1;
+                self.left = LOG_MS;
+                self.due = if self.wood > 0 { at + LOG_MS } else { 0 };
+            }
+            if let Some(m) = &mut self.meal
+                && m.due > 0
+            {
+                if m.due <= at
+                    && deposit(
+                        output,
+                        Stack {
+                            id: CATALOG.ids["roast"],
+                            n: 1,
+                        },
+                    ) == 0
+                {
+                    self.meal = None;
+                } else if Self::space(output, CATALOG.ids["roast"]) == 0 {
+                    m.left = (m.due - at).max(0);
+                    m.due = 0;
+                }
+            }
+            if self.due == 0 || Self::room(output) == 0 {
+                self.pause(at);
+            }
+        }
+        changed
+    }
+
     pub fn action(
         &mut self,
         action: &str,
@@ -87,11 +193,11 @@ impl Fire {
         match action {
             "ignite" if self.wood == 0 => return Err(EMPTY),
             "ignite" if Self::room(output) == 0 => return Err(FULL),
-            "ignite" if self.due == 0 => self.due = now + self.left,
-            "extinguish" if self.due > now => {
-                self.left = self.due - now;
-                self.due = 0;
+            "ignite" if self.due == 0 => {
+                self.due = now + self.left;
+                self.resume_meal(output, now);
             }
+            "extinguish" if self.due > now => self.pause(now),
             "fuel" => {
                 let before = self.wood;
                 if before >= 20 {
@@ -155,6 +261,7 @@ impl Bench {
     pub fn campfire(base: Cell, fresh: bool) -> Self {
         let mut b = Self::new(base, 0);
         b.fire = Some(Fire {
+            meal: None,
             wood: if fresh { 4 } else { 0 },
             left: LOG_MS,
             due: 0,
@@ -171,7 +278,9 @@ impl Bench {
         vec![self.base, [x + dx, y, z + dz]]
     }
     pub fn empty(&self) -> bool {
-        self.jobs.is_empty() && self.output.iter().all(Option::is_none)
+        self.fire.as_ref().is_none_or(|f| f.meal.is_none())
+            && self.jobs.is_empty()
+            && self.output.iter().all(Option::is_none)
     }
 }
 

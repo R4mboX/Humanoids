@@ -40,7 +40,8 @@
     "cord": 104,
     "rod": 105,
     "salmon": 106,
-    "trout": 107
+    "trout": 107,
+    "roast": 108
   },
   "reserved": [
     [
@@ -496,6 +497,18 @@
       "icon": "item-107.png",
       "food": 5,
       "raw_fish": true
+    },
+    {
+      "id": 108,
+      "name": "Gebratener Fisch",
+      "color": "#c57938",
+      "stack": 48,
+      "place": false,
+      "info": "Am Lagerfeuer gebraten · +20 Nahrung",
+      "block": false,
+      "hits": {},
+      "icon": "item-108.png",
+      "food": 20
     }
   ],
   "recipes": [
@@ -768,6 +781,7 @@
     "food_ms": 15000,
     "heal_ms": 10000,
     "regrow_ms": 3600000,
+    "roast_ms": 10000,
     "tree_ms": [
       1800000,
       3600000

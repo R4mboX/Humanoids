@@ -121,7 +121,7 @@ impl Player {
             Err("Deine Hand schmerzt noch.")
         } else if matches!(
             kind,
-            "use" | "craft" | "withdraw" | "cancel_job" | "ignite" | "extinguish" | "fuel"
+            "use" | "craft" | "withdraw" | "cancel_job" | "ignite" | "extinguish" | "fuel" | "cook"
         ) {
             self.workshop(t, kind, a)
         } else if kind == "eat" {

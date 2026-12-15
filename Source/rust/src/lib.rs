@@ -52,6 +52,7 @@ pub struct Timing {
     pub max_backlog_ms: u64,
     pub save_ticks: u64,
     pub regrow_ms: i64,
+    pub roast_ms: i64,
     pub eat_ms: u32,
     pub food_ms: u64,
     pub heal_ms: u64,

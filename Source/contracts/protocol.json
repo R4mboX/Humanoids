@@ -82,6 +82,7 @@
     "craft": "station:id bench_rev:u53 recipe:u16 rev:u53",
     "cancel_job": "station:id bench_rev:u53 target:id rev:u53",
     "fuel": "station:id bench_rev:u53 rev:u53",
+    "cook": "station:id bench_rev:u53 rev:u53 item:u16",
     "ignite": "station:id bench_rev:u53 rev:u53",
     "extinguish": "station:id bench_rev:u53 rev:u53",
     "withdraw": "station:id bench_rev:u53 slot:u8 rev:u53",

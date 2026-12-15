@@ -246,7 +246,15 @@ impl Player {
             if let Some(f) = &mut b.fire
                 && kind != "withdraw"
             {
-                f.action(kind, &mut self.state.slots, &b.output, t.now)?;
+                if kind == "cook" {
+                    let raw = a["item"]
+                        .as_u64()
+                        .and_then(|v| u16::try_from(v).ok())
+                        .ok_or("Wähle einen Fisch.")?;
+                    f.cook(raw, &mut self.state.slots, &b.output, t.now)?;
+                } else {
+                    f.action(kind, &mut self.state.slots, &b.output, t.now)?;
+                }
                 b.rev += 1;
                 self.state.inv_rev += 1;
                 let station = b.clone();
@@ -305,7 +313,8 @@ impl Player {
         self.state.inv_rev += 1;
         if let Some(b) = t.world.workshops.all.get_mut(id) {
             b.rev += 1;
-            if b.fire.is_some() {
+            if let Some(f) = &mut b.fire {
+                f.resume_meal(&b.output, t.now);
                 let station = b.clone();
                 t.halves(&station, false);
             } else {

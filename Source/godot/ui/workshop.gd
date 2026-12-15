@@ -228,8 +228,22 @@ const IGNITE := Rect2(400,336,276,51)
 const STOP := Rect2(697,336,276,51)
 
 
+func _fish_rows() -> Array:
+	return Contract.catalog.items.filter(func(i): return i.get("raw_fish",false))
+
+
+func _fish_button(row: int) -> Rect2:
+	return Rect2(40,140+row*64,305,56)
+
+
 func _fire_click(bag, mouse: Vector2) -> void:
 	var args := _arguments()
+	var rows := _fish_rows()
+	for row in rows.size():
+		if _fish_button(row).has_point(mouse):
+			args.item = int(rows[row].id)
+			bag.request("cook",args)
+			return
 	if FUEL.has_point(mouse):
 		bag.request("fuel",args)
 	elif IGNITE.has_point(mouse) and not station.fire.due:
@@ -251,8 +265,32 @@ func _fire(bag, o: Vector2, mouse: Vector2) -> void:
 	var total := ceili((remain+(wood-1)*180000)/1000.0) if wood else 0
 	bag._text(o+Vector2(26,46),"Kochen",21,GOLD)
 	bag._box(o+Vector2(26,65),Vector2(333,465),Color("10211f"),5)
-	bag.draw_texture_rect(Contract.icon(99),Rect2(o+Vector2(96,123),Vector2(190,190)),false)
-	bag._text(o+Vector2(26,351),"Noch keine Kochrezepte verfügbar.",16,MUTED,333,HORIZONTAL_ALIGNMENT_CENTER)
+	bag._text(o+Vector2(42,98),"Fisch braten",21,WHITE)
+	bag._text(o+Vector2(42,124),"Zutat zum Braten anklicken",16,MUTED)
+	var rows := _fish_rows()
+	var meal = fire.get("meal")
+	for row in rows.size():
+		var button := _fish_button(row)
+		var id := int(rows[row].id)
+		var count := _count(bag.slots,id)
+		var active: bool = on and count>0 and meal==null
+		bag._box(o+button.position,button.size,Color("3d654f") if button.has_point(mouse) else INK,3)
+		bag.draw_texture_rect(Contract.icon(id),Rect2(o+button.position+Vector2(8,5),Vector2(46,46)),false)
+		bag._text(o+button.position+Vector2(67,35),rows[row].name,18,WHITE if active else MUTED)
+		bag._text(o+button.position+Vector2(200,35),"× %d"%count,17,GOLD if active else MUTED,85,HORIZONTAL_ALIGNMENT_RIGHT)
+	var ms := int(Contract.catalog.timing.roast_ms)
+	var status := "Wähle einen Fisch." if on else "Feuer entfachen"
+	var left := ms
+	if meal!=null:
+		left = maxi(0,int(meal.due)-Time.get_ticks_msec()-clock_delta) if meal.due else int(meal.left)
+		status = "%s   ·   %d s"%[Contract.items[int(meal.raw)].name,ceili(left/1000.0)] if meal.due else "Pausiert   ·   "+("Ausgabe voll" if on else "Feuer aus")
+	bag._text(o+Vector2(42,318),status,17,GOLD,300,HORIZONTAL_ALIGNMENT_CENTER)
+	bag._box(o+Vector2(42,337),Vector2(300,8),INK,2)
+	if left<ms:
+		bag._box(o+Vector2(42,337),Vector2(300*(1.0-left/float(ms)),8),GREEN,2)
+	bag.draw_texture_rect(Contract.icon(Contract.catalog.ids.roast),Rect2(o+Vector2(150,366),Vector2(86,86)),false)
+	bag._text(o+Vector2(42,473),"1 × Gebratener Fisch",18,WHITE,300,HORIZONTAL_ALIGNMENT_CENTER)
+	bag._text(o+Vector2(42,504),"%d s   ·   +20 Nahrung"%int(ms/1000),16,MUTED,300,HORIZONTAL_ALIGNMENT_CENTER)
 	bag.draw_line(o+Vector2(377,28),o+Vector2(377,549),bag.EDGE,1)
 	bag._text(o+Vector2(400,46),"Lagerfeuer",21,GOLD)
 	bag._text(o+Vector2(400,46),"Brennt" if on else "Erloschen",18,GREEN if on else MUTED,573,HORIZONTAL_ALIGNMENT_RIGHT)
