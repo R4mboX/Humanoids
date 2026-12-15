@@ -52,7 +52,8 @@ func visible_recipes(bag) -> Array[int]:
 	var indices: Array[int] = []
 	for i in Contract.catalog.recipes.size():
 		var entry: Dictionary = Contract.catalog.recipes[i]
-		if entry.level <= bag.level() and (station.is_empty() or entry.bench_ms>0):
+		var duration: int = entry.hand_ms if station.is_empty() else entry.bench_ms
+		if entry.level <= bag.level() and duration>0:
 			indices.append(i)
 	if not indices.has(recipe):
 		page = 0
