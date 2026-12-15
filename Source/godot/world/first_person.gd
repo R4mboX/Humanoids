@@ -189,7 +189,7 @@ func _stroke_weights(tool: Dictionary, now: float) -> Vector3:
 		# Reach out and fold the wrist back in as the item is picked up.
 		var reach := down-smoothstep(strike,1,t)
 		return Vector3(-0.14*reach,0.64*reach,0.18*through*(1.0-t))*force
-	if action!="mine":
+	if action not in ["mine","cast"]:
 		force *= 0.45 if action=="build" else 0.36
 	if tool.is_empty():
 		return Vector3(smoothstep(0,windup,t)-down+0.17*(through-smoothstep(follow,0.94,t)),down-smoothstep(strike,1,t),0)*force

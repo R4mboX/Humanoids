@@ -25,6 +25,8 @@ var world := ""
 var player_id := ""
 var players := {}
 var markers := {}
+const Fishing = preload("res://world/fishing.gd")
+var fishing: Fishing
 var sound := preload("res://audio/soundscape.gd").new()
 var hands := preload("res://world/first_person.gd").new()
 var pointer := preload("res://ui/pointer.gd").new()
@@ -148,6 +150,10 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 		aim.queue_free()
 		bag.queue_free()
 		drops.queue_free()
+	if fishing:
+		fishing.queue_free()
+	fishing = Fishing.new()
+	add_child(fishing)
 	aim = Target.new()
 	add_child(aim)
 	hands.stroke_phase.connect(aim.impact)
@@ -259,6 +265,7 @@ func _process(delta: float) -> void:
 		var pain := aim.hurt_until-Time.get_ticks_msec()
 		hand_light.visible = bag.hand()==Contract.catalog.ids.torch
 		hands.update_hand(delta,now)
+		fishing.update()
 		if pain > 0:
 			notice("Hand verletzt   ·   Noch %d s" % ceili(pain/1000.0))
 			hint_until = aim.hurt_until
@@ -372,6 +379,7 @@ func _message(m: Dictionary) -> void:
 					atlas.clear(int(m.epoch))
 				dialog.close(false)
 				aim.cancel()
+				fishing.cancel()
 				aim.hurt_until = 0
 				bag.injured = false
 				bag.queue_redraw()
@@ -602,6 +610,12 @@ func interact(build: bool) -> void:
 	if not playing or bag.opened:
 		return
 	_sync_look()
+	if bag.hand()==Contract.catalog.ids.rod:
+		if build:
+			fishing.cancel()
+		else:
+			fishing.press()
+		return
 	aim.interact(build)
 
 
@@ -621,6 +635,7 @@ func _sync_look() -> void:
 func interrupt() -> void:
 	if not playing:
 		return
+	fishing.cancel()
 	aim.cancel()
 	bag._cancel()
 	bag.wardrobe.dragging = false
@@ -659,6 +674,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if playing and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		fishing.release()
 		if aim.held:
 			aim.cancel()
 	if playing and not bag.opened and event is InputEventKey and event.pressed and not event.echo:
@@ -680,6 +696,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var old_slot := bag.selected
 	if playing and bag.handle(event):
 		if bag.opened or old_slot != bag.selected:
+			fishing.cancel()
 			aim.cancel()
 		get_viewport().set_input_as_handled()
 		return
@@ -694,6 +711,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		_controls(Time.get_ticks_usec() / 1000.0)
 	if event.is_action_pressed("ui_cancel"):
+		fishing.cancel()
 		if pointer.locked or pointer.manual:
 			pointer.release()
 			notice("Zum Umsehen ins Spiel klicken.")

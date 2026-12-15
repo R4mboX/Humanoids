@@ -156,3 +156,14 @@ func _box(center: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	box.position = center
 	prop.add_child(box)
 	return box
+
+
+func extend_line(extended: bool) -> bool:
+	if current!=Contract.catalog.ids.rod:
+		return false
+	var loose := prop.find_child("Schnur",true,false) as Node3D
+	if loose.visible!=extended:
+		return false
+	for part in RIG:
+		prop.find_child(part,true,false).visible = not extended
+	return true

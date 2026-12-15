@@ -124,6 +124,10 @@ pub enum Client {
         text: String,
     },
     Swing,
+    Fish {
+        op: String,
+        ms: u16,
+    },
     Contact {
         uid: String,
         strike: u16,
@@ -188,6 +192,9 @@ impl Client {
             }
             Self::Chat { uid, .. } => identifier(uid),
             Self::Swing => true,
+            Self::Fish { op, ms } => {
+                matches!(op.as_str(), "hold" | "release" | "reel") && *ms <= 3000
+            }
             Self::Contact { uid, strike } => identifier(uid) && *strike > 0,
             Self::Input(i) => {
                 i.seq <= MAX_INT

@@ -2,6 +2,7 @@
 mod atlas;
 mod blocks;
 pub mod control;
+mod fishing;
 mod grove;
 mod items;
 mod social;
@@ -119,6 +120,7 @@ struct Player {
     survival: survival::Survival,
     atlas: atlas::Atlas,
     chat: social::Chat,
+    fishing: fishing::Fishing,
     gesture: (String, i64),
     incarnation: u64,
 }
@@ -166,6 +168,7 @@ impl Player {
                         task.contact(&uid, strike);
                     }
                 }
+                Client::Fish { op, ms } if self.ready => self.fish_input(t, &op, ms),
                 Client::Swing
                     if self.ready
                         && self.clock.keys.active
@@ -177,6 +180,9 @@ impl Player {
                     self.gesture = ("swing".to_string(), t.now);
                 }
                 Client::Input(i) if self.ready && self.state.death.is_empty() => {
+                    if !i.active {
+                        self.fishing = Default::default();
+                    }
                     self.clock.record(i);
                     self.last_input = t.now;
                     self.body.yaw = self.clock.keys.yaw;
@@ -291,6 +297,7 @@ impl Game {
                 survival: Default::default(),
                 atlas: Default::default(),
                 chat: Default::default(),
+                fishing: Default::default(),
                 gesture: Default::default(),
                 incarnation: self.tick,
             },
@@ -358,6 +365,7 @@ impl Game {
                     .peer
                     .send(json!({"t":"hurt","remaining":0,"fresh":false}));
             }
+            player.update_fishing(&t);
             player.hunger();
             player.landing =
                 player

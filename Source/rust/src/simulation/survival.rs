@@ -178,6 +178,7 @@ impl Player {
         self.state.hp = self.state.hp.saturating_sub(amount);
         if self.state.hp == 0 {
             let [x, y, z] = self.body.p.map(|n| n.floor() as i32);
+            self.fishing = Default::default();
             self.state.death = format!("{cause}  ·  {x} / {y} / {z}");
             self.cancel("");
             self.bench = None;

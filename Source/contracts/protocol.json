@@ -1,6 +1,6 @@
 {
   "protocol": 11,
-  "minimum_client": "0.6.18",
+  "minimum_client": "0.6.25",
   "catalog": 1,
   "limits": {
     "client_bytes": 8192,
@@ -19,7 +19,7 @@
     "body": "{p:xyz,yaw:f64,pitch:f64,vy:f64,ground:bool,shore:f64|null,landed:bool,starving:bool}",
     "stack": "{id:u16,n:u16} | null",
     "drop": "{id:id,p:xyz,stack:stack,ready:bool}",
-    "player": "{id:id,name:string,body:body,hand:u16,gear:stack[],air:f64,eating:bool,dead:bool,incarnation:u53,run:bool,slow:bool,swim:bool,work:string,started:u53}",
+    "player": "{id:id,name:string,body:body,hand:u16,gear:stack[],air:f64,eating:bool,dead:bool,incarnation:u53,run:bool,slow:bool,swim:bool,work:string,started:u53,line:object|null}",
     "marker": "{id:id,name:string,p:xyz,yaw:f64}",
     "delta": "{index:u16,block:u16}",
     "rle": "[id:u16,count:u16,...]",
@@ -36,6 +36,7 @@
     "sync": "world:id at:grid",
     "action": "uid:id kind:action args:object",
     "swing": "",
+    "fish": "op:string ms:u16",
     "contact": "uid:id strike:u16",
     "map": "world:id epoch:u53 at:grid size:grid known:grid[]",
     "chat": "uid:id text:string",
