@@ -119,6 +119,19 @@ impl Generator {
     }
 
     pub fn column(self, x: i32, z: i32) -> Column {
+        let mut col = self.site_column(x, z);
+        col.object = self.thin_deadwood(x, z, col.object);
+        col
+    }
+
+    fn thin_deadwood(self, x: i32, z: i32, object: Option<u8>) -> Option<u8> {
+        object.filter(|kind| {
+            self.version < 10 || !matches!(kind, 1..=3) || self.random(x, z, 59) < 0.5
+        })
+    }
+
+    // Reserve all original sites until flax and its neighbours have been placed.
+    fn site_column(self, x: i32, z: i32) -> Column {
         if self.version >= 2 {
             return self.landscape_column(x, z);
         }
@@ -281,7 +294,7 @@ impl Generator {
                 if !here && !center(a, b) {
                     return false;
                 }
-                let other = self.column(a, b);
+                let other = self.site_column(a, b);
                 eligible(other) && other.top.abs_diff(col.top) <= 1
             })
     }
@@ -293,10 +306,10 @@ impl Generator {
         for local in 0..w * w {
             let x = at[0] * w as i32 + (local % w) as i32;
             let z = at[1] * w as i32 + (local / w) as i32;
-            let col = self.column(x, z);
+            let col = self.site_column(x, z);
             self.fill_column(x, z, col, &mut blocks[local..]);
-            if let Some(kind) = col
-                .object
+            if let Some(kind) = self
+                .thin_deadwood(x, z, col.object)
                 .or_else(|| (self.version >= 9 && self.flax(x, z, col)).then_some(9))
             {
                 let pos = [x as f64 + 0.5, f64::from(col.top) + 1., z as f64 + 0.5];
