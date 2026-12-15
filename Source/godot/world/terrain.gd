@@ -45,6 +45,7 @@ var meadow := preload("res://world/meadow.gd").new()
 var grass := ShaderMaterial.new()
 var last_uploads := 0
 var mesh_us := 0
+var _entry_pass := 0
 
 
 func visual_time() -> int:
@@ -173,6 +174,36 @@ func busy() -> bool:
 	return _job != null or not _dirty.is_empty() or not _workers.is_empty()
 
 
+func build_entry(expected: int) -> bool:
+	# Wait for the neighbours before meshing the initial ring. Otherwise
+	# every incoming border can invalidate an already uploaded mesh.
+	if blocks.size()<expected:
+		return false
+	if last_uploads:
+		# A cold mesh upload can take several browser frames. Let queued
+		# mouse and keyboard events run before starting the next one.
+		last_uploads = 0
+		return false
+	_build(6000,1)
+	if busy() or last_uploads:
+		_entry_pass = 0
+		return false
+	# First use of each vegetation shader can stall WebGL. Give the
+	# browser an input turn between terrain, grass, trees and ready.
+	var camera := get_viewport().get_camera_3d()
+	match _entry_pass:
+		0: meadow.update(camera.global_position)
+		1:
+			woodland.canopy_shadows.hide()
+			woodland.props.hide()
+			woodland.update(camera,visual_time())
+		2: woodland.canopy_shadows.show()
+		3: woodland.props.show()
+		_: return true
+	_entry_pass += 1
+	return false
+
+
 func build(budget_us := 0) -> void:
 	var started := Time.get_ticks_usec()
 	_build(budget_us)
@@ -184,7 +215,7 @@ func build(budget_us := 0) -> void:
 		mesh_us = Time.get_ticks_usec()-started
 
 
-func _build(budget_us: int) -> void:
+func _build(budget_us: int, limit := 4) -> void:
 	for key in _ripening.keys():
 		if server_ms >= _ripening[key]:
 			_ripening.erase(key)
@@ -197,9 +228,9 @@ func _build(budget_us: int) -> void:
 	var until := Time.get_ticks_usec() + budget_us
 	last_uploads = 0
 	if parallel:
-		_parallel_build(until)
+		_parallel_build(until,limit)
 		return
-	while busy() and Time.get_ticks_usec() < until and last_uploads < 4:
+	while busy() and Time.get_ticks_usec() < until and last_uploads < limit:
 		if _job == null:
 			var at: Vector2i = _dirty.keys()[0]
 			_dirty.erase(at)
@@ -212,10 +243,10 @@ func _build(budget_us: int) -> void:
 			last_uploads += 1
 
 
-func _parallel_build(until: int) -> void:
+func _parallel_build(until: int, limit: int) -> void:
 	# Two to four independent jobs. Only immutable snapshots cross threads.
 	for task: int in _workers.keys():
-		if Time.get_ticks_usec() >= until:
+		if Time.get_ticks_usec() >= until or last_uploads >= limit:
 			return
 		if not WorkerThreadPool.is_task_completed(task):
 			continue

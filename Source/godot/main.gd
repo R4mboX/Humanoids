@@ -253,13 +253,21 @@ func _launcher() -> void:
 func _join() -> void:
 	page = "joining"
 	menu.begin_form(account.profile.world_name)
-	progress = menu.note("Verbinde …")
+	progress = menu.note("Bereite Spiel vor …")
 	menu.back = _leave
 	menu.action("Abbrechen", _leave)
 	menu.finish()
 	if menu.sound:
 		$Chime.bus = "effects"
 		$Chime.play()
+	if account.web:
+		# Present the cancel button before the first WebGL draw. The player
+		# may have left or started a different join while we yielded.
+		var attempt := progress
+		await RenderingServer.frame_post_draw
+		await get_tree().process_frame
+		if page!="joining" or not is_instance_valid(attempt) or attempt!=progress:
+			return
 	game = Scene.instantiate()
 	game.profile = account.profile
 	add_child(game)

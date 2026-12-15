@@ -55,6 +55,7 @@ var hint_until := 0
 var tick := -1
 var ready_sent := false
 var prepared := false
+var loading_web := false
 var playing := false
 var initial := 0
 var prediction: Prediction
@@ -124,6 +125,10 @@ func notice(text: String) -> void:
 
 
 func begin(url: String, session := "", trust: X509Certificate = null) -> void:
+	loading_web = OS.has_feature("web")
+	if loading_web:
+		# The opaque title covers the 3D world. Keep its UI at full size.
+		get_window().scaling_3d_scale = 0.25
 	hands.reset()
 	chat.clear()
 	markers.clear()
@@ -199,6 +204,16 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	connection.open(url, session, trust)
 
 
+func _restore_resolution() -> void:
+	if loading_web:
+		get_window().scaling_3d_scale = Prefs.values.resolution*0.01
+		loading_web = false
+
+
+func _exit_tree() -> void:
+	_restore_resolution()
+
+
 func _disconnected(reason: String) -> void:
 	chat.clear()
 	playing = false
@@ -214,9 +229,20 @@ func _process(delta: float) -> void:
 	connection.poll()
 	if connection.stopped:
 		return
-	terrain.build()
 	if world.is_empty():
 		return
+	if loading_web and not ready_sent:
+		if not terrain.build_entry(initial):
+			if terrain.last_uploads:
+				notice("Zeichne Landschaft   ·   %d / %d" % [initial-terrain.pending_meshes(),initial])
+			return
+		# Allocate the final framebuffer before telling the server we're
+		# ready. This draw still belongs to the loading timeout.
+		notice("Bereite Spielansicht vor …")
+		_restore_resolution()
+		return
+	else:
+		terrain.build()
 	if prepared and not ready_sent and _ground_ready():
 		ready_sent = true
 		connection.send({"t":"ready", "world":world})

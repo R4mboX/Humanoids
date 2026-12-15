@@ -6,6 +6,7 @@ signal disconnected(reason: String)
 
 var socket := WebSocketPeer.new()
 var joined := false
+var loading_web := false
 var stopped := false
 var started := 0
 var last := 0
@@ -45,6 +46,9 @@ func send(message: Dictionary) -> void:
 	var text := Contract.encode(message)
 	if text.is_empty() or socket.send_text(text) != OK:
 		close("Der Server ist nicht erreichbar.")
+	elif loading_web and message.t=="ready":
+		loading_web = false
+		last = Time.get_ticks_msec()
 
 
 func poll() -> void:
@@ -55,6 +59,7 @@ func poll() -> void:
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		if not joined:
 			joined = true
+			loading_web = OS.has_feature("web")
 			ping = now
 			send(Contract.join_message())
 		if now - ping >= 4000:
@@ -78,5 +83,5 @@ func poll() -> void:
 			close("Verbindung vor dem Beitritt geschlossen (%d)."%code)
 		else:
 			close("Die Verbindung zum Server wurde beendet (%d)."%code)
-	elif now - last > 20000:
+	elif now - last > (60000 if loading_web else 20000):
 		close("Der Server antwortet nicht.")

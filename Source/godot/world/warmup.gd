@@ -1,14 +1,45 @@
 extends RefCounted
-## Prepare the client before opening the game socket. Only the two local hands and their real
-## inventory preview retain instances. No sample state touches the network.
+## Prepare the client before opening the game socket.
 
-func run(hands, bag, rain, progress: Callable) -> void:
-	progress.call("Lade Bilder und Klänge   ·   1 / 5")
-	for id in Contract.items:
-		Contract.icon(id)
+func _web(hands, bag, progress: Callable) -> void:
+	# WebGL and input share the browser thread. Draw only the initial
+	# hand and character here. Other items use the normal equip cache.
+	var view: SubViewport = hands.view
+	view.size = Vector2i(64,64)
+	hands.wrist.position = Vector3(0,-0.16,-1.0)
+	var steps := ["Himmel","Bilder","Klänge","Hände","Figur"]
+	for step in steps:
+		progress.call("Lade %s …" % step)
+		match step:
+			"Bilder":
+				for id in Contract.items:
+					Contract.icon(id)
+			"Klänge":
+				_sounds()
+			"Hände":
+				hands.wrist.equip(0)
+				view.render_target_update_mode = SubViewport.UPDATE_ONCE
+			"Figur":
+				bag.wardrobe.refresh(bag)
+		await RenderingServer.frame_post_draw
+		if not is_instance_valid(bag) or not bag.is_inside_tree():
+			return
+
+
+func _sounds() -> void:
 	for file in ResourceLoader.list_directory("res://audio"):
 		if file.ends_with(".wav"):
 			Sound.effect(file.get_basename())
+
+
+func run(hands, bag, rain, progress: Callable) -> void:
+	if OS.has_feature("web"):
+		await _web(hands,bag,progress)
+		return
+	progress.call("Lade Bilder und Klänge   ·   1 / 5")
+	for id in Contract.items:
+		Contract.icon(id)
+	_sounds()
 
 	var view: SubViewport = hands.view
 	view.size = Vector2i(128,128)

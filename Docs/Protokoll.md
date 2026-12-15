@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Die drei Godot-Clients und der Rust-Server verwenden in 0.6.19 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.6.18. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
+Die drei Godot-Clients und der Rust-Server verwenden in 0.6.31 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.6.30. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
 
 Der frühere Webclient und sein Node-Server verwendeten Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Version 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein, 0.4.13 Protokoll 9 für die Bewegungsbestätigung und 0.4.17 Protokoll 10 für serverseitige Treffer.
 
@@ -13,12 +13,16 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.6.19","protocols":[11],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.6.31","protocols":[11],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
 
 `reject` enthält den Grund sowie den benötigten Stand und beendet den Beitritt. Im Browser wird zum Neuladen und auf dem Desktop zum Launcher geführt. Nach `welcome` kennt der Client Welt, Figur, Tick und Einstieg. `ready` bestätigt die geladene Umgebung. Bei Verbindungswechsel verwirft der Client die bisherige Weltansicht, offene Eingaben und ausstehende Nachrichten. Ein alter Job darf nicht in eine neue Verbindung schreiben.
+
+Ab 0.6.31 wartet der Browser mit dem Verbindungsaufbau, bis die ersten Grafikschritte abgeschlossen sind. Nach dem Öffnen des WebSockets hat jeder Client weiterhin 16 Sekunden für die erste Nachricht. Nach einem gültigen `join` des Webclients wartet der Server bis zu 60 Sekunden auf die nächste Spielnachricht. Automatische WebSocket-Pongs setzen diese Frist nicht zurück. Ab `ready` sowie bei Desktop-Clients gilt die reguläre Frist von 30 Sekunden. Bei Überschreitung schließt der Server die Verbindung mit Code 1008 und dem Grund `timeout`.
+
+Während des Ladens wartet der Webclient selbst bis zu 60 Sekunden auf eine Servernachricht. Ab `ready` gelten wieder 20 Sekunden. Der Server bestätigt den Einstieg mit dem ersten Zustand der eigenen Spielfigur.
 
 ## Nachrichtengruppen
 

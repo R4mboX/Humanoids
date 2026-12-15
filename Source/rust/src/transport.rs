@@ -31,6 +31,7 @@ const MAX_SOCKETS: usize = 64;
 const JOIN_TIMEOUT: Duration = Duration::from_secs(16);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(4);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(30);
+const WEB_LOAD_TIMEOUT: Duration = Duration::from_secs(60);
 
 #[derive(Clone)]
 struct Host {
@@ -327,6 +328,11 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
         write(ws, reject("busy", "Der Server ist ausgelastet.")).await;
         return "backpressure";
     }
+    // A cold WebGL draw can block both input and the browser game's heartbeat.
+    let mut idle = match offer.platform {
+        crate::protocol::Platform::Web => WEB_LOAD_TIMEOUT,
+        _ => IDLE_TIMEOUT,
+    };
     let mut last_input = Instant::now();
     let mut probe = tokio::time::interval(Duration::from_secs(5));
     probe.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -335,7 +341,7 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
     loop {
         tokio::select! {
             biased;
-            _ = tokio::time::sleep_until(last_input + IDLE_TIMEOUT) => return "timeout",
+            _ = tokio::time::sleep_until(last_input + idle) => return "timeout",
             _ = probe.tick() => {
                 number=number.wrapping_add(1);
                 sent=Some(Instant::now());
@@ -358,6 +364,9 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
                     Some(Ok(Message::Text(s))) => {
                         let Some(value) = decode(&s) else {return "invalid"};
                         if matches!(value,Client::Join(_)) {return "duplicate_join"}
+                        if matches!(value, Client::Ready { .. }) {
+                            idle = IDLE_TIMEOUT;
+                        }
                         if incoming.try_send(value).is_err() {return "backpressure"}
                         last_input=Instant::now();
                     }

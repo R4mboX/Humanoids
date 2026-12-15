@@ -7,6 +7,8 @@ var chunks := {}
 var falling := {}
 var shadow := ShaderMaterial.new()
 var material := ShaderMaterial.new()
+var canopy_shadows := Node3D.new()
+var props := Node3D.new()
 var batches := {}
 var last_eye := Vector3.INF
 var last_forward := Vector3.ZERO
@@ -14,6 +16,8 @@ var fruit := {}
 
 
 func setup(parent: Node3D) -> void:
+	parent.add_child(canopy_shadows)
+	parent.add_child(props)
 	shadow.shader = preload("res://world/canopy_shadow.gdshader")
 	material.shader = preload("res://world/woodland.gdshader")
 	material.set_shader_parameter("bark",preload("res://world/woods/bark.png"))
@@ -54,7 +58,12 @@ func setup(parent: Node3D) -> void:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		elif model.name.ends_with("Far") or model.name.begins_with("Beech") or model.name.begins_with("Crown") or model.name.begins_with("Spruce"):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		parent.add_child(node)
+		if node.material_override==shadow:
+			canopy_shadows.add_child(node)
+		elif node.material_override==material:
+			parent.add_child(node)
+		else:
+			props.add_child(node)
 		batches[String(model.name)] = batch
 	models.free()
 	spruces.free()
