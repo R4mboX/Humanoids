@@ -447,11 +447,12 @@ impl Player {
                 1
             },
         };
-        t.world.spawn_drop(
+        t.world.spawn_stack(
             t.drops,
             [f64::from(x) + 0.5, f64::from(y) + 0.45, f64::from(z) + 0.5],
             stack,
             t.now,
+            true,
         );
         self.result(m.uid, Ok(()));
     }

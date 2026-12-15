@@ -152,6 +152,10 @@ pub fn clear(world: &World, p: Position) -> bool {
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
 pub struct Loose {
+    #[serde(default)]
+    pub mined: bool,
+    #[serde(skip)]
+    pub merge_checked: bool,
     pub p: Position,
     pub stack: Stack,
     pub until: i64,
@@ -164,7 +168,9 @@ impl Loose {
         self.until > now && self.ready.is_some_and(|t| t <= now)
     }
     pub fn visible(&self, body: &Body, world: &World) -> bool {
-        let o = body.eye();
+        self.clear_path(body.eye(), world)
+    }
+    pub fn clear_path(&self, o: Position, world: &World) -> bool {
         let n = (distance(o, self.p) * 20.).ceil() as i32;
         (1..=n).all(|k| {
             clear(
@@ -202,6 +208,7 @@ impl Loose {
             return false;
         }
         self.ready = None;
+        self.merge_checked = false;
         while top < h && solid(top) {
             top += 1
         }

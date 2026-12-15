@@ -98,7 +98,7 @@ Seit 0.5.1 zeigen Schnellleiste, Hand und Inventar die lokal gewählte Position 
 
 `inventory` enthält den vollständigen Stand des eigenen Rucksacks. `selected` von 0 bis 8 bezeichnet einen der ersten neun Plätze. Der Wert 9 steht für freie Hände und ist als Auswahl unabhängig vom zehnten Lagerplatz. Die Aktionen `select`, `move`, `shift`, `drop` und `pickup` führen die zuletzt empfangene Revision mit. Änderungen an mehreren Plätzen und an Weltstapeln werden in einer Transaktion gespeichert. Erst danach erhält der Absender das neue Inventar und die Bestätigung. Der Server merkt sich die letzten 64 Antworten je Figur. Auch nach Ablauf dieses Fensters verhindert die Revisionsprüfung das erneute Ausführen einer älteren Inventaränderung.
 
-`frame.drops` zeigt bis zu 128 nahe Gegenstände in bekannten Chunks. Landung, 350 ms Wartezeit, Sicht und Reichweite prüft die Simulation. Stapel bleiben maximal zehn Minuten ab Entstehung erhalten. Das Ablaufdatum gilt auch bei gestopptem Server.
+`frame.drops` zeigt bis zu 128 nahe Gegenstände in bekannten Chunks. Landung, 350 ms Wartezeit, Sicht und Reichweite prüft die Simulation. Gleichartige Funde aus dem Blockabbau werden nach der Wartezeit bei freier Sicht bis zwei Blöcke Abstand bis zur Stapelgrenze zusammengefasst. Ein Stapel verschwindet zehn Minuten nach dem jüngsten darin enthaltenen Fund. Bei Teilaufnahme behält die Restmenge ihr Ablaufdatum und bekommt eine neue Kennung, damit die Fluganimation des aufgenommenen Teils sie nicht verdeckt. Das Ablaufdatum gilt auch bei gestopptem Server.
 
 ### Bauen und Abbauen
 

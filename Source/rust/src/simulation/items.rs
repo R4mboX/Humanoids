@@ -1,10 +1,23 @@
 use super::*;
 use crate::{
-    items::{Drops, Loose, clear, distance},
+    items::{Drops, Loose, clear, deposit, distance, item},
     storage::Stack,
     world::{Position, stream::center},
 };
+use std::collections::HashMap;
 use uuid::Uuid;
+
+const MERGE_RADIUS: f64 = 2.0;
+
+fn bucket(p: Position) -> [i32; 3] {
+    p.map(|x| (x / MERGE_RADIUS).floor() as i32)
+}
+
+fn neighbors([x, y, z]: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
+    (x - 1..=x + 1).flat_map(move |i| {
+        (y - 1..=y + 1).flat_map(move |j| (z - 1..=z + 1).map(move |k| [i, j, k]))
+    })
+}
 
 impl World {
     fn record_drop(&mut self, id: &str, item: Option<Loose>) {
@@ -14,8 +27,21 @@ impl World {
     }
 
     pub fn spawn_drop(&mut self, drops: &mut Drops, p: Position, stack: Stack, now: i64) -> String {
+        self.spawn_stack(drops, p, stack, now, false)
+    }
+
+    pub(super) fn spawn_stack(
+        &mut self,
+        drops: &mut Drops,
+        p: Position,
+        stack: Stack,
+        now: i64,
+        mined: bool,
+    ) -> String {
         let id = Uuid::new_v4().to_string();
         let item = Loose {
+            mined,
+            merge_checked: false,
             p,
             stack,
             ready: None,
@@ -28,6 +54,7 @@ impl World {
     }
 
     pub(super) fn step_drops(&mut self, drops: &mut Drops, now: i64) {
+        let mut landed = Vec::new();
         drops.retain(|id, d| {
             if d.until <= now {
                 self.record_drop(id, None);
@@ -36,8 +63,75 @@ impl World {
             if d.fall(self, now) {
                 self.record_drop(id, Some(*d))
             }
+            if d.mined && !d.merge_checked && d.available(now) && clear(self, d.p) {
+                landed.push(id.clone());
+            }
             true
         });
+        if !landed.is_empty() {
+            self.merge_drops(drops, landed, now);
+        }
+    }
+
+    fn merge_drops(&mut self, drops: &mut Drops, landed: Vec<String>, now: i64) {
+        // Only build the spatial index on landings. Bucket coordinates are
+        // world-relative, including across chunk boundaries and negative axes.
+        let mut bins: HashMap<_, Vec<String>> = HashMap::new();
+        for (id, d) in drops.iter() {
+            if d.mined
+                && d.merge_checked
+                && d.available(now)
+                && item(d.stack.id).is_some_and(|def| d.stack.n < def.stack)
+            {
+                bins.entry((d.stack.id, bucket(d.p)))
+                    .or_default()
+                    .push(id.clone());
+            }
+        }
+        for id in landed {
+            let mut source = drops[&id];
+            let limit = item(source.stack.id).unwrap().stack;
+            let home = bucket(source.p);
+            'search: for cell in neighbors(home) {
+                let Some(candidates) = bins.get_mut(&(source.stack.id, cell)) else {
+                    continue;
+                };
+                let mut n = 0;
+                while n < candidates.len() {
+                    let key = &candidates[n];
+                    let dest = drops.get_mut(key).unwrap();
+                    if distance(source.p, dest.p) > MERGE_RADIUS || !dest.clear_path(source.p, self)
+                    {
+                        n += 1;
+                        continue;
+                    }
+                    let moved = source.stack.n.min(limit - dest.stack.n);
+                    dest.stack.n += moved;
+                    source.stack.n -= moved;
+                    dest.until = dest.until.max(source.until);
+                    self.record_drop(key, Some(*dest));
+                    if dest.stack.n == limit {
+                        candidates.swap_remove(n);
+                    }
+                    if source.stack.n == 0 {
+                        break 'search;
+                    }
+                }
+            }
+            if source.stack.n == 0 {
+                drops.remove(&id);
+                self.record_drop(&id, None);
+            } else {
+                if source.stack.n != drops[&id].stack.n {
+                    self.record_drop(&id, Some(source));
+                }
+                source.merge_checked = true;
+                *drops.get_mut(&id).unwrap() = source;
+                if source.stack.n < limit {
+                    bins.entry((source.stack.id, home)).or_default().push(id);
+                }
+            }
+        }
     }
 }
 
@@ -76,14 +170,25 @@ impl Player {
     }
 
     fn collect(&mut self, world: &mut World, drops: &mut Drops, id: &str) -> bool {
-        let Some(d) = drops.get(id) else { return false };
-        if !self.state.give(d.stack) {
+        let Some(mut d) = drops.get(id).copied() else {
+            return false;
+        };
+        let left = deposit(&mut self.state.slots[CATALOG.inventory.hotbar..], d.stack);
+        if left == d.stack.n {
             return false;
         }
         self.replies
             .push(json!({"t":"picked","id":id,"player":self.owner,"p":d.p}));
         drops.remove(id);
         world.record_drop(id, None);
+        if left > 0 {
+            // The flight animation owns the old ID. Keep the remainder on the
+            // ground under a fresh ID without resetting its age or pickup delay.
+            d.stack.n = left;
+            let rest = Uuid::new_v4().to_string();
+            world.record_drop(&rest, Some(d));
+            drops.insert(rest, d);
+        }
         true
     }
 
@@ -98,7 +203,7 @@ impl Player {
                     && distance(d.p, self.body.p) < 1.9
                     && self.known.contains_key(&center(d.p))
                     && d.visible(&self.body, world)
-                    && self.state.room(d.stack)
+                    && self.state.room(Stack { n: 1, ..d.stack })
             })
             .map(|(id, _)| id.clone());
         if let Some(id) = target
