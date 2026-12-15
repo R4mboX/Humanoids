@@ -36,7 +36,8 @@
     "hearth": 100,
     "torch": 101,
     "flax": 102,
-    "flax_seed": 103
+    "flax_seed": 103,
+    "cord": 104
   },
   "reserved": [
     [
@@ -443,6 +444,17 @@
       "block": false,
       "hits": {},
       "icon": "item-103.png"
+    },
+    {
+      "id": 104,
+      "name": "Schnur",
+      "color": "#ccaf7b",
+      "stack": 48,
+      "place": false,
+      "info": "Aus Flachs gedrehte Schnur",
+      "block": false,
+      "hits": {},
+      "icon": "item-104.png"
     }
   ],
   "recipes": [
@@ -617,6 +629,20 @@
       ],
       "hand_ms": 3000,
       "bench_ms": 0
+    },
+    {
+      "code": 104,
+      "out": 104,
+      "n": 1,
+      "cost": [
+        [
+          102,
+          5
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000
     }
   ],
   "research": [],

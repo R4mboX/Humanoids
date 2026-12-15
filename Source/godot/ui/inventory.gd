@@ -138,6 +138,7 @@ func station(m: Dictionary) -> void:
 	workshop.station = m
 	if fresh:
 		workshop.recipe = 0
+		workshop.page = 0
 		_tab(1)
 	queue_redraw()
 

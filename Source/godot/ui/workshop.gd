@@ -8,6 +8,8 @@ const GREEN := Color("9ae6bd")
 const RED := Color("ffa98d")
 var station := {}
 var jobs := []
+const PAGE_SIZE := 11
+var page := 0
 var recipe := 1
 var clock_delta := 0
 var valid := false
@@ -54,20 +56,43 @@ func visible_recipes(bag) -> Array[int]:
 	if not indices.has(recipe):
 		recipe = -1 if indices.is_empty() else indices[0]
 		valid = false
+	page = clampi(page,0,maxi(0,(indices.size()-1)/PAGE_SIZE))
 	return indices
+
+
+func _page_button(i: int) -> Rect2:
+	return Rect2(267+i*47,17,41,38)
 
 
 func handle(bag, event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		bag.queue_redraw()
-	if not (event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT):
+	if not (event is InputEventMouseButton and event.pressed):
 		return
 	var mouse: Vector2 = bag.mouse()-_origin(bag)
-	bag.message = ""
 	if station.get("fire")!=null:
-		_fire_click(bag,mouse)
+		if event.button_index==MOUSE_BUTTON_LEFT:
+			bag.message = ""
+			_fire_click(bag,mouse)
 		return
-	var rows := visible_recipes(bag)
+	var all_rows := visible_recipes(bag)
+	if all_rows.size()>PAGE_SIZE and Rect2(20,12,341,519).has_point(mouse):
+		var step := 0
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP: step = -1
+			MOUSE_BUTTON_WHEEL_DOWN: step = 1
+			MOUSE_BUTTON_LEFT:
+				for i in 2:
+					if _page_button(i).has_point(mouse):
+						step = 2*i-1
+		if step!=0:
+			page = clampi(page+step,0,(all_rows.size()-1)/PAGE_SIZE)
+			bag.queue_redraw()
+			return
+	if event.button_index!=MOUSE_BUTTON_LEFT:
+		return
+	bag.message = ""
+	var rows := all_rows.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE)
 	for i in rows.size():
 		if Rect2(_row(i),Vector2(333,41)).has_point(mouse):
 			recipe = rows[i]
@@ -100,9 +125,18 @@ func draw(bag) -> void:
 	bag._text(o+Vector2(400,46),"Rucksack" if station.is_empty() else "Werkbank",21,GOLD)
 	bag.draw_line(o+Vector2(377,28),o+Vector2(377,549),bag.EDGE,1)
 	var recipes: Array = Contract.catalog.recipes
-	var rows := visible_recipes(bag)
+	var all_rows := visible_recipes(bag)
+	if all_rows.size()>PAGE_SIZE:
+		var last := (all_rows.size()-1)/PAGE_SIZE
+		bag._text(o+Vector2(184,43),"%d / %d"%[page+1,last+1],17,MUTED)
+		for index in 2:
+			var button := _page_button(index)
+			var enabled := page>0 if index==0 else page<last
+			bag._box(o+button.position,button.size,Color("365040") if enabled and button.has_point(mouse) else INK,2)
+			bag._text(o+button.position+Vector2(0,26),"‹" if index==0 else "›",24,GOLD if enabled else MUTED,41,HORIZONTAL_ALIGNMENT_CENTER)
+	var rows := all_rows.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE)
 	for line in rows.size():
-		var i := rows[line]
+		var i: int = rows[line]
 		var p := _row(line)
 		var r: Dictionary = recipes[i]
 		var item: Dictionary = Contract.items[int(r.out)]

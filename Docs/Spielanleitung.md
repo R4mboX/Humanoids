@@ -74,6 +74,8 @@ Stelle eine Fackel aus einem Holz und einer Kohle her. Ziehe sie vom Rucksack in
 
 In Welten ab Generator 9 wächst **Flachs** in Gruppen auf Gras. Ziele auf eine reife Pflanze und drücke **F**. Du erhältst einen Flachs und mit 50 % Wahrscheinlichkeit zusätzlich einen Flachssamen. Setze ihn mit Rechtsklick auf freie Erde oder einen Grasblock. Nach Aussaat oder Ernte braucht Flachs eine Stunde bis zur Reife.
 
+An der Werkbank kannst du **5 Flachs in 5 Sekunden zu 1 Schnur** verarbeiten. Bei langen Rezeptlisten blätterst du mit dem Mausrad oder den Pfeilen neben „Rezepte“.
+
 Ernte mit **F** fünf Brombeeren oder zwei Walderdbeeren an einer reifen Pflanze. Nach einer Stunde trägt sie wieder Früchte. Ein kurzer Klick genügt. Auch bei gedrückter Taste isst du nur eine Frucht. Jede Brombeere gibt zwei Nahrungspunkte, jede Walderdbeere vier. Mit dem Holzschwert kannst du die Pflanze entfernen. Bei jeder vierten Entfernung ist im Durchschnitt ein Samen dabei. Setze Bucheckern, Fichtensamen, Brombeerensamen und Walderdbeerensamen per Rechtsklick auf die freie Oberseite eines Erd- oder Grasblocks. Auch selbst platzierte Erde eignet sich dafür.
 
 Oben links zeigt das Herz dein Leben und der Apfel deine Nahrung. Beide Werte beginnen bei 100. Im Spiel kostet dich jede Viertelminute einen Nahrungspunkt. Bei leerem Balken wirst du langsamer und die Heilung pausiert. Mit Nahrung und ausreichend Luft erholst du dich nach der Schutzzeit um einen Lebenspunkt alle zehn Sekunden. Unter Wasser zeigt ein eigener Balken den Luftvorrat. Meide tiefe Stürze und tauche rechtzeitig auf.
