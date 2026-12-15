@@ -372,7 +372,10 @@ func _message(m: Dictionary) -> void:
 				drops.pick(m.id,eyes if own else figures.get(m.player),own)
 		"catch":
 			fishing.finish()
-			notice("Fisch gefangen!" if m.caught else "Der Fisch ist entkommen.")
+			if m.caught:
+				notice("%s gefangen!"%Contract.items[int(m.item)].name+("   ·   Rucksack voll, der Fang liegt vor dir." if m.dropped else ""))
+			else:
+				notice("Der Fisch ist entkommen.")
 		"damage":
 			var key := "riss" if m.cause=="Sturz" and m.amount>0 else "tss"
 			sound.emit_at(key,eyes.position-eyes.global_basis.z,0.42)

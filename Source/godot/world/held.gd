@@ -4,6 +4,8 @@ const FINGERS = preload("res://world/models/fingers.glb")
 const ROD_TIP := Vector3(0.83586,1.62983,0.00963)
 const RIG := ["Schnur","Schwimmer","Haken"]
 const MODELS := {
+	106:preload("res://world/models/106.glb"),
+	107:preload("res://world/models/107.glb"),
 	105:preload("res://world/models/105.glb"),
 	99:preload("res://world/models/99.glb"),
 	100:preload("res://world/models/99.glb"),
@@ -96,6 +98,10 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 				var hanging := (wrist*prop.basis.orthonormalized()).inverse()*Basis(Vector3.UP,-0.45)
 				for part in RIG:
 					prop.find_child(part,true,false).transform = Transform3D(hanging,ROD_TIP-hanging*ROD_TIP)
+		elif Contract.items[id].get("raw_fish",false):
+			prop.position = Vector3(-0.09,0.12,0)
+			prop.rotation = Vector3(-0.36,-0.36,0.31)
+			prop.scale = Vector3.ONE*(0.68 if id==106 else 1.0)
 		elif id in [99,100]:
 			prop.scale = Vector3.ONE*0.34
 			prop.position.y = 0.09

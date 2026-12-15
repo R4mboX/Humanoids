@@ -240,7 +240,7 @@ impl Player {
             _ => {}
         }
     }
-    pub(super) fn update_fishing(&mut self, t: &Turn) {
+    pub(super) fn update_fishing(&mut self, t: &mut Turn) {
         let f = &self.fishing;
         if f.line.is_none() && f.charging.is_none() {
             return;
@@ -265,7 +265,23 @@ impl Player {
         if let Some(round) = &mut c.fight {
             if let Some(caught) = round.advance() {
                 self.fishing = Fishing::default();
-                self.peer.send(json!({"t":"catch","caught":caught}));
+                let mut item = 0;
+                let mut dropped = false;
+                if caught {
+                    item = CATALOG.ids[if grove::random() < 0.5 {
+                        "salmon"
+                    } else {
+                        "trout"
+                    }];
+                    let fish = crate::storage::Stack { id: item, n: 1 };
+                    if !self.state.give(fish) {
+                        t.world.spawn_drop(t.drops, self.body.p, fish, t.now);
+                        dropped = true;
+                    }
+                    self.state.inv_rev += 1;
+                }
+                self.peer
+                    .send(json!({"t":"catch","caught":caught,"item":item,"dropped":dropped}));
             }
             return;
         }

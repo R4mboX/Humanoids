@@ -20,6 +20,8 @@ pub struct Item {
     pub drop: Option<u16>,
     pub food: Option<u8>,
     #[serde(default)]
+    pub raw_fish: bool,
+    #[serde(default)]
     pub crafted_hotbar: bool,
 }
 

@@ -38,7 +38,9 @@
     "flax": 102,
     "flax_seed": 103,
     "cord": 104,
-    "rod": 105
+    "rod": 105,
+    "salmon": 106,
+    "trout": 107
   },
   "reserved": [
     [
@@ -468,6 +470,32 @@
       "hits": {},
       "icon": "item-105.png",
       "crafted_hotbar": true
+    },
+    {
+      "id": 106,
+      "name": "Lachs",
+      "color": "#729dae",
+      "stack": 48,
+      "place": false,
+      "info": "Roh · +5 Nahrung",
+      "block": false,
+      "hits": {},
+      "icon": "item-106.png",
+      "food": 5,
+      "raw_fish": true
+    },
+    {
+      "id": 107,
+      "name": "Forelle",
+      "color": "#bd9448",
+      "stack": 48,
+      "place": false,
+      "info": "Roh · +5 Nahrung",
+      "block": false,
+      "hits": {},
+      "icon": "item-107.png",
+      "food": 5,
+      "raw_fish": true
     }
   ],
   "recipes": [

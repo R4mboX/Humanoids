@@ -366,7 +366,7 @@ impl Game {
                     .peer
                     .send(json!({"t":"hurt","remaining":0,"fresh":false}));
             }
-            player.update_fishing(&t);
+            player.update_fishing(&mut t);
             player.hunger();
             player.landing = if player.fishing.locked() {
                 player.clock.freeze();
