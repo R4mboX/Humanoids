@@ -227,12 +227,22 @@ impl Player {
                     None => a.get("target").is_none(),
                 }
         }) else {
-            if let Some((at, _)) = address(cell)
+            // A lateral step can cross the ray between input and server tick.
+            // Only resend terrain if the expected block actually changed.
+            let retarget = kind == "mine" && a.get("target").is_none();
+            if (!retarget || t.world.get(cell).is_none_or(|id| id != a["block"]))
+                && let Some((at, _)) = address(cell)
                 && let Some(rev) = self.known.get_mut(&at)
             {
                 *rev = 0;
             }
-            return Err("Ziel hat sich geändert.");
+            // The same silent cancellation as an in-progress swing losing
+            // its target. A held button retries with a fresh, validated ray.
+            return Err(if retarget {
+                ""
+            } else {
+                "Ziel hat sich geändert."
+            });
         };
         if kind == "build" {
             let turn = a["turn"]
