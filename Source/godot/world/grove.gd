@@ -135,7 +135,7 @@ func _scatter(elapsed: float, slope: float) -> void:
 			_model("Leaf",0.3,INF,offset,spin*size)
 
 
-func _berries(t: Dictionary) -> void:
+func _crop(t: Dictionary) -> void:
 	var name := "Bramble" if t.kind==4 else "Strawberry"
 	var ripe := int(t.get("ripeAt",0))
 	if now<ripe:
@@ -148,6 +148,9 @@ func _berries(t: Dictionary) -> void:
 			change = mini(ripe,now+duration/24)
 		if next_stage==0 or change<next_stage:
 			next_stage = change
+	if t.kind==9:
+		_model("Flax",1.3,INF)
+		return
 	_model(name,1.4,8.0)
 	if now>=ripe:
 		_model(name+"Fruit",1.4,8.0)
@@ -158,8 +161,8 @@ func _floor_item(t: Dictionary) -> void:
 	match int(t.kind):
 		1,2,3:
 			_model("Wood%d"%int(t.kind),1.2,10.0)
-		4,5:
-			_berries(t)
+		4,5,9:
+			_crop(t)
 		6:
 			_model("Rock%d"%(form%3),0.38,8.0)
 		7:

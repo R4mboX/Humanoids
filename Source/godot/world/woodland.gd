@@ -25,10 +25,19 @@ func setup(parent: Node3D) -> void:
 	material.set_shader_parameter("needles",preload("res://world/woods/needles.png"))
 	var spruces := preload("res://world/woods/spruce.glb").instantiate()
 	var models := preload("res://world/woods/grove.glb").instantiate()
+	var flax := preload("res://world/woods/flax.glb").instantiate()
+	var plant := MeshInstance3D.new()
+	plant.name = "Flax"
+	var mesh := ArrayMesh.new()
+	for part: MeshInstance3D in flax.find_children("*","MeshInstance3D",true,false):
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,part.mesh.surface_get_arrays(0))
+		mesh.surface_set_material(mesh.get_surface_count()-1,part.mesh.surface_get_material(0))
+	plant.mesh = mesh
+	flax.free()
 	var furniture := preload("res://world/models/85.glb").instantiate()
 	var bench: MeshInstance3D = furniture.get_child(0)
 	bench.name = "Bench"
-	for model: MeshInstance3D in models.get_children()+spruces.get_children()+[bench]:
+	for model: MeshInstance3D in models.get_children()+spruces.get_children()+[bench,plant]:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true
@@ -37,7 +46,7 @@ func setup(parent: Node3D) -> void:
 		var node := MultiMeshInstance3D.new()
 		node.name = model.name
 		node.multimesh = batch
-		if model!=bench:
+		if model!=bench and model!=plant:
 			node.material_override = material
 		node.extra_cull_margin = 0.26
 		if model.name.ends_with("Shadow"):
@@ -50,6 +59,7 @@ func setup(parent: Node3D) -> void:
 	models.free()
 	spruces.free()
 	furniture.free()
+	plant.free()
 
 
 # In the orchard, pick low points among the actual leaf sprays.
@@ -137,6 +147,8 @@ func update(camera: Camera3D, now: int) -> void:
 					groups[caster].append(obj)
 				p += 6.0*obj.transform.basis.y
 			if distance>reach+radius:
+				continue
+			if name=="Flax" and distance>(20.0 if light else 32.0):
 				continue
 			# Leave room for near shadows and movement between culling passes.
 			var margin := radius+1.5+distance*0.09

@@ -66,7 +66,7 @@ impl Player {
             .aimed(t.world)
             .and_then(|h| h.object)
             .filter(|o| o.part == -4 && o.id == a["target"])
-            .ok_or("Keine Beeren in Reichweite.")?;
+            .ok_or("Keine Pflanze in Reichweite.")?;
         let mut obj = t.world.object(&target).ok_or(GONE)?.clone();
         let crop = CATALOG
             .crops
@@ -77,13 +77,27 @@ impl Player {
         if state["ripeAt"].as_i64().unwrap_or(0) > t.now {
             return Err("Noch nicht reif.");
         }
+        let seed = crop.fruit == CATALOG.ids["flax"] && random() < CATALOG.seed_chance["flax"];
+        let original = seed.then(|| self.state.slots.clone());
         if !self.state.give(Stack {
             id: crop.fruit,
             n: crop.count,
         }) {
             return Err("Kein Platz für die Ernte.");
         }
+        if let Some(slots) = original
+            && !self.state.give(Stack {
+                id: crop.seed,
+                n: 1,
+            })
+        {
+            self.state.slots = slots;
+            return Err("Kein Platz für Flachs und Samen.");
+        }
         state.as_object_mut().unwrap().remove("planted");
+        if crop.fruit == CATALOG.ids["flax"] {
+            state["planted"] = json!(t.now);
+        }
         state["ripeAt"] = json!(t.now + CATALOG.timing.regrow_ms);
         t.world
             .set_object(target.key, &target.id, Some(obj), &mut t.changes);

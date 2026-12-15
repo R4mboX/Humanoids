@@ -34,7 +34,9 @@
     "coal": 98,
     "campfire": 99,
     "hearth": 100,
-    "torch": 101
+    "torch": 101,
+    "flax": 102,
+    "flax_seed": 103
   },
   "reserved": [
     [
@@ -419,6 +421,28 @@
       "block": false,
       "hits": {},
       "icon": "item-101.png"
+    },
+    {
+      "id": 102,
+      "name": "Flachs",
+      "color": "#82ae4d",
+      "stack": 48,
+      "place": false,
+      "info": "Pflanzenfasern mit hellblauen Blüten",
+      "block": false,
+      "hits": {},
+      "icon": "item-102.png"
+    },
+    {
+      "id": 103,
+      "name": "Flachssamen",
+      "color": "#bc7639",
+      "stack": 48,
+      "place": false,
+      "info": "Auf Erde oder Grasblöcken einpflanzen",
+      "block": false,
+      "hits": {},
+      "icon": "item-103.png"
     }
   ],
   "recipes": [
@@ -631,6 +655,14 @@
       "name": "Walderdbeere",
       "yield": 2,
       "food": 4
+    },
+    {
+      "kind": 9,
+      "fruit": 102,
+      "seed": 103,
+      "name": "Flachs",
+      "yield": 1,
+      "food": 0
     }
   ],
   "inventory": {
@@ -772,6 +804,7 @@
       ]
     },
     "objects": {
+      "9": [0.32, 1.21],
       "8": [0.19, 0.62],
       "1": [
         0.87,
@@ -802,6 +835,7 @@
     }
   },
   "seed_chance": {
+    "flax": 0.5,
     "tree": 0.25,
     "shrub": 0.25
   }

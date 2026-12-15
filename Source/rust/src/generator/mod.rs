@@ -259,6 +259,33 @@ impl Generator {
         (self.random(x, z, 44) * 100. < f64::from(rate)).then_some(form)
     }
 
+    // A site belongs to a patch only if both ends of a horizontal edge
+    // are free. Evaluate the same edge from either chunk, including at x/z=0.
+    fn flax(self, x: i32, z: i32, col: Column) -> bool {
+        let eligible = |c: Column| {
+            c.material == 3
+                && c.object.is_none()
+                && c.top > self.sea
+                && c.slope <= 1
+                && c.temperature > 4.
+        };
+        if !eligible(col) {
+            return false;
+        }
+        let center = |a, b| self.random(a, b, 58) < 0.0025;
+        let here = center(x, z);
+        [(1, 0), (-1, 0), (0, 1), (0, -1)]
+            .into_iter()
+            .any(|(dx, dz)| {
+                let (a, b) = (x + dx, z + dz);
+                if !here && !center(a, b) {
+                    return false;
+                }
+                let other = self.column(a, b);
+                eligible(other) && other.top.abs_diff(col.top) <= 1
+            })
+    }
+
     pub fn chunk(self, at: Key) -> Chunk {
         let w = CATALOG.world.width;
         let mut blocks = vec![0; chunk_len()];
@@ -268,7 +295,10 @@ impl Generator {
             let z = at[1] * w as i32 + (local / w) as i32;
             let col = self.column(x, z);
             self.fill_column(x, z, col, &mut blocks[local..]);
-            if let Some(kind) = col.object {
+            if let Some(kind) = col
+                .object
+                .or_else(|| (self.version >= 9 && self.flax(x, z, col)).then_some(9))
+            {
                 let pos = [x as f64 + 0.5, f64::from(col.top) + 1., z as f64 + 0.5];
                 let forms = if kind == 6 { 3. } else { 6. };
                 let mut state = json!({"form":(self.random(x,z,27)*forms) as u8,

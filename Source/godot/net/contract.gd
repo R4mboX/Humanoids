@@ -5,6 +5,7 @@ var catalog: Dictionary
 var wire: Dictionary
 var version: String
 var blocks := {}
+var crops := {}
 var items := {}
 var grips: Dictionary
 var preferences: Dictionary
@@ -23,6 +24,8 @@ func _init() -> void:
 	catalog = JSON.parse_string(FileAccess.get_file_as_string(root + "contracts/catalog.json"))
 	wire = JSON.parse_string(FileAccess.get_file_as_string(root + "contracts/protocol.json"))
 	assert(wire.catalog == catalog.schema)
+	for crop in catalog.crops:
+		crops[int(crop.kind)] = crop
 	for item in catalog.items:
 		items[int(item.id)] = item
 		if item.block:

@@ -240,10 +240,10 @@ func _process(delta: float) -> void:
 			hint_until = Time.get_ticks_msec()+120
 		elif aim.hit.get("part")==-4:
 			var tree: Dictionary = aim.hit.tree
-			var fruit: Dictionary = Contract.catalog.crops[int(tree.kind)-4]
+			var fruit: Dictionary = Contract.crops[int(tree.kind)]
 			var left: int = int(tree.get("ripeAt",0))-terrain.server_ms
 			if left<=0:
-				notice(Prefs.label("use")+"    %s ernten   × %d" % [fruit.name,fruit["yield"]])
+				notice(Prefs.label("use")+" · %s ernten"%fruit.name+("   × %d"%fruit["yield"] if fruit["yield"]>1 else ""))
 			else:
 				notice("%s   ·   Reif in %d min" % [fruit.name, ceili(left/60000.0)])
 			hint_until = Time.get_ticks_msec()+120
