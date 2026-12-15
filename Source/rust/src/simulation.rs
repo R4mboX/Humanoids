@@ -168,7 +168,7 @@ impl Player {
                         task.contact(&uid, strike);
                     }
                 }
-                Client::Fish { op, ms } if self.ready => self.fish_input(t, &op, ms),
+                Client::Fish { op, ms, bite } if self.ready => self.fish_input(t, &op, ms, bite),
                 Client::Swing
                     if self.ready
                         && self.clock.keys.active

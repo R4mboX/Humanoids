@@ -36,7 +36,7 @@
     "sync": "world:id at:grid",
     "action": "uid:id kind:action args:object",
     "swing": "",
-    "fish": "op:string ms:u16",
+    "fish": "op:string ms:u16 bite?:u53",
     "contact": "uid:id strike:u16",
     "map": "world:id epoch:u53 at:grid size:grid known:grid[]",
     "chat": "uid:id text:string",

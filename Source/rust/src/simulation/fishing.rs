@@ -20,6 +20,10 @@ pub(super) struct Cast {
     water: bool,
     #[serde(skip)]
     cell: Cell,
+    #[serde(skip)]
+    next: i64,
+    bite: i64,
+    hooked: bool,
 }
 
 // Traverse every grid plane of one short chord, including diagonal corner crossings.
@@ -62,6 +66,10 @@ fn contact(world: &World, a: Position, b: Position) -> Option<(Position, Cell, b
     }
 }
 
+fn wait_ms() -> i64 {
+    4000 + (grove::random() * 8000.) as i64
+}
+
 fn cast(world: &World, body: &Body, ms: u16, now: i64) -> Cast {
     let charge = f64::from(ms.clamp(500, 3000) - 500) / 2500.;
     let reach = 4. + 16. * charge;
@@ -93,6 +101,7 @@ fn cast(world: &World, body: &Body, ms: u16, now: i64) -> Cast {
         previous = p;
         end = p;
     }
+    let landed = now + (duration * fraction) as i64;
     Cast {
         start,
         end,
@@ -100,7 +109,10 @@ fn cast(world: &World, body: &Body, ms: u16, now: i64) -> Cast {
         water,
         arc: 4. * rise * fraction * fraction,
         thrown: now,
-        landed: now + (duration * fraction) as i64,
+        landed,
+        next: landed + wait_ms(),
+        bite: 0,
+        hooked: false,
     }
 }
 
@@ -113,13 +125,26 @@ impl Player {
             && self.clock.keys.active
             && self.bench.is_none()
     }
-    pub(super) fn fish_input(&mut self, t: &Turn, op: &str, ms: u16) {
+    pub(super) fn fish_input(&mut self, t: &Turn, op: &str, ms: u16, bite: i64) {
         if op == "reel" || !self.rod_ready(t.now) {
             self.fishing = Fishing::default();
             return;
         }
         let f = &mut self.fishing;
         match op {
+            "hook" if f.slot == self.state.selected => {
+                if let Some(c) = &mut f.line
+                    && !c.hooked
+                    && c.bite != 0
+                    && bite == c.bite
+                    && ms <= 1000
+                    && (i64::from(ms) - 50..=i64::from(ms) + 500).contains(&(t.now - bite))
+                    && t.world.get(c.cell) == Some(CATALOG.ids["water"])
+                {
+                    c.hooked = true;
+                    c.bite = 0;
+                }
+            }
             "hold" if f.line.is_none() && f.charging.is_none() => {
                 f.slot = self.state.selected;
                 f.charging = Some(t.now);
@@ -155,6 +180,20 @@ impl Player {
             })
         {
             self.fishing = Fishing::default();
+            return;
+        }
+        let Some(c) = &mut self.fishing.line else {
+            return;
+        };
+        if !c.water || c.hooked {
+            return;
+        }
+        if c.bite == 0 && t.now >= c.next {
+            c.bite = t.now;
+        } else if c.bite != 0 && t.now > c.bite + 1500 {
+            // Reserve half a second for snapshot delivery and the return trip.
+            c.next = c.bite + 1000 + wait_ms();
+            c.bite = 0;
         }
     }
 }

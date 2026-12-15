@@ -6,6 +6,9 @@ var slot := -1
 var rigs := {}
 var line: Dictionary = {}
 var pending := 0
+var bite := 0
+var signal_at := 0
+var struck := false
 
 
 func _ready() -> void:
@@ -21,6 +24,7 @@ func cancel() -> void:
 		_send("reel")
 	held_since = -1
 	pending = 0
+	bite = 0
 	line.clear()
 	slot = -1
 
@@ -31,6 +35,12 @@ func enabled() -> bool:
 
 func press() -> void:
 	if not enabled():
+		return
+	if bite>0:
+		var elapsed := Time.get_ticks_msec()-signal_at
+		if not struck and elapsed<=1000:
+			struck = true
+			game.connection.send({"t":"fish","op":"hook","ms":elapsed,"bite":bite})
 		return
 	if not line.is_empty() or pending:
 		cancel()
@@ -90,6 +100,9 @@ func _draw_line(id: String, wrist, cast: Dictionary, now: int) -> void:
 	var pos := start.lerp(end,k)+Vector3.UP*float(cast.arc)*k*(1.0-k)
 	if k==1 and cast.water:
 		pos.y += 0.025*sin(now*0.004)
+		var dip: bool = bite>0 and Time.get_ticks_msec()-signal_at<=1000 if id==game.player_id else cast.get("bite",0)>0
+		if dip:
+			pos.y -= 0.28
 	var wire := _rig(id)
 	var bob := wire.get_child(0) as MeshInstance3D
 	bob.position = pos-bob.basis*bob.get_aabb().get_center()
@@ -110,6 +123,7 @@ func update() -> void:
 		pending = 0
 	if held_since>=0 and now-held_since>=500:
 		game.notice("Wurfweite   %d %%"%clampi(roundi(20+(now-held_since-500)*0.032),20,100))
+		game.hint_until = now+100
 	var active := {}
 	for id in game.players:
 		var player: Dictionary = game.players[id]
@@ -122,6 +136,16 @@ func update() -> void:
 		var cast = player.get("line")
 		if own:
 			line = cast.duplicate() if cast!=null and enabled() and slot==game.bag.selected else {}
+			var event := int(line.get("bite",0))
+			if event!=bite:
+				bite = event
+				if bite:
+					signal_at = now
+					struck = false
+					game.sound.emit_at("splash",game.eyes.position-game.eyes.global_basis.z,0.42)
+			if bite and not struck and now-signal_at<=1000:
+				game.notice("Biss!   ·   Jetzt klicken")
+				game.hint_until = signal_at+1000
 			if not line.is_empty():
 				pending = 0
 				if not line.water and game.terrain.visual_time()>=line.landed:
