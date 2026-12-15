@@ -249,6 +249,24 @@ pub struct Clock {
 }
 
 impl Clock {
+    // Acknowledge and discard movement accumulated during a fishing round.
+    pub fn freeze(&mut self) {
+        let keys = Input {
+            x: 0,
+            z: 0,
+            jump: false,
+            run: false,
+            slow: false,
+            ..self.keys
+        };
+        *self = Self {
+            keys,
+            confirmed: keys.seq,
+            discarded: keys.seq,
+            ..Default::default()
+        };
+    }
+
     pub fn record(&mut self, new: Input) {
         if new.seq <= self.keys.seq {
             return;

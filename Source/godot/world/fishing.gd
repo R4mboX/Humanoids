@@ -1,5 +1,6 @@
 extends Node3D
 ## The server sends the clipped trajectory. Both views use the same flight clock.
+var meter := preload("res://ui/fishing_meter.gd").new()
 var game
 var held_since := -1
 var slot := -1
@@ -13,6 +14,27 @@ var struck := false
 
 func _ready() -> void:
 	game = get_parent()
+	game.get_node("Hud").add_child(meter)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(meter):
+		meter.queue_free()
+
+
+func locked() -> bool:
+	return meter.visible
+
+
+func steer(up: bool) -> void:
+	game.connection.send({"t":"fish","op":"raise" if up else "lower","ms":0,"bite":int(line.thrown)})
+
+
+func finish() -> void:
+	meter.hide()
+	slot = -1
+	line.clear()
+	bite = 0
 
 
 func _send(op: String, ms := 0) -> void:
@@ -24,9 +46,7 @@ func cancel() -> void:
 		_send("reel")
 	held_since = -1
 	pending = 0
-	bite = 0
-	line.clear()
-	slot = -1
+	finish()
 
 
 func enabled() -> bool:
@@ -136,6 +156,11 @@ func update() -> void:
 		var cast = player.get("line")
 		if own:
 			line = cast.duplicate() if cast!=null and enabled() and slot==game.bag.selected else {}
+			var was_playing := locked()
+			meter.show_round(line.get("fight"))
+			if locked() and not was_playing:
+				game.notice("Halten ↑   ·   Loslassen ↓   ·   Rechtsklick zum Abbrechen")
+				steer(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
 			var event := int(line.get("bite",0))
 			if event!=bite:
 				bite = event

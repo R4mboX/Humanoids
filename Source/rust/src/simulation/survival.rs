@@ -141,6 +141,7 @@ impl Player {
     }
 
     fn relocate(&mut self, p: Position, reset: bool, now: i64) {
+        self.fishing = Default::default();
         self.cancel("");
         self.gesture = Default::default();
         self.incarnation += 1;

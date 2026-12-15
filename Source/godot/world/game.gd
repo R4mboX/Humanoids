@@ -224,15 +224,17 @@ func _process(delta: float) -> void:
 	if playing:
 		var now := Time.get_ticks_usec() / 1000.0
 		_controls(now)
-		body = prediction.draw(now)
+		body = players[player_id].body.duplicate(true) if fishing.locked() else prediction.draw(now)
 		eyes.position = _eye(prediction.camera(body, delta))
 		label_delay -= delta
 		if label_delay<=0 and not figures.is_empty():
 			label_delay = 0.08
 			_show_names()
-		aim.update(focused and not bag.opened and not chat.writing and not atlas.visible and not dialog.visible)
+		aim.update(not fishing.locked() and focused and not bag.opened and not chat.writing and not atlas.visible and not dialog.visible)
 		aimed_drop = drops.target(eyes.position,-eyes.global_basis.z,block)
-		if aim.required>0:
+		if fishing.locked():
+			aimed_drop = ""
+		elif aim.required>0:
 			notice("Treffer   %d / %d" % [aim.hits,aim.required])
 			hint_until = Time.get_ticks_msec()+120
 		elif not Prefs.values.hints or not aim.eating.is_empty():
@@ -281,11 +283,12 @@ func _process(delta: float) -> void:
 
 func _controls(now: float) -> void:
 	var active := focused and not bag.opened and not chat.writing and not atlas.visible and not dialog.visible
-	var move := Input.get_vector("left", "right", "forward", "back") if active else Vector2.ZERO
+	var movable := active and not fishing.locked()
+	var move := Input.get_vector("left", "right", "forward", "back") if movable else Vector2.ZERO
 	var input := {"x":roundi(move.x), "z":roundi(move.y), "yaw":float(eyes.rotation.y),
-			"pitch":float(eyes.rotation.x), "jump":active and Input.is_action_pressed("jump"),
-			"run":active and Input.is_action_pressed("run"),
-			"slow":active and Input.is_action_pressed("sneak"), "active":active, "slot":bag.confirmed}
+			"pitch":float(eyes.rotation.x), "jump":movable and Input.is_action_pressed("jump"),
+			"run":movable and Input.is_action_pressed("run"),
+			"slow":movable and Input.is_action_pressed("sneak"), "active":active, "slot":bag.confirmed}
 	var gap := now - prediction.last
 	var reset: bool = prediction.last >= 0 and gap > Contract.catalog.timing.max_backlog_ms
 	if not reset and not prediction.keys.is_empty() and gap < Contract.catalog.timing.step_ms - 0.001:
@@ -355,6 +358,7 @@ func _message(m: Dictionary) -> void:
 			food = int(m.food)
 			$Hud.meters.update_values(m)
 			if not m.death.is_empty():
+				fishing.cancel()
 				if chat.writing:
 					chat.end(false,false)
 				if atlas.visible:
@@ -366,6 +370,9 @@ func _message(m: Dictionary) -> void:
 				sound.emit_at("plopp",Vector3(m.p[0],m.p[1],m.p[2]),0.48)
 			if m.has("id"):
 				drops.pick(m.id,eyes if own else figures.get(m.player),own)
+		"catch":
+			fishing.finish()
+			notice("Fisch gefangen!" if m.caught else "Der Fisch ist entkommen.")
 		"damage":
 			var key := "riss" if m.cause=="Sturz" and m.amount>0 else "tss"
 			sound.emit_at(key,eyes.position-eyes.global_basis.z,0.42)
@@ -661,6 +668,16 @@ func _notification(what: int) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not playing or not focused or Prefs.modal:
+		return
+	if fishing.locked():
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+			fishing.steer(event.pressed)
+		elif event.is_action_pressed("ui_cancel") or (event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT):
+			fishing.cancel()
+		elif (event is InputEventKey and event.pressed and event.physical_keycode>=KEY_0 and event.physical_keycode<=KEY_9) or (event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]):
+			fishing.cancel()
+			bag.handle(event)
+		get_viewport().set_input_as_handled()
 		return
 	if playing and chat.writing:
 		return

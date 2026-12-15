@@ -195,8 +195,10 @@ impl Client {
             Self::Chat { uid, .. } => identifier(uid),
             Self::Swing => true,
             Self::Fish { op, ms, bite } => {
-                matches!(op.as_str(), "hold" | "release" | "reel" | "hook")
-                    && *ms <= 3000
+                matches!(
+                    op.as_str(),
+                    "hold" | "release" | "reel" | "hook" | "raise" | "lower"
+                ) && *ms <= 3000
                     && (0..=MAX_INT as i64).contains(bite)
             }
             Self::Contact { uid, strike } => identifier(uid) && *strike > 0,

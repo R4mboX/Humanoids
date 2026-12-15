@@ -173,6 +173,7 @@ impl Player {
                     if self.ready
                         && self.clock.keys.active
                         && self.state.death.is_empty()
+                        && !self.fishing.locked()
                         && self.task.is_none()
                         && self.state.pain_until <= t.now
                         && t.now - self.gesture.1 >= 250 =>
@@ -367,10 +368,14 @@ impl Game {
             }
             player.update_fishing(&t);
             player.hunger();
-            player.landing =
+            player.landing = if player.fishing.locked() {
+                player.clock.freeze();
+                0.
+            } else {
                 player
                     .clock
-                    .step(&mut player.body, t.world, CATALOG.timing.step_ms as f64);
+                    .step(&mut player.body, t.world, CATALOG.timing.step_ms as f64)
+            };
             if player.landing > 13.7 {
                 player.damage(t.now, ((player.landing - 13.) * 4.).round() as u8, "Sturz");
             }

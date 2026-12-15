@@ -23,7 +23,7 @@ pub(super) struct Cast {
     #[serde(skip)]
     next: i64,
     bite: i64,
-    hooked: bool,
+    fight: Option<Fight>,
 }
 
 // Traverse every grid plane of one short chord, including diagonal corner crossings.
@@ -112,7 +112,76 @@ fn cast(world: &World, body: &Body, ms: u16, now: i64) -> Cast {
         landed,
         next: landed + wait_ms(),
         bite: 0,
-        hooked: false,
+        fight: None,
+    }
+}
+
+// Normalized heights, measured from the bottom. Only the server integrates
+// the fixed world steps and decides how much of the fish overlaps the net.
+#[derive(Serialize)]
+struct Fight {
+    fish: f64,
+    bar: f64,
+    height: f64,
+    progress: f64,
+    #[serde(skip)]
+    pressed: bool,
+    #[serde(skip)]
+    velocity: f64,
+    #[serde(skip)]
+    target: f64,
+    #[serde(skip)]
+    speed: f64,
+    #[serde(skip)]
+    change_in: f64,
+}
+
+impl Fight {
+    fn new() -> Self {
+        Self {
+            fish: 0.36,
+            bar: 0.36,
+            height: 0.24,
+            progress: 0.36,
+            pressed: false,
+            velocity: 0.,
+            target: 0.36,
+            speed: 0.,
+            change_in: 0.65,
+        }
+    }
+    fn advance(&mut self) -> Option<bool> {
+        let dt = CATALOG.timing.step_ms as f64 / 1000.;
+        self.change_in -= dt;
+        if self.change_in <= 0. {
+            self.target = 0.045 + grove::random() * 0.91;
+            self.speed = 0.17 + grove::random() * 0.36;
+            self.change_in = 0.62 + grove::random() * 1.23;
+        }
+        let step = self.speed * dt;
+        self.fish += (self.target - self.fish).clamp(-step, step);
+        self.velocity =
+            (self.velocity * 0.92 + if self.pressed { 3.4 } else { -2.7 } * dt).clamp(-0.88, 0.88);
+        self.bar += self.velocity * dt;
+        let half = self.height * 0.5;
+        if self.bar <= half || self.bar >= 1. - half {
+            self.velocity = 0.;
+            self.bar = self.bar.clamp(half, 1. - half);
+        }
+        let inside = (self.fish - self.bar).abs() <= half + 0.035;
+        self.progress += if inside { 0.19 } else { -0.14 } * dt;
+        if self.progress >= 1. {
+            Some(true)
+        } else if self.progress <= 0. {
+            Some(false)
+        } else {
+            None
+        }
+    }
+}
+impl Fishing {
+    pub fn locked(&self) -> bool {
+        self.line.as_ref().is_some_and(|c| c.fight.is_some())
     }
 }
 
@@ -132,16 +201,24 @@ impl Player {
         }
         let f = &mut self.fishing;
         match op {
+            "raise" | "lower" => {
+                if let Some(c) = &mut f.line
+                    && c.thrown == bite
+                    && let Some(round) = &mut c.fight
+                {
+                    round.pressed = op == "raise";
+                }
+            }
             "hook" if f.slot == self.state.selected => {
                 if let Some(c) = &mut f.line
-                    && !c.hooked
+                    && c.fight.is_none()
                     && c.bite != 0
                     && bite == c.bite
                     && ms <= 1000
                     && (i64::from(ms) - 50..=i64::from(ms) + 500).contains(&(t.now - bite))
                     && t.world.get(c.cell) == Some(CATALOG.ids["water"])
                 {
-                    c.hooked = true;
+                    c.fight = Some(Fight::new());
                     c.bite = 0;
                 }
             }
@@ -185,7 +262,14 @@ impl Player {
         let Some(c) = &mut self.fishing.line else {
             return;
         };
-        if !c.water || c.hooked {
+        if let Some(round) = &mut c.fight {
+            if let Some(caught) = round.advance() {
+                self.fishing = Fishing::default();
+                self.peer.send(json!({"t":"catch","caught":caught}));
+            }
+            return;
+        }
+        if !c.water {
             return;
         }
         if c.bite == 0 && t.now >= c.next {

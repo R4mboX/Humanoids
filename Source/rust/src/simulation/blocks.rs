@@ -93,6 +93,14 @@ impl Player {
         if self.task.as_ref().is_some_and(|m| m.uid == uid) {
             return;
         }
+        if self.fishing.locked() {
+            if kind == "select" {
+                self.fishing = Default::default();
+            } else {
+                self.result(uid, Err("Beende zuerst das Angeln."));
+                return;
+            }
+        }
         if kind == "cancel" {
             if self.task.as_ref().is_some_and(|m| m.uid == a["target"]) {
                 self.cancel("")
