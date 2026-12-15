@@ -25,7 +25,8 @@ Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte 
 | Rechtsklick | Platzieren, pflanzen, Werkbank oder Lagerfeuer öffnen oder Nahrung essen |
 | R | Werkbank vor dem Aufstellen drehen |
 | F | Totholz, Bruchsteine und Gegenstände aufheben, ernten oder Werkbank oder Lagerfeuer öffnen |
-| E, C, K | Inventar, Herstellen oder Fertigkeiten öffnen |
+| E | Offenes Spielmenü schließen oder im freien Spiel das Inventar öffnen |
+| C, K | Herstellen oder Fertigkeiten öffnen |
 | M | Weltkarte öffnen oder schließen |
 | Q | Ein Stück ablegen |
 | Enter | Weltchat öffnen oder Nachricht absenden |
@@ -37,7 +38,7 @@ Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte 
 
 ## Inventar, Ausrüstung und Herstellung
 
-Mit **E** öffnest du das Inventar. Oben wechselst du per Klick, Pfeiltaste oder Direktzugriff zwischen Inventar, Herstellen und Fertigkeiten. **Esc** oder „Schließen“ bringt dich zurück ins Spiel. Aufträge laufen beim Tabwechsel weiter. Das Inventar hat 45 Plätze. Die erste Reihe entspricht **1–9**. Verschiebe Stapel mit der Maus. Rechtsklick teilt einen Stapel oder legt aus dem angehobenen Stapel ein Stück ab. Umschalt-Klick verschiebt zwischen Schnellleiste und Rucksack. Einen abgelegten Gegenstand kannst du wieder aufsammeln. Gleichartige Blockfunde bilden am Boden bis zu zwei Blöcke weit gemeinsame Stapel. Beim Vorbeigehen oder mit **F** nimmst du so viel auf, wie in den Rucksack passt. Der Rest bleibt liegen. Lose Stapel verschwinden zehn Minuten nach dem jüngsten Fund.
+Mit **E** öffnest du das Inventar. Mit **E** schließt du auch Werkbank, Lagerfeuer, Karte, Pause und Einstellungen. Ungespeicherte Einstellungen werden verworfen. Aufträge und Feuer laufen weiter. Oben im Inventar wechselst du per Klick, Pfeiltaste oder Direktzugriff zwischen Inventar, Herstellen und Fertigkeiten. **Esc** oder „Schließen“ bringt dich zurück ins Spiel. Aufträge laufen beim Tabwechsel weiter. Das Inventar hat 45 Plätze. Die erste Reihe entspricht **1–9**. Verschiebe Stapel mit der Maus. Rechtsklick teilt einen Stapel oder legt aus dem angehobenen Stapel ein Stück ab. Umschalt-Klick verschiebt zwischen Schnellleiste und Rucksack. Einen abgelegten Gegenstand kannst du wieder aufsammeln. Gleichartige Blockfunde bilden am Boden bis zu zwei Blöcke weit gemeinsame Stapel. Beim Vorbeigehen oder mit **F** nimmst du so viel auf, wie in den Rucksack passt. Der Rest bleibt liegen. Lose Stapel verschwinden zehn Minuten nach dem jüngsten Fund.
 
 Fundstücke und Ernte landen ausschließlich im Rucksack. Nur frisch hergestellte Werkzeuge und Waffen kommen automatisch auf den ersten freien Schnellplatz oder bei voller Leiste in den Rucksack. Das gilt auch beim Entnehmen aus der Werkbank.
 

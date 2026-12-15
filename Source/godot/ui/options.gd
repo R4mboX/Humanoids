@@ -360,6 +360,10 @@ func _input(event: InputEvent) -> void:
 				return
 			hint.text = "Tasten getauscht mit „"+NAMES[other]+"“." if other else "Neue Belegung übernommen."
 		_stop_binding()
+	elif event.is_action_pressed("inv") and get_parent().get("page")=="play":
+		get_viewport().set_input_as_handled()
+		discard()
+		get_parent().game.dialog.back()
 	elif event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		discard()

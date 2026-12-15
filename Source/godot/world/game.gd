@@ -165,6 +165,7 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	bag = Inventory.new()
 	bag.pointer = pointer
 	bag.nickname = profile.get("name","")
+	bag.station_closed.connect(func(): _action("use",{"target":""}))
 	bag.action.connect(func(kind: String,args: Dictionary): _action(kind,args,true))
 	$Hud.add_child(bag)
 	drops = Drops.new()

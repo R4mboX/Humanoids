@@ -188,7 +188,7 @@ func draw(bag) -> void:
 	else:
 		bag._text(o+Vector2(400,492),"Fertige Gegenstände landen im Rucksack.",18)
 		bag._text(o+Vector2(400,522),"Ist kein Platz frei, wartet die Herstellung.",16,MUTED)
-	bag._text(o+Vector2(400,557),bag.message if bag.message else "%s    Inventar       ·       %s    Schließen" % [Prefs.label("inv"),Prefs.label("craft")],16,RED if bag.message else MUTED,570)
+	bag._text(o+Vector2(400,557),bag.message if bag.message else "%s oder %s    Schließen" % [Prefs.label("inv"),Prefs.label("craft")],16,RED if bag.message else MUTED,570)
 
 
 func _details(bag,o: Vector2,mouse: Vector2,list: Array,chosen: Dictionary) -> void:

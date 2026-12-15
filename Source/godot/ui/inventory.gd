@@ -1,6 +1,7 @@
 extends Control
 ## A held stack is a local selection. Only a confirmed destination changes a slot.
 
+signal station_closed
 signal action(kind: String, args: Dictionary)
 const HANDS := preload("res://ui/items/hands.svg")
 const INK := Color("192e2a")
@@ -34,6 +35,7 @@ var fishing_xp := 0
 var last_display := 0
 var opened := false
 var waiting := false
+var station_id := ""
 var carrying := -1
 var amount := 0
 var hover := -1
@@ -131,7 +133,10 @@ func _process(_delta: float) -> void:
 
 
 func station(m: Dictionary) -> void:
+	if station_id.is_empty() or m.id!=station_id:
+		return
 	if m.closed:
+		station_id = ""
 		if workshop.station.get("id")==m.id:
 			workshop.station = {}
 			if crafting:
@@ -148,9 +153,10 @@ func station(m: Dictionary) -> void:
 
 
 func close_station() -> void:
-	if not workshop.station.is_empty():
+	if not station_id.is_empty():
+		station_id = ""
 		workshop.station = {}
-		request("use",{"target":""})
+		station_closed.emit()
 
 
 func toggle() -> void:
@@ -205,7 +211,7 @@ func _tabs(event: InputEvent) -> bool:
 			return true
 		for i in TABS.size():
 			if event.is_action_pressed(TABS[i]):
-				if opened and i==_active():
+				if opened and (i==0 or i==_active()):
 					toggle()
 				else:
 					_tab(i)
@@ -266,6 +272,8 @@ func _hit() -> int:
 func request(kind: String, args: Dictionary) -> void:
 	if waiting or rev < 0:
 		return
+	if kind=="use":
+		station_id = args.target
 	waiting = true
 	message = ""
 	args.rev = rev

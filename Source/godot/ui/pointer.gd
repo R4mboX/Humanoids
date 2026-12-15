@@ -90,7 +90,9 @@ func _input(event: InputEvent) -> void:
 			game.stats.toggle()
 			get_viewport().set_input_as_handled()
 		var desktop_escape: bool = event.physical_keycode==KEY_ESCAPE and not Prefs.web and not game.fishing.locked()
-		if (event.physical_keycode==KEY_TAB or desktop_escape) and not event.get_modifiers_mask():
+		var menu_key: bool = (event.physical_keycode==KEY_TAB or desktop_escape) and not event.get_modifiers_mask()
+		var menu_open: bool = game.bag.opened or game.atlas.visible or game.dialog.visible
+		if menu_key or (menu_open and event.is_action_pressed("inv")):
 			get_viewport().set_input_as_handled()
 			if game.bag.opened:
 				game.bag.toggle()
