@@ -110,6 +110,7 @@ Der [Desktop-Paketbau](../Source/next/desktop.py) verlangt drei dezimale Version
 
 | Version | Inhalt |
 | --- | --- |
+| [0.6.X](Changelogs/V0.6.X.txt) | 33 abgeschlossene Unterversionen und 130 erledigte Aufgaben. [Waldwacht, Treffer beim Abbau, Fichten, Kohle und Lagerfeuer](Neues-0.6.19.md), [Flachs und Angeln](Neues-0.6.30.md) und [Browserbeitritt](Neues-0.6.31.md). Den Abschluss bilden [Flachsernte und Angelanimationen in 0.6.33](Neues-0.6.33.md). |
 | [0.5.X „Flüssige Itemwechsel, dichtere Wiesen und natürliche Wälder“](Changelogs/V0.5.X.txt) | 48 abgeschlossene Unterversionen und 175 erledigte Aufgaben. [Umbenennung in Humanoids](Namenswechsel.md), eigenständiger Launcher, [Humanoids Administration](Verwaltung.md) im Design Mondlicht, Grafik und Klang. Die Reihe endet mit [0.5.48 und dem ebenen Flachland von Generator 4](Neues-0.5.48.md). |
 | [0.4.X „Eine neue Welt für Browser, Windows und Linux“](Changelogs/V0.4.X.txt) | 44 abgeschlossene Unterversionen, 179 erledigte Aufgaben und 3 bestandene Abnahmen. Mit [0.4.44](https://github.com/R4mboX/Humanoids/releases/tag/v0.4.44) startete Lichttal auf dem Rust-Server mit drei Godot-Clients. |
 | [0.3.X](Changelogs/V0.3.X.txt) | 29 abgeschlossene Unterversionen mit 118 erledigten Aufgaben. Letzte Spielversion dieser Reihe ist 0.3.29. |
@@ -194,9 +195,14 @@ Die Werkzeuge in `Source/next/` verwenden die Vorlagen des früheren Clients aus
 | Vorlage oder Änderung | Erzeugung aus dem Projektstamm | Verwendung |
 | --- | --- | --- |
 | Bäume, Beeren, Totholz, Steine, entfernte Werkbank | `node Source/next/botany.mjs` | `world/woods/grove.glb` und Pflanzentexturen |
+| Fichten | `node Source/next/spruce.mjs` | `world/woods/spruce.glb`, `spruce.png` und `needles.png` |
+| Lagerfeuer | `node Source/next/firewood.mjs` | `world/models/99.glb` |
+| Fackel | `node Source/next/torch.mjs` | `world/models/101.glb` |
 | Hände, Gegenstände, Griffe, Ausrüstung | `node Source/next/models.mjs` | `world/models/` und `contracts/grips.json` |
 | Wolken | `node Source/next/clouds.mjs` | `world/clouds.png` mit Dichte, Grobstruktur und zwei Gradienten |
 | Entladungen | `node Source/next/lightning.mjs` | `world/lightning.png` mit Kern, Leuchten und Streulicht |
+
+Flachs (`world/woods/flax.glb`), Astangel, Lachs und Forelle (`world/models/105.glb` bis `107.glb`) liegen als eigene Modelle im Godot-Projekt. `models.mjs` schreibt die gesamte Datei `contracts/grips.json` aus den älteren Werkzeugdaten neu. Bei einem erneuten Export die aktuellen Griffdaten einschließlich der Astangel (105) beibehalten.
 
 Für die Erzeugung wurden Node 24, die Projektabhängigkeiten und für die Canvas-Vorlagen Chromium über Playwright verwendet. Die beiden Wettertexturen sind Datenfelder. Beim Import Mipmaps erzeugen, die Alpharänder unverändert lassen und verlustfrei speichern. Bei Änderungen der Werkbank beide Modellwerkzeuge ausführen. Für Blockmaterialien anschließend wie unter [Blockbilder](#blockbilder) beschrieben die gemeinsamen Icons erneuern.
 
@@ -234,7 +240,7 @@ Beim zweiten Durchlauf unter Linux sank die Ladespitze von 0.5.35 in Sparsam von
 - Der Titelspieler im Autoload `Sound` verwendet `audio/alien_cave.ogg`. Die Verstärkung um 6,02 dB gilt zentral für den Musikbus. Die vier Einzelaufnahmen `audio/kernholz1.wav` bis `kernholz4.wav` gehören zum Vorladen der Effekte und werden beim Kontakt der Axt ausgelöst.
 - Regen und Blätterrauschen folgen der Kamera in zwei und vier Blöcken Höhe. Nur der Bach behält eine geglättete Position in der Welt. Um die Dämpfung durch Bewegung zu messen, denselben konstanten Ton pro Quelle im Stand und beim Laufen vergleichen. Die natürlichen Aufnahmen selbst schwanken im Pegel.
 
-## Vegetation ab 0.6
+## Vegetation und Erz ab 0.6
 
 Generator 5 verwendet in `Source/rust/src/generator/mod.rs` die Biomreihenfolge aus dem Katalog. `BEECH_PERCENT` bezeichnet den Anteil erhaltener Rotbuchen nach den bisherigen Standort- und Abstandsregeln. Im Flachland gelten 25 %, sonst 100 %. Der zusätzliche Wurf verwendet Feld 42. Ausgeschiedene Standorte bleiben frei. Pflanzungen und die Generatoren 1 bis 4 bleiben unverändert.
 
@@ -247,6 +253,18 @@ Generator 6 halbiert nach der Artenwahl ausschließlich natürliche Brombeeren m
 Auf Gras mit höchstens einer Stufe Höhenunterschied klassifiziert der Generator geeignete Gebirgshänge ab sieben Blöcken über dem Meer als Bergwiesen und höheres Hügelland ab sechs Blöcken als Hochland. Die bestehenden Abstands- und Dichtefilter wählen die Baumstandorte. Auf diesen Plätzen ersetzt eine Fichte gelegentlich die Rotbuche. Der Laubwald ist immer ausgeschlossen. Bis acht Geländeeinheiten vom Rand eines Flusslaufs hat die Wiesenfichte Vorrang (5 %). Sonst gelten in Bergwiesen 8 % Bergfichte, im Hügelland 6 % Waldfichte und im Hochland 7 % Wiesenfichte. Außerhalb dieser Bereiche entstehen keine natürlichen Fichten.
 
 Die Modelle und Texturen erzeugt `node Source/next/spruce.mjs` aus den drei Formen in `spruce.js`. Die Objektart Baum bleibt 0. Das gespeicherte Feld `state.spruce` kennzeichnet Fichten und `state.form` speichert Wiesen-, Wald- oder Bergfichte (0 bis 2). Fehlendes `spruce` bedeutet Rotbuche.
+
+### Kohle ab Generator 8
+
+[Die Erzverteilung](../Source/rust/src/generator/ore.rs) prüft in jedem Würfel mit zehn Blöcken Kantenlänge mit 42 % Wahrscheinlichkeit einen Startpunkt. Nur Fels kommt infrage. Eine Ader umfasst drei bis acht über gemeinsame Flächen verbundene Blöcke. Benachbarte Chunks berechnen dieselbe Ader und übernehmen jeweils ihren eigenen Teil.
+
+### Flachs ab Generator 9
+
+[Der Generator](../Source/rust/src/generator/mod.rs) wählt mit Feld 58 mögliche Gruppenmittelpunkte aus (0,25 %). Ein Standort braucht freien Grasboden über dem Meer, höchstens eine Stufe Gefälle und eine Temperatur über 4 °C. Damit keine Einzelpflanzen entstehen, muss mindestens ein direkter Nachbar des Mittelpunkts ebenfalls geeignet sein und darf höchstens eine Stufe höher oder tiefer liegen. Jede Pflanze hat eine eigene Objektkennung. Seit 0.6.32 speichert der Server bei der [Ernte](Protokoll.md#ernte-und-essen) die Entfernung der einzelnen Pflanze.
+
+## Klang ab 0.6
+
+Beim Fällen von Rotbuchen und Fichten erklingt „Schwerer Stamm“. Die [Quellen des Baumfallgeräuschs](Baumfall.md) sind separat aufgeführt.
 
 ### Schwung und Kontakt
 

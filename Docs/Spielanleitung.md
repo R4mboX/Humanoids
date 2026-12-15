@@ -20,8 +20,8 @@ Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte 
 | Leertaste | Springen. Im Wasser gedrückt halten und zum flachen Ufer schwimmen |
 | Linke Umschalttaste, linke Strg-Taste | Rennen, an Kanten schleichen |
 | 1–9, 0, Mausrad | Schnellplatz oder leere Hände wählen |
-| Linksklick | Eine ausgewählte Frucht in einer halben Sekunde essen |
-| Linksklick halten | Abbauen |
+| Linksklick | Ausgewählte Nahrung essen oder mit der Astangel kurz zuschlagen |
+| Linksklick halten | Abbauen oder mit der Astangel den Wurf aufladen und beim Loslassen auswerfen |
 | Rechtsklick | Platzieren, pflanzen, Werkbank oder Lagerfeuer öffnen oder Nahrung essen |
 | R | Werkbank vor dem Aufstellen drehen |
 | F | Totholz, Bruchsteine und Gegenstände aufheben, ernten oder Werkbank oder Lagerfeuer öffnen |
@@ -41,7 +41,7 @@ Mit **E** öffnest du das Inventar. Oben wechselst du per Klick, Pfeiltaste oder
 
 Fundstücke und Ernte landen ausschließlich im Rucksack. Nur frisch hergestellte Werkzeuge und Waffen kommen automatisch auf den ersten freien Schnellplatz oder bei voller Leiste in den Rucksack. Das gilt auch beim Entnehmen aus der Werkbank.
 
-Der Rucksack und jede Werkbank nehmen je fünf Aufträge an. Die Zutaten werden beim Start reserviert. Nimm die fertigen Produkte aus einem der neun Ausgabefächer. Bei voller Ausgabe wartet der Auftrag. Die Werkbank lässt sich erst leer abbauen.
+Das Herstellungsmenü zeigt nur freigeschaltete Rezepte. Der Rucksack und jede Werkbank nehmen je fünf Aufträge an. Die Zutaten werden beim Start reserviert. Nimm die fertigen Produkte aus einem der neun Ausgabefächer. Bei voller Ausgabe wartet der Auftrag. Die Werkbank lässt sich erst leer abbauen.
 
 | Ergebnis | Zutaten | Im Rucksack | An der Werkbank |
 | --- | --- | --- | --- |
@@ -49,8 +49,13 @@ Der Rucksack und jede Werkbank nehmen je fünf Aufträge an. Die Zutaten werden 
 | Lagerfeuer | 4 Holz | 10 Sekunden | – |
 | Werkbank | 4 Holz | 20 Sekunden | – |
 | 4 Holz | 1 Baumstamm | – | 5 Sekunden |
+| Schnur | 5 Flachs | – | 5 Sekunden |
+| Astangel | 1 Holz und 1 Schnur | – | 5 Sekunden |
 | Axt, Schaufel oder Schwert | je 2 Holz | 10 Sekunden | 5 Sekunden |
 | Spitzhacke | 3 Holz | 10 Sekunden | 5 Sekunden |
+| Holzhelm oder Holzstiefel ab Holzfällen Stufe 1 | je 2 Holz | – | 5 Sekunden |
+| Holzbeinschienen ab Holzfällen Stufe 1 | 3 Holz | – | 5 Sekunden |
+| Holzrüstung für die Brust ab Holzfällen Stufe 1 | 4 Holz | – | 5 Sekunden |
 
 Drehe die Figur in der Ausrüstungsansicht durch Ziehen und zoome mit dem Mausrad. Klicke oder ziehe ein Rüstungsteil auf seinen Platz. Helm und Stiefel zählen je einen Rüstungspunkt, Brust und Beinschienen je zwei. Die Punkte verändern den Schaden bisher nicht.
 
@@ -58,9 +63,9 @@ Drehe die Figur in der Ausrüstungsansicht durch Ziehen und zoome mit dem Mausra
 
 Fälle eine ausgewachsene Rotbuche oder Fichte mit der Axt. Nach dem Fallen kannst du den Stumpf entfernen und den Stamm in fünf Abschnitte zerlegen. Jeder erfolgreich zerlegte Stammabschnitt bringt einen Erfahrungspunkt in Holzfällen. Mit 20 Punkten erreichst du Stufe 1 und schaltest Holzrüstung an der Werkbank frei. **K** zeigt den Fortschritt. Aus einer eingepflanzten Buchecker wird im aktiven Gebiet nach 30 Minuten ein Jungbaum und nach einer Stunde eine ausgewachsene Buche.
 
-Fichtensamen wachsen auf Gras in denselben Zeitabständen. Beide Baumarten lassen beim Fällen mit 25 % Wahrscheinlichkeit ihren eigenen Samen fallen.
+Fichten wachsen genauso schnell. Setze Bucheckern oder Fichtensamen mit Rechtsklick auf die freie Oberseite eines Erd- oder Grasblocks. Beide Baumarten lassen beim Fällen mit 25 % Wahrscheinlichkeit ihren eigenen Samen fallen.
 
-Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeige zählt bestätigte Treffer. Du kannst zwischen Flächen desselben Blocks wechseln. Bei einem anderen Ziel geht es wieder bei null los. Loslassen beendet den Abbau. Für Fels brauchst du die Spitzhacke. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Sammle kleine graue Bruchsteine mit **F** ein. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den freien Platz über der Wiese.
+Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeige zählt bestätigte Treffer. Du kannst zwischen Flächen desselben Blocks wechseln. Bei einem anderen Ziel geht es wieder bei null los. Loslassen beendet den Abbau. Für Fels brauchst du die Spitzhacke. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Sammle kleine graue Bruchsteine mit **F** ein. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den Platz über dem Erd- oder Grasblock.
 
 ## Kohle und Lagerfeuer
 
@@ -72,7 +77,7 @@ Stelle eine Fackel aus einem Holz und einer Kohle her. Ziehe sie vom Rucksack in
 
 ## Nahrung und Überleben
 
-In Welten ab Generator 9 wächst **Flachs** in Gruppen auf Gras. Ziele auf eine reife Pflanze und drücke **F**. Du erhältst einen Flachs und mit 50 % Wahrscheinlichkeit zusätzlich einen Flachssamen. Bei der Ernte entfernst du die ganze Pflanze. Für die nächste Ernte säst du neu aus. Setze einen Flachssamen mit Rechtsklick auf freie Erde oder einen Grasblock. Auch die gerade abgeerntete Stelle ist sofort wieder frei. Nach einer Stunde ist der Flachs erntereif.
+In Lichttal und anderen Welten ab Generator 9 wächst **Flachs** in Gruppen auf Gras. Ziele auf eine reife Pflanze und drücke **F**. Du erhältst einen Flachs und mit 50 % Wahrscheinlichkeit zusätzlich einen Flachssamen. Bei der Ernte entfernst du die ganze Pflanze. Für die nächste Ernte säst du neu aus. Setze einen Flachssamen mit Rechtsklick auf freie Erde oder einen Grasblock. Auch die gerade abgeerntete Stelle ist sofort wieder frei. Nach einer Stunde ist der Flachs erntereif.
 
 An der Werkbank kannst du **5 Flachs in 5 Sekunden zu 1 Schnur** verarbeiten. Bei langen Rezeptlisten blätterst du mit dem Mausrad oder den Pfeilen neben „Rezepte“. Aus **1 Holz und 1 Schnur** entsteht an der Werkbank in 5 Sekunden eine Astangel.
 
@@ -88,7 +93,7 @@ Jeder Fang bringt **1 EP in Angeln**. Für Stufe 1 bis 4 brauchst du der Reihe n
 
 ### Nahrung
 
-Ernte mit **F** fünf Brombeeren oder zwei Walderdbeeren an einer reifen Pflanze. Nach einer Stunde trägt sie wieder Früchte. Ein kurzer Klick genügt. Auch bei gedrückter Taste isst du nur eine Frucht. Jede Brombeere gibt zwei Nahrungspunkte, jede Walderdbeere vier. Mit dem Holzschwert kannst du die Pflanze entfernen. Bei jeder vierten Entfernung ist im Durchschnitt ein Samen dabei. Setze Bucheckern, Fichtensamen, Brombeerensamen und Walderdbeerensamen per Rechtsklick auf die freie Oberseite eines Erd- oder Grasblocks. Auch selbst platzierte Erde eignet sich dafür.
+Ernte mit **F** fünf Brombeeren oder zwei Walderdbeeren an einer reifen Pflanze. Nach einer Stunde trägt sie wieder Früchte. Ein kurzer Klick genügt. Auch bei gedrückter Taste isst du nur eine Frucht. Jede Brombeere gibt zwei Nahrungspunkte, jede Walderdbeere vier. Mit dem Holzschwert kannst du die Pflanze entfernen. Bei jeder vierten Entfernung ist im Durchschnitt ein Samen dabei. Setze Brombeerensamen und Walderdbeerensamen per Rechtsklick auf die freie Oberseite eines Erd- oder Grasblocks. Auch selbst platzierte Erde eignet sich dafür.
 
 Oben links zeigt das Herz dein Leben und der Apfel deine Nahrung. Beide Werte beginnen bei 100. Im Spiel kostet dich jede Viertelminute einen Nahrungspunkt. Bei leerem Balken wirst du langsamer und die Heilung pausiert. Mit Nahrung und ausreichend Luft erholst du dich nach der Schutzzeit um einen Lebenspunkt alle zehn Sekunden. Unter Wasser zeigt ein eigener Balken den Luftvorrat. Meide tiefe Stürze und tauche rechtzeitig auf.
 

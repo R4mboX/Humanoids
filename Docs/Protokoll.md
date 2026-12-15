@@ -110,7 +110,7 @@ Der Chunk am Wurzelpunkt besitzt das ganze Objekt einschließlich aller überste
 
 Beim Fällen enthält die Baumänderung die bisherige Ausrichtung in `standingAngle`, die Fallrichtung in `angle`, die Hangsteigung in `slope` und die Serverzeit in Millisekunden in `fallen`. Der Stamm setzt nach etwa 1,45 Sekunden auf. Nach 1,55 Sekunden gibt der Server die fünf Abschnitte zum Zerlegen frei.
 
-Bei einem Objekttreffer enthält `mine` die Ursprungskachel in `cell`, Block 0, die Kennung `target` und die Nummer `part`. −1 bezeichnet den stehenden Baum, −2 Totholz, −3 den Stumpf, −4 eine Beerenpflanze, −5 einen Bruchstein und −6 eine Fackel. Liegende Stämme tragen die Abschnittsnummern 0 bis 4. Totholz und Bruchsteine werden ausschließlich über `collect` mit `target` und `rev` aufgenommen. Der Server prüft den nächsten sichtbaren Treffer in Reichweite und entfernt das Objekt nur, wenn der gesamte Ertrag ins Inventar passt. Reisighaufen liefern 1–2, Moosstämme 3–5 und Astgabeln 2–3 Holz. Ein Bruchstein liefert ein Stück. Die Hand darf belegt sein.
+Bei einem Objekttreffer enthält `mine` die Ursprungskachel in `cell`, Block 0, die Kennung `target` und die Nummer `part`. −1 bezeichnet den stehenden Baum, −2 Totholz, −3 den Stumpf, −4 eine Beerenpflanze oder Flachs, −5 einen Bruchstein und −6 eine Fackel. Liegende Stämme tragen die Abschnittsnummern 0 bis 4. Totholz und Bruchsteine werden ausschließlich über `collect` mit `target` und `rev` aufgenommen. Der Server prüft den nächsten sichtbaren Treffer in Reichweite und entfernt das Objekt nur, wenn der gesamte Ertrag ins Inventar passt. Reisighaufen liefern 1–2, Moosstämme 3–5 und Astgabeln 2–3 Holz. Ein Bruchstein liefert ein Stück. Die Hand darf belegt sein.
 
 Die Art 8 steht für eine Fackel. Die Normale und die Stützzelle bestimmen ihre Ausrichtung. Wie Totholz lässt sie sich über `collect` einsammeln.
 
@@ -120,15 +120,17 @@ Lagerfeuer belegen eine Zelle der Objektart 7. `fire_until` bestimmt die sichtba
 
 Die beiden Werkbankhälften gehören als Objekte der Art 7 zu ihren jeweiligen Chunks. Sie teilen sich eine Werkbankkennung. `use` öffnet die anvisierte Bank, ein leeres Ziel beendet die Ansicht. `station` liefert die Revision, die Warteschlange und die neun Ausgaben. Bei Verlust des Zugriffs wird das Fenster mit `closed` geschlossen. `craft`, `cancel_job` und `withdraw` prüfen die Inventarrevision sowie an der Bank `bench_rev`. Eine leere Stationskennung und Revision 0 bezeichnen den Rucksack. Für die Zeitanzeige verwenden beide Ansichten die mitgelieferte Serverzeit und die eigene monotone Uhr.
 
-### Ausrüstung
+### Fertigkeiten und Ausrüstung
 
-`inventory` enthält `xp` für Holzfällen, die vier `gear`-Plätze in Katalogreihenfolge und die vom Server berechnete Summe `armor`. Die Aktion `equip` benötigt den Ausrüstungsplatz `slot`, den Inventarplatz `place` und `remove` für die Richtung. `equip_all` verwendet nur die Richtung und die übliche Inventarrevision. Andere Spieler erhalten die sichtbaren Teile über `gear` im Bewegungsbild.
+`inventory` enthält `xp` für Holzfällen, `fishing_level` für die Angelstufe, `fishing_xp` für die Angelpunkte seit dem letzten Aufstieg, die vier `gear`-Plätze in Katalogreihenfolge und die vom Server berechnete Summe `armor`. Die Aktion `equip` benötigt den Ausrüstungsplatz `slot`, den Inventarplatz `place` und `remove` für die Richtung. `equip_all` verwendet nur die Richtung und die übliche Inventarrevision. Andere Spieler erhalten die sichtbaren Teile über `gear` im Bewegungsbild.
 
 ### Ernte und Essen
 
-`welcome` und `frame` enthalten die reale Serverzeit `now` in Millisekunden. Bei Beerenpflanzen geben `state.planted` und `state.ripeAt` die Zeitpunkte für Aussaat und Reife an. Eine fehlende Reifezeit bedeutet erntereif. `harvest` übergibt Ziel und Inventarrevision. Die vollständige Ernte muss in den Rucksack passen.
+`welcome` und `frame` enthalten die reale Serverzeit `now` in Millisekunden. Bei Beerenpflanzen und Flachs geben `state.planted` und `state.ripeAt` die Zeitpunkte für Aussaat und Reife an. Eine fehlende Reifezeit bedeutet erntereif. `harvest` übergibt Ziel und Inventarrevision. Die vollständige Ernte muss in den Rucksack passen. Das schließt einen eventuell ausgewürfelten Flachssamen ein. Bei Platzmangel bleiben Inventar und Pflanze unverändert.
 
-Seit 0.5.43 löst ein einzelner Klick mit ausgewählter Frucht genau eine Aktion `eat` aus. Platz, Gegenstand und Inventarrevision müssen stimmen. Der Server sendet die Dauer von 500 ms in `progress`. Der Client zeigt beim Essen keinen Fortschrittsbalken. Nach dem bestätigten `result` ist für den nächsten Bissen ein neuer Klick nötig. Der Server meldet `vitals` bei Änderungen an Leben, Atem, Nahrung oder Todesort. `body.starving` bestimmt den Tempofaktor der Simulation und der Vorhersage.
+Nach erfolgreicher Ernte verschiebt der Server bei Brombeeren und Walderdbeeren `state.ripeAt` um eine Stunde ab dem Erntezeitpunkt. Bei wildem und selbst gesätem Flachs (Art 9) sendet er stattdessen die Entfernung über `object`. Erst eine neue Aussaat legt ein neues Objekt an.
+
+Seit 0.5.43 löst ein einzelner Klick mit ausgewählter Nahrung genau eine Aktion `eat` aus. Platz, Gegenstand und Inventarrevision müssen stimmen. Der Server sendet die Dauer von 500 ms in `progress`. Der Client zeigt beim Essen keinen Fortschrittsbalken. Nach dem bestätigten `result` ist für den nächsten Bissen ein neuer Klick nötig. Der Server meldet `vitals` bei Änderungen an Leben, Atem, Nahrung oder Todesort. `body.starving` bestimmt den Tempofaktor der Simulation und der Vorhersage.
 
 ### Tod und Neustart
 

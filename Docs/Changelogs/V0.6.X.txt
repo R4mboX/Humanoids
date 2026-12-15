@@ -1,0 +1,883 @@
+# 0.6.X Neu
+
+**Status:** Abgeschlossen
+
+## Leitbild
+—
+
+## Notizen
+—
+
+## 0.6.1 Baumdichte je Biom und Baumart einstellen und Flachland auslichten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im Flachland sollen auf gleicher Fläche noch rund 25 % der bisherigen natürlich erzeugten Bäume stehen. Die Baumdichte soll sich je Biom und Baumart getrennt einstellen lassen. In den übrigen Biomen bleibt die bisherige Verteilung erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Weltgenerator die Spawnraten für jede Kombination aus Biom und Baumart zentral in Prozent konfigurierbar machen. Die Rotbuche als erste Art eintragen. Boden, Hangneigung, örtliche Unterschiede und Mindestabstände weiterhin berücksichtigen.
+- [Erledigt] #2 Die natürliche Baumdichte im Flachland gegenüber 0.5.48 um rund 75 % senken. Für das Ziel zählt die Zahl der Bäume nach der Standort- und Abstandsprüfung. Von Spielern gepflanzte Bäume bleiben unberührt.
+- [Erledigt] #3 Über mehrere Seeds auf denselben Flächen die natürlich erzeugten Bäume je 10.000 Flachlandblöcke vor und nach der Änderung vergleichen. Die Verteilung in den übrigen Biomen gegenprüfen, die Reproduzierbarkeit bestehender Welten erhalten und die Prozentwerte dokumentieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Referenz ist Generator 4 aus 0.5.48. Die Standortwahl erfolgt in Source/rust/src/generator/mod.rs in vegetation(), die Biomzuordnung in Source/rust/src/generator/landscape.rs. Ein zusätzlicher, vom bisherigen Standortwurf unabhängiger Zufallswert aus Seed und Koordinaten kann im Flachland rund jeden vierten geeigneten Baumstandort beibehalten.
+76b29f8b – Generator 5 im Release-Build geprüft. Bei drei Seeds blieben im Flachland 24,2 % der Bäume erhalten, alle übrigen Standorte stimmten mit Generator 4 überein.
+
+## 0.6.2 Waldwacht – Inventar, Herstellen und Fertigkeiten im E-Menü vereinen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Den ausgewählten Entwurf „Waldwacht“ umsetzen. Oben im gemeinsamen Fenster stehen von links nach rechts die Tabs „Inventar“, „Herstellen“ und „Fertigkeiten“. Beim Wechsel bleiben Rahmen, Tab-Leiste und Schließen-Schaltfläche an derselben Stelle.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Mit E das Inventar öffnen. C und K als Direktzugriffe auf Herstellen und Fertigkeiten im gleichen Fenster beibehalten. Die Tabs per Klick und Tastatur wechseln. Die belegten Tasten an den Tabs anzeigen und individuelle Tastenbelegungen beachten. Esc und „Schließen“ führen zurück ins Spiel.
+- [Erledigt] #2 Waldwacht mit dunklem Waldgrün, feinen Messinglinien, hellen Beschriftungen und nahezu rechtwinkligen Ecken gestalten. Jeden Tab mit Symbol und Text versehen. Den aktiven Tab durch eine goldene Unterkante mit mittiger Raute hervorheben.
+- [Erledigt] #3 Im Inventar links die drehbare Spielfigur mit vier Ausrüstungsplätzen und Rüstungswert zeigen. Rechts die Schnellleiste 1–9 über vier Reihen mit je neun Rucksackplätzen anordnen. Originalgrafiken, Stapelzahlen und die bisherigen Inventaraktionen erhalten. Unten den ausgewählten Gegenstand mit Name, Menge und Kurzinfo anzeigen.
+- [Erledigt] #4 Unter „Herstellen“ links die Rezepte und rechts die Auswahl mit Bild, Zutaten, Vorrat, Dauer und Schaltfläche „Herstellen“ zeigen. Aufträge und Ausgabe zugänglich halten. Beim Öffnen einer Werkbank direkt den passenden Herstellungskontext anzeigen. Beim Tabwechsel laufende Aufträge erhalten.
+- [Erledigt] #5 Unter „Fertigkeiten“ Holzfällen mit Stufe, Erfahrungsbalken, Punkten bis zur nächsten Stufe und den freischaltbaren Teilen der Holzrüstung darstellen. Die tatsächlichen Spielwerte verwenden.
+- [Erledigt] #6 Im Browser sowie unter Windows und Linux den Wechsel zwischen den drei Tabs, die Lesbarkeit bei kleinen Auflösungen und die bisherige Bedienung von Inventar, Ausrüstung und Werkbank prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Gestaltungsvorlage ist die gewählte Variante „Waldwacht“ der E-Menü-Vorschau. Richtwerte für die Flächen sind Waldgrün #192E2A, vertiefte Inventarfelder #10211F, helle Schrift #FFF3DC und Gold #F4CF84. Eckenradius bei Vorschaugröße etwa 1 px. Den aktiven Tab heller grün hinterlegen. Die Spielfigur und Gegenstände aus dem Spiel verwenden. Die Beispielbestände und Erfahrungspunkte der Vorschau dienen nur der Illustration.
+d19b5d41 – Gemeinsames Menü im lokalen Godot-Probeexport auf Linux, Windows unter Wine und Chromium geprüft. E, C, K, Werkbankansicht und Esc durchlaufen. Kleine Browseransicht 960 × 540.
+
+## 0.6.3 Pixelart-Icons für Rohstoffe, Beeren und Saatgut
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die ausgewählte Pixelart aus der Waldwacht-Vorschau für die übrigen Sammelgegenstände übernehmen. Kräftige Konturen und klare Formen machen die Gegenstände auch in kleinen Inventarfeldern mit Stapelzahl erkennbar.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Freigestellte Pixelart-Icons mit 32 × 32 Pixeln für Holz, Baumstamm, Buchecker, Brombeere, Walderdbeere, beide Beerensamen und Bruchstein erstellen. Dunkle Konturen, wenige prägnante Farbabstufungen und helle Kanten wie in der freigegebenen Vorschau verwenden.
+- [Erledigt] #2 Den Buchenstamm als kurzen, diagonal liegenden Stammabschnitt mit sichtbaren Jahresringen, typischer Rinde und kleinem Buchenblatt darstellen. Holz als Bündel gespaltener Stücke klar davon unterscheiden. Bei künftigen Baumarten zusätzlich die Form von Blättern oder Nadeln als Erkennungsmerkmal nutzen.
+- [Erledigt] #3 Die Pixelart-Icons über den gemeinsamen Gegenstandskatalog in Inventar, Schnellleiste, Herstellung und Katalog der Humanoids Administration einheitlich verwenden. Beim Skalieren die Pixelkanten scharf halten.
+- [Erledigt] #4 Im Waldwacht-Menü und in der Schnellleiste bei kleinen und großen Anzeigegrößen mit Stapelzahlen prüfen, ob sich Holz und Stamm, beide Beeren und die zugehörigen Samen gut unterscheiden lassen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Gewählt wurde die erste Variante „Pixelart“ aus dem Vergleich für Waldwacht. Die Änderung umfasst die Gegenstands-IDs 80–82 und 92–96. Die bisherigen 3D-basierten Icons für Blöcke, Werkzeuge, Rüstung und platzierbare Objekte bleiben erhalten. Birke und Fichte waren Beispiele für spätere Baumarten. Die Unterversion führt keine neuen Baumarten ein.
+0143b176 – Acht freigestellte Pixelgrafiken und die Katalogpfade geprüft. Inventar und Schnellleiste mit Stapelzahlen im Godot-Client auf 1280 × 720 und 960 × 540 verglichen.
+
+## 0.6.4 Fundstücke in den Rucksack, hergestellte Werkzeuge und Waffen in die Schnellleiste
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Aufgesammelte Gegenstände landen ausschließlich in den 36 Rucksackplätzen. Nur frisch hergestellte Werkzeuge und Waffen werden automatisch in die Schnellleiste einsortiert. Die manuelle Belegung bleibt frei.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim Aufsammeln, Ernten und Aufheben vom Boden ausschließlich passende Stapel im Rucksack ergänzen und danach freie Rucksackplätze verwenden. Das gilt auch für gefundene oder erneut aufgehobene Werkzeuge und Waffen. Die Plätze 1–9 bleiben unverändert, auch bei passenden Stapeln oder vollem Rucksack.
+- [Erledigt] #2 Beim Abschluss der Herstellung im Rucksack und beim Entnehmen aus der Werkbank frisch hergestellte Werkzeuge und Waffen in den ersten freien Schnellplatz legen. Ist die Schnellleiste voll, den Rucksack verwenden. Belegte Plätze und die aktive Auswahl beibehalten. Die gemeinsame Werkbankausgabe bleibt bis zur Entnahme bestehen.
+- [Erledigt] #3 Alle anderen hergestellten Gegenstände einschließlich Werkbänken und Rüstung sowie zurückgegebene Zutaten nur in den Rucksack einsortieren. Platzprüfung und Ablage auf dieselben zulässigen Plätze beschränken. Bei Platzmangel Fundstücke in der Welt und fertige Produkte im Auftrag oder Ausgabefach erhalten. Beim Abbruch überschüssige Zutaten wie bisher ablegen.
+- [Erledigt] #4 Die Platzvergabe bei freien, teilweise gefüllten und vollen Bereichen prüfen. Insbesondere das Aufheben und das Herstellen desselben Werkzeugs vergleichen. Manuelles Verschieben per Ziehen und Umschalt-Klick beibehalten und die Spielanleitung aktualisieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die Herkunft entscheidet über die automatische Ablage. Im Rust-Server die Platzprüfung und Aufnahme in items.rs und simulation/items.rs sowie das Sammeln in simulation/grove.rs berücksichtigen. Für die Herstellung zwischen dem persönlichen Auftragsabschluss in simulation.rs und der Werkbankausgabe in simulation/workshop.rs unterscheiden. Bestehende Inventare beim Laden nicht umsortieren.
+c88cbe4b – Rust-Release und lokale Inventarprobe erfolgreich. Axt als Fund und als Produkt, gemischte Stapel, voller Rucksack, volle Schnellleiste, Überlauf und manuelles Verschieben geprüft.
+
+## 0.6.5 Natürliche Brombeersträucher um 50 % reduzieren
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Bei der Weltgenerierung sollen auf vergleichbarer Fläche im Mittel nur noch halb so viele Brombeersträucher wie bisher entstehen. Die Verteilung der Walderdbeeren bleibt gleich.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Von den bisher für Brombeeren ausgewählten Standorten über alle Biome hinweg im Mittel 50 % beibehalten. Die Auswahl für denselben Seed und dieselben Koordinaten reproduzierbar machen. Entfallene Standorte frei lassen. Bestehende Spielstände, gepflanzte Sträucher, Erntemengen und Nachwachszeiten erhalten.
+- [Erledigt] #2 Für mehrere Seeds auf identischen Flächen vor und nach der Anpassung die natürlich erzeugten Brombeersträucher zählen. Die Halbierung im Mittel und unveränderte Standorte der Walderdbeeren prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/rust/src/generator/mod.rs in vegetation() gilt die bestehende Ausdünnung vor der Artenwahl für beide Beerenarten. Die zusätzliche Halbierung ausschließlich auf Brombeeren (Art 4) nach der Artenwahl anwenden. Für Walderdbeeren (Art 5) die bisherigen Bedingungen beibehalten.
+e553c2eb – Vergleich Generator 5 und 6 auf 786.432 Positionen. 49,7 % der Brombeeren blieben, kein anderer Standort änderte sich.
+
+## 0.6.6 Im Tab „Herstellen“ nur freigeschaltete Rezepte anzeigen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Im Rucksack und an der Werkbank sehen Spieler nur Rezepte, die sie bereits freigeschaltet haben. Fehlende Zutaten blenden ein freigeschaltetes Rezept nicht aus. Der Tab „Fertigkeiten“ zeigt weiterhin kommende Freischaltungen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Rezeptliste für jeden Spieler anhand der erreichten Freischaltungen filtern. Gesperrte Rezepte vollständig aus Liste, Auswahl und Detailansicht entfernen. Für die Anzeige und die Bedienung dieselbe gefilterte Liste verwenden und die serverseitige Prüfung beibehalten.
+- [Erledigt] #2 Bei einer Freischaltung die geöffnete Ansicht sofort aktualisieren. Eine weiterhin gültige Auswahl beibehalten, sonst das erste sichtbare Rezept wählen. Ist keines verfügbar, die Details leeren und die Herstellung deaktivieren.
+- [Erledigt] #3 An der Holzrüstung prüfen, dass ihre Rezepte vor Holzfällen Stufe 1 verborgen bleiben und nach der Freischaltung auch bei fehlenden Zutaten an der Werkbank sichtbar sind. Bei einer gemeinsamen Werkbank den individuellen Fortschritt berücksichtigen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Gilt für das gemeinsame Waldwacht-Menü aus 0.6.2. Die bisherigen Regeln zu Herstellungsort, Zutaten, Aufträgen und gemeinsamer Werkbankausgabe bleiben erhalten.
+6ecd4659 – In derselben Werkbankansicht vor und nach Stufe 1 geprüft. Sechs beziehungsweise zehn sichtbare Rezepte, Freischaltung auch ohne Zutaten. Ungültige Auswahl fällt auf das erste sichtbare Rezept zurück.
+
+## 0.6.7 Lose Blöcke und Items beim Einsammeln zum Spieler fliegen lassen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Frei liegende, aufnahmebereite Blöcke und Items fliegen beim Einsammeln mit einer kurzen, sanft beschleunigten Bewegung vom Boden zur sammelnden Figur. Feste Sammelobjekte, die F erfordern, bleiben bis zur Interaktion an ihrem Platz und erhalten keine Magnetanimation.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim erfolgreichen Einsammeln den losen Gegenstand von seiner sichtbaren Position leicht anheben, zur Figur hin beschleunigen und dort verschwinden lassen. Dabei der bewegten Figur folgen und die Sicht in der Ich-Perspektive frei halten. Das vorhandene Blockmodell bzw. Itembild während des Flugs beibehalten.
+- [Erledigt] #2 Die Animation an die vom Server bestätigte Aufnahme des konkreten Gegenstands binden. Reichweite, Sichtprüfung, Wartezeit nach dem Ablegen und Rucksackregel aus 0.6.4 beibehalten. Bei fehlendem Platz, Verfall oder bloßem Verschwinden aus dem Sichtbereich keinen Flug auslösen. Die Inventargutschrift erfolgt einmalig und ohne zusätzliche Wartezeit.
+- [Erledigt] #3 Lose Gegenstände von festen F-Sammelobjekten anhand ihres Zustands unterscheiden. Totholz, fest platzierte Bruchsteine und Beeren an Pflanzen bleiben von der Anziehung ausgenommen. Ein später als loser Gegenstand abgelegter Bruchstein fliegt beim Einsammeln wie andere lose Items zur Figur.
+- [Erledigt] #4 Die Bewegung beim Vorbeilaufen, bei mehreren Gegenständen und mit zwei Spielern prüfen. Jeder Gegenstand fliegt nur zur tatsächlich sammelnden Figur. Bei reduzierter Bewegung die Fluganimation auslassen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die automatische Aufnahme in Source/rust/src/simulation/items.rs ist bereits von den festen Sammelobjekten in simulation/grove.rs getrennt. Für die Darstellung in Source/godot/world/drops.gd eine erfolgreiche Aufnahme eindeutig von einer gewöhnlichen Entfernung aus der Liste unterscheiden.
+1bde3955 – Bestätigte Aufnahme per Stapel- und Spielerkennung. Lokale Godot-Probe mit zwei bewegten Zielen, Block und Item, Entfernung ohne Aufnahme und reduzierter Bewegung bestanden. Rust-Server kompiliert.
+
+## 0.6.8 Ein gemeinsames Handmodell mit dem Daumen „Kompakt“
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Zuerst den einteiligen Daumen „Kompakt“ an der Werkzeughand umsetzen. Diese korrigierte Hand ist das einzige 3D-Handmodell für freie Hände, Werkzeuge, Blöcke, Nahrung und alle weiteren Items. Die jeweils passende Haltung entsteht durch die Pose und Animation desselben Modells.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Den Daumen der Werkzeughand aus einem einzigen kurzen, geraden Segment ohne separaten Nagel formen. Die übrigen Finger, den Handballen und die vorhandenen Werkzeuggriffe beibehalten. Den Sitz des Daumens mit Spitzhacke und Schaufel wie in der Vorschau vergleichen.
+- [Erledigt] #2 Die bisher getrennten Modelle für freie Hand und Werkzeuggriff durch ein einziges gemeinsames Handmodell ersetzen. Für die linke und rechte Hand dieselbe Geometrie bei Bedarf spiegeln. Auch die bisher im linken Ärmel der Figur enthaltene Hand durch dieses Modell ersetzen. Für leere Hände, Werkzeuggriffe, das Tragen von Blöcken und Items sowie das Halten und Essen von Nahrung nur die Pose von Hand und Fingern anpassen.
+- [Erledigt] #3 In der Ego-Perspektive, bei Mitspielern und an der Inventarfigur prüfen, dass alle sichtbaren Hände auf dasselbe Modell zurückgreifen. Zwischen freier Hand, Werkzeug, Block, Nahrung und weiteren Items wechseln. Beim Greifen und Essen auf den Sitz der Finger, den einteiligen Daumen und den Übergang zum Ärmel achten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Gewählt wurde „Kompakt“, die erste Variante der Handvorschau. Referenz in lokalen Modellkoordinaten vor der Skalierung für einzelne Griffe. Mittelpunkt XYZ (−0.078, 0.049, 0.015), Größe XYZ (0.052, 0.049, 0.097), Kantenradius 0.005, Euler-Rotation XYZ in Radiant (0.01, 0.19, −0.06), Farbe #F6B98B. In grasp() die beiden bisherigen Daumenteile und den Nagel durch diesen einen Körper ersetzen. Die Form im Modellgenerator erhalten, damit sie beim erneuten Export über Source/next/models.mjs reproduzierbar bleibt.
+5c7e0873 – Gemeinsames Griffmodell und Outfit neu exportiert. In Godot freie Hand, Grasblock, Holz, Nahrung, alle vier Werkzeuge und beide Hände der Inventarfigur verglichen. Mitspieler verwenden dieselbe Figure-Basis.
+
+## 0.6.9 Animationen für Schwert, Axt, Spitzhacke und Schaufel in der Ego-Perspektive
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die vier ausgewählten Varianten C mit dem gemeinsamen Handmodell „Kompakt“ aus 0.6.8 umsetzen. Nur die Schwertanimation läuft etwa doppelt so schnell wie in der voreingestellten Vorschau.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Schwert – Variante C „Hoch −40°“ übernehmen. Der Arm startet näher an der Figur, die Spitze liegt schon im ersten Bild oberhalb des Bildrands. Die Bewegung verläuft überwiegend vertikal und kommt aus dem Arm. Die Hand bleibt relativ zum Unterarm starr. Die um 90° gedrehte Ausrichtung des 3D-Modells aus der Vorschau beibehalten.
+  - Notizen: Die gesamte Animation einschließlich Rückkehr auf etwa 510 ms verkürzen. Die relativen Zeitpunkte der drei Zwischenposen bei 40,5 %, 63,5 % und 76 % beibehalten.
+- [Erledigt] #2 Axt und Spitzhacke – jeweils Variante C „Weit“ mit dem größeren Bewegungsbogen aus der ersten Vorschau übernehmen. Die individuellen Abläufe und Zeiten beibehalten.
+  - Notizen: Axt 480 ms mit Zwischenposen bei 42 %, 64 % und 76 %. Spitzhacke 520 ms mit Zwischenposen bei 43,5 %, 65 % und 76 %.
+- [Erledigt] #3 Schaufel – die überarbeitete Variante C „Seitlich“ aus der zweiten Vorschau übernehmen. Die Schaufel mit beiden Händen zeigen. Die Vorderseite und die linke Hand sitzen tiefer. Beide Hände bleiben während der gesamten Animation am Stiel.
+  - Notizen: 655 ms mit Zwischenposen bei 26,5 %, 50,6 % und 79 %. Beide Hände verwenden das gemeinsame Handmodell.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Für das Schwert gilt die letzte Vorschau „Hoch“ mit den drei Startwinkeln. Bei 0,5× dauert die Bewegung rund 1.020 ms. Ziel sind rund 510 ms bei 1×. Die kurze Standzeit vor dem Abspielen dient nur dem Vergleich in der Vorschau. Die Geschwindigkeitsänderung betrifft ausschließlich die Darstellung. Die Spielmechanik bleibt unverändert.
+ce1978ca – Alle vier Bewegungen in Godot bei 16:9 in Ruhe und an allen drei Zwischenposen verglichen. Schaufel beidhändig, gemeinsames Handmodell, Schwert mit festem Handgelenk und 510 ms.
+
+## 0.6.10 Werkzeugaktionen nach Treffern zählen und Blöcke fortlaufend abbauen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Beim Baumfällen, Zerlegen von Stämmen, Entfernen von Stümpfen und Sträuchern sowie beim Abbau aller geeigneten Blöcke zählt jeder gültige Schlag. Der letzte erforderliche Treffer schließt die Aktion ab. Nach dem Abbau eines Blocks beginnt bei weiterhin gedrückter linker Maustaste automatisch der Abbau des nächsten anvisierten Blocks, sofern das aktuelle Werkzeug dafür geeignet ist. Das gilt sowohl für den freigelegten Block dahinter als auch beim Schwenken auf einen anderen Block. Ein erneuter Klick ist nicht nötig.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Nach bestätigtem Abbau bei gehaltener Taste das Ziel anhand des aktuellen Weltstands neu bestimmen. Jeden geeigneten Folgeblock mit eigenem Trefferzähler bei null beginnen. Der letzte Schlag auf den vorigen Block zählt ausschließlich für diesen. Beim Wechsel zwischen Flächen desselben Blocks bleiben Trefferzahl und Abbaurisse erhalten. Beim Wechsel auf einen anderen Block beginnt die Zählung neu, auch wenn beide Blöcke vom gleichen Typ sind.
+  - Notizen: In Source/rust/src/simulation/blocks.rs vergleicht Task::valid bei Work::Break den gesamten Hit. Beim Wechsel etwa von der Oberseite zur Seitenfläche ändert sich das Feld before aus Source/rust/src/world/target.rs. Beim laufenden Blockabbau die Zielzelle und den Blocktyp vergleichen und before außer Betracht lassen. Sichtlinie, Reichweite, Werkzeug und die Zuordnung von Objekten und Objektteilen weiterhin prüfen. Die Flächenauswahl beim Platzieren unverändert lassen.
+- [Erledigt] #2 Bei Luft, fehlender Reichweite, unzerstörbaren Blöcken oder ungeeignetem Werkzeug pausieren. Sobald wieder ein geeigneter Block anvisiert wird, bei weiterhin gehaltener Taste fortfahren. Keine wiederholten Fehlmeldungen oder automatischen Fehlversuche auslösen. Die bestehenden Regeln für den Abbau mit leerer Hand beibehalten.
+- [Erledigt] #3 Beim Loslassen sofort abbrechen. Auch Menüöffnung, Fokusverlust und Werkzeugwechsel beenden den fortlaufenden Abbau. Eine verspätete Serverantwort darf ihn nicht neu starten. Halten wiederholt weder Essen noch Platzieren und sammelt keine Objekte ein, die mit F aufgenommen werden.
+- [Erledigt] #4 Ganzzahlige Schlagzahlen je Ziel und geeignetem Werkzeug zentral konfigurierbar machen. Blöcke einschließlich Fels, Erde und Sand, Bäume, einzelne Stammabschnitte, Stümpfe und Sträucher berücksichtigen. Für den erlaubten Abbau mit leerer Hand dasselbe Zählprinzip verwenden. Werkzeuganforderungen und unzerstörbare Ziele beibehalten.
+  - Notizen: Die bisherigen Werte aus break_ms in Source/contracts/catalog.json und cutting_time() in Source/rust/src/simulation/grove.rs dienen als Ausgangspunkt. Die Fichten aus 0.6.11 übernehmen zunächst die Schlagzahlen der Rotbuche. Zeitabläufe wie das Umfallen des Baumes und Essen bleiben unabhängig.
+- [Erledigt] #5 Der Server zählt pro Schwung am Kontaktpunkt der Animation höchstens einen gültigen Treffer. Ziel, Entfernung, Sichtlinie und Werkzeug dafür erneut prüfen. Leerschläge, vor dem Kontakt abgebrochene Bewegungen und doppelte Meldungen geben keinen Fortschritt. Der letzte erforderliche Treffer löst den Abbau oder das Fällen genau einmal aus.
+  - Notizen: Den bisherigen Abschluss über Task.end für Work::Break durch einen Trefferzähler ersetzen. Die Zeit steuert nur den Schlagrhythmus und den Kontaktpunkt. Die Bildrate und die Einstellung für reduzierte Bewegung dürfen die Trefferzahl nicht beeinflussen.
+- [Erledigt] #6 Bestätigte und benötigte Treffer an den Client übertragen. Abbaurisse und Fortschrittsanzeige nach jedem bestätigten Schlag aktualisieren. Die Anzeige bleibt zwischen Treffern stehen. Geräusch und Partikel mit dem Kontaktpunkt synchronisieren. Bei gedrückter Taste die Schlagfolge automatisch fortsetzen.
+  - Notizen: In Source/godot/world/target.gd die Rissstufe aus dem Anteil bestätigter Treffer bestimmen. Beim Prüfen des fortlaufenden Abbaus auch den Flächenwechsel, den letzten Schlag und den Übergang zum nächsten Block berücksichtigen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Im Godot-Client in Source/godot/world/game.gd und Source/godot/world/target.gd die gehaltene Taste getrennt vom einzelnen Abbauvorgang behandeln. Für jeden neuen Block die bestehenden Regeln in Source/rust/src/simulation/blocks.rs beachten. Der Server prüft weiterhin Ziel, Reichweite, Werkzeug und Inventarstand. Als vorläufige Startwerte die bisherigen Abbauzeiten durch die jeweilige Schlagdauer aus 0.6.9 teilen, auf ganze Schläge runden und für abbaubare Ziele mindestens einen Schlag vorsehen. Beispiele sind fünf Axtschläge zum Fällen, zwei je Stammabschnitt und fünf Spitzhackenschläge für Fels. Diese Werte einmalig zur Umstellung festlegen. Spätere Änderungen am Animationstempo lassen die Schlagzahlen unverändert. Die Feinabstimmung folgt später.
+4740f4d4 – Server zählt Kontakte mit UID, Schlagnummer und Mindestabstand. In isolierter Rust-Simulation mit Flächenwechsel, Abbruch, Duplikaten, exakt fünf Treffern und nur einem Drop geprüft. Godot bestätigt Folgeblock bei null und ignoriert verspätete Antwort nach Loslassen.
+
+## 0.6.11 Fichten in Bergwiesen, Hügelland, Hochland und an Flüssen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Fichten als neue Baumart mit drei standortabhängigen Wuchsformen einführen. Alle drei kommen in der Natur selten vor. Im Waldbiom entstehen keine natürlichen Fichten, auch an Flüssen nicht. Spieler können Fichtensamen gewinnen und wie Bucheckern einpflanzen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Bergwiesen und Hochland als tatsächlich vorkommende Standorte im aktuellen Landschaftsmodell berücksichtigen. Die Verteilung anhand von Höhe, Relief und geeignetem Boden festlegen. Bestehende Welten mit ihrer gespeicherten Generatorversion reproduzierbar halten.
+  - Notizen: Im Katalog stehen Bergwiesen (2) und Hochland (4). In Source/rust/src/generator/landscape.rs vergibt Generator 4 beide Biom-IDs bislang nicht. Beim Ergänzen die Zuordnung in Spielwelt, Karte und Weltvorschau einheitlich halten.
+- [Erledigt] #2 Seltene natürliche Fichten über die Baumdichte aus 0.6.1 verteilen. In Bergwiesen wächst die Bergfichte C, im Hügelland die Waldfichte B und im Hochland die Wiesenfichte A. An geeigneten Landstellen in Flussnähe wächst A. Im Laubwald und allen anderen Gebieten ohne passenden Standort beträgt die natürliche Fichtenrate 0 %. Boden, Hangneigung und Baumabstände berücksichtigen.
+  - Notizen: Bei Überschneidungen zuerst das Waldbiom (10) ausschließen, dann Flussnähe und anschließend das jeweilige Landbiom prüfen. Pro Standort nur eine Variante zulassen. Die tatsächlichen Flussläufe aus Source/rust/src/generator/rivers.rs berücksichtigen. Feuchte Auen, Seeufer oder Küsten allein reichen nicht aus.
+- [Erledigt] #3 Alle drei Wuchsformen mit eigenen Nadelzweigen, Rinde, Wurzelansatz und Zapfen darstellen. Bei C die korrigierte, ausgewogene Krone übernehmen. Wie bei den Rotbuchen Nah- und Fernansichten, Schatten und Bewegung vorsehen. Die Fichten behalten ihre Nadeln im Herbst. Baumart und Wuchsform beim Speichern, Laden und bei allen Mitspielern erhalten.
+- [Erledigt] #4 Fichten wie Rotbuchen fällen und in Stammabschnitte und Stumpf zerlegen können. Beim erfolgreichen Fällen jeder ausgewachsenen Fichte einmal mit der üblichen Baumchance von derzeit 25 % einen Fichtensamen fallen lassen. Für Fichten keine Bucheckern vergeben. Fichtensamen als eigenen Gegenstand mit einem 32 × 32 Pixelart-Icon nach 0.6.3 in den gemeinsamen Katalog aufnehmen.
+  - Notizen: Source/contracts/catalog.json enthält seed_chance.tree. Die Auswahl der Samenart in Source/rust/src/simulation/grove.rs an die Baumart binden. Auch bei selbst gepflanzten Fichten gilt dieselbe Chance.
+- [Erledigt] #5 Fichtensamen wie Bucheckern per Rechtsklick auf freies Gras pflanzen. Die üblichen Platz- und Abstandsregeln prüfen und erst bei Erfolg einen Samen verbrauchen. Die Beschränkung der natürlichen Verteilung gilt nur für die Weltgenerierung. Für Pflanzungen an den genannten Standorten die zugehörige Wuchsform übernehmen und an anderen zulässigen Pflanzorten eine der drei Formen dauerhaft zuweisen.
+- [Erledigt] #6 Drei sichtbare Wachstumsstadien wie bei der Rotbuche umsetzen. Aus dem Fichtensetzling wird nach 30 aktiven Minuten eine Jungfichte und nach insgesamt 60 aktiven Minuten die ausgewachsene Fichte. Die gewählte Form über alle Stadien beibehalten, den Fortschritt speichern und die Kollisionen mitwachsen lassen.
+  - Notizen: Die bestehenden Zeiten aus timing.tree_ms und die aktive Simulation in Source/rust/src/world/grove.rs nutzen. Nur in der Nähe aktiver Spieler wachsen und Zeiten bei mehreren Spielern je Baum nur einmal zählen.
+- [Erledigt] #7 Stichproben über mehrere Seeds je Standort vergleichen. Seltene Vorkommen aller drei Formen und den Waldausschluss auch an Flussufern prüfen. Den Ablauf vom Fällen über die Samengewinnung und das Pflanzen bis zum ausgewachsenen Baum einschließlich Speichern und Laden nachvollziehen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Freigegebene lokale Modellvorlagen sind Temp/Fichten/A-Wiesenfichte.glb, Temp/Fichten/B-Waldfichte.glb und die bei 0° ausbalancierte Fassung Temp/Bergfichte/C-Bergfichte.glb. Für C die korrigierte Form aus Temp/Bergfichte/trees.js verwenden. Die ältere C im ersten ZIP ist überholt. Die Modelle bei der Umsetzung reproduzierbar in die Spielressourcen übernehmen. Für die Standorte gelten die Prozentwerte je Baumart aus 0.6.1. Die genaue niedrige Spawnrate und die Breite des Uferstreifens anhand der erzeugten Landschaft abstimmen und dokumentieren.
+adc16c3d – Über drei Seeds 6/85 Fichten am Fluss, 46/734 im Hügelland, 39/608 im Hochland, 37/541 auf Bergwiesen und 0/6496 im Wald. Godot ohne Laub geprüft. Pflanzung, JSON-Rundlauf, beide Wachstumsschwellen mit zwei Spielern und 100 Fällungen mit 28 Fichtensamen lokal geprüft.
+
+## 0.6.12 Werkzeugschwünge stummschalten und „Granit“ für Spitzhackentreffer auf Stein verwenden
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Alle bestehenden und künftigen Werkzeuge einschließlich Axt, Spitzhacke und Schaufel erhalten kein Schwunggeräusch. Das gilt für die eigene Figur und für Mitspieler. Beim Kontakt der Spitzhacke mit Stein erklingt Variante A „Granit“. Für Waffen mit Schwunggeräusch gilt weiterhin der bisherige Axtpegel.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Für alle Werkzeuge das separate Schwunggeräusch vollständig entfernen. Bei einzelnen und fortlaufenden Bewegungen weder für die eigene Figur noch für Mitspieler einen Schwungton starten. Schläge ins Leere bleiben lautlos. Die Animation bleibt erhalten.
+- [Erledigt] #2 Als Standard für bestehende und neue Gegenstände festhalten, dass Werkzeuge kein Schwunggeräusch haben. Waffen mit Schwunggeräusch verwenden den bisherigen Axtpegel. Schritte, Essen, Platzieren, Entfernungsdämpfung und Effektregler unverändert lassen.
+- [Erledigt] #3 Die vier ausgewählten Einzelklänge aus Temp/Steinklang/Treffer/A-Granit-1.wav bis A-Granit-4.wav für die Spitzhacke beim Kontakt mit Stein abwechselnd abspielen. Pro Kontakt genau einen Treffer mit dem bisherigen Steinpegel 0,39 ausgeben. Den generischen Steinton für diese Treffer ersetzen und für Schritte auf Stein erhalten. Andere Treffer wie „Kernholz“ bei der Axt bleiben unverändert.
+- [Erledigt] #4 Einzelne und wiederholte Werkzeugbewegungen mit und ohne Kontakt für die eigene Figur und Mitspieler prüfen. Beim Steinabbau die vier Treffer mit „Granit“ ohne Schwung vergleichen. Den Aufprall mit der Animation aus 0.6.9 synchronisieren (bei 520 ms Dauer nach 338 ms).
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/godot/audio/soundscape.gd die Schwungausgabe in stroke() und _walk() getrennt von den Treffern behandeln. Für Waffen mit Schwunggeräusch die Referenzwerte aus 0.5.44 verwenden (eigene Figur 0,06, Mitspieler 0,075). Die Axt selbst bleibt beim Schwingen stumm. Die Hörreferenz für die Spitzhacke ist Temp/Steinklang/Vorschlaege/Granit-pur.wav.
+ad6f7503 – In Godot die Audiorufe für drei Werkzeuge lokal und bei Mitspielern protokolliert. Kein Schwungton. Acht Kontakte ergaben zweimal Granit 1–4 bei 0,39. Schwertpegel 0,06 und 0,075.
+
+## 0.6.13 Knochenbruchgeräusch „Riss“ bei Fallschaden
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Bei tatsächlichem Fallschaden einmal Variante A „Riss“ aus der zweiten Hörprobe ohne zusätzlichen Aufprall abspielen. Der Klang ersetzt für diese Schadensursache das bisherige Schadensgeräusch. Andere Schadensarten bleiben unverändert.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 A-Riss.wav ohne zusätzlichen Aufprall als eigenen Effekt in die Audiobibliothek übernehmen und die Quellenangaben erhalten.
+- [Erledigt] #2 In Source/godot/world/game.gd bei einem vom Server bestätigten damage-Ereignis mit Ursache „Sturz“ und positivem Schaden einmal „Riss“ anstelle von „tss“ abspielen. Die Effektlautstärke berücksichtigen. Landungen ohne Schaden lösen kein Bruchgeräusch aus. Schadenshöhe, Anzeige und Geräusche anderer Schadensarten bleiben unverändert.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Ausgewählte Aufnahme ist Temp/Sturzklang/A-Riss.wav aus der zweiten Vorschau. Die Fassung mit Aufprall und die frühere Variante „Knack“ sind ausgeschlossen. Quellen der bearbeiteten CC0-Klänge von Zane Little Music stehen in Temp/Sturzklang/Quellen.txt.
+1737b933 – Ausgewählte Aufnahme bytegleich übernommen und in Godot als Effekt geladen. Sturz und positive Schadenshöhe sind Bedingung, andere Ursachen behalten tss. CC0-Quellen in Entwicklung.md.
+
+## 0.6.14 Kohle als erstes Erz – seltene Adern mit dunklen Einschlüssen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Kohleerz kommt selten in zusammenhängenden Gruppen im Fels vor. Für Erzblock und Kohle-Item gilt Variante A „Einschlüsse“. Jeder erfolgreich abgebaute Erzblock hinterlässt ausschließlich 5 bis 10 Stück Kohle als stapelbares, nicht platzierbares Item.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Kohleerz als Weltblock und Kohle als eigenes stapelbares Item im gemeinsamen Katalog anlegen. Den grauen Fels mit unregelmäßigen dunklen Einschlüssen nach Variante A gestalten. Das Blockicon aus dem 3D-Modell erzeugen. Das freigestellte Pixelart-Icon für Kohle mit 32 × 32 Pixeln aus derselben Variante in Inventar, Schnellleiste und Katalog der Humanoids Administration verwenden.
+- [Erledigt] #2 Im Weltgenerator seltene Kohleadern aus mehreren Erzblöcken im Fels erzeugen. Alle Blöcke einer Ader über gemeinsame Seitenflächen verbinden. Einzelne isolierte Erzblöcke vermeiden. Die Verteilung aus Seed und Weltkoordinaten reproduzierbar berechnen, auch über Chunkgrenzen hinweg. Häufigkeit und Adergröße getrennt einstellbar halten und bestehende Welten mit ihrer Generatorversion erhalten.
+- [Erledigt] #3 Kohleerz wie Fels mit der Spitzhacke abbauen. Die gezählten Treffer und den fortlaufenden Abbau aus 0.6.10 übernehmen. Als vorläufigen Startwert die Schlagzahl von Fels verwenden. Beim Wechsel der Fläche desselben Erzblocks bleibt der Fortschritt erhalten.
+- [Erledigt] #4 Nach dem letzten gültigen Treffer pro erfolgreich entferntem Erzblock serverseitig einmal eine zufällige ganzzahlige Menge von 5 bis 10 einschließlich bestimmen. Genau diese Menge als Kohle fallen lassen. Weder Erzblock noch Fels zusätzlich ausgeben. Die lose Kohle wie andere Fundstücke magnetisch einsammeln und im Rucksack stapeln.
+  - Notizen: In Source/rust/src/simulation/blocks.rs ist die Menge für den Blockabbau bisher auf ein Stück festgelegt. Die variable Ausbeute für Kohle berücksichtigen und die bisherigen Mengen anderer Blöcke erhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Freigegebene Vorlage unter Temp/Kohle/Designs/A-Einschluesse/ mit Ader.png, den sechs Blockflächen, Kohleerz.png und Kohle.png. Im Archiv Temp/Kohle/Kohle-Entwuerfe.zip ist nur Variante A ausgewählt. Die sechs Blöcke der Vorschau sind ein Beispiel. Genaue Häufigkeit, Größe der Adern und endgültige Schlagzahl bleiben für die Feinabstimmung offen.
+c3751248 – 169 Chunks mit Generator 7 verglichen. 2595 Erzblöcke auf 1102578 verbleibende Felsblöcke, keine isolierten Blöcke im Innenbereich, 33 Kontakte über X-Chunkgrenzen. Abbau nach fünf Treffern mit genau einem Kohlestapel im Bereich 5–10 geprüft. Blockicon in Godot gerendert.
+
+## 0.6.15 Lagerfeuer „Kreuzstapel“ – Kochen vorbereiten und Holz zu Kohle verbrennen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Aus 4 Holz lässt sich von Anfang an im Inventar in 10 Sekunden ein Lagerfeuer herstellen. Die platzierte Station funktioniert wie eine Werkbank für spätere Kochrezepte. Sie hat einen Brennstoffplatz für bis zu 20 Holz und vier gemeinsame Ausgabefächer. Jedes vollständig verbrannte Holz ergibt nach 3 Minuten eine Kohle. Das Lagerfeuer bleibt nach dem Erlöschen erhalten.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Das Lagerfeuer als platzierbaren Gegenstand und Rezept im Inventar unter „Herstellen“ eintragen. 4 × Holz (Item 80) ergeben in 10 Sekunden 1 × Lagerfeuer. Keine Werkbank, Fertigkeitsstufe oder Freischaltung voraussetzen. Das Rezept von Beginn an auch bei fehlendem Holz anzeigen.
+- [Erledigt] #2 Variante A „Kreuzstapel“ als 3D-Modell umsetzen und das Icon aus dem Modell erzeugen. Beim Brennen Flammen, Glut, Funken und warmen Lichtschein zeigen. Im erloschenen Zustand bleibt der Kreuzstapel am selben Ort stehen und lässt sich wieder verwenden.
+- [Erledigt] #3 Das platzierte Lagerfeuer wie eine Werkbank öffnen. Im Waldwacht-Menü die Rezeptauswahl zum Kochen von Nahrung, den Brennstoffplatz, die verbleibende Brenndauer, den Feuerstatus, vier entnehmbare Ausgabefächer sowie „Entfachen“ und „Löschen“ anbieten. Noch keine Kochrezepte hinzufügen. Bei leerer Liste „Noch keine Kochrezepte verfügbar.“ anzeigen. Das Feuer funktioniert auch ohne Kochauftrag.
+- [Erledigt] #4 Den einzelnen Brennstoffplatz beim ersten Aufstellen mit den 4 Holz aus der Herstellung befüllen. Weiteres Holz aus dem Inventar bis insgesamt 20 Holz annehmen. Überschüsse im Inventar lassen. Die normale Stapelgrenze für Holz außerhalb des Lagerfeuers bleibt unverändert. Beim erneuten Öffnen, Laden oder Wiederaufstellen kein Startholz nachfüllen.
+- [Erledigt] #5 „Entfachen“ nur bei vorhandenem Holz oder nutzbarer Restbrenndauer und Platz für die nächste Kohle erlauben. Andernfalls die zutreffenden Hinweise „Kein Brennstoff vorhanden. Lege Holz nach.“ und „Ausgabe voll. Nimm zuerst etwas heraus.“ anzeigen. Ein fehlgeschlagener Versuch verbraucht nichts. „Löschen“ stoppt das Feuer sofort und pausiert die Restbrenndauer des angebrochenen Holzstücks.
+- [Erledigt] #6 Pro Holz 180 Sekunden tatsächliche Brenndauer zählen. Erst beim vollständigen Verbrennen genau 1 Kohle aus 0.6.14 ins Ausgabeinventar legen. Freien Platz in vorhandenen Kohlestapeln und leere Fächer nutzen. Wenn die letzte Kohle die Ausgabe füllt, das Feuer sofort stoppen, bevor das nächste Holz verbraucht wird. Ohne Holz und ohne Restbrenndauer erlischt es ebenfalls. Beim Erlöschen bleibt die Station mit ihrem Inhalt erhalten.
+  - Notizen: 4 Holz reichen für 12 Minuten und ergeben 4 Kohle. 20 Holz reichen für 60 Minuten und ergeben 20 Kohle, sofern die Ausgabe Platz bietet. Vorzeitiges Löschen erzeugt keine Kohle.
+- [Erledigt] #7 Brennvorgang, Restzeit, Brennstoff und alle vier Ausgabefächer pro Lagerfeuer serverseitig verwalten und speichern. Das Feuer brennt auch bei geschlossenem Menü weiter. Wie bei der Werkbank gleichzeitige Zugriffe abgleichen. Beim Laden, bei der Entnahme und beim Wechsel des Feuerzustands dürfen weder Holz noch Kohle verloren gehen oder doppelt entstehen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Freigegeben ist Variante A „Kreuzstapel“ aus Temp/Lagerfeuer/ mit zwei Paaren quer übereinanderliegender Scheite. Siehe start.png, 0.png und 3.png sowie Modell und Flammen in modell.js und flammen.js, jeweils Variante 0. Bezug zu Waldwacht aus 0.6.2, der Rezeptanzeige aus 0.6.6 und dem Kohle-Item aus 0.6.14. Als Planungsannahme startet ein frisch aufgestelltes Lagerfeuer unentzündet. Nach dem Löschen oder einem Stopp wegen voller Ausgabe bleibt die Restbrenndauer erhalten. Zum Fortsetzen erneut „Entfachen“ wählen.
+5db76c2d – Kreuzstapel als Einzelfeld mit vier Ausgaben. Frisch unentzündet, beim Abbau leere Station und ganzes Holz getrennt. Simulierte Uhr prüft 4/20 Holz, Pause, Speicherung, Restzeit, Überschuss und Stopp am letzten Stapelplatz. Godot-Menü und Modell geprüft.
+
+## 0.6.16 Titelmelodie „Alien Cave“ schon bei der Anmeldung abspielen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Titelmelodie soll bereits im Anmeldebildschirm mit Spielername und Passwort automatisch einsetzen. Dafür ist weder eine erfolgreiche Anmeldung noch ein gesonderter Klick auf „Ton an“ erforderlich.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Unter Windows und Linux „Alien Cave“ beim Anzeigen des Anmeldeformulars einblenden. Im Browser die Wiedergabe starten, sobald Audio erlaubt ist, gegebenenfalls beim ersten Klick, Tastendruck oder Tippen im Formular. Eine bewusst gewählte Stummschaltung respektieren.
+- [Erledigt] #2 Die Ton-Schaltfläche im Login mit dem Wiedergabestatus abgleichen. Bei einem Anmeldefehler und beim Wechsel ins Titelmenü die Melodie ohne Neustart oder doppelte Wiedergabe fortsetzen. Nach erfolgreicher Anmeldung die Lautstärke- und Musikeinstellungen des Kontos übernehmen. Beim Weltbeitritt wie bisher ausblenden. Den Hinweis zur Titelmusik in Docs/Spielanleitung.md anpassen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Source/godot/audio/director.gd verwendet bereits den Musikzustand „menu“ und behandelt die Audiofreigabe im Browser. Vor der Anmeldung setzt Source/godot/ui/preferences.gd über install(null) die Standardwerte aus Source/contracts/preferences.json. Die voreingestellte Gesamtlautstärke ist 0. Den Start im Login gezielt anpassen und die bestehende Titelmusik verwenden.
+35fbd08a – Login, Fehlerformular, Stummschalten und Fortsetzung im separaten Godot-Probelauf auf Linux und unter Wine geprüft. Die lokale Wahl gilt vor der Anmeldung, danach gelten Kontoeinstellungen. Browser startet beim ersten Eingabeereignis.
+
+## 0.6.17 Browser – Verbindungsabbruch beim ersten Betreten von Lichttal beheben
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Nach dem ersten Klick auf „Lichttal betreten“ erscheint im Browser nach wenigen Sekunden „Verbindung getrennt“ mit „Die Verbindung zum Server wurde beendet.“ Erst „Erneut verbinden“ führt ins Spiel. Der erste Klick soll auch bei aufwendiger Erstvorbereitung zuverlässig bis in die spielbare Welt führen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim ersten und beim zweiten Beitritt die Zeitpunkte für Verbindungsaufbau, erste Verarbeitung im Browser, Senden und Empfang von join, Vorbereitung von Grafik und Menüs sowie ready vergleichen. Den Schließgrund auswerten. Einen verzögerten Beitritt von einem vorzeitigen Verbindungsabbruch und vom späteren Laden der Landschaft unterscheiden.
+- [Erledigt] #2 Den Verbindungsaufbau so mit der Erstvorbereitung abstimmen, dass der Browser die Beitrittsnachricht rechtzeitig und genau einmal sendet. Blockierende Vorbereitung bei Bedarf vor das Öffnen der Verbindung verlegen oder über mehrere Bilder verteilen. Die Wartefrist anhand der Messungen prüfen. Die bisherige Freigabe mit ready erst nach abgeschlossener Vorbereitung und geladener Startumgebung beibehalten. Abbrechen und manuelles Wiederverbinden bei echten Störungen erhalten.
+- [Erledigt] #3 Mit frischem Browserprofil und nach Neuladen den ersten Einstieg sowie einen weiteren Beitritt vergleichen. Normale und gedrosselte Ausführung sowie die gezielte Verzögerung von 9 Sekunden prüfen. Ein Klick auf „Lichttal betreten“ soll ohne Fehlerdialog und ohne manuelles Wiederverbinden zur steuerbaren Spielfigur führen. Auf doppelte Beitritte und zurückbleibende Verbindungen achten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Befund für 0.5.48 am 15.12.2026. Das Produktionsjournal von humanoids-game meldet um 00:02:35 MEZ „Verbindung beendet (join_timeout)“. Der Eintrag ist keinem einzelnen Spieler zugeordnet. In Source/rust/src/transport.rs wartet play() 8 Sekunden auf die erste Textnachricht. Auch ein Abbruch vor dieser Nachricht kann denselben Eintrag erzeugen. Source/godot/net/link.gd sendet join beim ersten poll() mit offenem Socket und zeigt bei geschlossenem Socket den allgemeinen Meldungstext. Source/godot/world/game.gd öffnet die Verbindung unmittelbar vor world/warmup.gd. Dessen erste Vorbereitung kann im einthreadigen Webexport den nächsten Frame verzögern. Die genaue Ursache beim gemeldeten Erststart bleibt zu prüfen.
+
+Lokaler Vergleich mit 0.5.48, separatem Testkonto und Testwelt mit Lichttal-Seed und gleichem Einstieg. Chromium mit frischem Profil und SwiftShader schaffte den ersten Beitritt regulär und mit vierfacher CPU-Drosselung. Bei einer gezielten 9-Sekunden-Pause auf dem Browser-Hauptthread beim ersten WebSocket-open kam join rund 9 Sekunden nach dem Verbindungsaufbau. Der Server meldete join_timeout und der Client zeigte exakt den gemeldeten Dialog. Beim erneuten Verbinden ohne Pause folgte join nach ca. 2 ms und der Spieleinstieg nach rund 4 Sekunden. Die Pause belegt den Fehlerablauf, der natürliche Auslöser ist noch offen. Lokale Referenz unter Temp/Join0617/ mit check.cjs, pause-0.png und pause-1.png.
+bfccf679 – Sechs erfolgreiche Erstbeitritte mit frischem Profil und Neuladen in Chromium mit Generator 4 am Lichttal-Einstieg. Je ein join und ready, regulär 3520/2708 ms, mit vierfacher CPU-Drosselung 7784/7302 ms und bei 9 s Pause 12467/11411 ms ab Öffnen. Verzögertes join nach 9168/9153 ms serverseitig beobachtet. Frist 16 s, Menü- und Grafikvorbereitung vor Socket. Der ursprüngliche natürliche Auslöser bleibt unbewiesen.
+
+## 0.6.18 Fackel „Spaltholz“ – dauerhaftes Licht in der Hand und am Block
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Aus 1 Holz und 1 Kohle lässt sich von Anfang an im Inventar 1 Fackel herstellen. Variante B „Spaltholz“ brennt dauerhaft und beleuchtet die Umgebung sowohl beim Tragen als auch an der Seite oder auf der Oberseite eines Blocks.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Das Rezept für 1 Fackel aus 1 Holz und 1 Kohle im Inventar unter „Herstellen“ direkt ohne Freischaltung oder Werkbank anbieten. Es bleibt auch bei fehlenden Zutaten sichtbar. Kohle aus dem Erzabbau (0.6.14) und aus dem Lagerfeuer (0.6.15) ist dasselbe Item. Die fertige Fackel gemäß 0.6.4 im Rucksack ablegen.
+- [Erledigt] #2 Variante B mit Holzschaft, Wicklungen und gespaltenen, oben auseinanderstehenden Holzstücken um die Glut modellieren. In der Hand und in der Welt dasselbe Modell verwenden. Das freigestellte Icon orthografisch schräg von oben aus dem 3D-Modell rendern und einheitlich in Inventar, Schnellleiste, Herstellung und Katalog der Humanoids Administration verwenden.
+- [Erledigt] #3 Die ausgewählte Fackel mit dem Handmodell „Kompakt“ aus 0.6.8 halten. Der warme Lichtschein folgt der Fackel und beleuchtet die Umgebung beim Gehen. Beim Wechsel zu einem anderen Gegenstand oder beim Platzieren die Lichtquelle in der Hand entfernen.
+- [Erledigt] #4 Die Fackel je nach anvisierter Blockfläche auf der Oberseite aufrecht oder an der Seite schräg nach oben vom Block weg platzieren. Bei erfolgreicher Platzierung genau eine Fackel aus dem Inventar entnehmen. Position und Ausrichtung in der Welt speichern und beim erneuten Laden wiederherstellen.
+- [Erledigt] #5 Getragene und platzierte Fackeln brennen dauerhaft ohne Nachfüllen oder Ablaufzeit. Flamme, Glut und Funken wie in der Vorschau darstellen. Das warme Licht soll umliegende Flächen und Wege auch für andere Spieler sichtbar aufhellen. Beim Entfernen einer Fackel erlischt ihre Lichtquelle. Bei Nacht und in dunklen Innenräumen die Lichtwirkung beider Platzierungsarten und der getragenen Fackel vergleichen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Freigegeben ist Variante B „Spaltholz“ aus Temp/Fackel/. Die Vorschau zeigt sie in mobile.png in der Hand und in wall.png an der Blockseite. In model.js und glow.js entspricht B der Variante mit Index 1. Für die Oberseite dieselbe Fackel aufrecht platzieren. „Ohne Fackel“ in der Vorschau dient nur zum Lichtvergleich.
+f903a101 – Spaltholz B in der Hand, an der Wand und auf dem Boden im Dunkeln mit Godot verglichen. Im Serverversuch Platzierung, Verbrauch, Rücknahme per F und gespeicherte Normale geprüft. Rezeptdauer als Startwert 3 Sekunden.
+
+## 0.6.19 Stabiler Release für Browser, Windows und Linux
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Zum Abschluss von 0.6.X Humanoids 0.6.19 für Browser, Windows und Linux gemeinsam veröffentlichen. Die passenden Versionen von Spielserver und Humanoids Administration auf dem Produktionsserver einspielen und den Zugang zu Lichttal auf allen drei Plattformen prüfen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Änderungen von 0.6.X in den Veröffentlichungshinweisen zusammenfassen. Die Spielversion auf 0.6.19 setzen und den zugehörigen Commit auf GitHub bestätigen. Browser, Windows und Linux aus demselben Stand exportieren. Spielserver und Humanoids Administration passend dazu bauen.
+- [Erledigt] #2 Die Desktop-Spielpakete, Launcher und signierten Update-Dateien gemäß Docs/Desktop.md erstellen. Version, Commit, Protokoll und Katalog der gemeinsamen Veröffentlichung abgleichen. Browserstart, Linux-Paket und Windows-Paket unter Wine sowie Installation und Aktualisierung über die Launcher prüfen.
+- [Erledigt] #3 Den geprüften GitHub-Entwurf als stabilen Release v0.6.19 veröffentlichen. Alle zwölf öffentlichen Downloads einschließlich der signierten Kanaldateien auf Erreichbarkeit, Größe und SHA-256-Prüfsumme prüfen.
+- [Erledigt] #4 Webspiel, Spielserver und Humanoids Administration gemäß Docs/Betrieb.md auf dem Produktionsserver aktualisieren. Öffentliche Versionsanzeige, Downloadlinks, Serverversion, Kompatibilität, Erreichbarkeit und aktive Welt prüfen.
+- [Erledigt] #5 Auf Browser, Windows und Linux Anmeldung und Einstieg in Lichttal prüfen. Im frischen Browserprofil muss bereits der erste Klick auf „Lichttal betreten“ ohne manuelles Wiederverbinden ins Spiel führen. Die erfolgreiche Veröffentlichung und die Ergebnisse in der Roadmap festhalten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Letzte Unterversion von 0.6.X. Die Freigabereihenfolge aus Docs/Desktop.md und Docs/Betrieb.md beachten. Die aktive Welt Lichttal und vorhandene Spielstände erhalten.
+ddfa58fe – v0.6.19 auf GitHub stabil veröffentlicht. 12/12 öffentliche Dateien anonym auf Größe und SHA-256 geprüft. Beide Launcher haben Neuinstallation und Update von 0.5.48 online abgeschlossen. Alle vier Downloads sind bytegleich mit den geprüften Paketen. Lichttal vor der Wartung gesichert, Welt-ID, Generator 4, Seed und Einstieg beibehalten. Webspiel, Humanoids Administration und Server aktualisiert. Öffentliche Seite, beide Downloadlinks, Protokoll 11, Katalog 1, Mindestversion 0.6.18, Tick und Speicherung geprüft. Anmeldung und Einstieg in Lichttal mit einem eigenen Testkonto in Chromium, unter Linux und mit Windows unter Wine erfolgreich. Frisches Browserprofil mit einem Klick, einem WebSocket und je einmal join und ready, ohne erneutes Verbinden. Bei Alt+F4 unter Wine meldet Godot noch zwei verwendete Ressourcen. Keine Testverbindung blieb offen.
+
+## 0.6.20 Baumfallgeräusch „Schwerer Stamm“ für Rotbuchen und Fichten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Beim Fällen begleitet Variante B das Kippen des Baums mit tiefem Knarren, einem wuchtigen Aufprall nach 1,45 Sekunden und ausklingendem Nachhall.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die freigegebene WAV-Datei mit den Quellenangaben übernehmen. Die bisherigen Axthiebe „Kernholz“ beibehalten. Keinen weiteren Axthieb oder Aufprall zum Baumfallgeräusch hinzufügen.
+- [Erledigt] #2 Beim serverseitig bestätigten Beginn des Umfallens einer Rotbuche oder Fichte den Klang genau einmal räumlich am Baum abspielen. Den Aufprall mit der Fallanimation nach 1,45 Sekunden synchronisieren. Für die fällende Person und nahe Mitspieler Entfernungsdämpfung und Effektlautstärke berücksichtigen.
+- [Erledigt] #3 An beiden Baumarten prüfen, dass der Klang synchron und vollständig ausklingt. Bei abgebrochenem Fällen, fehlendem Platz, Zerteilen eines liegenden Stamms, Entfernen des Stumpfs oder erneutem Laden eines bereits gefallenen Baums bleibt er aus. Auch bei mehreren Spielern und Chunk-Aktualisierungen auf doppelte Wiedergabe prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Freigegebene Hörprobe B unter Temp/Baumfall/B-Schwerer-Stamm.wav (SHA-256 cd17f398301957072a712a57bcb71be55548ceb1f455db3f6114927f1ddc9b95). CC0-Quellen in Temp/Baumfall/Quellen.txt. Der Aufprall ist Teil der Aufnahme. Die Fallanimation verwendet IMPACT = 1.45 in Source/godot/world/grove.gd. Die Aufnahme dauert 3,09 Sekunden und soll über das Animationsende hinaus ausklingen.
+0178cc9e – Aufnahme B mit festem Tempo und zeitversetztem Einstieg nach Serverzeit. Godot-Probe mit zwei Empfängern, beiden Baumarten, wiederholten Änderungen und erneutem Laden ergab vier Starts bei 3,09 s Cliplänge.
+
+## 0.6.21 Alle Samen auf Erde und Grasblöcken einpflanzen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Bucheckern, Fichtensamen, Brombeerensamen und Walderdbeerensamen lassen sich per Rechtsklick auch auf der Oberseite eines Erdblocks pflanzen. Das gilt auch für selbst platzierte Erde und bestehende Welten wie Lichttal.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim Pflanzen die Oberseite von Erde und Grasblöcken zulassen. Die bisherigen Regeln für freien Platz, Mindestabstände und den geschützten Einstieg beibehalten. Nur bei erfolgreicher Pflanzung genau einen Samen verbrauchen.
+- [Erledigt] #2 Die Fehlermeldung zur Bodenwahl, die vier Samenbeschreibungen in Source/contracts/catalog.json und die Pflanzhinweise in Docs/Spielanleitung.md auf Erde und Grasblöcke aktualisieren.
+- [Erledigt] #3 Alle vier Samenarten auf Erde und Gras prüfen. Wachstum, Reife und Speicherung müssen wie bisher funktionieren. Bei ungeeignetem Boden, seitlichem Platzierungsversuch oder belegter Fläche bleibt der Samen im Inventar.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/rust/src/simulation/blocks.rs verwenden alle vier Samenarten die gemeinsame Funktion plant() in Source/rust/src/simulation/grove.rs. Dort ist derzeit nur grass (3) erlaubt. Als zusätzlichen Boden soil (2) zulassen. Die natürliche Verteilung der Pflanzen bleibt unverändert.
+927a8d76 – Alle vier Samenarten auf Erde und Gras gepflanzt. Acht gespeicherte Pflanzen mit Wachstumsdaten geprüft. Fehlversuche an ungeeigneten, seitlichen und belegten Flächen blieben ohne Verbrauch.
+
+## 0.6.22 Flachs – Faserflachs in Gruppen und Ernte mit F
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Variante C „Faserflachs“ wächst natürlich in zusammenhängenden Gruppen. Jede reife Pflanze lässt sich einzeln mit F ernten und liefert garantiert 1 Flachs sowie mit 50 % Wahrscheinlichkeit zusätzlich 1 Flachssamen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Das Modell C „Faserflachs“ mit langen Stängeln, schmalen Blättern, hellblauen Blüten und goldenen Samenkapseln für die Spielwelt übernehmen. Flachs und Flachssamen als zwei stapelbare Gegenstände mit eigenen 32 × 32 Pixelart-Icons im gemeinsamen Katalog eintragen.
+- [Erledigt] #2 Natürlichen Flachs in Gruppen auf geeigneten freien Nachbarblöcken erzeugen. Jede natürlich erzeugte Pflanze hat mindestens eine direkt benachbarte Flachspflanze. Ungeeignete Stellen auslassen und einzelne Reststandorte vermeiden. Die Verteilung anhand von Seed und Weltkoordinaten auch über Chunkgrenzen reproduzierbar halten. Bestehende Welten mit ihrer gespeicherten Generatorversion erhalten.
+- [Erledigt] #3 Bei anvisiertem reifem Flachs „F · Flachs ernten“ mit der belegten Taste anzeigen. Nur die anvisierte Pflanze ernten. Der Server prüft Reichweite, Sicht und Reife. Pro erfolgreicher Ernte genau 1 Flachs und unabhängig für jede Pflanze mit 50 % Chance genau 1 zusätzlichen Flachssamen in den Rucksack legen. Gleichzeitige Zugriffe, wiederholte Eingaben oder Platzmangel dürfen weder Ertrag duplizieren noch Gegenstände verlieren.
+- [Erledigt] #4 Flachssamen wie in 0.6.21 per Rechtsklick auf freie Erde und Grasblöcke pflanzen. Pro erfolgreicher Pflanzung einen Samen verbrauchen und eine Pflanze wachsen lassen. Wachstums- und Erntestatus speichern und allen Spielern einheitlich anzeigen.
+- [Erledigt] #5 Gruppenbildung über mehrere Seeds und Chunkgrenzen prüfen. Beide Ernteergebnisse, die Samenquote über viele Ernten, vollen Rucksack, zwei Spieler an derselben Pflanze sowie Aussaat und erneutes Laden prüfen. Die Spielanleitung ergänzen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Freigegebene Vorlage unter Temp/Flachs/C-Faserflachs.glb (SHA-256 304b4eaeed8e376e2bbde4353c641bfea3364205369b52c0eb6aad3826ee55b1). Die Modellgeometrie steht in Temp/Flachs/plants.js. Die Gruppenregel gilt für natürliche Vorkommen. Gruppengröße, Häufigkeit, Biome und Nachwachsen nach der Ernte sind noch nicht festgelegt. Die bestehende Erntelogik in Source/rust/src/simulation/grove.rs vergibt bisher nur ein Produkt und lässt Beeren nachreifen. Den Samenwurf für Flachs separat bei erfolgreicher F-Ernte ausführen.
+8ae980b6 – Generator 9 setzt Gruppen auf freie Grasflächen. Bestehende Generatorversionen unverändert. Reife und Nachwachsen nach einer Stunde. Drei Seeds, 916 Pflanzen und 20 Gruppenkontakte über X-Chunkgrenzen. 1.001 Samen bei 2.000 Ernten, Sperre für Zweiternte und vollen Rucksack geprüft. Godot lädt die vier Modellteile.
+
+## 0.6.23 Schnur an der Werkbank aus Flachs herstellen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+An der Werkbank ergeben 5 Flachs aus 0.6.22 genau 1 Schnur. Schnur ist ein einfaches, stapelbares Material für spätere Rezepte.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Schnur als eigenes stapelbares Material im gemeinsamen Gegenstandskatalog anlegen. Ein freigestelltes Pixelart-Icon mit 32 × 32 Pixeln für Inventar, Herstellung und Katalog der Humanoids Administration verwenden.
+- [Erledigt] #2 Das Rezept ausschließlich an der Werkbank anbieten. Pro Auftrag 5 Flachs verbrauchen und 1 Schnur in die Werkbankausgabe legen. Dabei den geernteten Flachs verwenden, keine Flachssamen. Bei der Entnahme landet Schnur im Rucksack.
+- [Erledigt] #3 Die Herstellung mit 4 und 5 Flachs, die Rückgabe bei Abbruch und die Entnahme bei vollem Rucksack prüfen. Die vollständige Rezeptliste bei freigeschalteter Holzrüstung auf Erreichbarkeit prüfen. Das Rezept in der Spielanleitung ergänzen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Als Startwerte sind wie beim Werkbankrezept für Holz 5 Sekunden Herstellungsdauer und keine Freischaltung vorgesehen. Rezepte, die Schnur als Zutat benötigen, folgen später.
+c5ff5ec1 – Rezept 5 Flachs zu 1 Schnur in 5 s an der Werkbank. Godot-Klickprobe bis zum letzten Rezept. Materialgrenze, Abbruch, Herstellungsort, Dauer und Entnahme bei vollem Rucksack lokal geprüft.
+
+## 0.6.24 Astangel aus Holz und Schnur – Modell A und Werkzeuggriff
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die einfache Astangel aus Holz und Schnur lässt sich wie ein Werkzeug in der rechten Hand halten. Die Angelmechanik folgt später.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Variante A „Astangel“ mit naturbelassenem Ast, Schnurwicklungen, Schwimmer und Haken als Werkzeug in den gemeinsamen Katalog aufnehmen. Ein einheitliches freigestelltes Icon aus dem 3D-Modell für Inventar, Schnellleiste, Herstellung und Katalog der Humanoids Administration rendern.
+- [Erledigt] #2 Für die Herstellung ausschließlich Holz und die Schnur aus 0.6.23 verwenden. Die bestehende Werkzeugregel für die automatische Ablage in einem freien Schnellplatz und den Rückfall auf den Rucksack übernehmen.
+- [Erledigt] #3 Beim Auswählen die Angel mit dem gemeinsamen Handmodell „Kompakt“ wie ein Werkzeug in der rechten Hand greifen. Den Sitz des Griffs, die herabhängende Schnur und die Sicht in der Ego-Perspektive sowie die Darstellung bei Mitspielern und den Wechsel zu anderen Werkzeugen prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Freigegebene Vorlage A unter Temp/Angel/A-Astangel.glb (SHA-256 7fdee7cf5fbdce2a113201bd805fa1f6d7a3d012ac50ea0bc49ad07fb9266142). Die Modellgeometrie steht in Temp/Angel/rods.js, die Ansicht „In der Hand“ in Temp/Angel/view.js. Bei der Griffausrichtung die Neigung der GLB-Vergleichsansicht berücksichtigen. Materialmengen, Herstellungsort und Dauer sind noch offen. Auswerfen, Bisse und Fangen werden gesondert geplant.
+0cb87b23 – Modell A und daraus gerendertes Icon. 1 Holz und 1 Schnur in 5 s an der Werkbank. Godot-Bildprobe mit kompakter Hand, Werkzeugwechsel und Mitspieler. Schnellplatz und Rückfall auf Rucksack geprüft.
+
+## 0.6.25 Astangel – kurzer Schlag oder Auswerfen beim Loslassen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Mit der linken Maustaste die Astangel aus 0.6.24 bedienen. Unter 0,5 Sekunden erfolgt ein Schlag. Ab 0,5 Sekunden wird beim Loslassen ausgeworfen. Nach 3 Sekunden ist die maximale Wurfweite erreicht.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim Drücken die Haltezeit starten. Bei Loslassen vor 500 ms genau einen Schlag mit der Angel ausführen. Beim Halten weder einen Schlag vorwegnehmen noch fortlaufenden Abbau starten.
+- [Erledigt] #2 Bei Loslassen ab einschließlich 500 ms genau einmal in Blickrichtung auswerfen. Die Wurfweite mit der Haltezeit bis 3.000 ms erhöhen. Längeres Halten speichert die maximale Weite bis zum Loslassen. Auch bei voller Ladung niemals automatisch werfen.
+- [Erledigt] #3 Wurfbewegung, Schnurverlauf und Flug des Köders mit Schwimmer darstellen. Der Server prüft Angel, Wurfweite und ersten Kontakt mit der Welt. Nur ein Köder im Wasser ermöglicht Bisse. Feste Hindernisse dürfen nicht durchflogen werden.
+- [Erledigt] #4 Bei Abbruch während des Aufladens, etwa durch Werkzeugwechsel oder Fokusverlust, keine nachträgliche Aktion auslösen. Kurzklick und Loslassen bei 499, 500, 2.999 und 3.000 ms sowie längeres Halten, Land- und Wassertreffer prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+In Source/godot/world/game.gd die Eingaben für die Angel vor dem normalen Abbau behandeln. Der Klick zum Fangen des Mauszeigers im Browser bleibt ohne Spielaktion. Die konkreten Wurfweiten in Blöcken sind noch offen.
+43f09825 – 4–20 Blöcke Wurfweite bei waagerechtem Wurf bis zum Ende der Flugbahn. Server prüft Ladebeginn, Zeit, Angel, Hindernisse und Wasser. 499, 500, 2999, 3000 und 5000 ms, Abbruch, Wasser und Wand geprüft. Sichtprobe der Schnur in Godot.
+
+## 0.6.26 Angeln – zufällige Bisse und eine Sekunde zum Anschlagen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Sobald der Köder im Wasser liegt, beginnt eine zufällige Wartezeit. Ein rechtzeitiger Klick beim Biss startet das Minispiel. Bei verpasstem Biss bleibt der Köder im Wasser.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Der Server verwaltet je ausgeworfener Angel einen zufälligen Bisszeitpunkt. Nur solange der Köder im Wasser liegt und die Angel aktiv ist, kann ein Fisch anbeißen. Den Biss durch deutliches Abtauchen des Schwimmers und ein kurzes Platschen signalisieren.
+- [Erledigt] #2 Ab dem wahrnehmbaren Bisssignal hat der Spieler eine Sekunde Zeit, die linke Maustaste neu zu drücken. Das Drücken zählt sofort, ohne Halteschwelle und ohne auf das Loslassen zu warten. Den Klick eindeutig dem aktuellen Biss zuordnen und Netzlaufzeiten bei der Zeitprüfung berücksichtigen. Pro Biss höchstens ein Minispiel starten.
+- [Erledigt] #3 Bei verpasstem Biss den Schwimmer wieder auftauchen lassen und eine neue zufällige Wartezeit starten. Den Ablauf beliebig oft wiederholen, ohne erneut auswerfen zu müssen. Während der Wartezeit und des Bisses die Bewegung noch nicht sperren.
+- [Erledigt] #4 Beim Einholen, Angelwechsel oder Verlassen der Welt offene Bissereignisse beenden. Prüfen, dass ein bereits gehaltener Knopf, verspätete Klicks und doppelte Eingaben keinen Fang starten. Mehrere verpasste Bisse und anschließendes rechtzeitiges Anschlagen prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Wartezeiten und Bisssignale sollen sich am Angeln in World of Warcraft oder Stardew Valley orientieren. Die Grenzen der zufälligen Wartezeit sind noch offen.
+720e8f01 – 4 bis 12 Sekunden zufällige Wartezeit ab Wasserkontakt oder verpasstem Biss. Eine Sekunde ab lokalem Signal, zusätzlich bis zu 500 ms für Transport und Bildzustellung auf dem Server. Drei verpasste Bisse, verspätete, falsche und doppelte Eingaben sowie Anschlagen bei 1000 ms geprüft.
+
+## 0.6.27 Angel-Minispiel – Fisch im Fangbereich halten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Nach rechtzeitigem Anschlagen beginnt ein vertikales Fangspiel. Währenddessen bleibt die Spielfigur am Platz. Der Spieler hält den beweglichen Fisch im grünen Fangbereich, um ihn zu fangen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Beim Start des Minispiels die Spielerbewegung auf Client und Server sperren. Bereits gehaltene Bewegungstasten dürfen die Figur nicht weiterlaufen lassen. Die Welt und andere Spieler laufen weiter. Mausklicks im Minispiel dürfen weder Schläge noch neue Würfe oder andere Weltaktionen auslösen.
+- [Erledigt] #2 Eine schmale senkrechte Wasserbahn im Holzrahmen mit beweglichem Fischsymbol, grünem Fangbereich und separater seitlicher Fortschrittsanzeige gestalten. Lage und Überlappung auch auf kleinen Bildschirmen gut erkennbar halten.
+- [Erledigt] #3 Die linke Maustaste hebt beim Halten den Fangbereich mit Schwung an. Beim Loslassen sinkt er wieder. Durch kurzes Tippen lässt sich die Höhe fein steuern. Die Bewegung an den Enden der Bahn begrenzen. Der Fisch wechselt selbstständig Richtung und Geschwindigkeit.
+- [Erledigt] #4 Mit teilweise gefülltem Fortschrittsbalken starten. Solange der Fisch im Fangbereich ist, steigt der Fortschritt. Außerhalb sinkt er. Bei vollem Balken gilt der Fisch als gefangen, bei leerem entkommt er. Den Verlauf unabhängig von der Bildrate berechnen und das Ergebnis serverseitig genau einmal bestätigen.
+- [Erledigt] #5 Nach Fang, Entkommen oder Abbruch die Anzeige schließen, die Bewegung freigeben und die Angel wieder einsatzbereit machen. Auch bei Tod, Werkzeugwechsel und Verbindungsabbruch darf keine Bewegungssperre zurückbleiben. Den gesamten Ablauf von Wurf bis Ergebnis in Browser, Windows und Linux prüfen und die Bedienung in der Spielanleitung ergänzen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die vom Nutzer bereitgestellte Bildreferenz liegt unter Temp/Angel/Minispiel-Referenz.png. Linkes Beispiel mit Fisch im Fangbereich, rechtes Beispiel mit Fisch außerhalb. Eine einzelne Anzeige in der Spieloptik von Humanoids gestalten. In 0.6.28 gibt es pro erfolgreichem Fang einen rohen Lachs oder eine rohe Forelle. Die Zubereitung am Lagerfeuer folgt in 0.6.29.
+5e91ca0f – Fangspiel läuft mit 50-ms-Serverschritten und separater Eingabesperre. Serverprobe von Wurf bis bestätigtem Fang. Browser, Linux und Windows unter Wine haben den Ablauf mit simulierten Zustandsmeldungen einschließlich Bedienung und Aufräumen abgespielt. Unter Wine meldete Windows CreateDispatcherQueueController 0x80004001, der Probelauf lief bis zum Ende.
+
+## 0.6.28 Lachs und Forelle angeln und roh essen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Ein erfolgreicher Fang im Angel-Minispiel aus 0.6.27 bringt einen rohen Lachs oder eine rohe Forelle. Beide Fischarten verwenden jeweils Modell A und geben beim rohen Verzehr je 5 Nahrung.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Lachs und Forelle als zwei getrennte, stapelbare rohe Fisch-Items mit den gewählten 3D-Modellen und unterscheidbaren Pixelart-Icons für Inventar, Schnellleiste, Rezeptanzeige und Katalog der Humanoids Administration anlegen.
+- [Erledigt] #2 Beide Arten mit der Astangel fangbar machen. Beim serverseitig bestätigten Erfolg genau einen rohen Fisch der gefangenen Art ins Inventar geben. Die Schnellleiste bleibt unverändert. Bei verpasstem Biss, Entkommen oder Abbruch gibt es keinen Fisch. Doppelte Bestätigungen dürfen keinen weiteren Fang ausgeben.
+- [Erledigt] #3 Rohem Lachs und roher Forelle jeweils 5 Nahrung zuweisen. Beim Essen über die bestehende Essensaktion genau ein Exemplar verbrauchen und die Sättigungsgrenze von 100 beachten.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Freigegebene Vorlagen für Lachs A „Silberlachs“ und Forelle A „Bachforelle“ unter Temp/Fische/Lachs-A-Silberlachs.glb (SHA-256 1b36cb6dc4a4a9790f31b455c1959adc82b5aad934eca8fe71c3aed6d0e5c3d2) und Temp/Fische/Forelle-A-Bachforelle.glb (SHA-256 bb27295ae4e569dfce97a195c18f7f8e7bf7eab39950e9503df22c89de9518ce). Geometrie und Schuppentexturen in Temp/Fische/fish.js, Modelle 0 und 3. Im Spiel heißen die Arten Lachs und Forelle. Die Fangwahrscheinlichkeiten sind noch offen.
+e4190583 – Lachs A und Forelle A zu je 50 %. Pro Erfolg genau ein roher Fisch in den Rucksack, bei vollem Rucksack zu Füßen der Figur. Beide Essensaktionen bis zur Sättigung und die bestätigte Fangbelohnung in der Simulation geprüft. Handansicht in Godot kontrolliert.
+
+## 0.6.29 Am Lagerfeuer alle Fischarten zu gebratenem Fisch zubereiten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Aus einem rohen Fisch entsteht am brennenden Lagerfeuer ein „Gebratener Fisch“. Jede Fischart ergibt dasselbe stapelbare Item. Ein gebratener Fisch gibt 20 Nahrung.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Kochmenü des Lagerfeuers „Fisch braten“ anbieten. Als Zutat wahlweise 1 rohen Lachs oder 1 rohe Forelle aus 0.6.28 zulassen. Über die gemeinsame Kategorie für rohe Fische auch künftige Fischarten mit demselben Rezept verarbeiten.
+- [Erledigt] #2 Nur bei brennendem Feuer garen. Pro fertig gebratenem rohen Fisch genau 1 „Gebratener Fisch“ in die gemeinsame Ausgabe legen. Alle Fischarten verwenden dieselbe Item-ID, dasselbe Pixelart-Icon und dieselben Stapel.
+- [Erledigt] #3 Bei erloschenem Feuer oder fehlendem Ausgabeplatz den Auftrag ohne Verlust oder Verdopplung von Zutaten und Ergebnis pausieren. Die bestehenden Regeln zu Holz, Restbrenndauer, Kohle und voller Ausgabe auch beim Kochen einhalten.
+- [Erledigt] #4 „Gebratener Fisch“ gibt beim Essen 20 Nahrung pro Stück bis zur Sättigungsgrenze. Die Nahrungswerte für rohe und gebratene Fische in den Gegenstandsinformationen anzeigen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Erstes Kochrezept am Lagerfeuer aus 0.6.15. Die Bratdauer ist noch offen. Die vier Ausgabefächer teilen sich gebratener Fisch und Kohle. Brenndauer und Kohleertrag je Holz bleiben unverändert.
+b86e4a4f – 10 Sekunden je Fisch am brennenden Feuer. Beide Rohfische ergeben Item 108 mit 20 Nahrung. Restzeiten, Nachladen, Löschen, volle Ausgabe, Wiederaufnahme und gemeinsame Kohleausgabe in Simulation geprüft. Menü in Godot kontrolliert.
+
+## 0.6.30 Fertigkeit Angeln – mit jeder Stufe den Fangbereich vergrößern
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Jeder erfolgreich geangelte Fisch bringt 1 EP für Angeln. Die ersten vier Aufstiege kosten jeweils 10, 20, 40 und 80 EP. Nach jedem Aufstieg beginnt der EP-Zähler wieder bei 0. Mit jeder Stufe wächst der grüne Fangbereich im Angel-Minispiel.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 „Angeln“ als eigene Fertigkeit je Spielfigur mit Stufe 0 und 0 von 10 EP anlegen. Stufe und EP serverseitig speichern und nach dem Laden wiederherstellen. Bestehende Spielstände mit diesen Startwerten ergänzen. Fortschritt und Freischaltungen von Holzfällen bleiben unverändert.
+- [Erledigt] #2 Bei jedem serverseitig bestätigten Fang aus 0.6.28 zusammen mit dem Fisch genau 1 EP für Angeln vergeben, unabhängig von der Fischart. Bei verpasstem Biss, Entkommen oder Abbruch gibt es keine EP. Eine erneut empfangene Bestätigung darf keine weiteren EP auslösen.
+- [Erledigt] #3 Für Stufe 0 → 1 sind 10 EP nötig, für 1 → 2 weitere 20 EP, für 2 → 3 weitere 40 EP und für 3 → 4 weitere 80 EP. Beim Erreichen der jeweiligen Schwelle sofort aufsteigen und die EP der neuen Stufe auf 0 setzen. Damit erfolgen die Aufstiege nach insgesamt 10, 30, 70 und 150 gefangenen Fischen.
+- [Erledigt] #4 Im Minispiel aus 0.6.27 ab dem nächsten Fangversuch mit jeder erreichten Stufe den grünen Fangbereich höher machen. Stufe 0 verwendet die Grundhöhe. Die sichtbare Fläche und die tatsächlich gewertete Überlappung mit dem Fisch müssen auf allen Bildschirmgrößen übereinstimmen. Den Fangbereich an beiden Enden der Bahn innerhalb der Anzeige halten.
+- [Erledigt] #5 Im E-Menü unter „Fertigkeiten“ auch „Angeln“ mit aktueller Stufe, EP-Balken, verbleibenden EP bis zur nächsten geplanten Stufe und dem Vorteil des größeren Fangbereichs anzeigen. Die Spielanleitung ergänzen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Die genaue Vergrößerung pro Stufe und eine mögliche Fortsetzung nach Stufe 4 sind noch offen. Das bisherige Feld xp in Source/rust/src/storage/maps.rs und Source/rust/src/simulation/items.rs gehört zu Holzfällen. Die Anzeige in Source/godot/ui/inventory.gd und Source/godot/ui/wardrobe.gd um den eigenständigen Angelfortschritt erweitern.
+8b5c4416 – Jeder Fang bringt 1 EP. Geprüft mit altem Spielstand und Speicherrunde je Fang bis 151, Aufstiege nach 10/30/70/150 Fängen. Fanghöhen 24/28/32/36/40 Prozent. Stufe 4 ist derzeit die höchste, weitere Fang-EP bleiben erhalten. Godot-Menü geprüft, Rust-Tests, Clippy und npm-Build erfolgreich.
+Veröffentlicht als v0.6.30 auf GitHub. Alle zwölf öffentlichen Dateien nach Größe und SHA-256 geprüft. Lichttal vor dem Wechsel gesichert und mit gleicher Welt-ID und Generator 4 gestartet. Öffentlicher Browserbeitritt beim ersten Klick mit einer Verbindung und erneute Anmeldung erfolgreich. Lokale Beitritte mit Linux und Windows unter Wine geprüft. Im Browser mit lokalem Spielserver nach zwei entkommenen Fischen einen Lachs gefangen, danach im Spielstand genau einen Lachs im Rucksack und 1 EP bestätigt. Mindestversion 0.6.30, Protokoll 11. Natürlicher Flachs erfordert eine Welt mit Generator 9.
+
+## 0.6.31 Browserbeitritt zu Lichttal bedienbar halten
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Ladeansicht muss beim ersten Betreten in Firefox reagieren. Lange Grafikpausen dürfen den Beitritt nicht schon nach 30 Sekunden mit Code 1008 abbrechen.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Im Web den Ladebildschirm vor der 3D-Arbeit anzeigen und das Vorladen von Grafik, Modellen und Menüs in kleinere Schritte teilen. Abbrechen und erneutes Betreten müssen sauber funktionieren.
+- [Erledigt] #2 Die erste Darstellung der Landschaft schrittweise aufbauen. Während des Ladens die 3D-Last reduzieren, beim Spieleinstieg die gewählte Auflösung wiederherstellen.
+- [Erledigt] #3 Browsern nach der Beitrittsnachricht bis zur Spielbereitschaft 60 Sekunden statt 30 Sekunden für eine Sendepause geben. Die Fristen im laufenden Spiel und auf dem Desktop beibehalten.
+- [Erledigt] #4 In Firefox und Chromium mit frischem Profil, Abbruch, erneutem Beitritt und verzögerter Rückmeldung prüfen. Dokumentation und Version aktualisieren.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Fehlerbild aus 0.6.30 in Temp/beitritt630/Befund.md. Im lokalen Firefox-Test dauerte Abbrechen 7,60 s. Eine künstliche Pause nach join führte mit 31,5 s zum Abbruch.
+e5baa418 – Firefox mit frischem Grafikcache unter Linux und Softwaregrafik. Beim frühen Abbruch 0,39 s statt 7,60 s im Vergleichstest. Während des Geländeaufbaus 1,03 s. Erneuter Beitritt in beiden Fällen erfolgreich. Pause von 31,5 s nach join mit einem Socket und einem ready überstanden. Chromium mit Abbruch und Wiederbeitritt geprüft. Einzelne WebGL-Zeichenschritte können noch stocken. Protokoll 11 und Mindestversion 0.6.30 unverändert. Rust-Build, Clippy und Webexport erfolgreich.
+Stabil veröffentlicht als v0.6.31. Alle zwölf öffentlichen Dateien nach Größe und SHA-256 bestätigt. Lichttal vor dem Wechsel gesichert und mit derselben Welt-ID und Generator 9 geprüft. Öffentlicher Erstbeitritt in Firefox und Chromium jeweils mit einem Klick, einem WebSocket und einmal join und ready, ohne erneutes Verbinden. Beide Desktop-Pakete lokal mit Testwelt geprüft, Windows unter Wine mit den bekannten Meldungen zu CreateDispatcherQueueController und SDR. Der erste Bildaufbau kann je nach Grafiktreiber weiterhin kurz stocken.
+
+## 0.6.32 Flachs bei der Ernte vollständig entfernen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Wilder und selbst gesäter Flachs verschwindet nach einer erfolgreichen Ernte mit F vollständig. An derselben Stelle wächst Flachs nur nach erneuter Aussaat.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Nach erfolgreicher Ernte genau die anvisierte Flachspflanze dauerhaft entfernen. Boden und Nachbarpflanzen erhalten. Die Stelle ist sofort wieder bepflanzbar. Auch nach Zeitablauf, erneutem Laden des Gebiets oder Serverneustart darf kein Flachs von selbst zurückkehren.
+- [Erledigt] #2 Weiterhin 1 Flachs und mit 50 % Wahrscheinlichkeit zusätzlich 1 Flachssamen vergeben. Bei fehlendem Platz für den gesamten Ertrag bleibt die Pflanze stehen. Doppelte Ernte verhindern.
+- [Erledigt] #3 In der Spielanleitung die erneute Aussaat erklären. Wilden und selbst gesäten Flachs, erneutes Pflanzen auf Erde oder Gras und das unveränderte Nachwachsen der Beeren prüfen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Ändert das Nachwachsen aus 0.6.22. Die Reifezeit nach Aussaat, die Erntemenge und die Samenchance bleiben unverändert.
+83e59ff6 – Wilder Flachs blieb nach Speichern und erneutem Öffnen der Testwelt entfernt. Geprüft wurden auch die direkte Neuaussaat auf Erde und Gras, die Sperre bei Platzmangel und doppelter Ernte sowie das Nachreifen beider Beerenarten.
+
+## 0.6.33 Astangel aufrechter halten, langsamer auswerfen und den Fang einholen
+
+**Status:** Abgeschlossen
+
+### Beschreibung
+Die Astangel steht in der Hand deutlich aufrechter. Die Auswurfbewegung dauert doppelt so lange. Nach einem erfolgreichen Fang zieht die Figur den Fisch sichtbar aus dem Wasser.
+
+### Offene Aufgaben
+- Keine offenen Aufgaben.
+
+### Abgeschlossene Aufgaben
+- [Erledigt] #1 Die Astangel in Ruhe und beim Warten auf einen Biss deutlich steiler halten. Griff, Hand, Rutenspitze und Schnur in der Egoansicht und für Mitspieler stimmig ausrichten.
+- [Erledigt] #2 Die reine Auswurfanimation von 510 auf etwa 1.020 ms verlängern. Ausholen, Vorschwung, Abflug des Schwimmers und Rückkehr in die aufrechte Haltung aufeinander abstimmen. Kurzer Schlag, Auswerfen beim Loslassen ab 0,5 Sekunden, maximale Aufladung nach 3 Sekunden und Reichweite bleiben unverändert.
+- [Erledigt] #3 Nach serverseitig bestätigtem Fangerfolg die Rute anheben und die Schnur straffen. Das passende 3D-Modell von Lachs oder Forelle am Schwimmer aus dem Wasser ziehen und in einem Bogen zur Figur führen. Anschließend in die aufrechte Haltung zurückkehren. Bei verpasstem Biss, entkommenem Fisch oder Abbruch keinen Fisch zeigen.
+- [Erledigt] #4 Fisch und EP weiterhin genau einmal vergeben. Bei vollem Rucksack den Übergang zum abgelegten Fisch zu Füßen der Figur darstellen. Die Bewegungssperre endet mit dem Minispiel. Bei Werkzeugwechsel oder erneutem Auswerfen die Animation sauber beenden und die Einstellung für reduzierte Bewegung berücksichtigen.
+
+### Verworfene Aufgaben
+- Keine verworfenen Aufgaben.
+
+### Abnahmen
+- Keine Abnahmen.
+
+### Notizen
+Ausgangswert in Source/contracts/grips.json für die Astangel (105) ist 510 ms. Die Dauer für cast getrennt vom kurzen Schlag steuern. In Source/godot/world/game.gd wird bei catch aktuell sofort fishing.finish() aufgerufen. Vor dem Aufräumen die letzte Schwimmerposition für die Animation sichern.
+401c39b2 – Auswurf 1.020 ms, Einholen 1.000 ms. In der Testwelt Schlaggrenze, Aufladung, Wurfweite, verpasste Bisse, je ein Fisch und EP mit Platz sowie bei vollem Rucksack geprüft. Godot-Bildfolgen für beide Perspektiven, beide Fischarten, reduzierte Bewegung, Abbruch, Wechsel und erneutes Auswerfen geprüft.
+0.6.33 zusammen mit 0.6.32 veröffentlicht. Alle zwölf öffentlichen Downloads anhand der Prüfsummen bestätigt. Linux und Windows unter Wine mit Testserver geprüft. Lichttal gesichert, Welt-ID nach Aktualisierung unverändert. Öffentlicher Beitritt in Firefox und Chromium jeweils beim ersten Versuch mit einer Verbindung erfolgreich.
