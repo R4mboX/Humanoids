@@ -84,6 +84,8 @@ Beobachte den Schwimmer im Wasser. Taucht er mit einem Platschen ab, drücke inn
 
 Bei jedem Fang bekommst du einen **Lachs** oder eine **Forelle**. Ist dein Rucksack voll, liegt der Fisch zu deinen Füßen. Beide geben roh je 5 Nahrungspunkte.
 
+Jeder Fang bringt **1 EP in Angeln**. Für Stufe 1 bis 4 brauchst du der Reihe nach 10, 20, 40 und 80 EP. Bei jedem Aufstieg beginnt der Zähler wieder bei 0. Der grüne Fangbereich wächst von 24 % der Bahn auf 28 %, 32 %, 36 % und schließlich 40 %. Unter **K** siehst du die Fertigkeiten und deinen Fortschritt.
+
 ### Nahrung
 
 Ernte mit **F** fünf Brombeeren oder zwei Walderdbeeren an einer reifen Pflanze. Nach einer Stunde trägt sie wieder Früchte. Ein kurzer Klick genügt. Auch bei gedrückter Taste isst du nur eine Frucht. Jede Brombeere gibt zwei Nahrungspunkte, jede Walderdbeere vier. Mit dem Holzschwert kannst du die Pflanze entfernen. Bei jeder vierten Entfernung ist im Durchschnitt ein Samen dabei. Setze Bucheckern, Fichtensamen, Brombeerensamen und Walderdbeerensamen per Rechtsklick auf die freie Oberseite eines Erd- oder Grasblocks. Auch selbst platzierte Erde eignet sich dafür.

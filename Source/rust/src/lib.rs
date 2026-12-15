@@ -143,6 +143,8 @@ pub struct Catalog {
     pub crops: Vec<Crop>,
     pub armor: [ArmorPiece; 4],
     pub logging_level_one: u32,
+    pub fishing_xp: [u32; 4],
+    pub fishing_height: [f64; 5],
     pub seed_chance: std::collections::HashMap<String, f64>,
     pub inventory: Inventory,
     pub motion: Motion,

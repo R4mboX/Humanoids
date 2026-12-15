@@ -108,6 +108,10 @@ pub struct PlayerState {
     pub gear: [Option<Stack>; 4],
     pub jobs: Vec<crate::crafting::Job>,
     pub xp: u32,
+    #[serde(default)]
+    pub fishing_level: u8,
+    #[serde(default)]
+    pub fishing_xp: u32,
 }
 
 impl PlayerState {
@@ -129,6 +133,8 @@ impl PlayerState {
             gear: [const { None }; 4],
             jobs: Vec::new(),
             xp: 0,
+            fishing_level: 0,
+            fishing_xp: 0,
         }
     }
 }

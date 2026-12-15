@@ -719,6 +719,8 @@
   ],
   "research": [],
   "logging_level_one": 20,
+  "fishing_xp": [10, 20, 40, 80],
+  "fishing_height": [0.24, 0.28, 0.32, 0.36, 0.40],
   "armor": [
     {
       "id": 88,

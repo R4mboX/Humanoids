@@ -29,6 +29,8 @@ var armor := 0
 var skills := false
 var wardrobe = preload("res://ui/wardrobe.gd").new()
 var xp := 0
+var fishing_level := 0
+var fishing_xp := 0
 var last_display := 0
 var opened := false
 var waiting := false
@@ -65,6 +67,8 @@ func receive(m: Dictionary) -> void:
 	rev = int(m.rev)
 	slots = m.slots
 	xp = int(m.xp)
+	fishing_level = int(m.get("fishing_level",0))
+	fishing_xp = int(m.get("fishing_xp",0))
 	gear = m.gear
 	armor = int(m.armor)
 	if opened and wardrobe.viewport:
