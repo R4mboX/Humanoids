@@ -269,7 +269,8 @@ func update(show_aim: bool) -> void:
 			valid = valid and before.y==hit.cell.y+1 and _support(before)
 		tint.albedo_color = Color("7affe94f") if valid else Color("ff513a70")
 		ghost.position = (Vector3(before)+Vector3(other))*0.5 + Vector3.ONE*0.5
-		ghost.rotation.y = _turn()*PI*0.5 if bench or id==113 else 0.0
+		# A wall torch tilts the shared preview. Replace the whole basis.
+		ghost.basis = Basis(Vector3.UP,_turn()*PI*0.5) if bench or id==113 else Basis.IDENTITY
 		if torch:
 			var n := Vector3(before-hit.cell)
 			valid = valid and n.y>=0 and game.block(before)==0

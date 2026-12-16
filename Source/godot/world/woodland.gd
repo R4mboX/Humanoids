@@ -46,9 +46,17 @@ func setup(parent: Node3D) -> void:
 	mason.name = "Mason"
 	var stone := ArrayMesh.new()
 	for part: MeshInstance3D in cutter.find_children("*","MeshInstance3D",true,false):
+		# Bake each part in table coordinates, including the raised grinding wheel.
+		var pose := part.transform
+		var ancestor := part.get_parent_node_3d()
+		while ancestor and ancestor!=cutter:
+			pose = ancestor.transform*pose
+			ancestor = ancestor.get_parent_node_3d()
 		for surface in part.mesh.get_surface_count():
-			stone.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,part.mesh.surface_get_arrays(surface))
-			stone.surface_set_material(stone.get_surface_count()-1,part.mesh.surface_get_material(surface))
+			var builder := SurfaceTool.new()
+			builder.append_from(part.mesh,surface,pose)
+			builder.set_material(part.mesh.surface_get_material(surface))
+			builder.commit(stone)
 	mason.mesh = stone
 	cutter.free()
 	for model: MeshInstance3D in models.get_children()+spruces.get_children()+[bench,plant,mason]:
