@@ -104,3 +104,9 @@ HUMANOIDS_DATA="$neues_ziel" "$server" world-info
 ~~~
 
 Die vollständige Kopie enthält den Kontenstand und gegebenenfalls die aktive Welt des Sicherungszeitpunkts. Vor Umschalten der Einbindung die Version, Eigentumsrechte und den Weltverweis prüfen. Zugangskonfiguration, Sicherungsarchiv und weitere Welten bleiben separat. Die neue Kopie startet ausdrücklich gestoppt und ohne frühere Sitzungen. Nach den Arbeiten die Verwaltungs-Sockets und den Sicherungszeitgeber starten, die Welt im Panel prüfen und das Spiel gezielt freigeben.
+
+## Lichttal mit 0.7.29
+
+Für die Neuerstellung ist Generator 13 mit dem Zufallsseed `12419995`, Maßstab 1 und Meeresspiegel 28 vorgesehen. Die geprüfte Startfläche liegt bei X/Y/Z −447,5 / 31 / −135,5. Der erste Vorschlag hat eine ebene Baufläche von 25 × 25 Blöcken. Totholz liegt bei X/Z −451 / −128, Beeren bei −445 / −137 und Wasser bei −449 / −116.
+
+Vor dem Wechsel war Lichttal mit der ID `de0cc974-6a72-4572-a493-f049ba39d13a` aktiv. Diese Welt bleibt mit Generator 9 und Seed −571404250 separat ladbar. Beim Laden immer die Welt-ID prüfen, da mehrere Welten Lichttal heißen. Konten und Einstellungen gelten weiterhin. Die neue Welt beginnt mit eigenen Inventaren, Bauwerken, Erkundung und Fertigkeiten.
