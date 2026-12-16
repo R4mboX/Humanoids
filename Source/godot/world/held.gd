@@ -152,9 +152,6 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 			_box(Vector3(0,0.155,0),Vector3(0.023,0.097,0.023),Color("769948"))
 			for i in [-1,1]:
 				_box(Vector3(0.042*i,0.184,0),Vector3(0.084,0.031,0.07),Color("94b54e")).rotation.z = i*0.47
-		96:
-			_box(Vector3(0,0.125,0),Vector3(0.19,0.104,0.15),color)
-			_box(Vector3(-0.022,0.196,-0.011),Vector3(0.13,0.038,0.109),color.lightened(0.16))
 		88,89,90,91,98,102,104,108:
 			var sprite := Sprite3D.new()
 			sprite.texture = Contract.icon(id)

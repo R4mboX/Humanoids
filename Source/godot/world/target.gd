@@ -399,7 +399,7 @@ func interact(build: bool) -> void:
 		held = true
 		tool = game.bag.hand()
 		paused_at.clear()
-		if hit.get("part") in [-2,-5,-6] or game.hands.started>=0:
+		if hit.get("part") in [-2,-6] or game.hands.started>=0:
 			return
 		if tool!=0 and not hit.is_empty() and not hit.has("target") and not _eligible():
 			var allowed: Dictionary = Contract.items[hit.block].hits
@@ -431,7 +431,7 @@ func _eligible() -> bool:
 		return false
 	if hit.has("target"):
 		match int(hit.part):
-			-2,-5,-6: return false
+			-2,-6: return false
 			-4: return Contract.tool_base(tool)==Contract.catalog.ids.sword
 			-3: return Contract.tool_base(tool)==Contract.catalog.ids.axe
 			-1: return Contract.tool_base(tool)==Contract.catalog.ids.axe and hit.tree.get("age",INF)>=Contract.catalog.timing.tree_ms[1]

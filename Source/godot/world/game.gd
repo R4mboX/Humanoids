@@ -282,8 +282,8 @@ func _process(delta: float) -> void:
 			else:
 				notice("%s   ·   Reif in %d min" % [fruit.name, ceili(left/60000.0)])
 			hint_until = Time.get_ticks_msec()+120
-		elif aim.hit.get("part") in [-2,-5,-6]:
-			var label := "Fackel" if aim.hit.part==-6 else "Bruchstein"
+		elif aim.hit.get("part") in [-2,-6]:
+			var label := "Fackel"
 			if aim.hit.part == -2:
 				label = ["Reisighaufen","Moosstamm","Astgabel"][int(aim.hit.tree.kind)-1]
 			notice(Prefs.label("use")+"    "+label+" aufheben")
@@ -758,7 +758,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_sync_look()
 			bag.request("pickup", {"target":aimed_drop})
 			return
-		if event.is_action_pressed("use") and aim.hit.get("part") in [-6,-5,-4,-2]:
+		if event.is_action_pressed("use") and aim.hit.get("part") in [-6,-4,-2]:
 			_sync_look()
 			bag.request("harvest" if aim.hit.part==-4 else "collect",{"target":aim.hit.target})
 			return

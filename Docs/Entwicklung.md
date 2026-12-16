@@ -194,7 +194,7 @@ Die Werkzeuge in `Source/next/` verwenden die Vorlagen des früheren Clients aus
 
 | Vorlage oder Änderung | Erzeugung aus dem Projektstamm | Verwendung |
 | --- | --- | --- |
-| Bäume, Beeren, Totholz, Steine, entfernte Werkbank | `node Source/next/botany.mjs` | `world/woods/grove.glb` und Pflanzentexturen |
+| Bäume, Beeren, Totholz, entfernte Werkbank | `node Source/next/botany.mjs` | `world/woods/grove.glb` und Pflanzentexturen |
 | Fichten | `node Source/next/spruce.mjs` | `world/woods/spruce.glb`, `spruce.png` und `needles.png` |
 | Lagerfeuer | `node Source/next/firewood.mjs` | `world/models/99.glb` |
 | Fackel | `node Source/next/torch.mjs` | `world/models/101.glb` |
@@ -257,6 +257,12 @@ Die Modelle und Texturen erzeugt `node Source/next/spruce.mjs` aus den drei Form
 ### Kohle ab Generator 8
 
 [Die Erzverteilung](../Source/rust/src/generator/ore.rs) prüft in jedem Würfel mit zehn Blöcken Kantenlänge mit 42 % Wahrscheinlichkeit einen Startpunkt. Nur Fels kommt infrage. Eine Ader umfasst drei bis acht über gemeinsame Flächen verbundene Blöcke. Benachbarte Chunks berechnen dieselbe Ader und übernehmen jeweils ihren eigenen Teil.
+
+### Bestehende Welten ab 0.7.34
+
+Die frühere Gegenstands-ID 96 bleibt reserviert. Beim Lesen von Spielständen ersetzt der Server sie vor der Katalogprüfung durch Fels (ID 1). Das gilt für alle gespeicherten Stapel und die Zutaten in laufenden Aufträgen. Mengen, Herkunft und Zeiten bleiben erhalten. Der nächste reguläre Schreibvorgang speichert die neuen IDs. Die sechs Werkbankrezepte für Steinwerkzeuge, Brennofen und Steinmetztisch verwenden die in der [Spielanleitung](Spielanleitung.md) angegebenen Mengen Fels.
+
+Die frühere Objektart 6 entfällt unabhängig von der Generatorversion. Die bisherigen Standorte bleiben bei der Verteilung von Bäumen, Totholz, Sträuchern und Flachs frei. Der Server überspringt gespeicherte Objekte dieser Art beim Laden der Weltabschnitte. Sie hinterlassen keine Gegenstände. Block 6 bleibt Kies.
 
 ### Höhlen ab Generator 13
 

@@ -542,7 +542,6 @@ export class Game {
   }
   private allowed(a: Peer, h: Hit, pain = false) {
     const tool = a.slot === 9 ? 0 : (a.state.inv[a.slot]?.id ?? 0)
-    if (h.part === -5) return false
     if (h.part === -4) return tool === sword
     const required = h.n === 1 ? pick : h.n === logId ? axe : 0
     if (required && tool !== required) {
@@ -840,7 +839,7 @@ export class Game {
     const now = Date.now()
     if (
       (a.painUntil ?? 0) > now &&
-      ['mine', 'place', 'pickup', 'drop', 'eat', 'harvest', 'collect', 'swing'].includes(m.t)
+      ['mine', 'place', 'pickup', 'drop', 'eat', 'harvest', 'swing'].includes(m.t)
     ) {
       send(a, { t: 'progress' })
       return
@@ -916,10 +915,6 @@ export class Game {
     }
     if (!h || !a.loaded.has(key(h.x, h.z)) || m.loc !== loc(h) || m.n !== h.n) {
       send(a, { t: 'progress' })
-      return
-    }
-    if (m.t === 'collect') {
-      this.change(a, m.uid, () => this.grove.collect(h, st.inv))
       return
     }
     if (m.t === 'harvest') {

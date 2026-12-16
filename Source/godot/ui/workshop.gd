@@ -464,7 +464,7 @@ func _kiln_status(bag,o: Vector2) -> void:
 	bag._text(o+Vector2(648,499),"1 Erz → 1 Barren   ·   2 Sand → 1 Glas",15,MUTED)
 	bag._text(o+Vector2(648,525),"1 Lehm + 1 Kies → 1 Ziegelsteinblock",15,MUTED)
 	bag._text(o+Vector2(648,391),"Ausgabe",17,GOLD)
-	bag._text(o+Vector2(648,46),"Bruchsteinofen",22,GOLD)
+	bag._text(o+Vector2(648,46),"Brennofen",22,GOLD)
 	bag._text(o+Vector2(648,86),"Eingabe",17,MUTED)
 	var k: Dictionary = station.kiln
 	var left := clampi(int(k.due)-Time.get_ticks_msec()-clock_delta,0,30000)

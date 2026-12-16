@@ -19,6 +19,30 @@ const SERVER_DB: i32 = 0x52345304;
 const WORLD_DB: i32 = 0x52345704;
 const SCHEMA: i32 = 1;
 
+// Normalize stored IDs before validating slots, loose stacks and reservations.
+// Only the item field changes, never an amount or a world block.
+fn current_item(id: u16) -> u16 {
+    if id == 96 {
+        crate::CATALOG.ids["rock"]
+    } else {
+        id
+    }
+}
+
+fn saved_item<'de, D: serde::Deserializer<'de>>(data: D) -> Result<u16, D::Error> {
+    serde::Deserialize::deserialize(data).map(current_item)
+}
+
+pub(crate) fn saved_cost<'de, D: serde::Deserializer<'de>>(
+    data: D,
+) -> Result<Vec<[u16; 2]>, D::Error> {
+    let mut cost: Vec<[u16; 2]> = serde::Deserialize::deserialize(data)?;
+    for [id, _] in &mut cost {
+        *id = current_item(*id);
+    }
+    Ok(cost)
+}
+
 pub fn now_ms() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)

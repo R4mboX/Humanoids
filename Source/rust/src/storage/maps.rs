@@ -79,6 +79,7 @@ impl Map {
 
 #[derive(Clone, Copy, PartialEq, Deserialize, Serialize)]
 pub struct Stack {
+    #[serde(deserialize_with = "super::saved_item")]
     pub id: u16,
     pub n: u16,
 }
@@ -287,7 +288,10 @@ impl WorldDb {
             if let Some(data) = row.get::<_, Option<String>>(1)? {
                 let object: Value = serde_json::from_str(&data)?;
                 ensure!(object["id"] == id, "Objektkennung stimmt nicht");
-                chunk.objects.push(object);
+                // Retired ground props were never owned inventory.
+                if object["kind"] != 6 {
+                    chunk.objects.push(object);
+                }
             }
         }
         let rev: Option<i64> = self

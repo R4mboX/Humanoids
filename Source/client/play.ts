@@ -857,7 +857,7 @@ export function play() {
     )
       stopAction()
     const action =
-      hit?.part === -5 ? 'Einsammeln' : ripe() ? 'Ernten' : drop && !press?.duration ? 'aufheben' : ''
+      ripe() ? 'Ernten' : drop && !press?.duration ? 'aufheben' : ''
     const label = action ? keyName('use') + ' ' + action : ''
     if (info.textContent !== label) info.textContent = label
     world.draw(
@@ -1019,10 +1019,7 @@ export function play() {
     if (k === 'KeyR' && item() === benchId) rotation = (rotation + 1) % 4
     if (k === 'Digit0') select(9)
     if (/^Digit[1-9]$/.test(k)) select(Number(k[5]) - 1)
-    if (k === keys.use && hit?.part === -5) {
-      sync()
-      send('collect', aim())
-    } else if (k === keys.use && ripe()) {
+    if (k === keys.use && ripe()) {
       sync()
       send('harvest', aim())
     } else if (k === keys.use && drop) {

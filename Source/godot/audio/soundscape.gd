@@ -109,7 +109,7 @@ func stroke(action: String, contact: bool) -> void:
 			key = GRANITE[stone]
 			stone = (stone+1)%GRANITE.size()
 		elif aim.has("target"):
-			key = "stone" if aim.part==-5 else "wood"
+			key = "wood"
 		emit_at(key,Vector3(aim.cell)+Vector3.ONE*0.5,0.39)
 
 

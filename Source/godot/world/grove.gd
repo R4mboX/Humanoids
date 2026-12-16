@@ -157,14 +157,11 @@ func _crop(t: Dictionary) -> void:
 
 
 func _floor_item(t: Dictionary) -> void:
-	var form := int(t.get("form",0))
 	match int(t.kind):
 		1,2,3:
 			_model("Wood%d"%int(t.kind),1.2,10.0)
 		4,5,9:
 			_crop(t)
-		6:
-			_model("Rock%d"%(form%3),0.38,8.0)
 		7:
 			if t.get("fire_until")!=null or t.get("kiln_until")!=null:
 				return

@@ -23,16 +23,11 @@ impl Player {
         let obj = self
             .aimed(t.world)
             .and_then(|h| h.object)
-            .filter(|o| matches!(o.part, -6 | -5 | -2) && a["target"] == o.id)
+            .filter(|o| matches!(o.part, -6 | -2) && a["target"] == o.id)
             .ok_or("Kein Sammelobjekt in Reichweite.")?;
         let stack = if obj.part == -6 {
             Stack {
                 id: CATALOG.ids["torch"],
-                n: 1,
-            }
-        } else if obj.part == -5 {
-            Stack {
-                id: CATALOG.ids["rubble"],
                 n: 1,
             }
         } else {
@@ -178,7 +173,7 @@ impl Player {
             .and_then(|i| i.tool_base)
             .unwrap_or(tool);
         match o.part {
-            -6 | -5 | -2 => Err("Zum Aufheben die Benutzen-Taste drücken."),
+            -6 | -2 => Err("Zum Aufheben die Benutzen-Taste drücken."),
             -4 if tool == CATALOG.ids["sword"] => Ok(CATALOG.cut_hits["shrub"]),
             -4 => Err("Zum Entfernen brauchst du ein Schwert."),
             -1 if grove::stage(s) < 2 => Err("Der Baum wächst noch."),

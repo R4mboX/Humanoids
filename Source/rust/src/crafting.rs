@@ -14,6 +14,7 @@ pub struct Job {
     pub recipe: u16,
     pub ms: i64,
     pub end_ms: i64,
+    #[serde(deserialize_with = "crate::storage::saved_cost")]
     pub cost: Vec<[u16; 2]>,
     pub product: Stack,
     // Preserve the original single-job fields when reading older saves.

@@ -19,7 +19,6 @@ try {
         export * from './client/botany.js'
         export { plant } from './client/berries.js'
         export { workshop } from './client/workshop.js'
-        export { stone } from './client/stone.js'
         export * as T from 'three'
         export { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
         export { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js'
@@ -150,12 +149,6 @@ try {
         await model('Wood' + (i + 1), [[worn, 2, far ? 116 : 1150],
           [ends, 1, far ? 44 : 410], [moss, 3, far ? 78 : 1500]],
         [size(0.59, 0.78), size(0.64, 0.84), size(0.62, 0.81)][i], far)
-      }
-    }
-    for (let i = 0; i < 3; i++) {
-      const rock = art.stone(i)
-      for (const far of [false, true]) {
-        await model('Rock' + i, [[rock, 8, far ? 48 : 0]], size(1, 1), far)
       }
     }
     // Up close the world and the hand share models/85.glb directly.

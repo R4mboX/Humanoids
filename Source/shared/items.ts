@@ -128,9 +128,3 @@ for (const c of crops) {
     info: 'Auf Gras pflanzen',
   })
 }
-export const rubble = 96
-block(rubble, 'Bruchstein', '93939e', 0, {
-  worldBlock: false,
-  place: false,
-  info: 'Einzelner aufgelesener Stein',
-})

@@ -1,4 +1,3 @@
-import { stone } from './stone.js'
 import { plant } from './berries.js'
 import { crop, regrowMs } from '../shared/berries.js'
 import * as T from 'three'
@@ -61,14 +60,11 @@ export class Woods extends Forest {
         if (d > range + 4) continue
         const a = stage(t),
           detail = t.fallen ? 1 : d < (range > 40 ? 10 : 6) ? 2 : d < range * 0.42 ? 1 : 0
-        const id =
-          t.kind === 6
-            ? 'stone' + t.form
-            : t.kind
-              ? 'd' + t.kind
-              : a === 2
-                ? (t.fallen ? 'f' : 't') + t.form + detail
-                : 's' + a
+        const id = t.kind
+          ? 'd' + t.kind
+          : a === 2
+            ? (t.fallen ? 'f' : 't') + t.form + detail
+            : 's' + a
         let v = this.visible.get(t)
         if (v && v.id !== id) {
           this.scene.remove(v.group)
@@ -80,19 +76,15 @@ export class Woods extends Forest {
           if (!proto) {
             if (allocated && !t.fallen) continue
             allocated = true
-            if (t.kind === 6) {
-              proto = new T.Group()
-              proto.add(stone(t.form))
-            } else
-              proto = (
-                crop(t.kind)
-                  ? plant(t.kind - 4)
-                  : t.kind
-                    ? deadwood(t.kind - 1)
-                    : a === 2
-                      ? tree(2, 136 + t.form * 17, detail)
-                      : juvenile(a === 0)
-              ).group
+            proto = (
+              crop(t.kind)
+                ? plant(t.kind - 4)
+                : t.kind
+                  ? deadwood(t.kind - 1)
+                  : a === 2
+                    ? tree(2, 136 + t.form * 17, detail)
+                    : juvenile(a === 0)
+            ).group
             if (a === 2 && !t.fallen) proto = standing(proto)
             templates.set(id, proto)
           }

@@ -25,6 +25,9 @@ const BEECH_PERCENT: [u8; 13] = [
     100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 25, 100,
 ];
 
+// Keep the former loose-stone sites clear, including for adjacent flax patches.
+const CLEAR_GROUND: f64 = 0.013;
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct Generator {
     version: u32,
@@ -209,10 +212,7 @@ impl Generator {
             return None;
         }
         let pick = self.random(x, z, 23);
-        if pick < 0.013 && c.material != 17 {
-            return Some(6);
-        }
-        if c.material != 3 {
+        if pick < CLEAR_GROUND || c.material != 3 {
             return None;
         }
         let tree = self.random(x, z, 24);
@@ -276,14 +276,15 @@ impl Generator {
     // A site belongs to a patch only if both ends of a horizontal edge
     // are free. Evaluate the same edge from either chunk, including at x/z=0.
     fn flax(self, x: i32, z: i32, col: Column) -> bool {
-        let eligible = |c: Column| {
+        let eligible = |c: Column, x, z| {
             c.material == 3
                 && c.object.is_none()
                 && c.top > self.sea
                 && c.slope <= 1
                 && c.temperature > 4.
+                && self.random(x, z, 23) >= CLEAR_GROUND
         };
-        if !eligible(col) {
+        if !eligible(col, x, z) {
             return false;
         }
         let center = |a, b| self.random(a, b, 58) < 0.0025;
@@ -296,7 +297,7 @@ impl Generator {
                     return false;
                 }
                 let other = self.site_column(a, b);
-                eligible(other) && other.top.abs_diff(col.top) <= 1
+                eligible(other, a, b) && other.top.abs_diff(col.top) <= 1
             })
     }
 
@@ -314,8 +315,7 @@ impl Generator {
                 .or_else(|| (self.version >= 9 && self.flax(x, z, col)).then_some(9))
             {
                 let pos = [x as f64 + 0.5, f64::from(col.top) + 1., z as f64 + 0.5];
-                let forms = if kind == 6 { 3. } else { 6. };
-                let mut state = json!({"form":(self.random(x,z,27)*forms) as u8,
+                let mut state = json!({"form":(self.random(x,z,27)*6.) as u8,
                     "angle":self.random(x,z,28)*std::f64::consts::TAU,"size":if kind==0 {0.84+0.32*self.random(x,z,29)}else{1.}});
                 if let Some(form) = self.spruce(x, z, col) {
                     state["spruce"] = json!(true);

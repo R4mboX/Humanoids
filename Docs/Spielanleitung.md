@@ -24,7 +24,7 @@ Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte 
 | Linksklick halten | Abbauen oder mit der Astangel den Wurf aufladen und beim Loslassen auswerfen |
 | Rechtsklick | Platzieren, pflanzen, Station öffnen oder Nahrung essen |
 | R | Station vor dem Aufstellen drehen |
-| F | Totholz, Bruchsteine und Gegenstände aufheben, ernten oder Station öffnen |
+| F | Totholz und Gegenstände aufheben, ernten oder Station öffnen |
 | E | Offenes Spielmenü schließen oder im freien Spiel das Inventar öffnen |
 | C, K | Herstellen oder Fertigkeiten öffnen |
 | M | Weltkarte öffnen oder schließen |
@@ -46,7 +46,7 @@ Im Herstellungsmenü siehst du nur Rezepte, die du an diesem Ort und mit deinen 
 
 ### Werkbank und Steinmetztisch
 
-Für den Steinmetztisch brauchst du an der Werkbank 6 Holz und 3 Bruchsteine. Beide Tische belegen zwei benachbarte Felder. Drehe sie vor dem Platzieren mit R. Öffne sie an einem der beiden Felder mit F oder Rechtsklick und schließe sie mit E.
+Für den Steinmetztisch brauchst du an der Werkbank 6 Holz und 3 Felsblöcke. Beide Tische belegen zwei benachbarte Felder. Drehe sie vor dem Platzieren mit R. Öffne sie an einem der beiden Felder mit F oder Rechtsklick und schließe sie mit E.
 
 Über „Eingabe“ öffnest du acht gemeinsame Lagerfächer pro Tisch. Klicke links für einen Stapel oder rechts für ein Stück. Beim Einreihen nimmt der Tisch zuerst Zutaten aus der Eingabe, dann aus der Ausgabe und zuletzt aus deinem Inventar. Beim Abbrechen gehen sie nach Möglichkeit an ihren Ursprungsort zurück. Überschüsse landen im Rucksack oder vor dir. Die Werkbank hat neun Ausgabefächer, der Steinmetztisch vier. Bei voller Ausgabe wartet der fertige Auftrag. Leere vor dem Abbau alle Fächer und die Warteschlange.
 
@@ -68,7 +68,7 @@ Im Auftrag bedeutet **15 → 60**, dass noch 15 Durchgänge für 60 Stück ausst
 | Holzbeinschienen ab Holzfällen Stufe 1 | 3 Holz | – | 5 Sekunden |
 | Holzrüstung für die Brust ab Holzfällen Stufe 1 | 4 Holz | – | 5 Sekunden |
 
-An der Werkbank entstehen Steinwerkzeuge in je 5 Sekunden aus 1 Holz und Bruchsteinen. Die Schaufel braucht 1 Bruchstein, Axt und Schwert je 2, die Spitzhacke 3. Sie schlagen bei gleicher Trefferzahl 20 % häufiger zu als Holzwerkzeuge.
+Ein Steinwerkzeug braucht an der Werkbank 5 Sekunden. Für jedes Werkzeug brauchst du 1 Holz und Felsblöcke. Die Schaufel braucht 1 Felsblock, Axt und Schwert je 2, die Spitzhacke 3. Sie schlagen bei gleicher Trefferzahl 20 % häufiger zu als Holzwerkzeuge.
 
 Drehe die Figur in der Ausrüstungsansicht durch Ziehen und zoome mit dem Mausrad. Klicke oder ziehe ein Rüstungsteil auf seinen Platz. Bei Holz zählen Helm und Stiefel je einen Rüstungspunkt, Brust und Beinschienen je zwei. Die Punkte verändern den Schaden bisher nicht.
 
@@ -80,7 +80,7 @@ Fälle eine ausgewachsene Rotbuche oder Fichte mit der Axt. Sobald der Baum fäl
 
 Fichten wachsen genauso schnell. Setze Bucheckern oder Fichtensamen mit Rechtsklick auf die freie Oberseite eines Erd- oder Grasblocks. Beide Baumarten lassen beim Fällen mit 25 % Wahrscheinlichkeit ihren eigenen Samen fallen.
 
-Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeige zählt bestätigte Treffer. Du kannst zwischen Flächen desselben Blocks wechseln. Beim Wechsel zu einem anderen Block oder Stammabschnitt beginnt die Trefferzählung von vorn. Halte die Taste weiter gedrückt. Der Abbau geht automatisch weiter, sobald du ein passendes Ziel anvisierst. Loslassen beendet den Abbau. Erde, Grasblöcke, Sand und Kies brauchen einen Schlag mit der Schaufel oder zwei mit der leeren Hand (**0**). Für Fels und Kohleerz brauchst du fünf Schläge mit der Spitzhacke, für Lehm zwei. Grundgestein bleibt unzerstörbar. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Sammle kleine graue Bruchsteine mit **F** ein. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den Platz über dem Erd- oder Grasblock.
+Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeige zählt bestätigte Treffer. Du kannst zwischen Flächen desselben Blocks wechseln. Beim Wechsel zu einem anderen Block oder Stammabschnitt beginnt die Trefferzählung von vorn. Halte die Taste weiter gedrückt. Der Abbau geht automatisch weiter, sobald du ein passendes Ziel anvisierst. Loslassen beendet den Abbau. Erde, Grasblöcke, Sand und Kies brauchen einen Schlag mit der Schaufel oder zwei mit der leeren Hand (**0**). Für Fels und Kohleerz brauchst du fünf Schläge mit der Spitzhacke, für Lehm zwei. Grundgestein bleibt unzerstörbar. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Für die ersten Felsblöcke reicht eine Holzspitzhacke. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den Platz über dem Erd- oder Grasblock.
 
 ## Bergbau und Eisenwerkzeuge
 
@@ -90,7 +90,7 @@ Ab Stufe 2 kannst du an der Werkbank Eisenwerkzeuge aus je 1 Holz und Eisenbarre
 
 ### Baublöcke am Steinmetztisch
 
-Für 1 Sandstein brauchst du 2 Sand. Aus 1 Felsblock entsteht 1 glatter Stein. Bruchstein eignet sich dafür nicht. Beide Rezepte dauern je 5 Sekunden.
+Für 1 Sandstein brauchst du 2 Sand. Aus 1 Felsblock entsteht 1 glatter Stein. Beide Rezepte dauern je 5 Sekunden.
 
 4 Kupferbarren ergeben 1 Kupferblock und 4 Eisenbarren ergeben 1 Eisenblock. Verarbeite einen Gussblock am gleichen Tisch weiter, um einen verzierten Block mit Rautenmuster zu erhalten. Der Gussblock darf dafür in der Ausgabe liegen bleiben. Jeder Schritt dauert 5 Sekunden. Mit der Spitzhacke erhältst du den jeweiligen Baublock zurück.
 
@@ -106,7 +106,7 @@ In Welten ab Generator 12 liegt auch heller, körniger Dolomit in Gruppen unter 
 
 ## Brennofen
 
-An der Werkbank entsteht aus 8 Bruchsteinen und 2 Lehm in 20 Sekunden ein Bruchsteinofen. Stelle ihn auf festen Boden und öffne ihn wie die Werkbank. Mit Linksklick verschiebst du einen Stapel, mit Rechtsklick ein einzelnes Stück. Ein Klick auf die Ausgabe holt den fertigen Stapel ab. E schließt das Fenster.
+An der Werkbank entsteht aus 8 Felsblöcken und 2 Lehm in 20 Sekunden ein Brennofen. Stelle ihn auf festen Boden und öffne ihn wie die Werkbank. Mit Linksklick verschiebst du einen Stapel, mit Rechtsklick ein einzelnes Stück. Ein Klick auf die Ausgabe holt den fertigen Stapel ab. E schließt das Fenster.
 
 Vier Eingabefächer nehmen Kupfer- und Eisenerz auf. Holz oder Kohle kommt automatisch ins Brennstofffach. Der Ofen schmilzt von links nach rechts alle 30 Sekunden einen Erzblock zu einem Barren. Holz reicht für sechs, Kohle für zwölf Barren. Er arbeitet auch bei geschlossenem Fenster weiter. Fehlt Material oder Platz in den vier Ausgabefächern, bleibt die restliche Brenndauer erhalten. Zum Abbauen alle Fächer leeren und den laufenden Vorgang abwarten.
 

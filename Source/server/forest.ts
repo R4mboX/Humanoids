@@ -1,4 +1,3 @@
-import { rubble } from '../shared/items.js'
 import { crop, regrowMs, seedChance } from '../shared/berries.js'
 import { give, type Bag } from '../shared/items.js'
 import type { DatabaseSync } from 'node:sqlite'
@@ -23,7 +22,7 @@ export class Grove extends Forest {
     const current = this.get(k)
     if (current) return current
     const row = this.db.prepare('SELECT data FROM forest WHERE chunk=?').get(k)
-    const trees: Plant[] = row ? JSON.parse(String(row.data)) : this.natural(k)
+    const trees: Plant[] = row ? JSON.parse(String(row.data)).filter((t: Plant) => t.kind !== 6) : this.natural(k)
     this.set(k, trees)
     return trees
   }
@@ -104,35 +103,6 @@ export class Grove extends Forest {
           angle: hash(x, z, w.seed + 1690) * 6.283,
         })
       }
-      if (hash(cx, cz, w.seed + 1790) < 0.42) {
-        const x = 16 * cx + 2 + Math.floor(hash(cx, cz, w.seed + 1791) * 12)
-        const z = 16 * cz + 2 + Math.floor(hash(cx, cz, w.seed + 1792) * 12)
-        const { y, water, top } = column(w, x, z)
-        const clear = !trees.some((t) => Math.hypot(x + 0.5 - t.x, z + 0.5 - t.z) < 2)
-        let untouched = true
-        for (let i = -1; i <= 1; i++)
-          for (let j = -1; j <= 1; j++) {
-            if (edited.has(((x + i) & 15) + 16 * ((z + j) & 15))) untouched = false
-          }
-        if (
-          clear &&
-          untouched &&
-          water <= y &&
-          solid(top) &&
-          this.read(x, y, z) === top &&
-          !this.read(x, y + 1, z) &&
-          !this.read(x, y + 2, z)
-        )
-          trees.push({
-            x: x + 0.5,
-            y: y + 1,
-            z: z + 0.5,
-            kind: 6,
-            form: Math.floor(hash(x, z, w.seed + 1793) * 3),
-            size: 1,
-            angle: hash(x, z, w.seed + 1794) * 6.283,
-          })
-      }
     }
     return trees
   }
@@ -177,11 +147,6 @@ export class Grove extends Forest {
     this.store(k)
     this.publish(k, list)
     return true
-  }
-  collect(h: Hit, inv: Bag) {
-    const t = this.findPlant(h)
-    if (!t || t.kind !== 6 || h.part !== -5 || !give(inv, rubble)) return false
-    return this.changed(t, true)
   }
   harvest(h: Hit, inv: Bag, now: number) {
     const t = this.findPlant(h)
@@ -230,7 +195,7 @@ export class Grove extends Forest {
   }
   cut(h: Hit, p: Pos, drop: (at: Pos, s: Stack) => void, award: () => void) {
     const t = this.findPlant(h)
-    if (!t || t.kind === 6) return false
+    if (!t) return false
     const c = crop(t.kind)
     if (c) {
       if (Math.random() < seedChance.shrub) drop({ x: t.x, y: t.y + 0.4, z: t.z }, { id: c.seed, n: 1 })

@@ -19,9 +19,8 @@ static func obstacles(objects: Array, parts: Array = []) -> Array:
 			var kind := int(tree.kind)
 			if shapes.objects.has(str(kind)):
 				var dim: Array = shapes.objects[str(kind)]
-				var h: float = dim[1+int(tree.form)%3] if kind==6 else dim[1]
-				var part := -6 if kind==8 else -5 if kind==6 else -4 if kind>=4 else -2
-				parts.append([tree.x,tree.y,tree.z,dim[0],h,tree,part])
+				var part := -6 if kind==8 else -4 if kind>=4 else -2
+				parts.append([tree.x,tree.y,tree.z,dim[0],dim[1],tree,part])
 			continue
 		var size := float(tree.get("size", 1.0))
 		if not tree.get("fallen", 0):

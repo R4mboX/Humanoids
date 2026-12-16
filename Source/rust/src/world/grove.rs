@@ -66,17 +66,10 @@ impl Chunk {
             };
             if kind != 0 {
                 if let Some(dim) = shapes.objects.get(&kind.to_string()) {
-                    let form = if kind == 6 {
-                        s["form"].as_u64().unwrap_or(0) as usize % 3
-                    } else {
-                        0
-                    };
                     add(
-                        [x, y, z, dim[0], dim[form + 1]],
+                        [x, y, z, dim[0], dim[1]],
                         if kind == 8 {
                             -6
-                        } else if kind == 6 {
-                            -5
                         } else if kind >= 4 {
                             -4
                         } else {

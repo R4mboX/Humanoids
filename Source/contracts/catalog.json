@@ -29,7 +29,6 @@
     "strawberry": 93,
     "blackberry_seed": 94,
     "strawberry_seed": 95,
-    "rubble": 96,
     "spruce_seed": 97,
     "coal": 98,
     "campfire": 99,
@@ -78,6 +77,10 @@
     [
       30,
       79
+    ],
+    [
+      96,
+      96
     ]
   ],
   "sentinel": 65535,
@@ -510,17 +513,6 @@
       "icon": "item-95.png"
     },
     {
-      "id": 96,
-      "name": "Bruchstein",
-      "color": "#93939e",
-      "stack": 48,
-      "place": false,
-      "info": "Einzelner aufgelesener Stein",
-      "block": false,
-      "hits": {},
-      "icon": "item-96.png"
-    },
-    {
       "id": 97,
       "name": "Fichtensamen",
       "color": "#cf7134",
@@ -713,7 +705,7 @@
     },
     {
       "id": 113,
-      "name": "Bruchsteinofen",
+      "name": "Brennofen",
       "color": "#9c8476",
       "stack": 8,
       "place": false,
@@ -1068,7 +1060,7 @@
           1
         ],
         [
-          96,
+          1,
           1
         ]
       ],
@@ -1086,7 +1078,7 @@
           1
         ],
         [
-          96,
+          1,
           2
         ]
       ],
@@ -1104,7 +1096,7 @@
           1
         ],
         [
-          96,
+          1,
           3
         ]
       ],
@@ -1122,7 +1114,7 @@
           1
         ],
         [
-          96,
+          1,
           2
         ]
       ],
@@ -1136,7 +1128,7 @@
       "n": 1,
       "cost": [
         [
-          96,
+          1,
           8
         ],
         [
@@ -1294,7 +1286,7 @@
           6
         ],
         [
-          96,
+          1,
           3
         ]
       ],
@@ -1645,12 +1637,6 @@
       "5": [
         0.38,
         0.45
-      ],
-      "6": [
-        0.17,
-        0.184,
-        0.123,
-        0.213
       ]
     }
   },
