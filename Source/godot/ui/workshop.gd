@@ -10,6 +10,7 @@ var station := {}
 var jobs := []
 const PAGE_SIZE := 11
 var page := 0
+var _visible: Array[int] = []
 var recipe := 1
 var clock_delta := 0
 var valid := false
@@ -67,18 +68,23 @@ func _arguments() -> Dictionary:
 # Keep the catalog index stable when other rows appear or disappear.
 func visible_recipes(bag) -> Array[int]:
 	var indices: Array[int] = []
+	if station.get("fire")!=null or station.get("kiln")!=null:
+		return indices
+	var logging: int = bag.level()
+	var mining: int = bag.mining_level()
 	for i in Contract.catalog.recipes.size():
 		var entry: Dictionary = Contract.catalog.recipes[i]
 		var duration: int = entry.hand_ms if station.is_empty() else entry.bench_ms
 		if entry.get("mason",false)!=station.get("mason",false):
 			continue
-		if entry.level <= bag.level() and duration>0:
+		if duration>0 and entry.level<=logging and entry.get("mining",0)<=mining:
 			indices.append(i)
-	if not indices.has(recipe):
-		page = 0
-		recipe = -1 if indices.is_empty() else indices[0]
+	if indices!=_visible or recipe not in indices:
+		_visible = indices
 		valid = false
-	page = clampi(page,0,maxi(0,(indices.size()-1)/PAGE_SIZE))
+		if recipe not in indices:
+			recipe = -1 if indices.is_empty() else indices[0]
+		page = maxi(0,indices.find(recipe))/PAGE_SIZE
 	return indices
 
 
@@ -117,7 +123,11 @@ func handle(bag, event: InputEvent) -> void:
 					if _page_button(i).has_point(mouse):
 						step = 2*i-1
 		if step!=0:
-			page = clampi(page+step,0,(all_rows.size()-1)/PAGE_SIZE)
+			var next := clampi(page+step,0,(all_rows.size()-1)/PAGE_SIZE)
+			if page!=next:
+				page = next
+				recipe = all_rows[page*PAGE_SIZE]
+				valid = false
 			bag.queue_redraw()
 			return
 	if event.button_index!=MOUSE_BUTTON_LEFT:
@@ -190,8 +200,6 @@ func draw(bag) -> void:
 		bag.draw_texture_rect(Contract.icon(int(r.out)),Rect2(o+p+Vector2(8,1),Vector2(38,38)),false)
 		bag._text(o+p+Vector2(54,27),item.name,16,WHITE,203)
 		var where := "Tisch" if r.hand_ms==0 else "Hand" if r.bench_ms==0 else "Beide"
-		if r.get("mining",0)>bag.mining_level():
-			where = "Stufe %d"%r.mining
 		bag._text(o+p+Vector2(254,28),where,14,MUTED,66,HORIZONTAL_ALIGNMENT_RIGHT)
 	var list := _queue()
 	if recipe >= 0:
@@ -264,11 +272,7 @@ func _details(bag,o: Vector2,mouse: Vector2,list: Array,chosen: Dictionary) -> v
 	bag._text(o+Vector2(400,191),"Zutaten     " + "     ·     ".join(cost),18,GREEN if available else RED)
 	var label := "Herstellen     ·     %d s" % (duration/1000)
 	valid = false
-	if chosen.get("mining",0)>bag.mining_level():
-		label = "Benötigt Bergbau auf Stufe %d"%chosen.mining
-	elif duration<=0:
-		label = "An der Werkbank herstellen" if station.is_empty() else "Im Rucksack herstellen"
-	elif not merge and list.size()>=Contract.catalog.inventory.jobs:
+	if not merge and list.size()>=Contract.catalog.inventory.jobs:
 		label = "Alle Plätze belegt"
 	elif not available:
 		label = "Zutaten fehlen"

@@ -42,7 +42,7 @@ Mit **E** öffnest du das Inventar. Mit **E** schließt du auch Werkbank, Lagerf
 
 Fundstücke und Ernte landen ausschließlich im Rucksack. Nur frisch hergestellte Werkzeuge und Waffen kommen automatisch auf den ersten freien Schnellplatz oder bei voller Leiste in den Rucksack. Das gilt auch beim Entnehmen aus der Werkbank.
 
-Das Herstellungsmenü zeigt die Rezepte des jeweiligen Orts. Rucksack, Werkbank und Steinmetztisch haben je fünf Auftragsplätze. Fortschritt und Ausgabe bleiben beim Schließen erhalten.
+Im Herstellungsmenü siehst du nur Rezepte, die du an diesem Ort und mit deinen Fertigkeiten in der aktuellen Welt herstellen kannst. Fehlende Zutaten werden angezeigt. Unter **K** siehst du kommende Freischaltungen. Rucksack, Werkbank und Steinmetztisch haben je fünf Auftragsplätze. Fortschritt und Ausgabe bleiben beim Schließen erhalten.
 
 ### Werkbank und Steinmetztisch
 
