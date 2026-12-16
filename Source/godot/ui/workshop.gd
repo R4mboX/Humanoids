@@ -1,519 +1,478 @@
 extends RefCounted
-
-const INK := Color("192e2a")
-const GOLD := Color("f4cf84")
-const WHITE := Color("fff3dc")
-const MUTED := Color("b4c6b6")
-const GREEN := Color("9ae6bd")
-const RED := Color("ffa98d")
+## One ordering surface for a character or an open station. Coordinates are panel-local.
+const BG := Color("27253c")
+const WELL := Color("1e1c32")
+const LINE := Color("48445e")
+const GOLD := Color("ffcb80")
+const WHITE := Color("fff7ec")
+const DIM := Color("cdc7dc")
+const GREEN := Color("96e8cc")
+const RED := Color("ff9986")
+const ACTIVE := Color("514045")
+const SKY := preload("res://ui/art/abendrot.svg")
+const PANEL := Vector2(1020,604)
+const CLOSE := Rect2(970,22,34,34)
+const LIST := Rect2(15,120,222,465)
+const LESS := Rect2(316,236,30,30)
+const MORE := Rect2(558,236,30,30)
+const BAR := Rect2(357,236,191,30)
+const MAKE := Rect2(255,277,384,39)
+const LIGHT := Rect2(713,366,140,24)
 var station := {}
 var jobs := []
-const PAGE_SIZE := 11
-var page := 0
-var _visible: Array[int] = []
-var recipe := 1
+var recipe := -1
 var clock_delta := 0
-var valid := false
-var storage := false
-const MAKE := Rect2(400,218,573,50)
-const ONE := Rect2(400,218,264,50)
-const ALL := Rect2(676,218,297,50)
-const SWITCH := Rect2(768,15,205,44)
+var scroll := 0
+var quantity := 1
+var chosen := ""
+var holding := ""
+var started := 0
+var dragging := ""
+var offset := 0.0
+var rows := []
+var maximum := 0
+var reason := ""
+var free := {}
 
 
-func _table() -> bool:
-	return station.get("input",[]).size()==8
+func reset() -> void:
+	recipe = -1
+	scroll = 0
+	quantity = 1
+	chosen = ""
+	release()
 
 
-func _stackable(entry: Dictionary) -> bool:
-	return _table() and Contract.items[int(entry.out)].stack>1
+func release() -> void:
+	holding = ""
+	dragging = ""
 
 
-func _table_name() -> String:
-	return "Steinmetztisch" if station.get("mason",false) else "Werkbank"
+func zoom(bag) -> float:
+	return minf((bag.size.x-12)/PANEL.x,(bag.size.y-12)/PANEL.y)
 
 
-func _origin(bag: Control) -> Vector2:
-	return bag.panel_origin()+Vector2(0,63)
+func origin(bag) -> Vector2:
+	return ((bag.size-PANEL*zoom(bag))*0.5).floor()
+
+
+func local(bag) -> Vector2:
+	return (bag.mouse()-origin(bag))/zoom(bag)
 
 
 func _queue() -> Array:
-	return jobs if station.is_empty() else station.jobs
+	return station.get("jobs",jobs)
 
 
-func _count(slots: Array, id: int) -> int:
-	var n := 0
-	for s in slots:
-		if s and s.id == id:
-			n += int(s.n)
-	return n
-
-
-func _slot(i: int) -> Vector2:
-	return Vector2(400+(i%9)*64,466)
-
-
-func _row(i: int) -> Vector2:
-	return Vector2(26,62+i*42)
-
-
-func _task(i: int) -> Vector2:
-	return Vector2(400+i*117,320)
-
-
-func _arguments() -> Dictionary:
+func _args() -> Dictionary:
 	return {"station":station.get("id",""),"bench_rev":int(station.get("rev",0))}
 
 
-# Keep the catalog index stable when other rows appear or disappear.
-func visible_recipes(bag) -> Array[int]:
-	var indices: Array[int] = []
-	if station.get("fire")!=null or station.get("kiln")!=null:
-		return indices
-	var logging: int = bag.level()
-	var mining: int = bag.mining_level()
-	for i in Contract.catalog.recipes.size():
-		var entry: Dictionary = Contract.catalog.recipes[i]
-		var duration: int = entry.hand_ms if station.is_empty() else entry.bench_ms
-		if entry.get("mason",false)!=station.get("mason",false):
+func _fuel() -> bool:
+	return station.get("fire")!=null or station.get("kiln")!=null
+
+
+func _area() -> Vector2:
+	if station.is_empty():
+		return Vector2(255,386)
+	return Vector2(673,436 if _fuel() else 382)
+
+
+func tile(i: int) -> Rect2:
+	return Rect2(_area()+Vector2(i*66,0),Vector2(62,62))
+
+
+func _cell(i: int) -> Rect2:
+	if station.is_empty():
+		return Rect2(660+(i%9)*38,126+floorf(i/9.0)*40+(46 if i>=9 else 0),35,36)
+	return Rect2(255+(i%9)*43,371+floorf(i/9.0)*43+(6 if i>=9 else 0),39,39)
+
+
+func _slot(kind: String,i: int) -> Rect2:
+	match kind:
+		"input": return Rect2(673+i%8*41,120+floorf(i/8.0)*42,37,37)
+		"fuel": return Rect2(873+i*67,323,62,62)
+	return Rect2(673+i*66,237,62,62)
+
+
+func _count(slots: Array,id: int) -> int:
+	var total := 0
+	for s in slots:
+		if s!=null and int(s.id)==id:
+			total+=int(s.n)
+	return total
+
+
+func _fits(r: Dictionary,n: int) -> bool:
+	# Match server packing, including room for the running recipe's refund.
+	var extra := {}
+	for cost in r.cost:
+		var id := int(cost[0])
+		extra[id] = maxi(0,n*int(cost[1])-free[id].x)
+	if not station.jobs.is_empty() and station.jobs[0].paid>0:
+		for cost in station.jobs[0].cost:
+			var id := int(cost[0])
+			extra[id] = extra.get(id,0)+int(cost[1])
+	var space: int = station.input.count(null)
+	for id in extra:
+		var limit := int(Contract.items[id].stack)
+		for s in station.input:
+			if s!=null and int(s.id)==id:
+				extra[id]-=limit-int(s.n)
+		space-=ceili(maxi(0,extra[id])/float(limit))
+	return space>=0
+
+
+func _update(bag) -> Dictionary:
+	rows.clear()
+	var current := {}
+	for r in station.get("recipes",Contract.catalog.recipes):
+		if (station.is_empty() and r.hand_ms<=0) or r.level>bag.level() or r.get("mining",0)>bag.mining_level():
 			continue
-		if duration>0 and entry.level<=logging and entry.get("mining",0)<=mining:
-			indices.append(i)
-	if indices!=_visible or recipe not in indices:
-		_visible = indices
-		valid = false
-		if recipe not in indices:
-			recipe = -1 if indices.is_empty() else indices[0]
-		page = maxi(0,indices.find(recipe))/PAGE_SIZE
-	return indices
+		rows.append(r)
+		if int(r.code)==recipe:
+			current = r
+	scroll = clampi(scroll,0,maxi(0,rows.size()-10))
+	maximum = 0
+	if rows.is_empty():
+		return {}
+	if current.is_empty():
+		current = rows.front()
+		recipe = int(current.code)
+		quantity = 1
+	var stackable: bool = Contract.items[int(current.out)].stack>1
+	var places: int = 5-_queue().size()
+	for j in _queue():
+		if stackable and j.owner==bag.owner_id and j.recipe==recipe:
+			places = 1
+	maximum = (65535 if stackable else places) if places>0 else 0
+	reason = "Alle Auftragsplätze belegt" if places==0 else "Zutaten fehlen"
+	for cost in current.cost:
+		var id := int(cost[0])
+		var available := _count(station.get("input",[]),id)
+		for j in station.get("jobs",[]):
+			for c in j.cost:
+				if int(c[0])==id:
+					available-=int(c[1])*(int(j.count)-int(j.paid))
+		var total := available+_count(station.get("output",[]),id)+_count(bag.slots,id)
+		free[id] = Vector2i(available,total)
+		maximum = mini(maximum,floori(float(total)/cost[1]))
+	if not station.is_empty() and maximum>0:
+		var lo := 0
+		var hi := maximum
+		while lo<hi:
+			var mid := ceili((lo+hi)*0.5)
+			if _fits(current,mid):
+				lo = mid
+			else:
+				hi = mid-1
+		maximum = lo
+		if maximum==0:
+			reason = "Eingabe voll"
+	quantity = clampi(quantity,1,maxi(1,maximum))
+	return current
 
 
-func _page_button(i: int) -> Rect2:
-	return Rect2(267+i*47,17,41,38)
+func _thumb() -> Rect2:
+	var h := LIST.size.y*10/maxi(rows.size(),10)
+	return Rect2(224,LIST.position.y+(LIST.size.y-h)*scroll/maxi(1,rows.size()-10),12,h)
 
 
-func handle(bag, event: InputEvent) -> void:
+func _drag(p: Vector2) -> void:
+	if dragging=="scroll" and rows.size()>10:
+		scroll = roundi(clampf((p.y-LIST.position.y-offset)/(LIST.size.y-_thumb().size.y),0,1)*(rows.size()-10))
+	elif dragging=="amount":
+		quantity = 1+roundi(clampf((p.x-BAR.position.x)/BAR.size.x,0,1)*maxi(0,maximum-1))
+
+
+func tick(bag,up:=false) -> void:
+	if holding.is_empty():
+		return
+	bag.queue_redraw()
+	var queue := _queue()
+	var i := queue.find_custom(func(j): return j.id==holding)
+	if i<0 or not tile(i).has_point(local(bag)):
+		release()
+		return
+	var all := Time.get_ticks_msec()-started>=1000
+	if up or all:
+		var args := _args()
+		args.merge({"target":holding,"all":all})
+		release()
+		bag.request("cancel_job",args)
+
+
+func handle(bag,event: InputEvent) -> void:
+	var p := local(bag)
 	if event is InputEventMouseMotion:
-		bag.queue_redraw()
-	if not (event is InputEventMouseButton and event.pressed):
-		return
-	var mouse: Vector2 = bag.mouse()-_origin(bag)
-	if _table() and SWITCH.has_point(mouse) and event.button_index==MOUSE_BUTTON_LEFT:
-		storage = not storage
-		bag.message = ""
+		_drag(p)
+		tick(bag)
 		bag.queue_redraw()
 		return
-	if station.get("kiln")!=null or (_table() and storage):
-		if station.get("kiln")!=null and event.button_index==MOUSE_BUTTON_LEFT:
-			var smelts := _smelts(bag)
-			for i in smelts.size():
-				if _smelt_row(i).has_point(mouse):
-					var selection := _arguments()
-					selection.recipe = int(smelts[i].out)
-					bag.request("kiln_recipe",selection)
-					return
-		if event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
-			_transfer(bag,mouse,event.button_index==MOUSE_BUTTON_RIGHT)
+	if not event is InputEventMouseButton:
 		return
-	if station.get("fire")!=null:
-		if event.button_index==MOUSE_BUTTON_LEFT:
-			bag.message = ""
-			_fire_click(bag,mouse)
+	var right: bool = event.button_index==MOUSE_BUTTON_RIGHT
+	if not event.pressed:
+		if right:
+			tick(bag,true)
+		elif event.button_index==MOUSE_BUTTON_LEFT:
+			dragging = ""
 		return
-	var all_rows := visible_recipes(bag)
-	if all_rows.size()>PAGE_SIZE and Rect2(20,12,341,519).has_point(mouse):
-		var step := 0
-		match event.button_index:
-			MOUSE_BUTTON_WHEEL_UP: step = -1
-			MOUSE_BUTTON_WHEEL_DOWN: step = 1
-			MOUSE_BUTTON_LEFT:
-				for i in 2:
-					if _page_button(i).has_point(mouse):
-						step = 2*i-1
-		if step!=0:
-			var next := clampi(page+step,0,(all_rows.size()-1)/PAGE_SIZE)
-			if page!=next:
-				page = next
-				recipe = all_rows[page*PAGE_SIZE]
-				valid = false
-			bag.queue_redraw()
+	bag.queue_redraw()
+	var current := _update(bag)
+	if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		if LIST.has_point(p):
+			scroll = clampi(scroll+(1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1),0,maxi(0,rows.size()-10))
+		return
+	if not right and event.button_index!=MOUSE_BUTTON_LEFT:
+		return
+	if CLOSE.has_point(p) and not right:
+		bag.toggle()
+		return
+	var args := _args()
+	for i in _queue().size():
+		if tile(i).has_point(p):
+			var job: Dictionary = _queue()[i]
+			chosen = job.id
+			if right and job.owner in ["",bag.owner_id] and not bag.waiting:
+				started = Time.get_ticks_msec()
+				holding = chosen
 			return
-	if event.button_index!=MOUSE_BUTTON_LEFT:
+	if not station.is_empty():
+		for kind in ["input","output","fuel"]:
+			if kind=="fuel" and not _fuel():
+				continue
+			for i in station[kind].size():
+				if _slot(kind,i).has_point(p) and station[kind][i]!=null:
+					args.merge({"slot":i,"single":right})
+					if kind!="output":
+						args.merge({"put":false,"fuel":kind=="fuel"})
+					bag.request("withdraw" if kind=="output" else "transfer",args)
+					return
+		for i in bag.slots.size():
+			if _cell(i).has_point(p) and bag.slots[i]!=null:
+				var id := int(bag.slots[i].id)
+				var fuel := _fuel() and (id==80 or (station.kiln!=null and id==98))
+				args.merge({"slot":i,"single":right,"put":true,"fuel":fuel})
+				bag.request("transfer",args)
+				return
+		if station.fire!=null and LIGHT.has_point(p) and not right:
+			bag.request("extinguish" if station.fire.enabled else "ignite",args)
+			return
+	if right or current.is_empty():
 		return
 	bag.message = ""
-	var rows := all_rows.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE)
-	for i in rows.size():
-		if Rect2(_row(i),Vector2(333,41)).has_point(mouse):
-			recipe = rows[i]
-			valid = false
-			bag.queue_redraw()
-			return
-	var args := _arguments()
-	if valid and recipe in all_rows and MAKE.has_point(mouse):
-		var chosen: Dictionary = Contract.catalog.recipes[recipe]
-		if _stackable(chosen):
-			if ALL.has_point(mouse):
-				args.all = true
-			elif not ONE.has_point(mouse):
-				return
-		args.recipe = int(chosen.code)
+	if LIST.has_point(p):
+		var idx := scroll+floori((p.y-LIST.position.y)/46.0)
+		if p.x>=222 and rows.size()>10:
+			dragging = "scroll"
+			offset = p.y-_thumb().position.y if _thumb().has_point(p) else _thumb().size.y/2
+			_drag(p)
+		elif idx<mini(rows.size(),scroll+10) and recipe!=rows[idx].code:
+			recipe = int(rows[idx].code)
+			quantity = 1
+	elif LESS.has_point(p):
+		quantity = maxi(1,quantity-1)
+	elif MORE.has_point(p):
+		quantity = mini(maxi(maximum,1),quantity+1)
+	elif BAR.grow(4).has_point(p):
+		dragging = "amount"
+		_drag(p)
+	elif MAKE.has_point(p) and maximum>0:
+		args.merge({"recipe":recipe,"count":quantity})
 		bag.request("craft",args)
+
+
+func button(bag,r: Rect2,label: String,accent:=false) -> void:
+	var over := r.has_point(local(bag))
+	bag._box(r.position,r.size,(Color("ffdf98") if over else GOLD) if accent else ACTIVE if over else WELL,4,GOLD if over else LINE,1)
+	bag._text(r.position+Vector2(0,r.size.y/2+5),label,14,BG if accent else WHITE,int(r.size.x),HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func frame(bag) -> void:
+	bag.draw_rect(Rect2(Vector2.ZERO,bag.size),Color("0f0b20b0"))
+	bag.draw_set_transform(origin(bag),0,Vector2.ONE*zoom(bag))
+	bag._box(Vector2.ZERO,PANEL,BG,10,LINE,2)
+	bag.draw_texture_rect(SKY,Rect2(1,1,1018,78),false)
+	bag.draw_line(Vector2(1,79),Vector2(1019,79),Color("a08068"))
+	button(bag,CLOSE,"×")
+
+
+func icon(bag,id: int,r: Rect2,n:=1) -> void:
+	bag.draw_texture_rect(Contract.icon(id),r.grow(-3),false)
+	if n>1:
+		var p := r.end-Vector2(28,18)
+		bag._box(p,Vector2(27,17),WELL,2)
+		bag._text(p+Vector2(0,14),str(n),13,WHITE,25,HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+func _name(r: Dictionary) -> String:
+	if station.get("fire")!=null:
+		return Contract.items[int(r.code)].name+" braten"
+	return Contract.items[int(r.out)].name
+
+
+func _details(bag,r: Dictionary) -> void:
+	if r.is_empty():
 		return
-	for i in _queue().size():
-		var job: Dictionary = _queue()[i]
-		if job.owner==bag.owner_id and Rect2(_task(i),Vector2(106,111)).has_point(mouse):
-			args.target = job.id
-			bag.request("cancel_job",args)
-	if not station.is_empty():
-		for i in station.output.size():
-			if station.output[i] and Rect2(_slot(i),bag.CELL).has_point(mouse):
-				args.slot = i
-				bag.request("withdraw",args)
+	icon(bag,r.out,Rect2(255,91,57,57))
+	bag._text(Vector2(323,121),_name(r) if station.get("fire")==null else Contract.items[int(r.out)].name,21,WHITE,316)
+	var n := int(r.n)*quantity
+	var duration := int(r.hand_ms if station.is_empty() else r.bench_ms)*quantity
+	bag._text(Vector2(324,143),"%d Stück · %s s"%[n,str(duration/1000.0)],14,GOLD)
+	bag.draw_line(Vector2(255,159),Vector2(639,159),LINE)
+	bag._text(Vector2(255,182),"Zutaten",15,WHITE)
+	bag._text(Vector2(532,182),"Frei / Bedarf",13,DIM,107,HORIZONTAL_ALIGNMENT_RIGHT)
+	var w: float = 384.0/r.cost.size()
+	for i in r.cost.size():
+		var id := int(r.cost[i][0])
+		var need := int(r.cost[i][1])*quantity
+		var have := int(free[id].y)
+		var pos := Vector2(255+i*w,191)
+		bag._box(pos,Vector2(w-3,36),Color("302e46"),4)
+		icon(bag,id,Rect2(pos,Vector2(34,34)))
+		bag._text(pos+Vector2(37,23),Contract.items[id].name,13,WHITE,int(w-112))
+		bag._text(pos+Vector2(w-77,23),"%d / %d"%[have,need],13,GREEN if have>=need else RED,67,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._text(Vector2(255,256),"Menge",15,WHITE)
+	button(bag,LESS,"−")
+	button(bag,MORE,"+")
+	var x := BAR.position.x+BAR.size.x*(quantity-1)/maxi(1,maximum-1)
+	bag._box(Vector2(357,249),Vector2(191,5),LINE,2)
+	bag._box(Vector2(357,249),Vector2(x-357,5),GOLD,2)
+	bag.draw_circle(Vector2(x,251),7,GOLD,true,-1,true)
+	bag._text(Vector2(588,256),"%d / %d"%[mini(maximum,quantity),maximum],12,GOLD,54,HORIZONTAL_ALIGNMENT_RIGHT)
+	var label := "Herstellen · %d Stück"%n if maximum else reason
+	button(bag,MAKE,label if bag.message.is_empty() else bag.message,maximum>0 and bag.message.is_empty())
+
+
+func _orders(bag,p: Vector2) -> void:
+	var queue := _queue()
+	var o := _area()
+	var idx := maxi(0,queue.find_custom(func(j): return j.id==chosen))
+	bag._text(o+Vector2(0,-14),"Aufträge",17,WHITE)
+	bag._text(o+Vector2(286,-14),"%d / 5"%queue.size(),14,DIM)
+	var now := Time.get_ticks_msec()+clock_delta
+	for i in 5:
+		var r := tile(i)
+		var active := i==idx and i<queue.size()
+		bag._box(r.position,r.size,ACTIVE if active else WELL,4,GOLD if active or r.has_point(p) else LINE,1)
+		if i>=queue.size():
+			continue
+		var j: Dictionary = queue[i]
+		icon(bag,j.product.id,r,j.count)
+		if j.end_ms>0:
+			bag.draw_rect(Rect2(r.position+Vector2(0,58),Vector2(62*clampf(1-(j.end_ms-now)/float(j.ms),0,1),4)),GREEN)
+		if holding==j.id:
+			bag.draw_circle(r.get_center(),26,Color("141225b0"))
+			bag.draw_arc(r.get_center(),24,-PI/2,-PI/2+TAU*minf(1,(Time.get_ticks_msec()-started)/1000.0),64,GOLD,4,true)
+	if queue.is_empty():
+		return
+	var job: Dictionary = queue[idx]
+	var left := maxi(0,job.end_ms-now) if job.end_ms>0 else int(job.left)
+	var status := "Wartet"
+	if job.blocked:
+		status = "Ausgabe voll"
+	elif job.end_ms>0:
+		status = "Läuft"
+	elif idx==0:
+		status = "Pausiert"
+	var name: String = Contract.items[int(job.product.id)].name
+	if station.get("fire")!=null:
+		name = Contract.items[int(job.recipe)].name+" braten"
+	bag._text(o+Vector2(0,105),name,14,WHITE,191)
+	bag._text(o+Vector2(188,105),"%s · %d s"%[status,ceili(left/1000.0)],13,DIM,140,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._box(o+Vector2(0,122),Vector2(328,5),LINE,2)
+	bag._box(o+Vector2(0,122),Vector2(328*clampf(1-left/float(job.ms),0,1),5),GOLD,2)
+	var runs := int(job.count)
+	bag._text(o+Vector2(0,149),"%d %s → %d Stück"%[runs,"Durchgang" if runs==1 else "Durchgänge",runs*job.product.n],14,DIM)
+
+
+func _storage(bag,p: Vector2) -> void:
+	for kind in ["input","output","fuel"]:
+		if kind=="fuel" and not _fuel():
+			continue
+		var slots: Array = station[kind]
+		if kind!="fuel":
+			var y := 109 if kind=="input" else 226
+			bag._text(Vector2(673,y),"Eingabe" if kind=="input" else "Ausgabe",17,WHITE)
+			bag._text(Vector2(910,y),"%d / %d"%[slots.size()-slots.count(null),slots.size()],15,DIM,91,HORIZONTAL_ALIGNMENT_RIGHT)
+		for i in slots.size():
+			var r := _slot(kind,i)
+			bag._box(r.position,r.size,WELL if kind=="input" else Color("2a2c40"),4,GOLD if r.has_point(p) else Color("ab805b") if kind=="fuel" else LINE,1)
+			if slots[i]!=null:
+				icon(bag,slots[i].id,r,slots[i].n)
+	bag.draw_line(Vector2(673,312),Vector2(1001,312),LINE)
+	if _fuel():
+		var now := Time.get_ticks_msec()+clock_delta
+		var fire = station.fire
+		var left := 0
+		if fire!=null:
+			left = int(fire.due)-now if fire.due>0 else int(fire.left)
+			button(bag,LIGHT,"Löschen" if fire.enabled else "Entfachen")
+		else:
+			left = int(station.kiln.left)
+			if not station.jobs.is_empty():
+				left+=maxi(0,station.jobs[0].end_ms-now)
+		for i in 2:
+			var o := Vector2(689,363)
+			var k := 1.0 if i==0 else 0.53
+			bag.draw_colored_polygon(PackedVector2Array([o+Vector2(-13,-6)*k,o+Vector2(-7,-23)*k,o+Vector2(-4,-15)*k,o+Vector2(1,-34)*k,o+Vector2(13,-6)*k,o+Vector2(9,1)*k,o+Vector2(-9,1)*k]),Color("ff8849") if i==0 else Color("ffe596"))
+		bag._text(Vector2(713,339),"Brennstoff",16,WHITE)
+		bag._text(Vector2(713,359),"%d s Restglut"%ceili(maxi(0,left)/1000.0),14,GOLD)
+		bag.draw_line(Vector2(657,396),Vector2(1019,396),LINE)
+
+
+func _inventory(bag,p: Vector2) -> void:
+	var selected := -1
+	if station.is_empty():
+		bag._text(Vector2(660,111),"Schnellleiste",17,WHITE)
+		bag._text(Vector2(660,194),"Rucksack",17,WHITE)
+		bag._text(Vector2(902,111),"0   Freie Hände",13,GOLD if bag.selected==9 else DIM)
+		bag._text(Vector2(942,194),"%d / 36"%[36-bag.slots.slice(9).count(null)],14,DIM)
+	else:
+		bag.draw_line(Vector2(240,328),Vector2(657,328),LINE)
+		bag._text(Vector2(255,357),"Dein Inventar",17,WHITE)
+		bag._text(Vector2(580,357),"%d / 45"%[45-bag.slots.count(null)],14,DIM)
+	for i in bag.slots.size():
+		var r := _cell(i)
+		var active: bool = station.is_empty() and i<9 and bag.selected==i
+		bag._box(r.position,r.size,WELL,3,GOLD if r.has_point(p) or active else LINE,2 if active else 1)
+		if bag.slots[i]!=null:
+			icon(bag,bag.slots[i].id,r,bag.slots[i].n)
+			if r.has_point(p) or (active and selected<0):
+				selected = i
+	if station.is_empty() and selected>=0:
+		var id := int(bag.slots[selected].id)
+		icon(bag,id,Rect2(660,396,58,58))
+		bag._text(Vector2(726,419),Contract.items[id].name,18,GOLD,270)
+		bag._text(Vector2(726,444),Contract.items[id].info,13,DIM,270)
 
 
 func draw(bag) -> void:
-	var o := _origin(bag)
-	var mouse: Vector2 = bag.mouse()-o
-	if station.get("fire")!=null:
-		_fire(bag,o,mouse)
-		return
-	if _table():
-		bag._box(o+SWITCH.position,SWITCH.size,Color("365040") if SWITCH.has_point(mouse) else INK,3,GOLD,1)
-		var used: int = station.input.size()-station.input.count(null)
-		bag._text(o+SWITCH.position+Vector2(0,28),"Zur Herstellung" if storage else "Eingabe    %d / 8"%used,17,GOLD,205,HORIZONTAL_ALIGNMENT_CENTER)
-	if station.get("kiln")!=null or (_table() and storage):
-		_storage(bag,o,mouse)
-		return
-	bag._text(o+Vector2(26,46),"Rezepte",21,GOLD)
-	bag._text(o+Vector2(400,46),"Rucksack" if station.is_empty() else _table_name(),21,GOLD)
-	bag.draw_line(o+Vector2(377,28),o+Vector2(377,549),bag.EDGE,1)
-	var recipes: Array = Contract.catalog.recipes
-	var all_rows := visible_recipes(bag)
-	if all_rows.size()>PAGE_SIZE:
-		var last := (all_rows.size()-1)/PAGE_SIZE
-		bag._text(o+Vector2(184,43),"%d / %d"%[page+1,last+1],17,MUTED)
-		for index in 2:
-			var button := _page_button(index)
-			var enabled := page>0 if index==0 else page<last
-			bag._box(o+button.position,button.size,Color("365040") if enabled and button.has_point(mouse) else INK,2)
-			bag._text(o+button.position+Vector2(0,26),"‹" if index==0 else "›",24,GOLD if enabled else MUTED,41,HORIZONTAL_ALIGNMENT_CENTER)
-	var rows := all_rows.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE)
-	for line in rows.size():
-		var i: int = rows[line]
-		var p := _row(line)
-		var r: Dictionary = recipes[i]
-		var item: Dictionary = Contract.items[int(r.out)]
-		var hover := Rect2(p,Vector2(333,41)).has_point(mouse)
-		bag._box(o+p,Vector2(333,41),Color("365040") if i==recipe else Color("2b463b") if hover else Color("10211f"),9,GOLD if recipe==i else INK,2 if i==recipe else 0)
-		bag.draw_texture_rect(Contract.icon(int(r.out)),Rect2(o+p+Vector2(8,1),Vector2(38,38)),false)
-		bag._text(o+p+Vector2(54,27),item.name,16,WHITE,203)
-		var where := "Tisch" if r.hand_ms==0 else "Hand" if r.bench_ms==0 else "Beide"
-		bag._text(o+p+Vector2(254,28),where,14,MUTED,66,HORIZONTAL_ALIGNMENT_RIGHT)
-	var list := _queue()
-	if recipe >= 0:
-		_details(bag,o,mouse,list,recipes[recipe])
-	else:
-		valid = false
-		bag._text(o+Vector2(400,130),"Keine Rezepte freigeschaltet.",18,MUTED)
-	bag._text(o+Vector2(400,302),"Aufträge    %d / %d" % [list.size(),Contract.catalog.inventory.jobs],17)
-	bag._text(o+Vector2(576,302),"Eigene Aufträge zum Abbrechen anklicken",15,MUTED,397,HORIZONTAL_ALIGNMENT_RIGHT)
-	for i in int(Contract.catalog.inventory.jobs):
-		var p := _task(i)
-		var over := Rect2(p,Vector2(106,111)).has_point(mouse)
-		bag._box(o+p,Vector2(106,111),Color("10211f"),10)
-		if i>=list.size():
-			bag._text(o+p+Vector2(0,63),str(i+1),19,Color("96a997"),106,HORIZONTAL_ALIGNMENT_CENTER)
-			continue
-		var job: Dictionary = list[i]
-		var title := "Wartet"
-		if job.owner == bag.owner_id:
-			bag._text(o+p+Vector2(83,21),"×",17,RED if over else MUTED)
-		var runs := int(job.get("count",1))
-		if runs>1:
-			bag.draw_texture_rect(Contract.icon(int(job.product.id)),Rect2(o+p+Vector2(32,3),Vector2(42,42)),false)
-			bag._text(o+p+Vector2(0,60),"%d → %d" % [runs,runs*job.product.n],15,GOLD,106,HORIZONTAL_ALIGNMENT_CENTER)
-		else:
-			bag._stack(o+p+Vector2(23,5),int(job.product.id),int(job.product.n))
-		if i==0:
-			var left := int(job.end_ms)-Time.get_ticks_msec()-clock_delta
-			title = "%d s" % ceili(left/1000.0) if left>0 else "Platz fehlt"
-			var width := 86*clampf(1-left/float(job.ms),0,1)
-			bag._box(o+p+Vector2(10,95),Vector2(86,5),INK,2)
-			if width>0:
-				bag._box(o+p+Vector2(10,95),Vector2(width,5),GREEN,2)
-		bag._text(o+p+Vector2(0,82),title,15,WHITE if job.owner==bag.owner_id else MUTED,106,HORIZONTAL_ALIGNMENT_CENTER)
+	var p := local(bag)
+	var current := _update(bag)
 	if not station.is_empty():
-		bag._text(o+Vector2(400,449),"Ausgabe   ·   Zutaten zuerst aus Eingabe, dann Ausgabe und Inventar",17)
-		for i in station.output.size():
-			var p := _slot(i)
-			var over := Rect2(p,bag.CELL).has_point(mouse)
-			bag._box(o+p,bag.CELL,Color("40634e") if over else Color("10211f"),9)
-			if station.output[i]:
-				bag._stack(o+p,int(station.output[i].id),int(station.output[i].n))
-	else:
-		bag._text(o+Vector2(400,492),"Fertige Gegenstände landen im Rucksack.",18)
-		bag._text(o+Vector2(400,522),"Ist kein Platz frei, wartet die Herstellung.",16,MUTED)
-	bag._text(o+Vector2(400,557),bag.message if bag.message else "%s oder %s    Schließen" % [Prefs.label("inv"),Prefs.label("craft")],16,RED if bag.message else MUTED,570)
-
-
-func _details(bag,o: Vector2,mouse: Vector2,list: Array,chosen: Dictionary) -> void:
-	var item: Dictionary = Contract.items[int(chosen.out)]
-	var duration := int(chosen.hand_ms if station.is_empty() else chosen.bench_ms)
-	bag.draw_texture_rect(Contract.icon(int(chosen.out)),Rect2(o+Vector2(399,83),Vector2(72,72)),false)
-	bag._text(o+Vector2(487,112),"%d × %s" % [chosen.n,item.name],25)
-	var info := []
-	if chosen.hand_ms>0:
-		info.append("Rucksack   %d s" % (chosen.hand_ms/1000))
-	if chosen.bench_ms>0:
-		info.append(_table_name()+"   %d s" % (chosen.bench_ms/1000))
-	bag._text(o+Vector2(487,144),"     ·     ".join(info),17,MUTED)
-	var runs := 65535
-	var cost := []
-	for ingredient in chosen.cost:
-		var id := int(ingredient[0])
-		var count: int = _count(bag.slots,id) + _count(station.get("output",[]),id) + _count(station.get("input",[]),id)
-		runs = mini(runs,count/int(ingredient[1]))
-		cost.append("%s    %d / %d" % [Contract.items[id].name,count,ingredient[1]])
-	var available := runs>0
-	var stackable := _stackable(chosen)
-	var merge := stackable and list.any(func(job): return job.owner==bag.owner_id and job.recipe==chosen.code)
-	bag._text(o+Vector2(400,191),"Zutaten     " + "     ·     ".join(cost),18,GREEN if available else RED)
-	var label := "Herstellen     ·     %d s" % (duration/1000)
-	valid = false
-	if not merge and list.size()>=Contract.catalog.inventory.jobs:
-		label = "Alle Plätze belegt"
-	elif not available:
-		label = "Zutaten fehlen"
-	elif bag.waiting:
-		label = "Warte auf Bestätigung …"
-	else:
-		valid = true
-	_button(bag,o,mouse,ONE if stackable else MAKE,label)
-	if stackable:
-		_button(bag,o,mouse,ALL,"Alle herstellen   ·   %d Stück" % (runs*chosen.n))
-
-
-func _button(bag, o: Vector2, mouse: Vector2, rect: Rect2, label: String) -> void:
-	var fill := Color("ffecaf") if rect.has_point(mouse) else GOLD
-	bag._box(o+rect.position,rect.size,fill if valid else Color("30493b"),12)
-	bag._text(o+rect.position+Vector2(0,32),label,17,INK if valid else MUTED,rect.size.x,HORIZONTAL_ALIGNMENT_CENTER)
-
-
-const FUEL := Rect2(400,136,573,78)
-const IGNITE := Rect2(400,336,276,51)
-const STOP := Rect2(697,336,276,51)
-
-
-func _fish_rows() -> Array:
-	return Contract.catalog.items.filter(func(i): return i.get("raw_fish",false))
-
-
-func _fish_button(row: int) -> Rect2:
-	return Rect2(40,140+row*64,305,56)
-
-
-func _fire_click(bag, mouse: Vector2) -> void:
-	var args := _arguments()
-	var rows := _fish_rows()
-	for row in rows.size():
-		if _fish_button(row).has_point(mouse):
-			args.item = int(rows[row].id)
-			bag.request("cook",args)
-			return
-	if FUEL.has_point(mouse):
-		bag.request("fuel",args)
-	elif IGNITE.has_point(mouse) and not station.fire.due:
-		bag.request("ignite",args)
-	elif STOP.has_point(mouse) and station.fire.due:
-		bag.request("extinguish",args)
-	else:
-		for i in station.output.size():
-			if station.output[i] and Rect2(_slot(i),bag.CELL).has_point(mouse):
-				args.slot = i
-				bag.request("withdraw",args)
-
-
-func _fire(bag, o: Vector2, mouse: Vector2) -> void:
-	var fire: Dictionary = station.fire
-	var on: bool = fire.due>0
-	var wood := int(fire.wood)
-	var remain := maxi(0,int(fire.due)-Time.get_ticks_msec()-clock_delta) if on else int(fire.left)
-	var total := ceili((remain+(wood-1)*180000)/1000.0) if wood else 0
-	bag._text(o+Vector2(26,46),"Kochen",21,GOLD)
-	bag._box(o+Vector2(26,65),Vector2(333,465),Color("10211f"),5)
-	bag._text(o+Vector2(42,98),"Fisch braten",21,WHITE)
-	bag._text(o+Vector2(42,124),"Pro Klick eine Portion einreihen",16,MUTED)
-	var rows := _fish_rows()
-	var meal = fire.get("meal")
-	var queue: Array = ([meal] + fire.waiting) if meal!=null else []
-	for row in rows.size():
-		var button := _fish_button(row)
-		var id := int(rows[row].id)
-		var count := _count(bag.slots,id)
-		var active: bool = count>0 and (queue.size()<3 or queue.any(func(m): return m.raw==id and m.count<rows[row].stack))
-		bag._box(o+button.position,button.size,Color("3d654f") if button.has_point(mouse) else INK,3)
-		bag.draw_texture_rect(Contract.icon(id),Rect2(o+button.position+Vector2(8,5),Vector2(46,46)),false)
-		bag._text(o+button.position+Vector2(67,35),rows[row].name,18,WHITE if active else MUTED)
-		bag._text(o+button.position+Vector2(200,35),"× %d"%count,17,GOLD if active else MUTED,85,HORIZONTAL_ALIGNMENT_RIGHT)
-	var ms := int(Contract.catalog.timing.roast_ms)
-	var status := "Wähle einen Fisch." if on else "Feuer entfachen"
-	var left := ms
-	if meal!=null:
-		left = maxi(0,int(meal.due)-Time.get_ticks_msec()-clock_delta) if meal.due else int(meal.left)
-		status = "%s   ·   %d s"%[Contract.items[int(meal.raw)].name,ceili(left/1000.0)] if meal.due else "Pausiert   ·   "+("Ausgabe voll" if on else "Feuer aus")
-	bag._text(o+Vector2(42,318),status,17,GOLD,300,HORIZONTAL_ALIGNMENT_CENTER)
-	bag._box(o+Vector2(42,337),Vector2(300,8),INK,2)
-	if left<ms:
-		bag._box(o+Vector2(42,337),Vector2(300*(1.0-left/float(ms)),8),GREEN,2)
-	bag._text(o+Vector2(42,381),"Kochaufträge",17,WHITE)
-	for i in 3:
-		var pos := o+Vector2(58+i*103,397)
-		bag._box(pos,bag.CELL,Color("3d654f") if i==0 and meal else INK,5)
-		if i<queue.size():
-			bag._stack(pos,int(queue[i].raw),1)
-			bag._text(pos+Vector2(0,79),"× %d"%int(queue[i].count),15,GOLD,60,HORIZONTAL_ALIGNMENT_CENTER)
-	bag._text(o+Vector2(42,509),"%d s pro Fisch   ·   +20 Nahrung"%int(ms/1000),16,MUTED,300,HORIZONTAL_ALIGNMENT_CENTER)
-	bag.draw_line(o+Vector2(377,28),o+Vector2(377,549),bag.EDGE,1)
-	bag._text(o+Vector2(400,46),"Lagerfeuer",21,GOLD)
-	bag._text(o+Vector2(400,46),"Brennt" if on else "Erloschen",18,GREEN if on else MUTED,573,HORIZONTAL_ALIGNMENT_RIGHT)
-	bag._text(o+Vector2(400,112),"Brennstoff",18,WHITE)
-	bag._text(o+Vector2(400,112),"%d Holz im Inventar"%_count(bag.slots,80),16,MUTED,573,HORIZONTAL_ALIGNMENT_RIGHT)
-	bag._box(o+FUEL.position,FUEL.size,Color("355542") if FUEL.has_point(mouse) else Color("10211f"),5)
-	bag._box(o+FUEL.position+Vector2(9,9),bag.CELL,INK,4)
-	if wood:
-		bag._stack(o+FUEL.position+Vector2(9,9),80,wood)
-	bag._text(o+Vector2(490,184),"%d / 20 Holz"%wood,20)
-	bag._text(o+Vector2(490,183),"Holz nachlegen   +",18,GOLD,460,HORIZONTAL_ALIGNMENT_RIGHT)
-	bag._text(o+Vector2(400,256),"Restbrenndauer",18)
-	bag._text(o+Vector2(400,256),"%02d:%02d" % [floori(total/60.0),total%60],20,GOLD,573,HORIZONTAL_ALIGNMENT_RIGHT)
-	bag._box(o+Vector2(400,274),Vector2(573,6),INK,2)
-	if wood and remain>0:
-		bag._box(o+Vector2(400,274),Vector2(573*minf(1,remain/180000.0),6),GOLD,2)
-	bag._text(o+Vector2(400,310),"1 Holz brennt 3 Minuten und ergibt 1 Kohle.",16,MUTED)
-	for button in [IGNITE,STOP]:
-		var active: bool = not bag.waiting and on==(button==STOP)
-		var fill := Color("ffe6a9") if button.has_point(mouse) else GOLD
-		bag._box(o+button.position,button.size,fill if active else Color("30493b"),5)
-		bag._text(o+button.position+Vector2(0,33),"Entfachen" if button==IGNITE else "Löschen",19,INK if active else MUTED,276,HORIZONTAL_ALIGNMENT_CENTER)
-	bag._text(o+Vector2(400,449),"Ausgabe     ·     Zum Entnehmen anklicken",17)
-	for i in station.output.size():
-		var p := _slot(i)
-		bag._box(o+p,bag.CELL,Color("40634e") if Rect2(p,bag.CELL).has_point(mouse) else Color("10211f"),5)
-		if station.output[i]:
-			bag._stack(o+p,int(station.output[i].id),int(station.output[i].n))
-	bag._text(o+Vector2(400,557),bag.message,16,RED,570)
-
-
-func _cells(bag) -> Array:
-	var result := []
-	var bag_y := 106 if _table() else 66
-	var input_y := 102 if _table() else 318
-	for i in bag.slots.size():
-		result.append(["bag",i,Vector2(24+i%9*63,bag_y+i/9*65),bag.slots[i]])
-	for i in station.input.size():
-		result.append(["input",i,Vector2(648+i%4*72,input_y+i/4*70),station.input[i]])
-	if not _table():
-		result.append(["fuel",0,Vector2(648,398),station.kiln.fuel])
-	for i in station.output.size():
-		var y := 296 if _table() else 496
-		result.append(["output",i,Vector2(648+i%4*72,y+i/4*65),station.output[i]])
-	return result
-
-
-func _transfer(bag,mouse: Vector2,single: bool) -> void:
-	for cell in _cells(bag):
-		if cell[3] and Rect2(cell[2],bag.CELL).has_point(mouse):
-			bag.message = ""
-			var a := _arguments()
-			a.slot = cell[1]
-			if cell[0]=="output":
-				bag.request("withdraw",a)
-			else:
-				a.put = cell[0]=="bag"
-				a.single = single
-				a.fuel = not _table() and (cell[0]=="fuel" or (a.put and int(cell[3].id) in [80,98]))
-				bag.request("transfer",a)
-			return
-
-
-func _storage(bag,o: Vector2,mouse: Vector2) -> void:
-	bag._text(o+Vector2(24,46),"Dein Inventar",22,GOLD)
-	bag.draw_line(o+Vector2(610,26),o+Vector2(610,522),bag.EDGE,1)
-	var hint_y := 465 if _table() else 497
-	bag._text(o+Vector2(24,hint_y),"Linksklick verschiebt den Stapel. Rechtsklick verschiebt ein Stück.",16,MUTED)
-	if _table():
-		bag._text(o+Vector2(24,81),"Schnellleiste und Rucksack",16,MUTED)
-		bag._text(o+Vector2(648,86),"Eingabe",17,GOLD)
-		bag._text(o+Vector2(648,277),"Ausgabe",17,GOLD)
-	else:
-		_kiln_status(bag,o,mouse)
-	if bag.message:
-		bag._text(o+Vector2(24,545),bag.message,16,RED,950 if _table() else 570)
-	for cell in _cells(bag):
-		var pos: Vector2 = cell[2]
-		var hover := Rect2(pos,bag.CELL).has_point(mouse)
-		bag._box(o+pos,bag.CELL,Color("365040") if hover else INK,8,GOLD if hover else bag.EDGE,0 if _table() else 1)
-		if cell[3]:
-			bag._stack(o+pos,int(cell[3].id),int(cell[3].n))
-			if hover and not bag.message:
-				bag._text(o+Vector2(24,hint_y+40),Contract.items[int(cell[3].id)].name,18,GOLD)
-
-
-func _smelts(bag) -> Array:
-	var rows := []
-	for r in Contract.catalog.smelts:
-		if r.get("level",0)<=bag.level() and r.get("mining",0)<=bag.mining_level():
-			rows.append(r)
-	return rows
-
-
-func _smelt_row(i: int) -> Rect2:
-	return Rect2(634,56+i*57,360,54)
-
-
-func _kiln_status(bag,o: Vector2,mouse: Vector2) -> void:
-	var k: Dictionary = station.kiln
-	var rows := _smelts(bag)
-	var selected := int(k.get("recipe",0))
-	var status := "Wähle ein Rezept für den Brennofen."
-	bag._text(o+Vector2(634,42),"Brennofen",22,GOLD)
-	bag._text(o+Vector2(805,41),"Rezept wählen",16,MUTED,189,HORIZONTAL_ALIGNMENT_RIGHT)
-	for i in rows.size():
-		var r: Dictionary = rows[i]
-		var id := int(r.out)
-		var chosen := selected==id
-		var rect := _smelt_row(i)
-		var p := o+rect.position
-		var fill := Color("365040") if chosen else Color("2b463b") if rect.has_point(mouse) else Color("10211f")
-		bag._box(p,rect.size,fill,1,GOLD if chosen else INK,2 if chosen else 0)
-		bag.draw_texture_rect(Contract.icon(id),Rect2(p+Vector2(7,6),Vector2(42,42)),false)
-		bag._text(p+Vector2(57,22),"1 × "+Contract.items[id].name,16,GOLD if chosen else WHITE)
-		bag._text(p+Vector2(308,22),"30 s",15,MUTED)
-		var missing := false
-		var costs := PackedStringArray()
-		for cost in r.cost:
-			var have := _count(station.input,int(cost[0]))
-			missing = missing or have<cost[1]
-			costs.append("%s  %d / %d"%[Contract.items[int(cost[0])].name,have,cost[1]])
-		bag._text(p+Vector2(57,43),"   ·   ".join(costs),15,RED if missing else GREEN)
-		if chosen:
-			if missing:
-				status = "Zutaten fehlen in der Eingabe."
-			elif not k.fuel and not k.left:
-				status = "Lege Holz oder Kohle nach."
-			else:
-				status = "Ausgabe voll. Nimm einen Stapel heraus."
-	bag._text(o+Vector2(648,306),"Eingabe",17,GOLD)
-	bag._text(o+Vector2(648,485),"Ausgabe",17,GOLD)
-	var left := clampi(int(k.due)-Time.get_ticks_msec()-clock_delta,0,30000)
-	var fuel := Contract.items[int(k.fuel.id)].name as String if k.fuel else "Holz oder Kohle"
-	bag._text(o+Vector2(725,420),"Brennstoff   ·   "+fuel,17,GOLD)
-	bag._text(o+Vector2(725,446),"%d s Restglut"%ceili((k.left+left)/1000.0),16,WHITE)
-	if k.product:
-		status = "%s   ·   noch %d s"%[Contract.items[int(k.product)].name,ceili(left/1000.0)]
-		if selected!=int(k.product):
-			status += "   →   "+(Contract.items[selected].name if selected else "Rezept wählen")
-	bag._text(o+Vector2(24,430),status,18,WHITE if k.product else GOLD,565)
-	bag._box(o+Vector2(24,448),Vector2(562,8),INK,1)
-	if k.product and left<30000:
-		bag._box(o+Vector2(24,448),Vector2(562*(1-left/30000.0),8),GOLD,1)
+		frame(bag)
+		icon(bag,station.icon,Rect2(19,12,56,56))
+		bag._text(Vector2(84,50),Contract.items[int(station.icon)].name,28,WHITE)
+		_storage(bag,p)
+	for x in [240,648 if station.is_empty() else 657]:
+		bag.draw_line(Vector2(x,80),Vector2(x,603),LINE)
+	bag._text(Vector2(16,109),"Rezepte",17,WHITE)
+	bag._text(Vector2(185,109),str(rows.size()),15,DIM,44,HORIZONTAL_ALIGNMENT_RIGHT)
+	for i in mini(10,rows.size()-scroll):
+		var r: Dictionary = rows[i+scroll]
+		var pos := Vector2(16,123+i*46)
+		var active: bool = recipe==r.code
+		var over := Rect2(pos,Vector2(201,42)).has_point(p)
+		bag._box(pos,Vector2(201,42),ACTIVE if active or over else Color("2f2c46"),5,GOLD if active else LINE,1 if active else 0)
+		if active:
+			bag._box(pos,Vector2(4,42),GOLD,2)
+		icon(bag,r.code if station.get("fire")!=null else r.out,Rect2(pos+Vector2(5,2),Vector2(38,38)))
+		bag._text(pos+Vector2(45,26),_name(r),14 if _name(r).length()<20 else 12,GOLD if active else WHITE,155)
+	if rows.size()>10:
+		bag._box(Vector2(227,120),Vector2(5,465),WELL,2)
+		bag._box(_thumb().position+Vector2(3,0),_thumb().size-Vector2(6,0),GOLD,3)
+	_details(bag,current)
+	_inventory(bag,p)
+	_orders(bag,p)

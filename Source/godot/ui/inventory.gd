@@ -54,11 +54,16 @@ func mouse() -> Vector2:
 	return pointer.point if pointer and pointer.enabled else get_viewport().get_mouse_position()
 
 
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_WM_MOUSE_EXIT] and workshop:
+		workshop.release()
+
+
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	font.base_font = preload("res://ui/art/space-grotesk.ttf")
+	font.base_font = preload("res://ui/art/manrope.ttf")
 	font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"):700}
 	resized.connect(queue_redraw)
 
@@ -133,6 +138,8 @@ func level() -> int:
 
 
 func _process(_delta: float) -> void:
+	if opened and crafting:
+		workshop.tick(self)
 	if opened and crafting and Time.get_ticks_msec()-last_display>=150:
 		last_display = Time.get_ticks_msec()
 		queue_redraw()
@@ -152,9 +159,7 @@ func station(m: Dictionary) -> void:
 	var fresh: bool = workshop.station.get("id","") != m.id
 	workshop.station = m
 	if fresh:
-		workshop.recipe = 0
-		workshop.page = 0
-		workshop.storage = false
+		workshop.reset()
 		_tab(1)
 	queue_redraw()
 
@@ -169,6 +174,7 @@ func close_station() -> void:
 func toggle() -> void:
 	opened = not opened
 	if not opened:
+		workshop.reset()
 		close_station()
 		skills = false
 		wardrobe.dragging = false
@@ -198,6 +204,7 @@ func panel_origin() -> Vector2:
 func _tab(index: int) -> void:
 	if not opened:
 		toggle()
+	workshop.release()
 	crafting = index==1
 	skills = index==2
 	wardrobe.dragging = false
@@ -227,6 +234,12 @@ func _tabs(event: InputEvent) -> bool:
 			_tab(posmod(_active()+(1 if event.physical_keycode==KEY_RIGHT else -1),3))
 			return true
 	if opened and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		if crafting:
+			for i in 3:
+				if Rect2(14+184*i,18,176,44).has_point(workshop.local(self)):
+					_tab(i)
+					return true
+			return false
 		var p := mouse()-panel_origin()
 		if Rect2(878,8,134,60).has_point(p):
 			toggle()
@@ -289,6 +302,12 @@ func request(kind: String, args: Dictionary) -> void:
 
 
 func handle(event: InputEvent) -> bool:
+	if not workshop.station.is_empty():
+		if event is InputEventKey and event.pressed and not event.echo and (event.is_action_pressed("inv") or event.is_action_pressed("ui_cancel") or event.physical_keycode==KEY_ESCAPE):
+			toggle()
+		else:
+			workshop.handle(self,event)
+		return true
 	if _tabs(event):
 		return true
 	if opened and event is InputEventMouseMotion:
@@ -351,7 +370,7 @@ func _place(single: bool) -> void:
 
 
 func _box(p: Vector2, dimensions: Vector2, fill: Color, radius: int, edge := Color.TRANSPARENT, width := 0) -> void:
-	radius = mini(radius,1)
+	radius = mini(radius,10) if opened else mini(radius,1)
 	var key := [fill,radius,edge,width]
 	if not boxes.has(key):
 		var style := StyleBoxFlat.new()
@@ -377,13 +396,17 @@ func _stack(p: Vector2, id: int, n: int) -> void:
 func _draw() -> void:
 	if slots.is_empty():
 		return
+	if crafting:
+		if workshop.station.is_empty():
+			workshop.frame(self)
+			for i in 3:
+				workshop.button(self,Rect2(14+184*i,18,176,44),LABELS[i]+"   "+Prefs.label(TABS[i]),i==1)
+		workshop.draw(self)
+		return
 	if opened:
 		_frame()
 	if skills:
 		wardrobe.draw_skills(self)
-		return
-	if crafting:
-		workshop.draw(self)
 		return
 	var o := _origin()
 	var hot := int(Contract.catalog.inventory.hotbar)

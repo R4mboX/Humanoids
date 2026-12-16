@@ -42,17 +42,17 @@ Mit **E** öffnest du das Inventar. Mit **E** schließt du auch Werkbank, Lagerf
 
 Fundstücke und Ernte landen ausschließlich im Rucksack. Nur frisch hergestellte Werkzeuge und Waffen kommen automatisch auf den ersten freien Schnellplatz oder bei voller Leiste in den Rucksack. Das gilt auch beim Entnehmen aus der Werkbank.
 
-Im Herstellungsmenü siehst du nur Rezepte, die du an diesem Ort und mit deinen Fertigkeiten in der aktuellen Welt herstellen kannst. Fehlende Zutaten werden angezeigt. Unter **K** siehst du kommende Freischaltungen. Rucksack, Werkbank und Steinmetztisch haben je fünf Auftragsplätze. Fortschritt und Ausgabe bleiben beim Schließen erhalten.
+Im Herstellungsmenü siehst du nur Rezepte, die du an diesem Ort und mit deinen Fertigkeiten in der aktuellen Welt herstellen kannst. Fehlende Zutaten werden angezeigt. Unter **K** siehst du kommende Freischaltungen. Der Rucksack und jede Station haben je fünf Auftragsplätze. Fortschritt und Ausgabe bleiben beim Schließen erhalten.
 
-### Werkbank und Steinmetztisch
+### Herstellung an Stationen
 
 Für den Steinmetztisch brauchst du an der Werkbank 6 Holz und 3 Felsblöcke. Beide Tische belegen zwei benachbarte Felder. Drehe sie vor dem Platzieren mit R. Öffne sie an einem der beiden Felder mit F oder Rechtsklick und schließe sie mit E.
 
-Über „Eingabe“ öffnest du acht gemeinsame Lagerfächer pro Tisch. Klicke links für einen Stapel oder rechts für ein Stück. Beim Einreihen nimmt der Tisch zuerst Zutaten aus der Eingabe, dann aus der Ausgabe und zuletzt aus deinem Inventar. Beim Abbrechen gehen sie nach Möglichkeit an ihren Ursprungsort zurück. Überschüsse landen im Rucksack oder vor dir. Die Werkbank hat neun Ausgabefächer, der Steinmetztisch vier. Bei voller Ausgabe wartet der fertige Auftrag. Leere vor dem Abbau alle Fächer und die Warteschlange.
+Werkbank, Steinmetztisch, Lagerfeuer und Brennofen öffnen ein eigenes Fenster. Wähle links ein Rezept aus der scrollbaren Liste. Stelle mit dem Regler oder mit Minus und Plus die Anzahl der Durchgänge ein. **Herstellen** zeigt die Stückzahl. Drei Baumstämme ergeben zum Beispiel in drei Durchgängen zwölf Holz. Mit E, Esc oder dem Kreuz schließt du das Fenster.
 
-An **Werkbank und Steinmetztisch** teilen sich deine Aufträge für dasselbe stapelbare Produkt einen Platz. **Herstellen** fügt einen Durchgang hinzu, auch wenn bereits fünf Plätze belegt sind. **Alle herstellen** zeigt die mögliche Stückzahl und reserviert die Zutaten für alle vollständigen Durchgänge. Aus 15 Baumstämmen werden so in 15 Durchgängen zu je 5 Sekunden 60 Holz. Bei leerer Ausgabe entstehen zwei Stapel mit 48 und 12 Holz. Am Steinmetztisch ergeben 121 Sand in 60 Durchgängen zwei Stapel mit 48 und 12 Sandstein. Ein Sand bleibt übrig.
+Jede Station hat 16 gemeinsame Eingabefächer und fünf Ausgabefächer. Klicke in deinem Inventar oder auf ein Fach, um einen Stapel zu übertragen. Rechtsklick bewegt ein Stück. Beim Bestellen zählen zuerst die freien Zutaten in der Eingabe. Fehlende Mengen wandern aus der Ausgabe und dann aus deinem Inventar in die Eingabe. Jeder Durchgang verbraucht seine Zutaten erst beim Start. Entnimmst du Zutaten, behalten frühere Aufträge Vorrang. Nur nicht mehr versorgte Durchgänge entfallen. Bei voller Ausgabe wartet die Station. Leere vor dem Abbau alle Fächer und die Warteschlange.
 
-Im Auftrag bedeutet **15 → 60**, dass noch 15 Durchgänge für 60 Stück ausstehen. Der Balken zeigt den aktuellen Durchgang. Klicke deinen Auftrag an, um die noch offenen Durchgänge abzubrechen. Fertige Produkte bleiben erhalten. Werkzeuge und Aufträge anderer Spieler belegen eigene Plätze.
+Deine Aufträge für dasselbe stapelbare Ergebnis teilen sich einen Platz. Du kannst auch bei voller Leiste nachlegen. Werkzeuge und Aufträge anderer Spieler brauchen eigene Plätze. Wähle eine Kachel für Fortschritt, Restzeit und Ausbeute. Ein kurzer Rechtsklick auf deinen Auftrag bricht einen Durchgang ab. Halte die rechte Maustaste eine Sekunde, bis sich der Kreis füllt, um den Rest des Stapels abzubrechen. Die Zutaten eines laufenden Durchgangs landen wieder in der Eingabe. Fertige Produkte bleiben erhalten.
 
 | Ergebnis | Zutaten | Im Rucksack | An der Werkbank |
 | --- | --- | --- | --- |
@@ -108,9 +108,9 @@ In Welten ab Generator 12 liegt auch heller, körniger Dolomit in Gruppen unter 
 
 An der Werkbank entsteht aus 8 Felsblöcken und 2 Lehm in 20 Sekunden ein Brennofen. Stelle ihn auf festen Boden und öffne ihn wie die Werkbank. Mit Linksklick verschiebst du einen Stapel, mit Rechtsklick ein einzelnes Stück. Ein Klick auf die Ausgabe holt den fertigen Stapel ab. E schließt das Fenster.
 
-Wähle rechts ein Rezept. Die Zahlen zeigen, wie viel von jeder Zutat in den vier Eingabefächern liegt und wie viel ein Durchgang braucht. Ein Kupfererz ergibt einen Kupferbarren, ein Eisenerz einen Eisenbarren. Der Ofen wiederholt das gewählte Rezept alle 30 Sekunden, auch bei geschlossenem Fenster. Die Auswahl gilt für alle am selben Ofen. Wechselst du das Rezept, wird das laufende Stück noch fertig. Auch an älteren Öfen musst du einmal ein Rezept wählen.
+Wähle Rezept und Menge. Ein Kupfererz ergibt einen Kupferbarren, ein Eisenerz einen Eisenbarren. Der Ofen arbeitet auch bei geschlossenem Fenster 30 Sekunden pro Durchgang und endet nach der bestellten Menge.
 
-Holz und Kohle landen beim Anklicken im Brennstofffach. Ein Holz reicht für sechs Durchgänge, eine Kohle für zwölf. Du kannst jederzeit denselben Brennstoff nachlegen. Zum Wechseln nimm den bisherigen Vorrat heraus. Der Ofen nutzt zuerst die Restglut. Fehlen Zutaten, Brennstoff oder Platz in den vier Ausgabefächern, pausiert er und läuft automatisch weiter, sobald du nachlegst oder Platz schaffst. Zum Abbauen alle Fächer leeren und den laufenden Vorgang abwarten.
+Holz und Kohle landen beim Anklicken in den zwei Brennstofffächern. Du kannst beides mischen. Ein Holz reicht für sechs Durchgänge, eine Kohle für zwölf. Der Ofen nutzt zuerst die Restglut. Fehlen Brennstoff oder Platz, läuft er automatisch weiter, sobald du nachlegst oder Platz schaffst.
 
 ### Ziegel und Fenster
 
@@ -118,9 +118,9 @@ Holz und Kohle landen beim Anklicken im Brennstofffach. Ein Holz reicht für sec
 
 ## Kohle und Lagerfeuer
 
-Mit der Spitzhacke gewinnst du aus einem Kohleerzblock 5 bis 10 Kohle. Auch ein Lagerfeuer liefert Kohle. Stelle es im Rucksack her und setze es auf festen Boden. Öffne es mit **F** oder Rechtsklick. Das erste Mal enthält es vier Holz. Wähle **Entfachen**, um es zu starten. **Holz nachlegen** füllt den Vorrat aus dem Inventar bis auf 20 auf. Jedes Holz brennt drei Minuten und ergibt eine Kohle. Klicke ein Ausgabefach an, um den Stapel zu entnehmen.
+Mit der Spitzhacke gewinnst du aus einem Kohleerzblock 5 bis 10 Kohle. Auch ein Lagerfeuer liefert Kohle. Stelle es im Rucksack her und setze es auf festen Boden. Öffne es mit **F** oder Rechtsklick. Das erste Mal enthält es vier Holz. Wähle **Entfachen**, um es zu starten. Klicke auf Holz, um die beiden Brennstofffächer zu füllen. Jedes Holz brennt drei Minuten und ergibt eine Kohle.
 
-**Löschen** pausiert die Brenndauer. Bei voller Ausgabe oder fehlendem Brennstoff geht das Feuer aus. Nach dem Entnehmen oder Nachlegen kannst du es erneut entfachen. Zum Abbauen lass angebrochenes Holz fertig brennen und leere die Ausgabe. Du erhältst das leere Lagerfeuer und übrige ganze Holzstücke zurück. Unter **Fisch braten** reiht jeder Klick eine Portion ein. Die drei Plätze stapeln gleiche Fischarten bis zur Stapelgrenze des rohen Fischs. Der erste Stapel wird zuerst abgearbeitet. Offene Kochaufträge verhindern den Abbau. Nach 10 Sekunden am brennenden Feuer liegt in der gemeinsamen Ausgabe ein **Gebratener Fisch** mit 20 Nahrungspunkten. Bei erloschenem Feuer oder fehlendem Platz pausiert der Auftrag. Leere die Ausgabe und entfache das Feuer bei Bedarf erneut.
+**Löschen** pausiert die Brenndauer. Bei fehlendem Brennstoff oder voller Ausgabe pausiert die Station bis zum Nachlegen oder Entnehmen. Zum Abbauen lass angebrochenes Holz fertig brennen und leere alle Fächer. Wähle links die Fischart und stelle die Menge ein. Pro zehn Sekunden am brennenden Feuer erhältst du einen **Gebratenen Fisch** mit 20 Nahrungspunkten.
 
 Stelle eine Fackel aus einem Holz und einer Kohle her. Ziehe sie vom Rucksack in die Schnellleiste und wähle sie aus, um den Weg zu beleuchten. Mit Rechtsklick befestigst du sie auf einem Block oder seitlich an einer Wand. Mit **F** kannst du sie wieder abnehmen. Fackeln brennen dauerhaft.
 

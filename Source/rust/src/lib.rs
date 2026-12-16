@@ -36,7 +36,7 @@ pub struct Smelt {
     pub cost: Vec<[u16; 2]>,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize, serde::Serialize)]
 pub struct Recipe {
     #[serde(default)]
     pub mason: bool,

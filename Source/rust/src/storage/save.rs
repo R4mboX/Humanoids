@@ -167,43 +167,10 @@ impl WorldDb {
         let mut rows = q.query([])?;
         while let Some(r) = rows.next()? {
             let mut b: Bench = serde_json::from_str(&r.get::<_, String>(1)?)?;
-            let table = b.kiln.is_none() && b.fire.is_none();
-            if table && b.input.is_empty() {
-                b.input.resize(8, None);
-            }
-            let spec = &crate::CATALOG.inventory;
             ensure!(
                 b.id == r.get::<_, String>(0)?
                     && b.turn < 4
-                    && (!b.mason || table)
-                    && b.input.iter().flatten().all(|s| s.valid())
-                    && b.kiln
-                        .as_ref()
-                        .map_or(b.input.len() == if table { 8 } else { 0 }, |k| b
-                            .fire
-                            .is_none()
-                            && b.jobs.is_empty()
-                            && b.input.len() == 4
-                            && k.valid(&b.input))
-                    && b.output.iter().flatten().all(|s| s.valid())
-                    && b.output.len()
-                        == if b.mason || b.fire.is_some() || b.kiln.is_some() {
-                            4
-                        } else {
-                            spec.output
-                        }
-                    && b.fire.as_ref().is_none_or(|f| f.wood <= 20
-                        && (1..=180000).contains(&f.left)
-                        && f.waiting.len() <= 2
-                        && (f.waiting.is_empty() || f.meal.is_some())
-                        && f.meal
-                            .iter()
-                            .chain(&f.waiting)
-                            .all(|m| crate::items::item(m.raw)
-                                .is_some_and(|i| i.raw_fish && (1..=i.stack).contains(&m.count))
-                                && (0..=crate::CATALOG.timing.roast_ms).contains(&m.left))
-                        && b.jobs.is_empty())
-                    && b.jobs.len() <= spec.jobs
+                    && b.upgrade()
                     && b.footprint().iter().all(|c| !all.cells.contains_key(c)),
                 "Ungültige Werkbank"
             );

@@ -23,14 +23,7 @@ impl World {
     pub(super) fn production(&mut self, now: i64) -> bool {
         let mut changed = false;
         for (id, b) in &mut self.workshops.all {
-            if b.fire
-                .as_mut()
-                .is_some_and(|f| f.advance(&mut b.output, now))
-                || b.kiln
-                    .as_mut()
-                    .is_some_and(|k| k.due > 0 && k.advance(&mut b.input, &mut b.output, now))
-                || crafting::complete(&mut b.jobs, &mut b.output, now, crate::items::deposit)
-            {
+            if b.advance(now) {
                 b.rev += 1;
                 if let Some(stream) = &mut self.stream {
                     stream.dirty.benches.insert(id.clone(), Some(b.clone()));
@@ -82,7 +75,7 @@ impl Turn<'_> {
             let id = format!("{}-{side}", b.id);
             let data = (!remove).then(|| {
                 json!({"id":id,"kind":7,"p":[x+0.5,y,z+0.5],
-                "state":{"bench":b.id,"mason":b.mason,"kiln_until":b.kiln.as_ref().map(|k|k.until(&b.input,&b.output)),"fire_until":b.fire.as_ref().map(|f|f.until(&b.output)),"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
+                "state":{"bench":b.id,"mason":b.mason,"kiln_until":b.kiln.as_ref().map(|_|b.until()),"fire_until":b.fire.as_ref().map(|_|b.until()),"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
             });
             self.world
                 .set_object(address(cell).unwrap().0, &id, data, &mut self.changes);
@@ -95,7 +88,7 @@ impl Turn<'_> {
         let id = self.world.workshops.cells.get(&cell).ok_or(RANGE)?.clone();
         let b = &self.world.workshops.all[&id];
         if let Some(f) = &b.fire
-            && (f.due > 0 || f.left != 180_000)
+            && (f.due > 0 || f.left != 0)
         {
             return Err("Lass das angebrochene Holz zuerst vollständig abbrennen.");
         }
@@ -111,27 +104,10 @@ impl Turn<'_> {
         }
         self.halves(&bench, true);
         let [x, y, z] = cell.map(f64::from);
-        let item = if let Some(f) = bench.fire {
-            if f.wood > 0 {
-                self.world.spawn_drop(
-                    self.drops,
-                    [x + 0.5, y + 0.45, z + 0.5],
-                    Stack {
-                        id: CATALOG.ids["wood"],
-                        n: f.wood,
-                    },
-                    self.now,
-                );
-            }
+        let item = if bench.fire.is_some() {
             CATALOG.ids["hearth"]
-        } else if bench.kiln.is_some() {
-            CATALOG.ids["kiln"]
         } else {
-            if bench.mason {
-                CATALOG.ids["mason"]
-            } else {
-                CATALOG.ids["workbench"]
-            }
+            bench.icon()
         };
         self.world.spawn_drop(
             self.drops,
@@ -220,7 +196,7 @@ impl Player {
             && self.looking_at(world, id)
         {
             if b.rev != *last {
-                self.peer.send(json!({"t":"station","now":now,"closed":false,"id":id,"rev":b.rev,"jobs":b.jobs.iter().map(crafting::Job::summary).collect::<Vec<_>>(),"output":b.output,"mason":b.mason,"input":b.input,"kiln":b.kiln,"fire":b.fire}));
+                self.peer.send(json!({"t":"station","now":now,"closed":false,"id":id,"rev":b.rev,"jobs":b.jobs,"icon":b.icon(),"recipes":b.recipes(),"fuel":b.fuel,"output":b.output,"mason":b.mason,"input":b.input,"kiln":b.kiln,"fire":b.fire}));
                 self.bench = Some((id.clone(), b.rev));
             }
         } else {
@@ -255,8 +231,9 @@ impl Player {
         let mining = CATALOG
             .mining_xp
             .partition_point(|&xp| self.state.mining_xp >= xp);
-        let bench = !id.is_empty();
-        let (jobs, input, output, mason) = if bench {
+        let mut station = if id.is_empty() {
+            None
+        } else {
             if !self.looking_at(t.world, id) || self.bench.as_ref().is_none_or(|(key, _)| key != id)
             {
                 return Err(RANGE);
@@ -265,136 +242,86 @@ impl Player {
             if a["bench_rev"] != b.rev {
                 return Err("Die Station wurde inzwischen benutzt.");
             }
-            if matches!(kind, "transfer" | "kiln_recipe") {
-                if kind == "kiln_recipe" {
-                    let k = b.kiln.as_mut().ok_or("Wähle einen Brennofen.")?;
-                    let recipe = CATALOG
-                        .smelts
-                        .iter()
-                        .find(|r| {
-                            r.out == a["recipe"]
-                                && r.level <= level
-                                && usize::from(r.mining) <= mining
-                        })
-                        .ok_or("Dieses Ofenrezept ist nicht verfügbar.")?;
-                    k.recipe = recipe.out;
-                } else {
-                    b.transfer(&mut self.state.slots, a)?;
-                }
-                b.rev += 1;
-                self.state.inv_rev += 1;
-                if let Some(k) = &mut b.kiln {
-                    k.advance(&mut b.input, &mut b.output, t.now);
-                    let station = b.clone();
-                    t.halves(&station, false);
-                } else {
-                    t.world.record_bench(id);
-                }
-                return Ok(());
-            }
-            if b.kiln.is_some() && kind != "withdraw" {
-                return Err("Der Brennofen arbeitet automatisch.");
-            }
-            if let Some(f) = &mut b.fire
-                && kind != "withdraw"
-            {
-                if kind == "cook" {
-                    let raw = a["item"]
-                        .as_u64()
-                        .and_then(|v| u16::try_from(v).ok())
-                        .ok_or("Wähle einen Fisch.")?;
-                    f.cook(raw, &mut self.state.slots, &b.output, t.now)?;
-                } else {
-                    f.action(kind, &mut self.state.slots, &b.output, t.now)?;
-                }
-                b.rev += 1;
-                self.state.inv_rev += 1;
-                let station = b.clone();
-                t.halves(&station, false);
-                return Ok(());
-            }
-            (
-                &mut b.jobs,
-                b.input.as_mut_slice(),
-                Some(b.output.as_mut_slice()),
-                b.mason,
-            )
-        } else {
-            (&mut self.state.jobs, [].as_mut_slice(), None, false)
+            Some(b)
         };
+        let mut excess = vec![];
         match kind {
             "craft" => {
-                let recipe = CATALOG
-                    .recipes
-                    .iter()
-                    .find(|r| r.code == a["recipe"])
-                    .ok_or("Unbekanntes Rezept.")?;
-                if mason != recipe.mason {
-                    return Err("Wähle die passende Station.");
+                let count = if a.get("count").is_none() {
+                    1
+                } else {
+                    a["count"]
+                        .as_u64()
+                        .and_then(|n| u16::try_from(n).ok())
+                        .filter(|n| *n > 0)
+                        .ok_or("Ungültige Menge.")?
+                };
+                let r = if let Some(b) = station.as_ref() {
+                    b.recipes().into_iter().find(|r| r.code == a["recipe"])
+                } else {
+                    CATALOG
+                        .recipes
+                        .iter()
+                        .find(|r| r.hand_ms > 0 && r.code == a["recipe"])
+                        .cloned()
                 }
-                if usize::from(recipe.mining) > mining {
-                    return Err("Deine Bergbaustufe ist zu niedrig.");
+                .filter(|r| r.level <= level && usize::from(r.mining) <= mining)
+                .ok_or("Rezept nicht verfügbar.")?;
+                if let Some(b) = station.as_mut() {
+                    b.order(&mut self.state.slots, &r, &self.owner, count)?
+                } else {
+                    crafting::hand(
+                        &mut self.state.jobs,
+                        &mut self.state.slots,
+                        &r,
+                        &self.owner,
+                        count,
+                        t.now,
+                    )?
                 }
-                if recipe.level > level {
-                    return Err("Dafür brauchst du Holzfällen auf Stufe 1.");
-                }
-                crafting::enqueue(
-                    jobs,
-                    &mut self.state.slots,
-                    recipe,
-                    &self.owner,
-                    t.now,
-                    output.map(|out| (input, out)),
-                    a["all"] == true,
-                )?;
             }
             "cancel_job" => {
                 let target = a["target"].as_str().ok_or("Kein Auftrag ausgewählt.")?;
-                let excess = crafting::cancel(
+                let (jobs, input) = if let Some(b) = station.as_mut() {
+                    (&mut b.jobs, Some(b.input.as_mut_slice()))
+                } else {
+                    (&mut self.state.jobs, None)
+                };
+                excess = crafting::cancel(
                     jobs,
-                    &mut self.state.slots,
                     input,
-                    output.unwrap_or_default(),
+                    &mut self.state.slots,
                     target,
                     &self.owner,
+                    a["all"] == true,
                     t.now,
                 )?;
-                let [x, y, z] = self.body.p;
-                for stack in excess {
-                    t.world.spawn_drop(t.drops, [x, y + 0.5, z], stack, t.now);
-                }
             }
-            "withdraw" => {
-                let slot = a["slot"].as_u64().ok_or("Ungültiges Ausgabefach.")? as usize;
-                let output = output.ok_or("Nur an der Werkbank.")?;
-                let stack = output
-                    .get(slot)
-                    .copied()
-                    .flatten()
-                    .ok_or("Das Fach ist leer.")?;
-                let mut slots = self.state.slots.clone();
-                if crate::items::crafted(&mut slots, stack) != 0 {
-                    return Err("Inventar voll.");
-                }
-                self.state.slots = slots;
-                output[slot] = None;
-            }
+            "ignite" | "extinguish" => station
+                .as_mut()
+                .ok_or(RANGE)?
+                .light(kind == "ignite", t.now)?,
+            "withdraw" | "transfer" => station.as_mut().ok_or(RANGE)?.transfer(
+                &mut self.state.slots,
+                a,
+                kind == "withdraw",
+            )?,
             _ => return Err("Unbekannte Aktion."),
         }
         self.state.inv_rev += 1;
-        if let Some(b) = t.world.workshops.all.get_mut(id) {
+        if let Some(b) = station {
+            b.resume(t.now);
             b.rev += 1;
-            if let Some(k) = &mut b.kiln {
-                k.advance(&mut b.input, &mut b.output, t.now);
-                let station = b.clone();
-                t.halves(&station, false);
-            } else if let Some(f) = &mut b.fire {
-                f.resume_meal(&b.output, t.now);
-                let station = b.clone();
-                t.halves(&station, false);
+            if b.kiln.is_some() || b.fire.is_some() {
+                let copy = b.clone();
+                t.halves(&copy, false)
             } else {
                 t.world.record_bench(id)
             }
+        }
+        let [x, y, z] = self.body.p;
+        for stack in excess {
+            t.world.spawn_drop(t.drops, [x, y + 0.5, z], stack, t.now);
         }
         Ok(())
     }

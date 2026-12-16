@@ -1473,7 +1473,7 @@
     "hotbar": 9,
     "empty_hand": 9,
     "jobs": 5,
-    "output": 9
+    "output": 5
   },
   "timing": {
     "step_ms": 50,
