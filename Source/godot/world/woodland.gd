@@ -190,7 +190,8 @@ func update(camera: Camera3D, now: int) -> void:
 			# Keep the current mesh when the player paces along its boundary.
 			var limit: float = obj.detail*(0.68 if light else 1.0)
 			obj.far = distance>limit+(0.0 if not obj.has("far") else -1.2 if obj.far else 1.2)
-			if obj.far:
+			# Tables stay visible without a dedicated distant mesh. Other props may fade out.
+			if obj.far and (name not in ["Mason","Bench"] or batches.has(name+"Far")):
 				name += "Far"
 			if not groups.has(name):
 				groups[name] = []
