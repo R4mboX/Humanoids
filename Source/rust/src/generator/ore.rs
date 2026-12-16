@@ -42,6 +42,9 @@ impl Generator {
         if chance < CHANCE + copper + iron {
             return Some(CATALOG.ids["iron_ore"]);
         }
+        if self.version >= 12 && y < i32::from(self.sea) {
+            return Some(CATALOG.ids["dolomite"]);
+        }
         None
     }
 

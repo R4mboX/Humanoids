@@ -47,7 +47,8 @@
     "stone_pick": 111,
     "stone_sword": 112,
     "copper_ore": 19,
-    "iron_ore": 20
+    "iron_ore": 20,
+    "dolomite": 21
   },
   "reserved": [
     [
@@ -55,7 +56,7 @@
       16
     ],
     [
-      21,
+      22,
       79
     ]
   ],
@@ -205,6 +206,17 @@
       "block": true,
       "hits": {"84": 5, "111": 5},
       "icon": "item-20.png"
+    },
+    {
+      "id": 21,
+      "name": "Dolomit",
+      "color": "#d0c4ae",
+      "stack": 48,
+      "place": true,
+      "info": "Helles, körniges Gestein",
+      "block": true,
+      "hits": {"84": 5, "111": 5},
+      "icon": "item-21.png"
     },
     {
       "id": 80,

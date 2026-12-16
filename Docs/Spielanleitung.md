@@ -74,6 +74,8 @@ Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeig
 
 In Welten ab Generator 11 findest du Kupfererz und Eisenerz in verbundenen Gruppen im Fels. Suche Kupfer vor allem ab Höhe 10 und Eisen bis Höhe 18. Mit einer Spitzhacke gewinnst du den vollständigen Erzblock und kannst ihn wieder platzieren.
 
+In Welten ab Generator 12 liegt auch heller, körniger Dolomit in Gruppen unter der Erde. Mit der Spitzhacke gewinnst du einen platzierbaren Block pro Abbau.
+
 ## Kohle und Lagerfeuer
 
 Mit der Spitzhacke gewinnst du aus einem Kohleerzblock 5 bis 10 Kohle. Auch ein Lagerfeuer liefert Kohle. Stelle es im Rucksack her und setze es auf festen Boden. Öffne es mit **F** oder Rechtsklick. Das erste Mal enthält es vier Holz. Wähle **Entfachen**, um es zu starten. **Holz nachlegen** füllt den Vorrat aus dem Inventar bis auf 20 auf. Jedes Holz brennt drei Minuten und ergibt eine Kohle. Klicke ein Ausgabefach an, um den Stapel zu entnehmen.

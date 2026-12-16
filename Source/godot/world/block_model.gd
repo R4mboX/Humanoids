@@ -6,6 +6,7 @@ const FACES := [
 	preload("res://world/coal.png"),
 	preload("res://world/block-19.png"),
 	preload("res://world/block-20.png"),
+	preload("res://world/block-21.png"),
 ]
 var meshes := {}
 var atlas: ImageTexture
