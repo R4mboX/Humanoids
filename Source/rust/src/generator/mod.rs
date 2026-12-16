@@ -1,4 +1,5 @@
 //! The saved generator version selects terrain for the map, climate and every chunk.
+mod caves;
 mod landscape;
 mod noise;
 mod ore;
@@ -346,6 +347,9 @@ impl Generator {
     }
 
     fn fill_column(self, x: i32, z: i32, c: Column, blocks: &mut [u16]) {
+        if self.version >= 13 {
+            return self.cavern_column(x, z, c, blocks, CATALOG.world.width.pow(2));
+        }
         let (u, v) = (x as f64 / self.scale, z as f64 / self.scale);
         let sample = |width, field| self.field(u, v, width, field);
         let deep = 14. + 6. * sample(54., 31) + 2. * sample(17., 32);

@@ -258,6 +258,10 @@ Die Modelle und Texturen erzeugt `node Source/next/spruce.mjs` aus den drei Form
 
 [Die Erzverteilung](../Source/rust/src/generator/ore.rs) prüft in jedem Würfel mit zehn Blöcken Kantenlänge mit 42 % Wahrscheinlichkeit einen Startpunkt. Nur Fels kommt infrage. Eine Ader umfasst drei bis acht über gemeinsame Flächen verbundene Blöcke. Benachbarte Chunks berechnen dieselbe Ader und übernehmen jeweils ihren eigenen Teil.
 
+### Höhlen ab Generator 13
+
+[Die Höhlengenerierung](../Source/rust/src/generator/caves.rs) berechnet die Lage der Gänge und Seitenarme pro Weltspalte. An Kreuzungen weiten sich die Gänge zu Kammern. Unter flachem Boden und Wasser bleiben mindestens vier Deckschichten erhalten. Eine obere Galerie kann seitlich in steile Felswände münden. Vorkommen wachsen erst nach dem Aushöhlen und prüfen auch außerhalb des Chunks dieselbe Felsverteilung. Die ursprüngliche Spaltenberechnung bleibt für Generator 1 bis 12 erhalten.
+
 ### Flachs ab Generator 9
 
 [Der Generator](../Source/rust/src/generator/mod.rs) wählt mit Feld 58 mögliche Gruppenmittelpunkte aus (0,25 %). Ein Standort braucht freien Grasboden über dem Meer, höchstens eine Stufe Gefälle und eine Temperatur über 4 °C. Damit keine Einzelpflanzen entstehen, muss mindestens ein direkter Nachbar des Mittelpunkts ebenfalls geeignet sein und darf höchstens eine Stufe höher oder tiefer liegen. Jede Pflanze hat eine eigene Objektkennung. Seit 0.6.32 speichert der Server bei der [Ernte](Protokoll.md#ernte-und-essen) die Entfernung der einzelnen Pflanze.

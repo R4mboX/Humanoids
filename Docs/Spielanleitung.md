@@ -90,6 +90,10 @@ Für 1 Sandstein brauchst du 2 Sand. Aus 1 Felsblock entsteht 1 glatter Stein. B
 
 4 Kupferbarren ergeben 1 Kupferblock und 4 Eisenbarren ergeben 1 Eisenblock. Verarbeite einen Gussblock am gleichen Tisch weiter, um einen verzierten Block mit Rautenmuster zu erhalten. Der Gussblock darf dafür in der Ausgabe liegen bleiben. Jeder Schritt dauert 5 Sekunden. Mit der Spitzhacke erhältst du den jeweiligen Baublock zurück.
 
+## Höhlen
+
+In neuen Welten ab Generator 13 führen gewundene Gänge in größere Kammern. Schmalere Abzweige können als Sackgasse enden. Suche an steilen Felswänden nach seitlichen Zugängen oder grabe eine Treppe in die Tiefe. Nimm eine Spitzhacke und Fackeln mit. Auch an Böden, Wänden und Decken findest du Kohle, Kupfer, Eisen und Dolomit.
+
 ## Erzvorkommen
 
 In Welten ab Generator 11 findest du Kupfererz und Eisenerz in verbundenen Gruppen im Fels. Suche Kupfer vor allem ab Höhe 10 und Eisen bis Höhe 18. Mit einer Spitzhacke gewinnst du den vollständigen Erzblock und kannst ihn wieder platzieren.
