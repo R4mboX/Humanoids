@@ -26,8 +26,14 @@ const EMPTY: &str = "Kein Brennstoff vorhanden. Lege Holz nach.";
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Meal {
     pub raw: u16,
+    #[serde(default = "one_portion")]
+    pub count: u16,
     pub left: i64,
     pub due: i64,
+}
+
+fn one_portion() -> u16 {
+    1
 }
 
 /// Wood includes the current log. A running fire stores the next deadline,
@@ -36,6 +42,8 @@ pub struct Meal {
 pub struct Fire {
     #[serde(default)]
     pub meal: Option<Meal>,
+    #[serde(default)]
+    pub waiting: Vec<Meal>,
     pub wood: u16,
     pub left: i64,
     pub due: i64,
@@ -107,17 +115,18 @@ impl Fire {
         output: &[Option<Stack>],
         now: i64,
     ) -> Result<(), &'static str> {
-        if self.meal.is_some() {
-            return Err("Ein Fisch liegt schon auf dem Feuer.");
-        }
-        if self.due == 0 {
-            return Err("Entfache zuerst das Lagerfeuer.");
-        }
-        if Self::space(output, CATALOG.ids["roast"]) == 0 {
-            return Err(FULL);
-        }
-        if !crate::items::item(raw).is_some_and(|i| i.raw_fish) {
-            return Err("Wähle einen rohen Fisch.");
+        let limit = crate::items::item(raw)
+            .filter(|i| i.raw_fish)
+            .ok_or("Wähle einen rohen Fisch.")?
+            .stack;
+        let full = self.waiting.len() >= 2;
+        let existing = self
+            .meal
+            .iter_mut()
+            .chain(&mut self.waiting)
+            .find(|m| m.raw == raw && m.count < limit);
+        if existing.is_none() && full {
+            return Err("Alle drei Kochplätze sind belegt.");
         }
         let slot = slots
             .iter_mut()
@@ -128,12 +137,22 @@ impl Fire {
         if fish.n == 0 {
             *slot = None;
         }
-        let ms = CATALOG.timing.roast_ms;
-        self.meal = Some(Meal {
-            raw,
-            left: ms,
-            due: now + ms,
-        });
+        if let Some(m) = existing {
+            m.count += 1;
+        } else {
+            let portion = Meal {
+                raw,
+                count: 1,
+                left: CATALOG.timing.roast_ms,
+                due: 0,
+            };
+            if self.meal.is_none() {
+                self.meal = Some(portion);
+                self.resume_meal(output, now);
+            } else {
+                self.waiting.push(portion);
+            }
+        }
         Ok(())
     }
 
@@ -173,7 +192,18 @@ impl Fire {
                         },
                     ) == 0
                 {
-                    self.meal = None;
+                    m.count -= 1;
+                    if m.count > 0 {
+                        m.due = 0;
+                        m.left = CATALOG.timing.roast_ms;
+                    } else {
+                        self.meal = if self.waiting.is_empty() {
+                            None
+                        } else {
+                            Some(self.waiting.remove(0))
+                        };
+                    }
+                    self.resume_meal(output, at);
                 } else if Self::space(output, CATALOG.ids["roast"]) == 0 {
                     m.left = (m.due - at).max(0);
                     m.due = 0;
@@ -265,6 +295,7 @@ impl Bench {
         let mut b = Self::new(base, 0);
         b.fire = Some(Fire {
             meal: None,
+            waiting: Vec::new(),
             wood: if fresh { 4 } else { 0 },
             left: LOG_MS,
             due: 0,

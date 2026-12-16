@@ -174,6 +174,14 @@ impl WorldDb {
                     && b.output.len() == if b.fire.is_some() { 4 } else { spec.output }
                     && b.fire.as_ref().is_none_or(|f| f.wood <= 20
                         && (1..=180000).contains(&f.left)
+                        && f.waiting.len() <= 2
+                        && (f.waiting.is_empty() || f.meal.is_some())
+                        && f.meal
+                            .iter()
+                            .chain(&f.waiting)
+                            .all(|m| crate::items::item(m.raw)
+                                .is_some_and(|i| i.raw_fish && (1..=i.stack).contains(&m.count))
+                                && (0..=crate::CATALOG.timing.roast_ms).contains(&m.left))
                         && b.jobs.is_empty())
                     && b.jobs.len() <= spec.jobs
                     && b.footprint().iter().all(|c| !all.cells.contains_key(c)),

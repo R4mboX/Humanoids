@@ -269,14 +269,15 @@ func _fire(bag, o: Vector2, mouse: Vector2) -> void:
 	bag._text(o+Vector2(26,46),"Kochen",21,GOLD)
 	bag._box(o+Vector2(26,65),Vector2(333,465),Color("10211f"),5)
 	bag._text(o+Vector2(42,98),"Fisch braten",21,WHITE)
-	bag._text(o+Vector2(42,124),"Zutat zum Braten anklicken",16,MUTED)
+	bag._text(o+Vector2(42,124),"Pro Klick eine Portion einreihen",16,MUTED)
 	var rows := _fish_rows()
 	var meal = fire.get("meal")
+	var queue: Array = ([meal] + fire.waiting) if meal!=null else []
 	for row in rows.size():
 		var button := _fish_button(row)
 		var id := int(rows[row].id)
 		var count := _count(bag.slots,id)
-		var active: bool = on and count>0 and meal==null
+		var active: bool = count>0 and (queue.size()<3 or queue.any(func(m): return m.raw==id and m.count<rows[row].stack))
 		bag._box(o+button.position,button.size,Color("3d654f") if button.has_point(mouse) else INK,3)
 		bag.draw_texture_rect(Contract.icon(id),Rect2(o+button.position+Vector2(8,5),Vector2(46,46)),false)
 		bag._text(o+button.position+Vector2(67,35),rows[row].name,18,WHITE if active else MUTED)
@@ -291,9 +292,14 @@ func _fire(bag, o: Vector2, mouse: Vector2) -> void:
 	bag._box(o+Vector2(42,337),Vector2(300,8),INK,2)
 	if left<ms:
 		bag._box(o+Vector2(42,337),Vector2(300*(1.0-left/float(ms)),8),GREEN,2)
-	bag.draw_texture_rect(Contract.icon(Contract.catalog.ids.roast),Rect2(o+Vector2(150,366),Vector2(86,86)),false)
-	bag._text(o+Vector2(42,473),"1 × Gebratener Fisch",18,WHITE,300,HORIZONTAL_ALIGNMENT_CENTER)
-	bag._text(o+Vector2(42,504),"%d s   ·   +20 Nahrung"%int(ms/1000),16,MUTED,300,HORIZONTAL_ALIGNMENT_CENTER)
+	bag._text(o+Vector2(42,381),"Kochaufträge",17,WHITE)
+	for i in 3:
+		var pos := o+Vector2(58+i*103,397)
+		bag._box(pos,bag.CELL,Color("3d654f") if i==0 and meal else INK,5)
+		if i<queue.size():
+			bag._stack(pos,int(queue[i].raw),1)
+			bag._text(pos+Vector2(0,79),"× %d"%int(queue[i].count),15,GOLD,60,HORIZONTAL_ALIGNMENT_CENTER)
+	bag._text(o+Vector2(42,509),"%d s pro Fisch   ·   +20 Nahrung"%int(ms/1000),16,MUTED,300,HORIZONTAL_ALIGNMENT_CENTER)
 	bag.draw_line(o+Vector2(377,28),o+Vector2(377,549),bag.EDGE,1)
 	bag._text(o+Vector2(400,46),"Lagerfeuer",21,GOLD)
 	bag._text(o+Vector2(400,46),"Brennt" if on else "Erloschen",18,GREEN if on else MUTED,573,HORIZONTAL_ALIGNMENT_RIGHT)
