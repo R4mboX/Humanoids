@@ -1,6 +1,6 @@
 use super::*;
 use crate::{
-    items::{Drops, Loose, clear, deposit, distance, item},
+    items::{Drops, Loose, clear, distance, item},
     storage::Stack,
     world::{Position, stream::center},
 };
@@ -173,7 +173,7 @@ impl Player {
         let Some(mut d) = drops.get(id).copied() else {
             return false;
         };
-        let left = deposit(&mut self.state.slots[CATALOG.inventory.hotbar..], d.stack);
+        let left = self.state.pickup(d.stack);
         if left == d.stack.n {
             return false;
         }

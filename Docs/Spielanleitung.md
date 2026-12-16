@@ -40,7 +40,7 @@ Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte 
 
 Mit **E** öffnest du das Inventar. Mit **E** schließt du auch Werkbank, Lagerfeuer, Karte, Pause und Einstellungen. Ungespeicherte Einstellungen werden verworfen. Aufträge und Feuer laufen weiter. Oben im Inventar wechselst du per Klick, Pfeiltaste oder Direktzugriff zwischen Inventar, Herstellen und Fertigkeiten. **Esc** oder „Schließen“ bringt dich zurück ins Spiel. Aufträge laufen beim Tabwechsel weiter. Das Inventar hat 45 Plätze. Die erste Reihe entspricht **1–9**. Verschiebe Stapel mit der Maus. Rechtsklick teilt einen Stapel oder legt aus dem angehobenen Stapel ein Stück ab. Umschalt-Klick verschiebt zwischen Schnellleiste und Rucksack. Einen abgelegten Gegenstand kannst du wieder aufsammeln. Gleichartige Blockfunde bilden am Boden bis zu zwei Blöcke weit gemeinsame Stapel. Beim Vorbeigehen oder mit **F** nimmst du so viel auf, wie in den Rucksack passt. Der Rest bleibt liegen. Lose Stapel verschwinden zehn Minuten nach dem jüngsten Fund.
 
-Fundstücke und Ernte landen ausschließlich im Rucksack. Nur frisch hergestellte Werkzeuge und Waffen kommen automatisch auf den ersten freien Schnellplatz oder bei voller Leiste in den Rucksack. Das gilt auch beim Entnehmen aus der Werkbank.
+Fundstücke und Ernte landen im Rucksack. Aufgesammelte und mit **F** abgenommene Fackeln füllen zuerst Fackelstapel in der Schnellleiste auf, dann freie Schnellplätze von 1 bis 9 und zuletzt den Rucksack. Deine Auswahl bleibt gleich. Nur frisch hergestellte Werkzeuge und Waffen kommen automatisch auf den ersten freien Schnellplatz oder bei voller Leiste in den Rucksack. Das gilt auch beim Entnehmen aus der Werkbank.
 
 Im Herstellungsmenü siehst du nur Rezepte, die du an diesem Ort und mit deinen Fertigkeiten in der aktuellen Welt herstellen kannst. Fehlende Zutaten werden angezeigt. Unter **K** siehst du kommende Freischaltungen. Der Rucksack und jede Station haben je fünf Auftragsplätze. Fortschritt und Ausgabe bleiben beim Schließen erhalten.
 
@@ -122,7 +122,7 @@ Mit der Spitzhacke gewinnst du aus einem Kohleerzblock 5 bis 10 Kohle. Auch ein 
 
 **Löschen** pausiert die Brenndauer. Bei fehlendem Brennstoff oder voller Ausgabe pausiert die Station bis zum Nachlegen oder Entnehmen. Zum Abbauen lass angebrochenes Holz fertig brennen und leere alle Fächer. Wähle links die Fischart und stelle die Menge ein. Pro zehn Sekunden am brennenden Feuer erhältst du einen **Gebratenen Fisch** mit 20 Nahrungspunkten.
 
-Stelle eine Fackel aus einem Holz und einer Kohle her. Ziehe sie vom Rucksack in die Schnellleiste und wähle sie aus, um den Weg zu beleuchten. Mit Rechtsklick befestigst du sie auf einem Block oder seitlich an einer Wand. Mit **F** kannst du sie wieder abnehmen. Fackeln brennen dauerhaft.
+Stelle eine Fackel aus einem Holz und einer Kohle her. Ziehe die frisch hergestellte Fackel vom Rucksack in die Schnellleiste und wähle sie aus, um den Weg zu beleuchten. Mit Rechtsklick befestigst du sie auf einem Block oder seitlich an einer Wand. Mit **F** kannst du sie wieder abnehmen. Fackeln brennen dauerhaft.
 
 ## Nahrung und Überleben
 
