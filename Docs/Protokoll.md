@@ -45,6 +45,8 @@ Während des Ladens wartet der Webclient selbst bis zu 60 Sekunden auf eine Serv
 | Server → Client | map, pong | Kartenkacheln liefern, Laufzeitmessung beantworten |
 | Server → Client | weather | Serverzeit und räumliche Wetterwerte zum Interpolieren |
 
+Bei Erfolg enthält `catch.haul` dieselben Animationsdaten wie `player.haul`. Der eigene Client hält sie bis `at + rod_pull_ms` in visueller Serverzeit und unterdrückt währenddessen Linksklicks und Schnellleistenwechsel. Der Fang ist bereits verbucht.
+
 Beim Auswurf gibt `player.line.thrown` den Abflug des Schwimmers in Serverzeit an. Er liegt in der Mitte der 1.020 ms langen Wurfbewegung. Die Flugbahn endet bei `line.end` zum Zeitpunkt `line.landed`. Nach einem erfolgreichen Fang enthält `player.haul` für eine Sekunde den Startzeitpunkt `at`, die letzte Schwimmerposition `start`, die Fischart `item` und bei vollem Rucksack die Kennung `drop_id` des abgelegten Fisches. Dieses Feld dient nur der Darstellung. Der Server vergibt Fisch und EP einmal beim Ende des Fangspiels. Nur während `line.fight` ist die Bewegung gesperrt.
 
 Nur der noch ungesendete vollständige `frame` darf durch einen neueren ersetzt werden. Die größte bestätigte Eingabesequenz bleibt erhalten. Alle übrigen Nachrichten werden geordnet übertragen. Bei erneuter Vorgangskennung wird dasselbe Ergebnis zurückgegeben, ohne die Wirkung zu wiederholen. Bislang gibt es nur WebSocket. Eine mögliche spätere UDP-Übertragung kann veraltete Bewegungsstände anhand von Tick und Sequenz erkennen. Inventar und Aktionen behalten den geordneten Kanal.

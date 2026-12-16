@@ -138,6 +138,8 @@ Beobachte den Schwimmer im Wasser. Taucht er mit einem Platschen ab, drücke inn
 
 Bei einem erfolgreichen Fang ziehst du einen **Lachs** oder eine **Forelle** aus dem Wasser. Du kannst dich dabei schon wieder bewegen. Mit reduzierter Bewegung entfällt der Flug des Fisches. Ist dein Rucksack voll, liegt der Fisch zu deinen Füßen. Beide geben roh je 5 Nahrungspunkte.
 
+Während deine Figur den Fisch einholt, sind Linksklick und Wechsel der Schnellleiste gesperrt. Danach kannst du mit einem neuen Klick wieder auswerfen.
+
 Jeder Fang bringt **1 EP in Angeln**. Für Stufe 1 bis 4 brauchst du der Reihe nach 10, 20, 40 und 80 EP. Bei jedem Aufstieg beginnt der Zähler wieder bei 0. Der grüne Fangbereich wächst von 24 % der Bahn auf 28 %, 32 %, 36 % und schließlich 40 %. Unter **K** siehst du die Fertigkeiten und deinen Fortschritt.
 
 ### Nahrung

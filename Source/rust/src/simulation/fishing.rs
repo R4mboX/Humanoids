@@ -321,7 +321,7 @@ impl Player {
                     self.state.inv_rev += 1;
                 }
                 self.peer
-                    .send(json!({"t":"catch","caught":caught,"item":item,"dropped":dropped}));
+                    .send(json!({"t":"catch","caught":caught,"item":item,"dropped":dropped,"haul":self.fishing.haul}));
             }
             return;
         }

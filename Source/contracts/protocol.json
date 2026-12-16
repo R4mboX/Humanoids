@@ -49,7 +49,7 @@
     "frame": "now:u53 tick:u53 seq:u53 discarded:u53 players:player[] drops:drop[] markers:marker[]",
     "teleport": "world:id body:body seq:u53 tick:u53 reset:bool epoch:u53",
     "vitals": "hp:u8 air:f64 food:u8 death:string protection:u32",
-    "catch": "caught:bool item:u16 dropped:bool",
+    "catch": "caught:bool item:u16 dropped:bool haul?:haul|null",
     "damage": "cause:string amount:u8",
     "chunk": "world:id at:grid rev:u53 part:u16 parts:u16 data:rle current?:i8[9][2]",
     "objects": "world:id at:grid rev:u53 part:u16 parts:u16 objects:object[]",

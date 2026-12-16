@@ -11,6 +11,8 @@ var bite := 0
 var signal_at := 0
 var struck := false
 var pulling := false
+var own_haul := {}
+var pull_end := 0
 var hidden_drops := []
 
 
@@ -32,10 +34,41 @@ func steer(up: bool) -> void:
 	game.connection.send({"t":"fish","op":"raise" if up else "lower","ms":0,"bite":int(line.thrown)})
 
 
-func finish(caught := false) -> void:
+# The ordered catch can arrive before the first snapshot or outlive the last.
+# Keep the visual separate from the fight meter, which also locks movement.
+func hauling() -> bool:
+	if not pulling:
+		return false
+	if own_haul.is_empty():
+		var snapshot = game.players.get(game.player_id,{}).get("haul")
+		if snapshot!=null:
+			own_haul = snapshot
+			pull_end = int(snapshot.at)+int(Contract.catalog.timing.rod_pull_ms)
+	if game.terrain.visual_time()>=pull_end:
+		finish()
+		return false
+	return true
+
+
+func consumes(event: InputEvent) -> bool:
+	if not hauling():
+		return false
+	if event is InputEventMouseButton:
+		return event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]
+	return event is InputEventKey and event.physical_keycode>=KEY_0 and event.physical_keycode<=KEY_9
+
+
+func finish(caught := false, haul = null) -> void:
 	meter.hide()
 	pulling = caught and slot>=0
-	if not pulling:
+	own_haul = {}
+	if pulling:
+		held_since = -1
+		pending = 0
+		if haul!=null:
+			own_haul = haul
+		pull_end = int(own_haul.get("at",game.terrain.visual_time()))+int(Contract.catalog.timing.rod_pull_ms)
+	else:
 		slot = -1
 	line.clear()
 	bite = 0
@@ -59,7 +92,7 @@ func enabled() -> bool:
 
 
 func press() -> void:
-	if not enabled():
+	if hauling() or not enabled():
 		return
 	if bite>0:
 		var elapsed := Time.get_ticks_msec()-signal_at
@@ -71,7 +104,6 @@ func press() -> void:
 		cancel()
 		return
 	if held_since<0:
-		pulling = false
 		slot = game.bag.selected
 		held_since = Time.get_ticks_msec()
 		_send("hold")
@@ -186,12 +218,9 @@ func update() -> void:
 	var player: Dictionary = game.players[game.player_id]
 	var cast = player.get("line")
 	game.hands.rod_lift = 0.0
-	if pulling and player.get("haul")!=null:
-		var t: float = float(game.terrain.visual_time()-player.haul.at)/Contract.catalog.timing.rod_pull_ms
-		if Prefs.values.motion:
-			game.hands.rod_lift = game.hands.wrist.pull_lift(t)
-	elif pulling and cast==null:
-		finish()
+	if hauling() and not own_haul.is_empty() and Prefs.values.motion:
+		var t: float = float(game.terrain.visual_time()-own_haul.at)/Contract.catalog.timing.rod_pull_ms
+		game.hands.rod_lift = game.hands.wrist.pull_lift(clampf(t,0,1))
 	line = cast.duplicate() if cast!=null and not pulling and slot>=0 else {}
 	var was_playing := locked()
 	meter.show_round(line.get("fight"))
@@ -236,7 +265,7 @@ func _draw_rigs() -> void:
 		if wrist.current!=Contract.catalog.ids.rod:
 			continue
 		var cast = line if own else player.get("line")
-		var haul = player.get("haul")
+		var haul = (own_haul if not own_haul.is_empty() else null) if own else player.get("haul")
 		if cast and now>=cast.thrown:
 			active[id] = true
 			_draw_line(id,_tip(id,wrist),cast,now)
@@ -244,7 +273,7 @@ func _draw_rigs() -> void:
 			var t: float = float(now-haul.at)/Contract.catalog.timing.rod_pull_ms
 			if t<1 and (haul.drop_id==null or game.drops.sprites.has(haul.drop_id)):
 				active[id] = true
-				_draw_haul(id,wrist,haul,t)
+				_draw_haul(id,wrist,haul,maxf(0,t))
 		if wrist.extend_line(active.has(id)) and own:
 			game.hands.view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for id in rigs.keys():

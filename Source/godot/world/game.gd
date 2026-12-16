@@ -401,7 +401,7 @@ func _message(m: Dictionary) -> void:
 			if m.has("id"):
 				drops.pick(m.id,eyes if own else figures.get(m.player),own)
 		"catch":
-			fishing.finish(m.caught)
+			fishing.finish(m.caught,m.get("haul"))
 			if m.caught:
 				notice("%s gefangen!"%Contract.items[int(m.item)].name+("   ·   Rucksack voll, der Fang liegt vor dir." if m.dropped else ""))
 			else:
@@ -704,6 +704,9 @@ func _notification(what: int) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not playing or not focused or Prefs.modal:
+		return
+	if fishing.consumes(event):
+		get_viewport().set_input_as_handled()
 		return
 	if fishing.locked():
 		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
