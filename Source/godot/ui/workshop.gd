@@ -26,7 +26,7 @@ func _table() -> bool:
 
 
 func _stackable(entry: Dictionary) -> bool:
-	return _table() and not station.get("mason",false) and Contract.items[int(entry.out)].stack>1
+	return _table() and Contract.items[int(entry.out)].stack>1
 
 
 func _table_name() -> String:

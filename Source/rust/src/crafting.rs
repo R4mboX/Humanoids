@@ -433,11 +433,10 @@ pub fn enqueue(
     station: Option<StationSlots>,
     all: bool,
 ) -> Result<(), &'static str> {
-    let stackable = station.is_some()
-        && !recipe.mason
-        && crate::items::item(recipe.out).is_some_and(|item| item.stack > 1);
+    let stackable =
+        station.is_some() && crate::items::item(recipe.out).is_some_and(|item| item.stack > 1);
     if all && !stackable {
-        return Err("Nur für stapelbare Werkbankprodukte verfügbar.");
+        return Err("Nur für stapelbare Produkte an Werkbank oder Steinmetztisch verfügbar.");
     }
     let existing = jobs
         .iter()
@@ -598,7 +597,7 @@ pub fn complete(
     while let Some(head) = jobs.first_mut().filter(|j| j.end_ms <= now) {
         let mut next = slots.to_owned();
         if store(&mut next, head.product) > 0 {
-            if !head.blocked && slots.len() == CATALOG.inventory.output {
+            if !head.blocked && slots.len() != CATALOG.inventory.slots {
                 head.blocked = true;
                 changed = true;
             }
