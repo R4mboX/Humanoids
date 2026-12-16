@@ -11,16 +11,17 @@
       <div class="row"><img class="{{ 'pixel' if b.id >= 80 and b.icon.endswith('.png') else '' }}" src="/art/items/{{ b.id }}" width="56" height="56" alt="">
         <div><small>{{ 'Block' if b.block else 'Gegenstand' }} {{ b.id }}</small><h3><button type="button" aria-haspopup="dialog" aria-controls="detail-{{ b.id }}">{{ b.name }}</button></h3></div>
       </div>
-      {{ b.info }}<small>{{ 'Platzierbar' if b.place else 'Nicht platzierbar' }} · Stapel {{ b.stack }}</small>
+      {{ b.info }}<small>{{ b.placement }} · Stapel {{ b.stack }}</small>
       <dialog id="detail-{{ b.id }}" aria-labelledby="name-{{ b.id }}">
         <div class="row">
           <img src="/art/items/{{ b.id }}" loading="lazy" width="112" height="112" alt="">
           <div><small>{{ 'Block' if b.block else 'Gegenstand' }} · ID {{ b.id }}</small><h2 id="name-{{ b.id }}">{{ b.name }}</h2></div>
         </div>
         <p>{{ b.info }}</p>
-        <p>{{ 'Platzierbar' if b.place else 'Nicht platzierbar' }} · Stapelgröße {{ b.stack }}</p>
+        <p>{{ b.placement }} · Stapelgröße {{ b.stack }}</p>
         {% if b.block %}
           {% if b.hits %}
+          {% if b.yield_name %}<p>Beim Abbau erhältst du 1 × {{ b.yield_name }}.</p>{% endif %}
           <table>
             <thead><tr><th>Werkzeug</th><th>Abbau</th></tr></thead>
             <tbody>{% for tool, count in b.hits.items() %}

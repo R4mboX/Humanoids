@@ -77,6 +77,8 @@ Für jeden Stand einen eigenen Release-Ordner verwenden. Den [gemeinsamen Entwur
 
 Bei 0.5.4 stammt der Anmeldehinweis vom Rust-Server. Er wurde nach der Veröffentlichung für die laufende Welt korrigiert. Der private Stand `0.5.4-notice` führt in `release-draft.json` den Quellstand des Servers unter `server_commit`. Das Feld `commit` bezeichnet weiter den unveränderten Clientstand vom Tag `v0.5.4`. Bei einem erneuten Bau des Servers den korrigierten Stand verwenden. Der ältere Servertext kündigt noch den Weltwechsel aus 0.4 an.
 
+Mit 0.7.29 enthält der private Stand `0.7.29-katalog` eine Korrektur der Humanoids Administration für die Platzierbarkeit und die Ausbeute beim Abbau. In `release-draft.json` bezeichnet `panel_commit` den Quellstand der Administration. Spielserver, Webdateien und signierte Downloads entsprechen weiterhin dem Tag `v0.7.29`.
+
 ## Daten, Sicherungen und Rückkehr
 
 - Die Kontoablage heißt `server.sqlite`. Zur aktiven Welt gehört `worlds/<Welt-ID>.sqlite`. Beide Datenbanken verwenden Schema 1 mit getrennten Anwendungskennungen. Die Sicherungsmanifeste haben Format 1 und enthalten bei aktiver Welt die Generatorversion. Der Rust-Server hält die exklusive Sperre der Ablage. Das Panel erteilt Aufträge über den lokalen Steuerdienst. Es öffnet keine Datenbank selbst.

@@ -9,6 +9,21 @@ def load_catalog(root: Path = Path(__file__).resolve().parents[1] / "contracts")
     if catalog["schema"] != 1:
         raise ValueError("Unbekanntes Katalogformat")
     items = {item["id"]: item for item in catalog["items"]}
+    # "place" describes ordinary blocks. The game places furniture, torches
+    # and plants through separate actions.
+    ids = catalog["ids"]
+    fixtures = {ids[key] for key in ("workbench", "mason", "kiln", "campfire", "hearth", "torch")}
+    seeds = {ids["beech_seed"], ids["spruce_seed"]} | {c["seed"] for c in catalog["crops"]}
+    for key, item in items.items():
+        if key in seeds:
+            item["placement"] = "Einpflanzbar"
+        elif item["place"] or key in fixtures:
+            item["placement"] = "Platzierbar"
+        else:
+            item["placement"] = "Nicht platzierbar"
+        # Coal has a variable yield already described in its catalog entry.
+        if item["block"] and item["hits"] and key != ids["coal_ore"]:
+            item["yield_name"] = items[item.get("drop", key)]["name"]
     return {
         "biomes": catalog["world"]["biomes"],
         "items": items,

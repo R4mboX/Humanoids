@@ -79,7 +79,7 @@ Bei einem direkten Wechsel den bisherigen Weltnamen eingeben und auf der Bestät
 
 Wähle unter **Wettersteuerung** die Wetterart und das Tempo. **Wetter ändern** sendet beide Werte mit einem Klick an den Server. Der Kartenausschnitt bleibt erhalten. Der Auftragsstatus erscheint über der Karte. Die separate Schaltfläche **Automatik · 1×** setzt das Wetter nach Bestätigung auf den normalen Verlauf zurück. **Spielzeit verschieben** erfordert ebenfalls eine Bestätigung und ist unabhängig vom Wettertempo.
 
-**Katalog** liest die mitgelieferte Datei `contracts/catalog.json`. Blockbilder, Suche nach Name oder ID, Rezepte und Forschung sind auch bei gestopptem Server verfügbar. Die Bilder entsprechen den Symbolen im Spiel.
+**Katalog** liest die mitgelieferte Datei `contracts/catalog.json`. Blockbilder, Suche nach Name oder ID, Rezepte und Forschung sind auch bei gestopptem Server verfügbar. Die Bilder entsprechen den Symbolen im Spiel. Öffne eine Karte per Klick oder Eingabetaste, um Stapelgröße und Platzierbarkeit zu sehen. Bei abbaubaren Blöcken zeigt die Detailansicht die Ausbeute und die Schlagzahl für jedes erlaubte Werkzeug. Mit Esc kehrst du zur ausgewählten Karte zurück.
 
 ## Sicherung und lokale Kontowartung
 
