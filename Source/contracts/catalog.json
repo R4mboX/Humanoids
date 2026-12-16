@@ -60,7 +60,11 @@
     "iron_chest": 125,
     "iron_leggings": 126,
     "iron_boots": 127,
-    "mason": 128
+    "mason": 128,
+    "copper_block": 22,
+    "decorated_copper": 23,
+    "iron_block": 24,
+    "decorated_iron": 25
   },
   "reserved": [
     [
@@ -68,7 +72,7 @@
       16
     ],
     [
-      22,
+      26,
       79
     ]
   ],
@@ -229,6 +233,50 @@
       "block": true,
       "hits": {"84": 5, "111": 5, "122": 5},
       "icon": "item-21.png"
+    },
+    {
+      "id": 22,
+      "name": "Kupferblock",
+      "color": "#bd6439",
+      "stack": 48,
+      "place": true,
+      "info": "Guss · Steinmetztisch",
+      "block": true,
+      "hits": {"84": 5, "111": 5, "122": 5},
+      "icon": "item-22.png"
+    },
+    {
+      "id": 23,
+      "name": "Verzierter Kupferblock",
+      "color": "#bd6439",
+      "stack": 48,
+      "place": true,
+      "info": "Rauten · Steinmetztisch",
+      "block": true,
+      "hits": {"84": 5, "111": 5, "122": 5},
+      "icon": "item-23.png"
+    },
+    {
+      "id": 24,
+      "name": "Eisenblock",
+      "color": "#b9c9d0",
+      "stack": 48,
+      "place": true,
+      "info": "Guss · Steinmetztisch",
+      "block": true,
+      "hits": {"84": 5, "111": 5, "122": 5},
+      "icon": "item-24.png"
+    },
+    {
+      "id": 25,
+      "name": "Verzierter Eisenblock",
+      "color": "#b9c9d0",
+      "stack": 48,
+      "place": true,
+      "info": "Rauten · Steinmetztisch",
+      "block": true,
+      "hits": {"84": 5, "111": 5, "122": 5},
+      "icon": "item-25.png"
     },
     {
       "id": 80,
@@ -1205,6 +1253,66 @@
       "level": 0,
       "hand_ms": 0,
       "bench_ms": 20000
+    },
+    {
+      "code": 22,
+      "out": 22,
+      "n": 1,
+      "cost": [
+        [
+          116,
+          4
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mason": true
+    },
+    {
+      "code": 23,
+      "out": 23,
+      "n": 1,
+      "cost": [
+        [
+          22,
+          1
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mason": true
+    },
+    {
+      "code": 24,
+      "out": 24,
+      "n": 1,
+      "cost": [
+        [
+          117,
+          4
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mason": true
+    },
+    {
+      "code": 25,
+      "out": 25,
+      "n": 1,
+      "cost": [
+        [
+          24,
+          1
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mason": true
     }
   ],
   "research": [],
