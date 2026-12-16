@@ -189,8 +189,8 @@ impl Player {
                 Err("Für den Stamm brauchst du eine Axt.")
             }
             -1 => Ok(CATALOG.cut_hits["tree"]),
-            _ if t.now - s["fallen"].as_i64().unwrap_or(0) < 1550 => Err("Der Stamm fällt noch."),
             -3 => Ok(CATALOG.cut_hits["stump"]),
+            _ if t.now - s["fallen"].as_i64().unwrap_or(0) < 1550 => Err("Der Stamm fällt noch."),
             _ => Ok(CATALOG.cut_hits["segment"]),
         }
     }

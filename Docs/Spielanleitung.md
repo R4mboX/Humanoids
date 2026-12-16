@@ -72,7 +72,7 @@ Ab Bergbaustufe 3 brauchst du an der Werkbank für jedes Eisenrüstungsteil 5 Se
 
 ## Bäume und Blöcke
 
-Fälle eine ausgewachsene Rotbuche oder Fichte mit der Axt. Nach dem Fallen kannst du den Stumpf entfernen und den Stamm in fünf Abschnitte zerlegen. Jeder erfolgreich zerlegte Stammabschnitt bringt einen Erfahrungspunkt in Holzfällen. Mit 20 Punkten erreichst du Stufe 1 und schaltest Holzrüstung an der Werkbank frei. **K** zeigt den Fortschritt. Aus einer eingepflanzten Buchecker wird im aktiven Gebiet nach 30 Minuten ein Jungbaum und nach einer Stunde eine ausgewachsene Buche.
+Fälle eine ausgewachsene Rotbuche oder Fichte mit der Axt. Sobald der Baum fällt, kannst du den Stumpf mit der Axt entfernen. Sobald der Stamm liegt, kannst du ihn in fünf Abschnitte zerlegen. Jeder erfolgreich zerlegte Stammabschnitt bringt einen Erfahrungspunkt in Holzfällen. Mit 20 Punkten erreichst du Stufe 1 und schaltest Holzrüstung an der Werkbank frei. **K** zeigt den Fortschritt. Aus einer eingepflanzten Buchecker wird im aktiven Gebiet nach 30 Minuten ein Jungbaum und nach einer Stunde eine ausgewachsene Buche.
 
 Fichten wachsen genauso schnell. Setze Bucheckern oder Fichtensamen mit Rechtsklick auf die freie Oberseite eines Erd- oder Grasblocks. Beide Baumarten lassen beim Fällen mit 25 % Wahrscheinlichkeit ihren eigenen Samen fallen.
 
