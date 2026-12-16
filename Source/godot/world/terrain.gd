@@ -13,6 +13,10 @@ var cylinders := {}
 var parts := {}
 var benches := {}
 var fires := {}
+var kilns := {}
+const KILN := preload("res://world/models/113.glb")
+const HOT := preload("res://world/models/kiln-hot.glb")
+var _kiln_mesh: Mesh
 var torches := {}
 const Torch := preload("res://world/torch.gd")
 const CAMP := preload("res://world/models/99.glb")
@@ -327,6 +331,9 @@ func _furniture(at: Vector2i, list: Array) -> void:
 		if t.kind == 7:
 			var cell := Vector3i(Vector3(t.x,t.y,t.z).floor())
 			benches.erase(cell)
+			if kilns.has(cell):
+				kilns[cell].model.queue_free()
+				kilns.erase(cell)
 			if fires.has(cell):
 				fires[cell].model.queue_free()
 				fires.erase(cell)
@@ -341,7 +348,15 @@ func _furniture(at: Vector2i, list: Array) -> void:
 			var pos := Vector3(t.x,t.y,t.z)
 			var cell := Vector3i(pos.floor())
 			benches[cell] = t.bench
-			if t.get("fire_until")!=null:
+			if t.get("kiln_until")!=null:
+				var model := Node3D.new()
+				add_child(model)
+				model.position = pos
+				model.rotation.y = t.turn*PI/2
+				model.add_child(KILN.instantiate())
+				model.add_child(HOT.instantiate())
+				kilns[cell] = {"model":model,"until":int(t.kiln_until)}
+			elif t.get("fire_until")!=null:
 				var model := CAMP.instantiate()
 				add_child(model)
 				model.position = pos
@@ -349,9 +364,12 @@ func _furniture(at: Vector2i, list: Array) -> void:
 
 
 func _process(_delta: float) -> void:
-	if fires.is_empty():
+	if fires.is_empty() and kilns.is_empty():
 		return
 	var now := visual_time()
+	for k in kilns.values():
+		k.model.get_child(0).visible = k.until<=now
+		k.model.get_child(1).visible = k.until>now
 	for f in fires.values():
 		if f.until>now and not f.flame:
 			f.flame = Flame.new()
@@ -376,6 +394,14 @@ func apply_settings() -> void:
 
 
 var _camp_mesh: Mesh
+
+func kiln_mesh() -> Mesh:
+	if not _kiln_mesh:
+		var instance := KILN.instantiate()
+		_kiln_mesh = instance.find_children("*","MeshInstance3D",true,false)[0].mesh
+		instance.free()
+	return _kiln_mesh
+
 
 func camp_mesh() -> Mesh:
 	if not _camp_mesh:

@@ -27,6 +27,12 @@ pub struct Item {
 }
 
 #[derive(Deserialize)]
+pub struct Smelt {
+    pub out: u16,
+    pub cost: Vec<[u16; 2]>,
+}
+
+#[derive(Deserialize)]
 pub struct Recipe {
     pub code: u16,
     pub out: u16,
@@ -156,6 +162,7 @@ pub struct Catalog {
     pub ids: std::collections::HashMap<String, u16>,
     pub items: Vec<Item>,
     pub recipes: Vec<Recipe>,
+    pub smelts: Vec<Smelt>,
     pub world: WorldSpec,
     pub timing: Timing,
 }

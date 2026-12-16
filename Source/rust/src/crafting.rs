@@ -1,6 +1,8 @@
 //! One FIFO per character or two-cell workbench. Ingredients leave their source
 //! when a job is queued. A full destination holds the completed job at the front.
+mod kiln;
 use crate::{CATALOG, Recipe, items::deposit, storage::Stack, world::Cell};
+use kiln::Kiln;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use uuid::Uuid;
@@ -263,6 +265,10 @@ impl Fire {
 
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Bench {
+    #[serde(default)]
+    pub kiln: Option<Kiln>,
+    #[serde(default)]
+    pub input: Vec<Option<Stack>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fire: Option<Fire>,
     pub id: String,
@@ -285,6 +291,8 @@ impl Bench {
             id: Uuid::new_v4().to_string(),
             rev: 1,
             fire: None,
+            kiln: None,
+            input: vec![],
             base,
             turn,
             jobs: Vec::new(),
@@ -304,7 +312,7 @@ impl Bench {
         b
     }
     pub fn footprint(&self) -> Vec<Cell> {
-        if self.fire.is_some() {
+        if self.fire.is_some() || self.kiln.is_some() {
             return vec![self.base];
         }
         let [x, y, z] = self.base;
@@ -313,6 +321,11 @@ impl Bench {
     }
     pub fn empty(&self) -> bool {
         self.fire.as_ref().is_none_or(|f| f.meal.is_none())
+            && self
+                .kiln
+                .as_ref()
+                .is_none_or(|k| k.fuel.is_none() && k.due == 0)
+            && self.input.iter().all(Option::is_none)
             && self.jobs.is_empty()
             && self.output.iter().all(Option::is_none)
     }

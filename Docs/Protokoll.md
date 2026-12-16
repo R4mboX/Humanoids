@@ -173,3 +173,5 @@ Nur Teil null eines `chunk` darf `current` enthalten. Neun Paare aus vorzeichenb
 ## Kompatibilitätsabfrage
 
 `GET /api/compatibility` meldet ohne Anmeldung ausschließlich `version`, `minimum`, `protocol` und `catalog` als JSON. Der Launcher merkt sich die letzte erreichbare Antwort. Seit 0.4.41 sendet der Client bei den Kontoanfragen auch `version`. Die Antwort 409 fordert bei einem veralteten Stand zum Neuladen im Browser bzw. zum Öffnen des Launchers auf. Frühere Clients ohne Versionsfeld werden weiterhin beim Beitritt vollständig geprüft. Eine höhere Wartungsnummer allein erzwingt kein Update. Beim Spielbeitritt sind das gemeinsame Protokoll, die passende Katalogfassung und die numerische Mindestversion ausschlaggebend.
+
+Bei geöffnetem Ofen liefert `station` die Felder `input`, `kiln` und `output`. `transfer` verschiebt ab dem Quellfach `slot` ins Stationslager (`put`) oder zurück, optional eine Einheit (`single`) und am Ofen über das Brennstofffach (`fuel`). Beide Revisionen gelten gemeinsam. `kiln.due` ist die nächste Fertigstellung in Servermillisekunden, `left` die bereits bezahlte Brenndauer danach. `kiln_until` steuert den Modellwechsel.

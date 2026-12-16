@@ -121,7 +121,15 @@ impl Player {
             Err("Deine Hand schmerzt noch.")
         } else if matches!(
             kind,
-            "use" | "craft" | "withdraw" | "cancel_job" | "ignite" | "extinguish" | "fuel" | "cook"
+            "use"
+                | "craft"
+                | "withdraw"
+                | "cancel_job"
+                | "ignite"
+                | "extinguish"
+                | "fuel"
+                | "cook"
+                | "transfer"
         ) {
             self.workshop(t, kind, a)
         } else if kind == "eat" {
@@ -253,6 +261,7 @@ impl Player {
                 CATALOG.ids["workbench"],
                 CATALOG.ids["campfire"],
                 CATALOG.ids["hearth"],
+                CATALOG.ids["kiln"],
             ]
             .contains(&self.state.hand())
                 && hit.object.is_none()

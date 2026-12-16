@@ -171,7 +171,19 @@ impl WorldDb {
             ensure!(
                 b.id == r.get::<_, String>(0)?
                     && b.turn < 4
-                    && b.output.len() == if b.fire.is_some() { 4 } else { spec.output }
+                    && b.kiln
+                        .as_ref()
+                        .map_or(b.input.is_empty(), |k| b.fire.is_none()
+                            && b.jobs.is_empty()
+                            && b.input.len() == 4
+                            && k.valid(&b.input))
+                    && b.output.iter().flatten().all(|s| s.valid())
+                    && b.output.len()
+                        == if b.fire.is_some() || b.kiln.is_some() {
+                            4
+                        } else {
+                            spec.output
+                        }
                     && b.fire.as_ref().is_none_or(|f| f.wood <= 20
                         && (1..=180000).contains(&f.left)
                         && f.waiting.len() <= 2

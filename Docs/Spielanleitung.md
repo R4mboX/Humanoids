@@ -76,6 +76,12 @@ In Welten ab Generator 11 findest du Kupfererz und Eisenerz in verbundenen Grupp
 
 In Welten ab Generator 12 liegt auch heller, körniger Dolomit in Gruppen unter der Erde. Mit der Spitzhacke gewinnst du einen platzierbaren Block pro Abbau.
 
+## Brennofen
+
+An der Werkbank entsteht aus 8 Bruchsteinen und 2 Lehm in 20 Sekunden ein Bruchsteinofen. Stelle ihn auf festen Boden und öffne ihn wie die Werkbank. Mit Linksklick verschiebst du einen Stapel, mit Rechtsklick ein einzelnes Stück. Ein Klick auf die Ausgabe holt den fertigen Stapel ab. E schließt das Fenster.
+
+Vier Eingabefächer nehmen Kupfer- und Eisenerz auf. Holz oder Kohle kommt automatisch ins Brennstofffach. Der Ofen schmilzt von links nach rechts alle 30 Sekunden einen Erzblock zu einem Barren. Holz reicht für sechs, Kohle für zwölf Barren. Er arbeitet auch bei geschlossenem Fenster weiter. Fehlt Material oder Platz in den vier Ausgabefächern, bleibt die restliche Brenndauer erhalten. Zum Abbauen alle Fächer leeren und den laufenden Vorgang abwarten.
+
 ## Kohle und Lagerfeuer
 
 Mit der Spitzhacke gewinnst du aus einem Kohleerzblock 5 bis 10 Kohle. Auch ein Lagerfeuer liefert Kohle. Stelle es im Rucksack her und setze es auf festen Boden. Öffne es mit **F** oder Rechtsklick. Das erste Mal enthält es vier Holz. Wähle **Entfachen**, um es zu starten. **Holz nachlegen** füllt den Vorrat aus dem Inventar bis auf 20 auf. Jedes Holz brennt drei Minuten und ergibt eine Kohle. Klicke ein Ausgabefach an, um den Stapel zu entnehmen.

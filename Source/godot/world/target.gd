@@ -255,7 +255,7 @@ func update(show_aim: bool) -> void:
 	var id: int = game.bag.hand()
 	var valid := false
 	var bench: bool = id==Contract.catalog.ids.workbench
-	var camp := id in [99,100]
+	var camp := id in [99,100,113]
 	var torch := id==101
 	var other := before
 	ghost.visible = (Contract.items[id].place or bench or camp or torch) and before != hit.cell and hit.block!=Contract.catalog.ids.workbench
@@ -269,7 +269,7 @@ func update(show_aim: bool) -> void:
 			valid = valid and before.y==hit.cell.y+1 and _support(before)
 		tint.albedo_color = Color("7affe94f") if valid else Color("ff513a70")
 		ghost.position = (Vector3(before)+Vector3(other))*0.5 + Vector3.ONE*0.5
-		ghost.rotation.y = _turn()*PI*0.5 if bench else 0.0
+		ghost.rotation.y = _turn()*PI*0.5 if bench or id==113 else 0.0
 		if torch:
 			var n := Vector3(before-hit.cell)
 			valid = valid and n.y>=0 and game.block(before)==0
@@ -284,7 +284,7 @@ func update(show_aim: bool) -> void:
 				foot += Vector3.UP*0.14-n*0.34
 			ghost.transform = preload("res://world/torch.gd").mount(foot,n)
 		elif camp:
-			ghost.mesh = game.terrain.camp_mesh()
+			ghost.mesh = game.terrain.kiln_mesh() if id==113 else game.terrain.camp_mesh()
 			ghost.position.y -= 0.5
 		elif bench:
 			ghost.mesh = game.terrain.woodland.batches.Bench.mesh
@@ -372,7 +372,7 @@ func _support(c: Vector3i) -> bool:
 
 
 func _turn() -> int:
-	var steps := offset_turn if game.bag.hand()==Contract.catalog.ids.workbench else 0
+	var steps := offset_turn if game.bag.hand() in [85,113] else 0
 	return posmod(floori(game.eyes.rotation.y/(PI/2)+0.5)+steps,4)
 
 

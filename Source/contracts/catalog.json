@@ -48,7 +48,10 @@
     "stone_sword": 112,
     "copper_ore": 19,
     "iron_ore": 20,
-    "dolomite": 21
+    "dolomite": 21,
+    "kiln": 113,
+    "copper_ingot": 116,
+    "iron_ingot": 117
   },
   "reserved": [
     [
@@ -602,6 +605,39 @@
       "crafted_hotbar": true,
       "tool_base": 87,
       "swing_sound": true
+    },
+    {
+      "id": 113,
+      "name": "Bruchsteinofen",
+      "color": "#9c8476",
+      "stack": 8,
+      "place": false,
+      "info": "Schmilzt Erze mit Holz oder Kohle · Werkbank",
+      "block": false,
+      "hits": {},
+      "icon": "item-113.png"
+    },
+    {
+      "id": 116,
+      "name": "Kupferbarren",
+      "color": "#df8246",
+      "stack": 48,
+      "place": false,
+      "info": "Aus Kupfererz · Brennofen",
+      "block": false,
+      "hits": {},
+      "icon": "item-116.png"
+    },
+    {
+      "id": 117,
+      "name": "Eisenbarren",
+      "color": "#bfd3df",
+      "stack": 48,
+      "place": false,
+      "info": "Aus Eisenerz · Brennofen",
+      "block": false,
+      "hits": {},
+      "icon": "item-117.png"
     }
   ],
   "recipes": [
@@ -880,6 +916,24 @@
       "level": 0,
       "hand_ms": 0,
       "bench_ms": 5000
+    },
+    {
+      "code": 113,
+      "out": 113,
+      "n": 1,
+      "cost": [
+        [
+          96,
+          8
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 20000
     }
   ],
   "research": [],
@@ -1123,5 +1177,25 @@
     "flax": 0.5,
     "tree": 0.25,
     "shrub": 0.25
-  }
+  },
+  "smelts": [
+    {
+      "out": 116,
+      "cost": [
+        [
+          19,
+          1
+        ]
+      ]
+    },
+    {
+      "out": 117,
+      "cost": [
+        [
+          20,
+          1
+        ]
+      ]
+    }
+  ]
 }

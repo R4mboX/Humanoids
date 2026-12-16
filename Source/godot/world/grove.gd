@@ -166,7 +166,7 @@ func _floor_item(t: Dictionary) -> void:
 		6:
 			_model("Rock%d"%(form%3),0.38,8.0)
 		7:
-			if t.get("fire_until")!=null:
+			if t.get("fire_until")!=null or t.get("kiln_until")!=null:
 				return
 			# Both server halves point to the same centre. Either chunk
 			# can be the first to stream in when the table straddles a seam.

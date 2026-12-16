@@ -26,6 +26,9 @@ impl World {
             if b.fire
                 .as_mut()
                 .is_some_and(|f| f.advance(&mut b.output, now))
+                || b.kiln
+                    .as_mut()
+                    .is_some_and(|k| k.due > 0 && k.advance(&mut b.input, &mut b.output, now))
                 || crafting::complete(&mut b.jobs, &mut b.output, now, crate::items::deposit)
             {
                 b.rev += 1;
@@ -79,7 +82,7 @@ impl Turn<'_> {
             let id = format!("{}-{side}", b.id);
             let data = (!remove).then(|| {
                 json!({"id":id,"kind":7,"p":[x+0.5,y,z+0.5],
-                "state":{"bench":b.id,"fire_until":b.fire.as_ref().map(|f|f.until(&b.output)),"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
+                "state":{"bench":b.id,"kiln_until":b.kiln.as_ref().map(|k|k.until(&b.input,&b.output)),"fire_until":b.fire.as_ref().map(|f|f.until(&b.output)),"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
             });
             self.world
                 .set_object(address(cell).unwrap().0, &id, data, &mut self.changes);
@@ -97,7 +100,7 @@ impl Turn<'_> {
             return Err("Lass das angebrochene Holz zuerst vollständig abbrennen.");
         }
         if !b.empty() {
-            return Err("Leere zuerst die Warteschlange und die Ausgabe.");
+            return Err("Leere zuerst die Station und warte laufende Vorgänge ab.");
         }
         if b.footprint().iter().any(|&c| self.world.get(c).is_none()) {
             return Err(RANGE);
@@ -121,6 +124,8 @@ impl Turn<'_> {
                 );
             }
             CATALOG.ids["hearth"]
+        } else if bench.kiln.is_some() {
+            CATALOG.ids["kiln"]
         } else {
             CATALOG.ids["workbench"]
         };
@@ -142,8 +147,11 @@ impl Player {
         turn: usize,
     ) -> Result<(), &'static str> {
         let hand = self.state.hand();
-        let fire = hand != CATALOG.ids["workbench"];
-        let place = if fire {
+        let kiln = hand == CATALOG.ids["kiln"];
+        let fire = !kiln && hand != CATALOG.ids["workbench"];
+        let place = if kiln {
+            "Der Brennofen braucht festen Boden."
+        } else if fire {
             "Das Lagerfeuer braucht freien Platz auf festem Boden."
         } else {
             PLACE
@@ -151,7 +159,9 @@ impl Player {
         if hit.before[1] != hit.cell[1] + 1 {
             return Err(place);
         }
-        let bench = if fire {
+        let bench = if kiln {
+            Bench::kiln(hit.before, turn)
+        } else if fire {
             Bench::campfire(hit.before, hand == CATALOG.ids["campfire"])
         } else {
             Bench::new(hit.before, turn)
@@ -201,7 +211,7 @@ impl Player {
             && self.looking_at(world, id)
         {
             if b.rev != *last {
-                self.peer.send(json!({"t":"station","now":now,"closed":false,"id":id,"rev":b.rev,"jobs":b.jobs,"output":b.output,"fire":b.fire}));
+                self.peer.send(json!({"t":"station","now":now,"closed":false,"id":id,"rev":b.rev,"jobs":b.jobs,"output":b.output,"input":b.input,"kiln":b.kiln,"fire":b.fire}));
                 self.bench = Some((id.clone(), b.rev));
             }
         } else {
@@ -242,6 +252,22 @@ impl Player {
             let b = t.world.workshops.all.get_mut(id).ok_or(RANGE)?;
             if a["bench_rev"] != b.rev {
                 return Err("Die Station wurde inzwischen benutzt.");
+            }
+            if kind == "transfer" {
+                b.transfer(&mut self.state.slots, a)?;
+                b.rev += 1;
+                self.state.inv_rev += 1;
+                if let Some(k) = &mut b.kiln {
+                    k.advance(&mut b.input, &mut b.output, t.now);
+                    let station = b.clone();
+                    t.halves(&station, false);
+                } else {
+                    t.world.record_bench(id);
+                }
+                return Ok(());
+            }
+            if b.kiln.is_some() && kind != "withdraw" {
+                return Err("Der Brennofen arbeitet automatisch.");
             }
             if let Some(f) = &mut b.fire
                 && kind != "withdraw"
@@ -319,7 +345,11 @@ impl Player {
         self.state.inv_rev += 1;
         if let Some(b) = t.world.workshops.all.get_mut(id) {
             b.rev += 1;
-            if let Some(f) = &mut b.fire {
+            if let Some(k) = &mut b.kiln {
+                k.advance(&mut b.input, &mut b.output, t.now);
+                let station = b.clone();
+                t.halves(&station, false);
+            } else if let Some(f) = &mut b.fire {
                 f.resume_meal(&b.output, t.now);
                 let station = b.clone();
                 t.halves(&station, false);

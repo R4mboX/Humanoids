@@ -5,6 +5,9 @@ const ROD_ARM := 1.12
 const ROD_TIP := Vector3(0.83586,1.62983,0.00963)
 const RIG := ["Schnur","Schwimmer","Haken"]
 const MODELS := {
+	117:preload("res://world/models/117.glb"),
+	116:preload("res://world/models/116.glb"),
+	113:preload("res://world/models/113.glb"),
 	112:preload("res://world/models/112.glb"),
 	111:preload("res://world/models/111.glb"),
 	110:preload("res://world/models/110.glb"),
@@ -109,7 +112,7 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 			prop.position = Vector3(-0.09,0.12,0)
 			prop.rotation = Vector3(-0.36,-0.36,0.31)
 			prop.scale = Vector3.ONE*(0.68 if id==106 else 1.0)
-		elif id in [99,100]:
+		elif id in [99,100,113,116,117]:
 			prop.scale = Vector3.ONE*0.34
 			prop.position.y = 0.09
 			prop.rotation.y = -0.46
