@@ -68,7 +68,7 @@ Im Auftrag bedeutet **15 → 60**, dass noch 15 Durchgänge für 60 Stück ausst
 | Holzbeinschienen ab Holzfällen Stufe 1 | 3 Holz | – | 5 Sekunden |
 | Holzrüstung für die Brust ab Holzfällen Stufe 1 | 4 Holz | – | 5 Sekunden |
 
-Ein Steinwerkzeug braucht an der Werkbank 5 Sekunden. Für jedes Werkzeug brauchst du 1 Holz und Felsblöcke. Die Schaufel braucht 1 Felsblock, Axt und Schwert je 2, die Spitzhacke 3. Sie schlagen bei gleicher Trefferzahl 20 % häufiger zu als Holzwerkzeuge.
+Ein Steinwerkzeug braucht an der Werkbank 5 Sekunden. Für jedes Werkzeug brauchst du 1 Holz und Felsblöcke. Die Schaufel braucht 1 Felsblock, Axt und Schwert je 2, die Spitzhacke 3. Steinwerkzeuge schlagen 20 % häufiger zu als Holzwerkzeuge.
 
 Drehe die Figur in der Ausrüstungsansicht durch Ziehen und zoome mit dem Mausrad. Klicke oder ziehe ein Rüstungsteil auf seinen Platz. Bei Holz zählen Helm und Stiefel je einen Rüstungspunkt, Brust und Beinschienen je zwei. Die Punkte verändern den Schaden bisher nicht.
 
@@ -80,7 +80,7 @@ Fälle eine ausgewachsene Rotbuche oder Fichte mit der Axt. Sobald der Baum fäl
 
 Fichten wachsen genauso schnell. Setze Bucheckern oder Fichtensamen mit Rechtsklick auf die freie Oberseite eines Erd- oder Grasblocks. Beide Baumarten lassen beim Fällen mit 25 % Wahrscheinlichkeit ihren eigenen Samen fallen.
 
-Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeige zählt bestätigte Treffer. Du kannst zwischen Flächen desselben Blocks wechseln. Beim Wechsel zu einem anderen Block oder Stammabschnitt beginnt die Trefferzählung von vorn. Halte die Taste weiter gedrückt. Der Abbau geht automatisch weiter, sobald du ein passendes Ziel anvisierst. Loslassen beendet den Abbau. Erde, Grasblöcke, Sand und Kies brauchen einen Schlag mit der Schaufel oder zwei mit der leeren Hand (**0**). Für Fels und Kohleerz brauchst du fünf Schläge mit der Spitzhacke, für Lehm zwei. Grundgestein bleibt unzerstörbar. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Für die ersten Felsblöcke reicht eine Holzspitzhacke. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den Platz über dem Erd- oder Grasblock.
+Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeige zählt bestätigte Treffer. Du kannst zwischen Flächen desselben Blocks wechseln. Beim Wechsel zu einem anderen Block oder Stammabschnitt beginnt die Trefferzählung von vorn. Halte die Taste weiter gedrückt. Der Abbau geht automatisch weiter, sobald du ein passendes Ziel anvisierst. Loslassen beendet den Abbau. Erde, Grasblöcke, Sand und Kies brauchen einen Schlag mit der Schaufel oder zwei mit der leeren Hand (**0**). Für Fels brauchst du mit der Holzspitzhacke fünf Schläge, mit der Steinspitzhacke vier und mit der Eisenspitzhacke drei. Für Kohleerz brauchst du mit jeder Spitzhacke fünf Schläge, für Lehm zwei. Grundgestein bleibt unzerstörbar. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Für die ersten Felsblöcke reicht eine Holzspitzhacke. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den Platz über dem Erd- oder Grasblock.
 
 ## Bergbau und Eisenwerkzeuge
 

@@ -104,7 +104,7 @@
       "place": true,
       "info": "Festes Gestein",
       "block": true,
-      "hits": {"84": 5, "111": 5, "122": 5},
+      "hits": {"84": 5, "111": 4, "122": 3},
       "icon": "item-1.png"
     },
     {
