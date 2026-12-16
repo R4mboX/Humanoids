@@ -7,12 +7,16 @@ pub struct Kiln {
     pub left: i64,
     pub due: i64,
     pub product: u16,
+    // Existing saves finish the paid product before waiting for a selection.
+    #[serde(default)]
+    pub recipe: u16,
 }
 
 impl Kiln {
     pub fn valid(&self, input: &[Option<Stack>]) -> bool {
         self.fuel
             .is_none_or(|s| s.valid() && matches!(s.id, 80 | 98))
+            && (self.recipe == 0 || CATALOG.smelts.iter().any(|r| r.out == self.recipe))
             && (0..=360000).contains(&self.left)
             && self.left % 30000 == 0
             && ((self.product == 0 && self.due == 0)
@@ -70,25 +74,20 @@ impl Kiln {
             if self.left == 0 && self.fuel.is_none() {
                 break;
             }
-            // The first complete recipe in slot order has priority, even
-            // when only another product would fit in the output.
-            let Some(r) = input.iter().flatten().find_map(|s| {
-                CATALOG.smelts.iter().find(|r| {
-                    r.cost.iter().any(|c| c[0] == s.id)
-                        && r.cost.iter().all(|&[id, n]| {
-                            input
-                                .iter()
-                                .flatten()
-                                .filter(|v| v.id == id)
-                                .map(|v| v.n)
-                                .sum::<u16>()
-                                >= n
-                        })
-                })
-            }) else {
+            let Some(r) = CATALOG.smelts.iter().find(|r| r.out == self.recipe) else {
                 break;
             };
-            if Fire::space(output, r.out) == 0 {
+            if Fire::space(output, r.out) == 0
+                || !r.cost.iter().all(|&[id, n]| {
+                    input
+                        .iter()
+                        .flatten()
+                        .filter(|v| v.id == id)
+                        .map(|v| v.n)
+                        .sum::<u16>()
+                        >= n
+                })
+            {
                 break;
             }
             if self.left == 0 {
@@ -158,6 +157,13 @@ impl Bench {
         }
         let moved = stack.n - deposit(dest, stack);
         if moved == 0 {
+            if put && is_kiln && a["fuel"] == true {
+                return Err(if dest[0].is_some_and(|s| s.id != stack.id) {
+                    "Nimm zuerst den anderen Brennstoff heraus."
+                } else {
+                    "Das Brennstofffach ist voll."
+                });
+            }
             return Err("Kein passender Platz frei.");
         }
         cell.as_mut().unwrap().n -= moved;

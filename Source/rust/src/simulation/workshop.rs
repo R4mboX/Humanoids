@@ -252,6 +252,9 @@ impl Player {
         }
         let id = a["station"].as_str().ok_or(RANGE)?;
         let level = self.state.level();
+        let mining = CATALOG
+            .mining_xp
+            .partition_point(|&xp| self.state.mining_xp >= xp);
         let bench = !id.is_empty();
         let (jobs, input, output, mason) = if bench {
             if !self.looking_at(t.world, id) || self.bench.as_ref().is_none_or(|(key, _)| key != id)
@@ -262,8 +265,22 @@ impl Player {
             if a["bench_rev"] != b.rev {
                 return Err("Die Station wurde inzwischen benutzt.");
             }
-            if kind == "transfer" {
-                b.transfer(&mut self.state.slots, a)?;
+            if matches!(kind, "transfer" | "kiln_recipe") {
+                if kind == "kiln_recipe" {
+                    let k = b.kiln.as_mut().ok_or("Wähle einen Brennofen.")?;
+                    let recipe = CATALOG
+                        .smelts
+                        .iter()
+                        .find(|r| {
+                            r.out == a["recipe"]
+                                && r.level <= level
+                                && usize::from(r.mining) <= mining
+                        })
+                        .ok_or("Dieses Ofenrezept ist nicht verfügbar.")?;
+                    k.recipe = recipe.out;
+                } else {
+                    b.transfer(&mut self.state.slots, a)?;
+                }
                 b.rev += 1;
                 self.state.inv_rev += 1;
                 if let Some(k) = &mut b.kiln {
@@ -315,11 +332,7 @@ impl Player {
                 if mason != recipe.mason {
                     return Err("Wähle die passende Station.");
                 }
-                if usize::from(recipe.mining)
-                    > CATALOG
-                        .mining_xp
-                        .partition_point(|&xp| self.state.mining_xp >= xp)
-                {
+                if usize::from(recipe.mining) > mining {
                     return Err("Deine Bergbaustufe ist zu niedrig.");
                 }
                 if recipe.level > level {

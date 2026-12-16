@@ -1,6 +1,6 @@
 {
   "protocol": 11,
-  "minimum_client": "0.7.34",
+  "minimum_client": "0.7.39",
   "catalog": 1,
   "limits": {
     "client_bytes": 8192,
@@ -83,6 +83,7 @@
     "craft": "station:id bench_rev:u53 recipe:u16 rev:u53 all?:bool",
     "cancel_job": "station:id bench_rev:u53 target:id rev:u53",
     "fuel": "station:id bench_rev:u53 rev:u53",
+    "kiln_recipe": "station:id bench_rev:u53 recipe:u16 rev:u53",
     "transfer": "station:id bench_rev:u53 rev:u53 slot:u8 put:bool fuel:bool single:bool",
     "cook": "station:id bench_rev:u53 rev:u53 item:u16",
     "ignite": "station:id bench_rev:u53 rev:u53",

@@ -28,6 +28,10 @@ pub struct Item {
 
 #[derive(Deserialize)]
 pub struct Smelt {
+    #[serde(default)]
+    pub mining: u8,
+    #[serde(default)]
+    pub level: u8,
     pub out: u16,
     pub cost: Vec<[u16; 2]>,
 }

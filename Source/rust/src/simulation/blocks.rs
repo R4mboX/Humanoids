@@ -130,6 +130,7 @@ impl Player {
                 | "fuel"
                 | "cook"
                 | "transfer"
+                | "kiln_recipe"
         ) {
             self.workshop(t, kind, a)
         } else if kind == "eat" {

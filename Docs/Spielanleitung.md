@@ -108,11 +108,13 @@ In Welten ab Generator 12 liegt auch heller, körniger Dolomit in Gruppen unter 
 
 An der Werkbank entsteht aus 8 Felsblöcken und 2 Lehm in 20 Sekunden ein Brennofen. Stelle ihn auf festen Boden und öffne ihn wie die Werkbank. Mit Linksklick verschiebst du einen Stapel, mit Rechtsklick ein einzelnes Stück. Ein Klick auf die Ausgabe holt den fertigen Stapel ab. E schließt das Fenster.
 
-Vier Eingabefächer nehmen Kupfer- und Eisenerz auf. Holz oder Kohle kommt automatisch ins Brennstofffach. Der Ofen schmilzt von links nach rechts alle 30 Sekunden einen Erzblock zu einem Barren. Holz reicht für sechs, Kohle für zwölf Barren. Er arbeitet auch bei geschlossenem Fenster weiter. Fehlt Material oder Platz in den vier Ausgabefächern, bleibt die restliche Brenndauer erhalten. Zum Abbauen alle Fächer leeren und den laufenden Vorgang abwarten.
+Wähle rechts ein Rezept. Die Zahlen zeigen, wie viel von jeder Zutat in den vier Eingabefächern liegt und wie viel ein Durchgang braucht. Ein Kupfererz ergibt einen Kupferbarren, ein Eisenerz einen Eisenbarren. Der Ofen wiederholt das gewählte Rezept alle 30 Sekunden, auch bei geschlossenem Fenster. Die Auswahl gilt für alle am selben Ofen. Wechselst du das Rezept, wird das laufende Stück noch fertig. Auch an älteren Öfen musst du einmal ein Rezept wählen.
+
+Holz und Kohle landen beim Anklicken im Brennstofffach. Ein Holz reicht für sechs Durchgänge, eine Kohle für zwölf. Du kannst jederzeit denselben Brennstoff nachlegen. Zum Wechseln nimm den bisherigen Vorrat heraus. Der Ofen nutzt zuerst die Restglut. Fehlen Zutaten, Brennstoff oder Platz in den vier Ausgabefächern, pausiert er und läuft automatisch weiter, sobald du nachlegst oder Platz schaffst. Zum Abbauen alle Fächer leeren und den laufenden Vorgang abwarten.
 
 ### Ziegel und Fenster
 
-1 Lehm und 1 Kies ergeben 1 Ziegelsteinblock. Aus 2 Sand entsteht 1 transparenter Glasblock. Pro Block braucht der Ofen 30 Sekunden. Zusammengehörige Zutaten dürfen auf mehrere Eingabefächer verteilt sein. Der Ofen überspringt unvollständige Rezepte und verarbeitet das nächste vollständige Rezept. Du kannst beide Baublöcke mit der Spitzhacke wieder aufnehmen.
+1 Lehm und 1 Kies ergeben 1 Ziegelsteinblock. Aus 2 Sand entsteht 1 transparenter Glasblock. Pro Block braucht der Ofen 30 Sekunden. Zusammengehörige Zutaten dürfen auf mehrere Eingabefächer verteilt sein. Du kannst beide Baublöcke mit der Spitzhacke wieder aufnehmen.
 
 ## Kohle und Lagerfeuer
 
