@@ -7,11 +7,32 @@
   <form method="get" class="row find"><input type="search" aria-label="Name oder ID" placeholder="Name oder ID" name="q" value="{{ q }}"><button>Suchen</button><a href="/katalog">Alle</a></form>
   <div class="catalog">
   {% for b in entries %}
-    <article>
+    <article class="entry">
       <div class="row"><img class="{{ 'pixel' if b.id >= 80 and b.icon.endswith('.png') else '' }}" src="/art/items/{{ b.id }}" width="56" height="56" alt="">
-        <div><small>{{ 'Block' if b.block else 'Gegenstand' }} {{ b.id }}</small><h3>{{ b.name }}</h3></div>
+        <div><small>{{ 'Block' if b.block else 'Gegenstand' }} {{ b.id }}</small><h3><button type="button" aria-haspopup="dialog" aria-controls="detail-{{ b.id }}">{{ b.name }}</button></h3></div>
       </div>
-      {{ b.info }}<small>{{ 'Platzierbar' if b.place else 'Nicht platzierbar' }} · Stapel {{ b.stack }}</small></article>
+      {{ b.info }}<small>{{ 'Platzierbar' if b.place else 'Nicht platzierbar' }} · Stapel {{ b.stack }}</small>
+      <dialog id="detail-{{ b.id }}" aria-labelledby="name-{{ b.id }}">
+        <div class="row">
+          <img src="/art/items/{{ b.id }}" loading="lazy" width="112" height="112" alt="">
+          <div><small>{{ 'Block' if b.block else 'Gegenstand' }} · ID {{ b.id }}</small><h2 id="name-{{ b.id }}">{{ b.name }}</h2></div>
+        </div>
+        <p>{{ b.info }}</p>
+        <p>{{ 'Platzierbar' if b.place else 'Nicht platzierbar' }} · Stapelgröße {{ b.stack }}</p>
+        {% if b.block %}
+          {% if b.hits %}
+          <table>
+            <thead><tr><th>Werkzeug</th><th>Abbau</th></tr></thead>
+            <tbody>{% for tool, count in b.hits.items() %}
+              <tr><td>{{ 'Leere Hand' if tool == '0' else catalog['items'][tool|int].name }}</td>
+                <td>{{ count }} {{ 'Schlag' if count == 1 else 'Schläge' }}</td></tr>
+            {% endfor %}</tbody>
+          </table>
+          {% else %}<p>Nicht abbaubar</p>{% endif %}
+        {% endif %}
+        <form method="dialog"><button autofocus>Schließen</button></form>
+      </dialog>
+    </article>
   {% else %}<p class="empty">Keine passenden Einträge.</p>{% endfor %}
   </div>
 </section>

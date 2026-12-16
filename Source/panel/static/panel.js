@@ -270,3 +270,9 @@ function drawMaps() {
   if (sky) weather(sky)
 }
 drawMaps()
+
+for (const card of document.querySelectorAll(".entry button[aria-haspopup=dialog]")) {
+  const dialog = document.getElementById(card.getAttribute("aria-controls"))
+  card.addEventListener("click", () => dialog.showModal())
+  dialog.addEventListener("close", () => card.focus({preventScroll:true}))
+}
