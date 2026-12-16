@@ -13,6 +13,8 @@ pub type Cell = [i32; 3];
 pub type Position = [f64; 3];
 
 pub struct Chunk {
+    /// Loaded from the existing edits table, including re-placed natural blocks.
+    pub edited: std::collections::BTreeSet<usize>,
     pub current: [[i8; 2]; 9],
     pub parts: Vec<grove::Part>,
     pub growing: bool,
@@ -65,6 +67,7 @@ impl World {
         if let Some(stream) = &mut self.stream {
             stream.record(key, index, id, chunk.rev + 1);
         }
+        chunk.edited.insert(index);
         Arc::make_mut(&mut chunk.blocks)[index] = id;
         chunk.rev += 1;
         Some((key, index, chunk.rev))
@@ -74,6 +77,7 @@ impl World {
 impl Chunk {
     pub fn new(blocks: Arc<[u16]>, objects: Vec<Value>, rev: u64) -> Self {
         let mut chunk = Self {
+            edited: Default::default(),
             current: [[0; 2]; 9],
             blocks,
             objects,

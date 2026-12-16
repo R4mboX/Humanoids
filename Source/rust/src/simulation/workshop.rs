@@ -298,6 +298,13 @@ impl Player {
                     .iter()
                     .find(|r| r.code == a["recipe"])
                     .ok_or("Unbekanntes Rezept.")?;
+                if usize::from(recipe.mining)
+                    > CATALOG
+                        .mining_xp
+                        .partition_point(|&xp| self.state.mining_xp >= xp)
+                {
+                    return Err("Deine Bergbaustufe ist zu niedrig.");
+                }
                 if recipe.level > level {
                     return Err("Dafür brauchst du Holzfällen auf Stufe 1.");
                 }

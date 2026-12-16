@@ -109,6 +109,8 @@ pub struct PlayerState {
     pub jobs: Vec<crate::crafting::Job>,
     pub xp: u32,
     #[serde(default)]
+    pub mining_xp: u32,
+    #[serde(default)]
     pub fishing_level: u8,
     #[serde(default)]
     pub fishing_xp: u32,
@@ -133,6 +135,7 @@ impl PlayerState {
             gear: [const { None }; 4],
             jobs: Vec::new(),
             xp: 0,
+            mining_xp: 0,
             fishing_level: 0,
             fishing_xp: 0,
         }
@@ -270,6 +273,7 @@ impl WorldDb {
                     && CATALOG.items.iter().any(|i| i.block && i.id == block),
                 "Ungültige Blockänderung"
             );
+            chunk.edited.insert(index);
             std::sync::Arc::make_mut(&mut chunk.blocks)[index] = block;
         }
         let mut objects = self

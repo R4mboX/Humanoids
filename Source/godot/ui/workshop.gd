@@ -155,6 +155,8 @@ func draw(bag) -> void:
 		bag.draw_texture_rect(Contract.icon(int(r.out)),Rect2(o+p+Vector2(8,1),Vector2(38,38)),false)
 		bag._text(o+p+Vector2(54,27),item.name,16,WHITE,203)
 		var where := "Tisch" if r.hand_ms==0 else "Hand" if r.bench_ms==0 else "Beide"
+		if r.get("mining",0)>bag.mining_level():
+			where = "Stufe %d"%r.mining
 		bag._text(o+p+Vector2(254,28),where,14,MUTED,66,HORIZONTAL_ALIGNMENT_RIGHT)
 	var list := _queue()
 	if recipe >= 0:
@@ -219,7 +221,9 @@ func _details(bag,o: Vector2,mouse: Vector2,list: Array,chosen: Dictionary) -> v
 	bag._text(o+Vector2(400,191),"Zutaten     " + "     ·     ".join(cost),18,GREEN if available else RED)
 	var label := "Herstellen     ·     %d s" % (duration/1000)
 	valid = false
-	if duration<=0:
+	if chosen.get("mining",0)>bag.mining_level():
+		label = "Benötigt Bergbau auf Stufe %d"%chosen.mining
+	elif duration<=0:
 		label = "An der Werkbank herstellen" if station.is_empty() else "Im Rucksack herstellen"
 	elif list.size()>=Contract.catalog.inventory.jobs:
 		label = "Alle Auftragsplätze sind belegt"

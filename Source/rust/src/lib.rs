@@ -34,6 +34,8 @@ pub struct Smelt {
 
 #[derive(Deserialize)]
 pub struct Recipe {
+    #[serde(default)]
+    pub mining: u8,
     pub code: u16,
     pub out: u16,
     pub n: u16,
@@ -153,6 +155,7 @@ pub struct Catalog {
     pub armor: [ArmorPiece; 4],
     pub logging_level_one: u32,
     pub fishing_xp: [u32; 4],
+    pub mining_xp: [u32; 3],
     pub fishing_height: [f64; 5],
     pub seed_chance: std::collections::HashMap<String, f64>,
     pub inventory: Inventory,

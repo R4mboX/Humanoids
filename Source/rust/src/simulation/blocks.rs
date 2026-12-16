@@ -447,12 +447,32 @@ impl Player {
                 return;
             }
         }
+        let natural = address(hit.cell).is_some_and(|(key, index)| {
+            t.world
+                .chunks
+                .get(&key)
+                .is_some_and(|c| !c.edited.contains(&index))
+        });
         if t.world.workshops.cells.contains_key(&[x, y + 1, z])
             || t.world.occupied([x, y + 1, z])
             || !t.world.change(hit.cell, 0, &mut t.changes)
         {
             self.result(m.uid, Err("Der Block ist belegt."));
             return;
+        }
+        if natural {
+            let gain = match hit.block {
+                1 | 7 | 21 => 1,
+                8 => 2,
+                19 => 3,
+                20 => 4,
+                _ => 0,
+            };
+            let xp = &mut self.state.mining_xp;
+            if gain > 0 && *xp < CATALOG.mining_xp[2] {
+                *xp = (*xp + gain).min(CATALOG.mining_xp[2]);
+                self.state.inv_rev += 1;
+            }
         }
         let stack = Stack {
             id: item(hit.block).and_then(|i| i.drop).unwrap_or(hit.block),

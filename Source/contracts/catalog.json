@@ -51,7 +51,11 @@
     "dolomite": 21,
     "kiln": 113,
     "copper_ingot": 116,
-    "iron_ingot": 117
+    "iron_ingot": 117,
+    "iron_shovel": 120,
+    "iron_axe": 121,
+    "iron_pick": 122,
+    "iron_sword": 123
   },
   "reserved": [
     [
@@ -84,7 +88,7 @@
       "place": true,
       "info": "Festes Gestein",
       "block": true,
-      "hits": {"84": 5, "111": 5},
+      "hits": {"84": 5, "111": 5, "122": 5},
       "icon": "item-1.png"
     },
     {
@@ -95,7 +99,7 @@
       "place": true,
       "info": "In der Landschaft",
       "block": true,
-      "hits": {"0": 2, "86": 1, "109": 1},
+      "hits": {"0": 2, "86": 1, "109": 1, "120": 1},
       "icon": "item-2.png"
     },
     {
@@ -107,7 +111,7 @@
       "info": "In der Landschaft",
       "drop": 2,
       "block": true,
-      "hits": {"0": 2, "86": 1, "109": 1},
+      "hits": {"0": 2, "86": 1, "109": 1, "120": 1},
       "icon": "item-3.png"
     },
     {
@@ -118,7 +122,7 @@
       "place": true,
       "info": "Am Meeresstrand",
       "block": true,
-      "hits": {"0": 2, "86": 1, "109": 1},
+      "hits": {"0": 2, "86": 1, "109": 1, "120": 1},
       "icon": "item-4.png"
     },
     {
@@ -140,7 +144,7 @@
       "place": true,
       "info": "In der Landschaft",
       "block": true,
-      "hits": {"0": 2, "86": 1, "109": 1},
+      "hits": {"0": 2, "86": 1, "109": 1, "120": 1},
       "icon": "item-6.png"
     },
     {
@@ -151,7 +155,7 @@
       "place": true,
       "info": "In feuchten Flussauen",
       "block": true,
-      "hits": {"84": 2, "111": 2},
+      "hits": {"84": 2, "111": 2, "122": 2},
       "icon": "item-7.png"
     },
     {
@@ -162,7 +166,7 @@
       "place": true,
       "info": "Mit der Spitzhacke abbauen · ergibt 5–10 Kohle",
       "block": true,
-      "hits": {"84": 5, "111": 5},
+      "hits": {"84": 5, "111": 5, "122": 5},
       "drop": 98,
       "icon": "item-8.png"
     },
@@ -174,7 +178,7 @@
       "place": true,
       "info": "In der Landschaft",
       "block": true,
-      "hits": {"0": 2, "84": 1, "111": 1},
+      "hits": {"0": 2, "84": 1, "111": 1, "122": 1},
       "icon": "item-17.png"
     },
     {
@@ -196,7 +200,7 @@
       "place": true,
       "info": "Platzierbarer Erzblock",
       "block": true,
-      "hits": {"84": 5, "111": 5},
+      "hits": {"84": 5, "111": 5, "122": 5},
       "icon": "item-19.png"
     },
     {
@@ -207,7 +211,7 @@
       "place": true,
       "info": "Platzierbarer Erzblock",
       "block": true,
-      "hits": {"84": 5, "111": 5},
+      "hits": {"84": 5, "111": 5, "122": 5},
       "icon": "item-20.png"
     },
     {
@@ -218,7 +222,7 @@
       "place": true,
       "info": "Helles, körniges Gestein",
       "block": true,
-      "hits": {"84": 5, "111": 5},
+      "hits": {"84": 5, "111": 5, "122": 5},
       "icon": "item-21.png"
     },
     {
@@ -229,7 +233,7 @@
       "place": false,
       "info": "Aus Totholz oder Baumstämmen",
       "block": false,
-      "hits": {"0": 3, "84": 2, "111": 2},
+      "hits": {"0": 3, "84": 2, "111": 2, "122": 2},
       "icon": "item-80.png"
     },
     {
@@ -240,7 +244,7 @@
       "place": false,
       "info": "Werkbank · ergibt 4 Holz",
       "block": false,
-      "hits": {"0": 7, "84": 5, "111": 5},
+      "hits": {"0": 7, "84": 5, "111": 5, "122": 5},
       "icon": "item-81.png"
     },
     {
@@ -286,7 +290,7 @@
       "place": false,
       "info": "R dreht die Vorschau · Rechtsklick platziert oder öffnet",
       "block": false,
-      "hits": {"0": 5, "84": 3, "111": 3},
+      "hits": {"0": 5, "84": 3, "111": 3, "122": 3},
       "icon": "item-85.webp"
     },
     {
@@ -638,6 +642,59 @@
       "block": false,
       "hits": {},
       "icon": "item-117.png"
+    },
+    {
+      "id": 120,
+      "name": "Eisenschaufel",
+      "color": "#bcd4e5",
+      "stack": 1,
+      "place": false,
+      "info": "Eisenwerkzeug · Werkbank",
+      "block": false,
+      "hits": {},
+      "icon": "item-120.png",
+      "crafted_hotbar": true,
+      "tool_base": 86
+    },
+    {
+      "id": 121,
+      "name": "Eisenaxt",
+      "color": "#bcd4e5",
+      "stack": 1,
+      "place": false,
+      "info": "Eisenwerkzeug · Werkbank",
+      "block": false,
+      "hits": {},
+      "icon": "item-121.png",
+      "crafted_hotbar": true,
+      "tool_base": 83
+    },
+    {
+      "id": 122,
+      "name": "Eisenspitzhacke",
+      "color": "#bcd4e5",
+      "stack": 1,
+      "place": false,
+      "info": "Eisenwerkzeug · Werkbank",
+      "block": false,
+      "hits": {},
+      "icon": "item-122.png",
+      "crafted_hotbar": true,
+      "tool_base": 84
+    },
+    {
+      "id": 123,
+      "name": "Eisenschwert",
+      "color": "#bcd4e5",
+      "stack": 1,
+      "place": false,
+      "info": "Eisenwerkzeug · Werkbank",
+      "block": false,
+      "hits": {},
+      "icon": "item-123.png",
+      "crafted_hotbar": true,
+      "tool_base": 87,
+      "swing_sound": true
     }
   ],
   "recipes": [
@@ -934,6 +991,82 @@
       "level": 0,
       "hand_ms": 0,
       "bench_ms": 20000
+    },
+    {
+      "code": 120,
+      "out": 120,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          1
+        ],
+        [
+          117,
+          1
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mining": 2
+    },
+    {
+      "code": 121,
+      "out": 121,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          1
+        ],
+        [
+          117,
+          2
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mining": 2
+    },
+    {
+      "code": 122,
+      "out": 122,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          1
+        ],
+        [
+          117,
+          3
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mining": 2
+    },
+    {
+      "code": 123,
+      "out": 123,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          1
+        ],
+        [
+          117,
+          2
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mining": 2
     }
   ],
   "research": [],
@@ -1197,5 +1330,10 @@
         ]
       ]
     }
+  ],
+  "mining_xp": [
+    20,
+    60,
+    140
   ]
 }

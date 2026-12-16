@@ -30,6 +30,7 @@ var armor := 0
 var skills := false
 var wardrobe = preload("res://ui/wardrobe.gd").new()
 var xp := 0
+var mining_xp := 0
 var fishing_level := 0
 var fishing_xp := 0
 var last_display := 0
@@ -69,6 +70,7 @@ func receive(m: Dictionary) -> void:
 	rev = int(m.rev)
 	slots = m.slots
 	xp = int(m.xp)
+	mining_xp = int(m.get("mining_xp",0))
 	fishing_level = int(m.get("fishing_level",0))
 	fishing_xp = int(m.get("fishing_xp",0))
 	gear = m.gear
@@ -120,6 +122,10 @@ func _cancel() -> void:
 	carrying = -1
 	drag = false
 	amount = 0
+
+
+func mining_level() -> int:
+	return Contract.catalog.mining_xp.bsearch(mining_xp,false)
 
 
 func level() -> int:

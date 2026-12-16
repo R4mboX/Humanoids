@@ -146,41 +146,47 @@ func draw(bag,o: Vector2) -> void:
 
 
 func _skill(bag, o: Vector2, id: int, title: String, level: int, xp: int, goal: int) -> void:
-	bag._box(o,Vector2(470,468),Color("122621"),1,bag.EDGE,1)
-	bag.draw_texture_rect(Contract.icon(id),Rect2(o+Vector2(24,22),Vector2(81,81)),false)
-	bag._text(o+Vector2(118,58),title,28)
-	bag._text(o+Vector2(119,89),"Stufe %d"%level,19,GOLD)
+	bag._box(o,Vector2(307,468),Color("122621"),1,bag.EDGE,1)
+	bag.draw_texture_rect(Contract.icon(id),Rect2(o+Vector2(14,18),Vector2(64,64)),false)
+	bag._text(o+Vector2(86,55),title,24)
+	bag._text(o+Vector2(26,104),"Stufe %d"%level,19,GOLD)
 	var points := "%d / %d EP"%[xp,goal] if goal else "%d EP"%xp
-	bag._text(o+Vector2(259,89),points,19,GOLD,176,HORIZONTAL_ALIGNMENT_RIGHT)
-	bag._box(o+Vector2(32,124),Vector2(406,11),Color("233b33"),2)
+	bag._text(o+Vector2(104,104),points,19,GOLD,176,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._box(o+Vector2(32,124),Vector2(243,11),Color("233b33"),2)
 	var ratio := minf(1,xp/float(goal)) if goal else 1.0
 	if ratio>0:
-		bag._box(o+Vector2(32,124),Vector2(406*ratio,11),Color("97e6b6"),2)
+		bag._box(o+Vector2(32,124),Vector2(243*ratio,11),Color("97e6b6"),2)
 	var next := "Noch %d EP bis Stufe %d"%[goal-xp,level+1] if goal>xp else "Höchste Stufe erreicht"
-	bag._text(o+Vector2(32,162),next,17,MUTED)
+	bag._text(o+Vector2(26,162),next,16,MUTED)
 
 
 func draw_skills(bag) -> void:
 	var o: Vector2 = bag.panel_origin()+Vector2(30,119)
 	_skill(bag,o,Contract.catalog.ids.axe,"Holzfällen",bag.level(),bag.xp,Contract.catalog.logging_level_one)
-	bag._text(o+Vector2(32,215),"1 EP pro zerlegtem Stammabschnitt",18)
-	bag._text(o+Vector2(32,284),"An der Werkbank freigeschaltet" if bag.level() else "Ab Stufe 1 an der Werkbank",19,GOLD)
+	bag._text(o+Vector2(24,215),"1 EP pro Stammabschnitt",16)
+	bag._text(o+Vector2(24,261),"Stufe 1   ·   Holzrüstung",17,GOLD)
 	for i in 4:
-		var p := o+Vector2(32+i*103,308)
-		bag._box(p,Vector2(97,112),Color("10211f"),2)
 		var id: int = Contract.catalog.armor[i].id
-		bag.draw_texture_rect(Contract.icon(id),Rect2(p+Vector2(16,6),Vector2(65,65)),false)
-		bag._text(p+Vector2(0,95),Contract.items[id].name.trim_suffix(" (Holz)"),14,MUTED,97,HORIZONTAL_ALIGNMENT_CENTER)
-	o.x += 490
+		bag.draw_texture_rect(Contract.icon(id),Rect2(o+Vector2(18+i*68,293),Vector2(63,63)),false)
+	o.x += 323
 	var levels: Array = Contract.catalog.fishing_xp
 	var level: int = mini(bag.fishing_level,levels.size())
 	_skill(bag,o,Contract.catalog.ids.rod,"Angeln",level,bag.fishing_xp,levels[level] if level<levels.size() else 0)
-	bag._text(o+Vector2(32,215),"1 EP pro gefangenem Fisch",18)
-	bag._text(o+Vector2(32,284),"Größerer Fangbereich pro Stufe",19,GOLD)
+	bag._text(o+Vector2(24,215),"1 EP pro gefangenem Fisch",16)
+	bag._text(o+Vector2(24,261),"Fangbereich pro Stufe",17,GOLD)
 	var heights: Array = Contract.catalog.fishing_height
 	for i in heights.size():
-		var p := o+Vector2(32+i*82,308)
+		var p := o+Vector2(19+i*55,295)
 		var h := float(heights[i])*90
-		bag._box(p,Vector2(76,112),Color("193b42") if i==level else Color("10211f"),2,GOLD,2 if i==level else 0)
-		bag._box(p+Vector2(21,46-h/2),Vector2(34,h),Color("9adc46") if i<=level else Color("4a6957"),1)
-		bag._text(p+Vector2(0,95),"Stufe %d"%i,14,GOLD if i==level else MUTED,76,HORIZONTAL_ALIGNMENT_CENTER)
+		bag._box(p,Vector2(49,112),Color("193b42"),2,GOLD,2 if i==level else 0)
+		bag._box(p+Vector2(10,46-h/2),Vector2(29,h),Color("9adc46") if i<=level else Color("4a6957"),1)
+		bag._text(p+Vector2(0,95),str(i),15,GOLD if i==level else MUTED,49,HORIZONTAL_ALIGNMENT_CENTER)
+	o.x += 323
+	level = bag.mining_level()
+	levels = Contract.catalog.mining_xp
+	var base := int(levels[level-1]) if level>0 else 0
+	_skill(bag,o,111,"Bergbau",level,bag.mining_xp-base if level<3 else bag.mining_xp,int(levels[level])-base if level<3 else 0)
+	for i in 4:
+		bag._text(o+Vector2(24,215+i*28),"%d EP   ·   %s"%[i+1,["Fels, Lehm, Dolomit","Kohleerz","Kupfererz","Eisenerz"][i]],16)
+	bag._text(o+Vector2(24,365),"Stufe 2   ·   Eisenwerkzeuge",17,GOLD if level>=2 else MUTED)
+	bag._text(o+Vector2(24,402),"Stufe 3   ·   Eisenrüstung",17,GOLD if level>=3 else MUTED)

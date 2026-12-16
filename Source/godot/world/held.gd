@@ -5,6 +5,10 @@ const ROD_ARM := 1.12
 const ROD_TIP := Vector3(0.83586,1.62983,0.00963)
 const RIG := ["Schnur","Schwimmer","Haken"]
 const MODELS := {
+	123:preload("res://world/models/123.glb"),
+	122:preload("res://world/models/122.glb"),
+	121:preload("res://world/models/121.glb"),
+	120:preload("res://world/models/120.glb"),
 	117:preload("res://world/models/117.glb"),
 	116:preload("res://world/models/116.glb"),
 	113:preload("res://world/models/113.glb"),

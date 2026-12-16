@@ -70,6 +70,12 @@ Fichten wachsen genauso schnell. Setze Bucheckern oder Fichtensamen mit Rechtskl
 
 Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeige zählt bestätigte Treffer. Du kannst zwischen Flächen desselben Blocks wechseln. Bei einem anderen Ziel geht es wieder bei null los. Loslassen beendet den Abbau. Erde, Grasblöcke, Sand und Kies brauchen einen Schlag mit der Schaufel oder zwei mit der leeren Hand (**0**). Für Fels und Kohleerz brauchst du fünf Schläge mit der Spitzhacke, für Lehm zwei. Grundgestein bleibt unzerstörbar. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Sammle kleine graue Bruchsteine mit **F** ein. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den Platz über dem Erd- oder Grasblock.
 
+## Bergbau und Eisenwerkzeuge
+
+Unter K siehst du deinen Fortschritt pro Welt. Nur der letzte Schlag auf einen natürlichen Block bringt EP. Fels, Lehm und Dolomit geben je 1 EP, Kohleerz 2 EP, Kupfererz 3 EP und Eisenerz 4 EP. Die Stufen 1 bis 3 erreichst du bei insgesamt 20, 60 und 140 EP. Überschüssige EP zählen für die nächste Stufe.
+
+Ab Stufe 2 kannst du an der Werkbank Eisenwerkzeuge aus je 1 Holz und Eisenbarren herstellen. Die Schaufel braucht 1 Barren, Axt und Schwert je 2 und die Spitzhacke 3. Sie treffen bei gleichen Einsatzregeln 25 % häufiger als Steinwerkzeuge. Du kannst sie schon vorher benutzen. Stufe 3 schaltet die Herstellung von Eisenrüstung frei.
+
 ## Erzvorkommen
 
 In Welten ab Generator 11 findest du Kupfererz und Eisenerz in verbundenen Gruppen im Fels. Suche Kupfer vor allem ab Höhe 10 und Eisen bis Höhe 18. Mit einer Spitzhacke gewinnst du den vollständigen Erzblock und kannst ihn wieder platzieren.
