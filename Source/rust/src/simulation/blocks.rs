@@ -222,7 +222,20 @@ impl Player {
         if self.task.is_some() {
             return Err("Der Abbau läuft bereits.");
         }
-        if a["rev"] != self.state.inv_rev {
+        if kind == "mine" {
+            // Pickups and XP also bump the revision. Only a change of hand
+            // invalidates a swing. Older clients sent just the revision.
+            let same_hand = match (a.get("slot"), a.get("item")) {
+                (Some(slot), Some(item)) => {
+                    *slot == self.state.selected && *item == self.state.hand()
+                }
+                (None, None) => a["rev"] == self.state.inv_rev,
+                _ => false,
+            };
+            if !same_hand {
+                return Err("");
+            }
+        } else if a["rev"] != self.state.inv_rev {
             return Err("Inventar wurde inzwischen geändert.");
         }
         let cell: Cell =

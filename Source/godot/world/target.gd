@@ -452,6 +452,8 @@ func _start_block(build: bool) -> void:
 	if build:
 		game.bag.request("build",args)
 	else:
+		args.slot = game.bag.selected
+		args.item = game.bag.hand()
 		mining = game._action("mine",args)
 		game.hands.stroke("mine")
 

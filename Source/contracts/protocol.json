@@ -69,7 +69,7 @@
   },
   "actions": {
     "build": "rev:u53 cell:cell block:u16 turn:u8",
-    "mine": "rev:u53 cell:cell block:u16 [target:id part:i8]",
+    "mine": "rev:u53 slot:u8 item:u16 cell:cell block:u16 [target:id part:i8]",
     "collect": "rev:u53 target:id",
     "cancel": "target:id",
     "use": "target:id",
