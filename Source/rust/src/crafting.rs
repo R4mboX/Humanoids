@@ -4,7 +4,7 @@ mod kiln;
 use crate::{CATALOG, Recipe, items::deposit, storage::Stack, world::Cell};
 use kiln::Kiln;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use uuid::Uuid;
 
 #[derive(Clone, PartialEq, Deserialize, Serialize)]
@@ -15,12 +15,62 @@ pub struct Job {
     pub ms: i64,
     pub end_ms: i64,
     pub cost: Vec<[u16; 2]>,
-    // Per cost entry. Older jobs drew exclusively from player slots.
+    pub product: Stack,
+    // Preserve the original single-job fields when reading older saves.
+    #[serde(flatten)]
+    current: Reservation,
+    #[serde(default, skip_serializing_if = "VecDeque::is_empty")]
+    later: VecDeque<Reservation>,
+    #[serde(default)]
+    blocked: bool,
+}
+
+// A new click may draw from newly replenished inputs. Keep its sources
+// separate so a cancellation always refunds the unprocessed runs in order.
+#[derive(Clone, PartialEq, Deserialize, Serialize)]
+struct Reservation {
+    #[serde(default = "one_portion")]
+    runs: u16,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub from_output: Vec<u16>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub from_input: Vec<u16>,
-    pub product: Stack,
+}
+
+impl Job {
+    pub fn remaining(&self) -> u32 {
+        self.later
+            .iter()
+            .chain([&self.current])
+            .map(|b| u32::from(b.runs))
+            .sum()
+    }
+
+    pub fn summary(&self) -> serde_json::Value {
+        serde_json::json!({"id":self.id,"owner":self.owner,"recipe":self.recipe,
+            "ms":self.ms,"end_ms":self.end_ms,"cost":self.cost,"product":self.product,
+            "count":self.remaining()})
+    }
+
+    // Pay for one completed product from the oldest reservation.
+    fn finish_run(&mut self) -> bool {
+        self.current.runs -= 1;
+        if self.current.runs == 0 {
+            let Some(next) = self.later.pop_front() else {
+                return false;
+            };
+            self.current = next;
+        } else {
+            for (i, &[_, n]) in self.cost.iter().enumerate() {
+                let input = &mut self.current.from_input[i];
+                let used = n.min(*input);
+                *input -= used;
+                let output = &mut self.current.from_output[i];
+                *output = output.saturating_sub(n - used);
+            }
+        }
+        true
+    }
 }
 
 const LOG_MS: i64 = 180_000;
@@ -371,19 +421,30 @@ fn consume(slots: &mut [Option<Stack>], id: u16, mut left: u16) -> u16 {
     left
 }
 
+type StationSlots<'a> = (&'a mut [Option<Stack>], &'a mut [Option<Stack>]);
+
 pub fn enqueue(
     jobs: &mut Vec<Job>,
     slots: &mut [Option<Stack>],
     recipe: &Recipe,
     owner: &str,
     now: i64,
-    input: &mut [Option<Stack>],
-    output: Option<&mut [Option<Stack>]>,
+    station: Option<StationSlots>,
+    all: bool,
 ) -> Result<(), &'static str> {
-    if jobs.len() >= CATALOG.inventory.jobs {
+    let stackable = station.is_some()
+        && !recipe.mason
+        && crate::items::item(recipe.out).is_some_and(|item| item.stack > 1);
+    if all && !stackable {
+        return Err("Nur für stapelbare Werkbankprodukte verfügbar.");
+    }
+    let existing = jobs
+        .iter()
+        .position(|job| stackable && job.owner == owner && job.recipe == recipe.code);
+    if existing.is_none() && jobs.len() >= CATALOG.inventory.jobs {
         return Err("Alle Auftragsplätze sind belegt.");
     }
-    let ms = i64::from(if output.is_some() {
+    let ms = i64::from(if station.is_some() {
         recipe.bench_ms
     } else {
         recipe.hand_ms
@@ -392,13 +453,37 @@ pub fn enqueue(
         return Err("Wähle einen anderen Herstellungsort.");
     }
     // Stage all sources so missing ingredients cannot consume a partial cost.
-    let output = output.unwrap_or_default();
+    let (input, output) = station.unwrap_or_default();
+    let runs = if all {
+        recipe
+            .cost
+            .iter()
+            .map(|&[id, n]| {
+                input
+                    .iter()
+                    .chain(output.iter())
+                    .chain(slots.iter())
+                    .flatten()
+                    .filter(|s| s.id == id)
+                    .map(|s| s.n)
+                    .sum::<u16>()
+                    / n
+            })
+            .min()
+            .unwrap_or(0)
+    } else {
+        1
+    };
+    if runs == 0 {
+        return Err("Es fehlen noch Zutaten.");
+    }
     let mut next_input = input.to_owned();
     let mut from_input = Vec::new();
     let mut next_output = output.to_owned();
     let mut next_slots = slots.to_owned();
     let mut from_output = Vec::new();
     for &[id, n] in &recipe.cost {
+        let n = n * runs;
         let remaining = consume(&mut next_input, id, n);
         let left = consume(&mut next_output, id, remaining);
         if consume(&mut next_slots, id, left) != 0 {
@@ -412,6 +497,15 @@ pub fn enqueue(
     input.copy_from_slice(&next_input);
     output.copy_from_slice(&next_output);
     slots.copy_from_slice(&next_slots);
+    let current = Reservation {
+        runs,
+        from_input,
+        from_output,
+    };
+    if let Some(i) = existing {
+        jobs[i].later.push_back(current);
+        return Ok(());
+    }
     jobs.push(Job {
         id: Uuid::new_v4().to_string(),
         owner: owner.into(),
@@ -419,8 +513,9 @@ pub fn enqueue(
         ms,
         end_ms: if jobs.is_empty() { now + ms } else { 0 },
         cost: recipe.cost.clone(),
-        from_input,
-        from_output,
+        current,
+        later: VecDeque::new(),
+        blocked: false,
         product: Stack {
             id: recipe.out,
             n: recipe.n,
@@ -442,29 +537,51 @@ pub fn cancel(
         .iter()
         .position(|j| j.owner == owner && j.id == id)
         .ok_or("Das ist kein eigener Auftrag.")?;
-    if i == 0 && jobs[0].end_ms <= now {
-        return Err("Der Auftrag ist bereits fertig.");
-    }
-    let job = jobs.remove(i);
-    if i == 0
-        && let Some(next) = jobs.first_mut()
-    {
-        next.end_ms = now + next.ms
-    }
-    let mut excess = Vec::new();
-    for (i, [id, n]) in job.cost.into_iter().enumerate() {
-        let stored = job.from_input.get(i).copied().unwrap_or(0).min(n);
-        let returned = deposit(input, Stack { id, n: stored });
-        let n = n - stored;
-        let reserved = job.from_output.get(i).copied().unwrap_or(0).min(n);
-        let overflow = deposit(output, Stack { id, n: reserved });
-        let n = n - reserved + overflow + returned;
-        if n == 0 {
-            continue;
+    let job = &mut jobs[i];
+    let (cost, reservations) = if i == 0 && job.end_ms <= now {
+        // A finished run waiting for output space must remain at the front.
+        if job.remaining() == 1 {
+            return Err("Der Auftrag ist bereits fertig.");
         }
-        let left = deposit(&mut slots[CATALOG.inventory.hotbar..], Stack { id, n });
-        if left > 0 {
-            excess.push(Stack { id, n: left })
+        job.finish_run();
+        let mut rest = std::mem::take(&mut job.later);
+        let paid = Reservation {
+            runs: 1,
+            from_input: vec![],
+            from_output: vec![],
+        };
+        rest.push_front(std::mem::replace(&mut job.current, paid));
+        (job.cost.clone(), rest)
+    } else {
+        let mut job = jobs.remove(i);
+        if i == 0
+            && let Some(next) = jobs.first_mut()
+        {
+            next.end_ms = now + next.ms
+        }
+        job.later.push_front(job.current);
+        (job.cost, job.later)
+    };
+    let mut excess = Vec::new();
+    for batch in reservations {
+        for (i, &[id, n]) in cost.iter().enumerate() {
+            let n = n * batch.runs;
+            let stored = batch.from_input.get(i).copied().unwrap_or(0).min(n);
+            let returned = deposit(input, Stack { id, n: stored });
+            let n = n - stored;
+            let reserved = batch.from_output.get(i).copied().unwrap_or(0).min(n);
+            let overflow = deposit(output, Stack { id, n: reserved });
+            let n = n - reserved + overflow + returned;
+            if n == 0 {
+                continue;
+            }
+            let mut left = deposit(&mut slots[CATALOG.inventory.hotbar..], Stack { id, n });
+            let limit = crate::items::item(id).unwrap().stack;
+            while left > 0 {
+                let n = left.min(limit);
+                excess.push(Stack { id, n });
+                left -= n;
+            }
         }
     }
     Ok(excess)
@@ -477,15 +594,24 @@ pub fn complete(
     store: fn(&mut [Option<Stack>], Stack) -> u16,
 ) -> bool {
     let mut changed = false;
-    while let Some(head) = jobs.first().filter(|j| j.end_ms <= now) {
+    while let Some(head) = jobs.first_mut().filter(|j| j.end_ms <= now) {
         let mut next = slots.to_owned();
         if store(&mut next, head.product) > 0 {
+            if !head.blocked && slots.len() == CATALOG.inventory.output {
+                head.blocked = true;
+                changed = true;
+            }
             break;
         }
         slots.copy_from_slice(&next);
-        let done = jobs.remove(0);
+        let at = if head.blocked { now } else { head.end_ms };
+        if head.finish_run() {
+            head.blocked = false;
+        } else {
+            jobs.remove(0);
+        }
         if let Some(head) = jobs.first_mut() {
-            head.end_ms = done.end_ms + head.ms;
+            head.end_ms = at + head.ms;
         }
         changed = true;
     }

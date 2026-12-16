@@ -14,11 +14,18 @@ var recipe := 1
 var clock_delta := 0
 var valid := false
 var storage := false
+const MAKE := Rect2(400,218,573,50)
+const ONE := Rect2(400,218,264,50)
+const ALL := Rect2(676,218,297,50)
 const SWITCH := Rect2(768,15,205,44)
 
 
 func _table() -> bool:
 	return station.get("input",[]).size()==8
+
+
+func _stackable(entry: Dictionary) -> bool:
+	return _table() and not station.get("mason",false) and Contract.items[int(entry.out)].stack>1
 
 
 func _table_name() -> String:
@@ -124,9 +131,16 @@ func handle(bag, event: InputEvent) -> void:
 			bag.queue_redraw()
 			return
 	var args := _arguments()
-	if valid and Rect2(400,218,573,50).has_point(mouse):
-		args.recipe = int(Contract.catalog.recipes[recipe].code)
+	if valid and recipe in all_rows and MAKE.has_point(mouse):
+		var chosen: Dictionary = Contract.catalog.recipes[recipe]
+		if _stackable(chosen):
+			if ALL.has_point(mouse):
+				args.all = true
+			elif not ONE.has_point(mouse):
+				return
+		args.recipe = int(chosen.code)
 		bag.request("craft",args)
+		return
 	for i in _queue().size():
 		var job: Dictionary = _queue()[i]
 		if job.owner==bag.owner_id and Rect2(_task(i),Vector2(106,111)).has_point(mouse):
@@ -198,7 +212,12 @@ func draw(bag) -> void:
 		var title := "Wartet"
 		if job.owner == bag.owner_id:
 			bag._text(o+p+Vector2(83,21),"×",17,RED if over else MUTED)
-		bag._stack(o+p+Vector2(23,5),int(job.product.id),int(job.product.n))
+		var runs := int(job.get("count",1))
+		if runs>1:
+			bag.draw_texture_rect(Contract.icon(int(job.product.id)),Rect2(o+p+Vector2(32,3),Vector2(42,42)),false)
+			bag._text(o+p+Vector2(0,60),"%d → %d" % [runs,runs*job.product.n],15,GOLD,106,HORIZONTAL_ALIGNMENT_CENTER)
+		else:
+			bag._stack(o+p+Vector2(23,5),int(job.product.id),int(job.product.n))
 		if i==0:
 			var left := int(job.end_ms)-Time.get_ticks_msec()-clock_delta
 			title = "%d s" % ceili(left/1000.0) if left>0 else "Platz fehlt"
@@ -208,7 +227,7 @@ func draw(bag) -> void:
 				bag._box(o+p+Vector2(10,95),Vector2(width,5),GREEN,2)
 		bag._text(o+p+Vector2(0,82),title,15,WHITE if job.owner==bag.owner_id else MUTED,106,HORIZONTAL_ALIGNMENT_CENTER)
 	if not station.is_empty():
-		bag._text(o+Vector2(400,449),"Ausgabe   ·   Zutaten zuerst von hier   ·   Klick zum Entnehmen",17)
+		bag._text(o+Vector2(400,449),"Ausgabe   ·   Zutaten zuerst aus Eingabe, dann Ausgabe und Inventar",17)
 		for i in station.output.size():
 			var p := _slot(i)
 			var over := Rect2(p,bag.CELL).has_point(mouse)
@@ -232,13 +251,16 @@ func _details(bag,o: Vector2,mouse: Vector2,list: Array,chosen: Dictionary) -> v
 	if chosen.bench_ms>0:
 		info.append(_table_name()+"   %d s" % (chosen.bench_ms/1000))
 	bag._text(o+Vector2(487,144),"     ·     ".join(info),17,MUTED)
-	var available := true
+	var runs := 65535
 	var cost := []
 	for ingredient in chosen.cost:
 		var id := int(ingredient[0])
 		var count: int = _count(bag.slots,id) + _count(station.get("output",[]),id) + _count(station.get("input",[]),id)
-		available = available and count>=ingredient[1]
+		runs = mini(runs,count/int(ingredient[1]))
 		cost.append("%s    %d / %d" % [Contract.items[id].name,count,ingredient[1]])
+	var available := runs>0
+	var stackable := _stackable(chosen)
+	var merge := stackable and list.any(func(job): return job.owner==bag.owner_id and job.recipe==chosen.code)
 	bag._text(o+Vector2(400,191),"Zutaten     " + "     ·     ".join(cost),18,GREEN if available else RED)
 	var label := "Herstellen     ·     %d s" % (duration/1000)
 	valid = false
@@ -246,17 +268,24 @@ func _details(bag,o: Vector2,mouse: Vector2,list: Array,chosen: Dictionary) -> v
 		label = "Benötigt Bergbau auf Stufe %d"%chosen.mining
 	elif duration<=0:
 		label = "An der Werkbank herstellen" if station.is_empty() else "Im Rucksack herstellen"
-	elif list.size()>=Contract.catalog.inventory.jobs:
-		label = "Alle Auftragsplätze sind belegt"
+	elif not merge and list.size()>=Contract.catalog.inventory.jobs:
+		label = "Alle Plätze belegt"
 	elif not available:
 		label = "Zutaten fehlen"
 	elif bag.waiting:
 		label = "Warte auf Bestätigung …"
 	else:
 		valid = true
-	var glow := Rect2(400,218,573,50).has_point(mouse)
-	bag._box(o+Vector2(400,218),Vector2(573,50),(Color("ffecaf") if glow else GOLD) if valid else Color("30493b"),12)
-	bag._text(o+Vector2(400,250),label,19,INK if valid else MUTED,573,HORIZONTAL_ALIGNMENT_CENTER)
+	_button(bag,o,mouse,ONE if stackable else MAKE,label)
+	if stackable:
+		_button(bag,o,mouse,ALL,"Alle herstellen   ·   %d Stück" % (runs*chosen.n))
+
+
+func _button(bag, o: Vector2, mouse: Vector2, rect: Rect2, label: String) -> void:
+	var fill := Color("ffecaf") if rect.has_point(mouse) else GOLD
+	bag._box(o+rect.position,rect.size,fill if valid else Color("30493b"),12)
+	bag._text(o+rect.position+Vector2(0,32),label,17,INK if valid else MUTED,rect.size.x,HORIZONTAL_ALIGNMENT_CENTER)
+
 
 const FUEL := Rect2(400,136,573,78)
 const IGNITE := Rect2(400,336,276,51)

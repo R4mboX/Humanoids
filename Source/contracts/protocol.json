@@ -25,7 +25,7 @@
     "delta": "{index:u16,block:u16}",
     "rle": "[id:u16,count:u16,...]",
     "tile": "{at:grid,mask:base64,terrain:base64}",
-    "job": "{id:id,owner:id,recipe:u16,ms:u32,end_ms:u53,cost:u16[][],product:stack}",
+    "job": "{id:id,owner:id,recipe:u16,ms:u32,end_ms:u53,cost:u16[][],product:stack,count?:u32}",
     "object": "{id:id,kind:u8,p:xyz,state:object}",
     "region": "{now:u53,clock:object,left:i32,top:i32,mode:u8,paused:bool,frames:f64[][][],horizon:f64[]}"
   },
@@ -80,7 +80,7 @@
     "harvest": "rev:u53 target:id",
     "move": "rev:u53 from:u8 to:u8 count:u16",
     "shift": "rev:u53 from:u8",
-    "craft": "station:id bench_rev:u53 recipe:u16 rev:u53",
+    "craft": "station:id bench_rev:u53 recipe:u16 rev:u53 all?:bool",
     "cancel_job": "station:id bench_rev:u53 target:id rev:u53",
     "fuel": "station:id bench_rev:u53 rev:u53",
     "transfer": "station:id bench_rev:u53 rev:u53 slot:u8 put:bool fuel:bool single:bool",

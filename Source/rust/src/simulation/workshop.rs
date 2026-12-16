@@ -220,7 +220,7 @@ impl Player {
             && self.looking_at(world, id)
         {
             if b.rev != *last {
-                self.peer.send(json!({"t":"station","now":now,"closed":false,"id":id,"rev":b.rev,"jobs":b.jobs,"output":b.output,"mason":b.mason,"input":b.input,"kiln":b.kiln,"fire":b.fire}));
+                self.peer.send(json!({"t":"station","now":now,"closed":false,"id":id,"rev":b.rev,"jobs":b.jobs.iter().map(crafting::Job::summary).collect::<Vec<_>>(),"output":b.output,"mason":b.mason,"input":b.input,"kiln":b.kiln,"fire":b.fire}));
                 self.bench = Some((id.clone(), b.rev));
             }
         } else {
@@ -331,8 +331,8 @@ impl Player {
                     recipe,
                     &self.owner,
                     t.now,
-                    input,
-                    output,
+                    output.map(|out| (input, out)),
+                    a["all"] == true,
                 )?;
             }
             "cancel_job" => {
