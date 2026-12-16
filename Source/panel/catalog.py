@@ -13,6 +13,6 @@ def load_catalog(root: Path = Path(__file__).resolve().parents[1] / "contracts")
         "biomes": catalog["world"]["biomes"],
         "items": items,
         "blocks": [item for item in items.values() if item["block"]],
-        "recipes": catalog["recipes"],
+        "recipes": catalog["recipes"] + [dict(r, n=1, kiln=True) for r in catalog.get("smelts", [])],
         "research": catalog["research"],
     }

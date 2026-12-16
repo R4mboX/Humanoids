@@ -7,6 +7,7 @@ const U := [Vector3.RIGHT, Vector3.RIGHT, Vector3.BACK, Vector3.BACK, Vector3.RI
 const V := [Vector3.BACK, Vector3.BACK, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]
 const FLIP := [false, true, false, true, true, false]
 const WATER := 5
+const GLASS := 29
 const WATER_STEP := 256
 const LOWERING := 0.12
 
@@ -56,6 +57,7 @@ class Surface:
 var at: Vector2i
 var revision: int
 var land := Surface.new()
+var glass := Surface.new()
 var water := Surface.new()
 var meadow := PackedVector3Array()
 var _blocks: PackedByteArray
@@ -173,7 +175,7 @@ func _opaque(data: PackedByteArray, y: int) -> bool:
 	if data.is_empty():
 		return false
 	var slice := data.slice(y * 256, (y + 1) * 256)
-	return not slice.has(0) and not slice.has(WATER)
+	return not slice.has(0) and not slice.has(WATER) and not slice.has(GLASS)
 
 
 func _slice(y: int) -> void:
@@ -181,7 +183,7 @@ func _slice(y: int) -> void:
 	var layer := _blocks.slice(y * 256, (y + 1) * 256)
 	if layer.count(0) == 256:
 		return
-	if (y < _end - 1 and not layer.has(0) and not layer.has(WATER)
+	if (y < _end - 1 and not layer.has(0) and not layer.has(WATER) and not layer.has(GLASS)
 			and (y == 0 or _opaque(_blocks, y - 1)) and _opaque(_blocks, y + 1)
 			and _opaque(_east, y) and _opaque(_west, y) and _opaque(_north, y) and _opaque(_south, y)):
 		return
@@ -202,16 +204,16 @@ func _slice(y: int) -> void:
 				meadow.append(Vector3(x+0.5,y+1,z+0.5))
 		# A shallow surface must not merge with a full-height water wall.
 		var side := -b if b == WATER and top == 0 else b
-		if top == 0 or (top == WATER and b != WATER):
+		if top == 0 or (top == WATER and b != WATER) or (top == GLASS and b != GLASS):
 			_faces[local] = side
 			mask |= 1
-		if y > 0 and (_blocks[i-256] == 0 or (_blocks[i-256] == WATER and b != WATER)):
+		if y > 0 and (_blocks[i-256] == 0 or (_blocks[i-256] == WATER and b != WATER) or (_blocks[i-256] == GLASS and b != GLASS)):
 			_faces[256 + local] = b
 			mask |= 2
 		var x := local & 15
 		var z := local >> 4
 		var other := _blocks[i+1] if x < 15 else (0 if _east.is_empty() else _east[i-15])
-		if other == 0 or (other == WATER and b != WATER):
+		if other == 0 or (other == WATER and b != WATER) or (other == GLASS and b != GLASS):
 			_faces[512 + x*16 + z] = side
 			mask |= 4
 		elif side == WATER and other == WATER and (
@@ -219,7 +221,7 @@ func _slice(y: int) -> void:
 			_faces[512 + x*16 + z] = WATER_STEP
 			mask |= 4
 		other = _blocks[i-1] if x > 0 else (0 if _west.is_empty() else _west[i+15])
-		if other == 0 or (other == WATER and b != WATER):
+		if other == 0 or (other == WATER and b != WATER) or (other == GLASS and b != GLASS):
 			_faces[768 + x*16 + z] = side
 			mask |= 8
 		elif side == WATER and other == WATER and (
@@ -227,7 +229,7 @@ func _slice(y: int) -> void:
 			_faces[768 + x*16 + z] = WATER_STEP
 			mask |= 8
 		other = _blocks[i+16] if z < 15 else (0 if _south.is_empty() else _south[i-240])
-		if other == 0 or (other == WATER and b != WATER):
+		if other == 0 or (other == WATER and b != WATER) or (other == GLASS and b != GLASS):
 			_faces[1024 + local] = side
 			mask |= 16
 		elif side == WATER and other == WATER and (
@@ -235,7 +237,7 @@ func _slice(y: int) -> void:
 			_faces[1024 + local] = WATER_STEP
 			mask |= 16
 		other = _blocks[i-16] if z > 0 else (0 if _north.is_empty() else _north[i+240])
-		if other == 0 or (other == WATER and b != WATER):
+		if other == 0 or (other == WATER and b != WATER) or (other == GLASS and b != GLASS):
 			_faces[1280 + local] = side
 			mask |= 32
 		elif side == WATER and other == WATER and (
@@ -274,7 +276,7 @@ func _strips(y: int, face: int) -> void:
 						p.y -= LOWERING
 					else:
 						v.y = 1.0 - LOWERING
-				var surface := water if absi(id) == WATER else land
+				var surface := water if absi(id) == WATER else glass if id == GLASS else land
 				var color: Color = _colors[absi(id)]
 				if face == 1:
 					color = color.darkened(0.35)

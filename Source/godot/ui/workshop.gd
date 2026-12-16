@@ -415,7 +415,21 @@ func _storage(bag,o: Vector2,mouse: Vector2) -> void:
 				bag._text(o+Vector2(24,505),Contract.items[int(cell[3].id)].name,18,GOLD)
 
 
+func _ready_to_fire() -> bool:
+	for r in Contract.catalog.smelts:
+		var enough := true
+		for cost in r.cost:
+			if _count(station.input,cost[0])<cost[1]:
+				enough = false
+				break
+		if enough:
+			return true
+	return false
+
+
 func _kiln_status(bag,o: Vector2) -> void:
+	bag._text(o+Vector2(648,499),"1 Erz → 1 Barren   ·   2 Sand → 1 Glas",15,MUTED)
+	bag._text(o+Vector2(648,525),"1 Lehm + 1 Kies → 1 Ziegelsteinblock",15,MUTED)
 	bag._text(o+Vector2(648,391),"Ausgabe",17,GOLD)
 	bag._text(o+Vector2(648,46),"Bruchsteinofen",22,GOLD)
 	bag._text(o+Vector2(648,86),"Eingabe",17,MUTED)
@@ -426,9 +440,11 @@ func _kiln_status(bag,o: Vector2) -> void:
 	var status := "Zutaten fehlen"
 	if k.product:
 		status = "%s   ·   %d s"%[Contract.items[int(k.product)].name,ceili(left/1000.0)]
+	elif not _ready_to_fire():
+		status = "Zutaten fehlen"
 	elif not k.fuel and not k.left:
 		status = "Holz oder Kohle nachlegen"
-	elif station.input.any(func(s): return s!=null):
+	else:
 		status = "Ausgabe voll"
 	bag._text(o+Vector2(648,313),status,17,WHITE)
 	bag._box(o+Vector2(648,331),Vector2(275,8),INK,3)

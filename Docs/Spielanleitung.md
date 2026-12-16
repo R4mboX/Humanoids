@@ -102,6 +102,10 @@ An der Werkbank entsteht aus 8 Bruchsteinen und 2 Lehm in 20 Sekunden ein Bruchs
 
 Vier Eingabefächer nehmen Kupfer- und Eisenerz auf. Holz oder Kohle kommt automatisch ins Brennstofffach. Der Ofen schmilzt von links nach rechts alle 30 Sekunden einen Erzblock zu einem Barren. Holz reicht für sechs, Kohle für zwölf Barren. Er arbeitet auch bei geschlossenem Fenster weiter. Fehlt Material oder Platz in den vier Ausgabefächern, bleibt die restliche Brenndauer erhalten. Zum Abbauen alle Fächer leeren und den laufenden Vorgang abwarten.
 
+### Ziegel und Fenster
+
+1 Lehm und 1 Kies ergeben 1 Ziegelsteinblock. Aus 2 Sand entsteht 1 transparenter Glasblock. Pro Block braucht der Ofen 30 Sekunden. Zusammengehörige Zutaten dürfen auf mehrere Eingabefächer verteilt sein. Der Ofen überspringt unvollständige Rezepte und verarbeitet das nächste vollständige Rezept. Du kannst beide Baublöcke mit der Spitzhacke wieder aufnehmen.
+
 ## Kohle und Lagerfeuer
 
 Mit der Spitzhacke gewinnst du aus einem Kohleerzblock 5 bis 10 Kohle. Auch ein Lagerfeuer liefert Kohle. Stelle es im Rucksack her und setze es auf festen Boden. Öffne es mit **F** oder Rechtsklick. Das erste Mal enthält es vier Holz. Wähle **Entfachen**, um es zu starten. **Holz nachlegen** füllt den Vorrat aus dem Inventar bis auf 20 auf. Jedes Holz brennt drei Minuten und ergibt eine Kohle. Klicke ein Ausgabefach an, um den Stapel zu entnehmen.

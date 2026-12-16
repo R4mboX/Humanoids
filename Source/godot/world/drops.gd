@@ -10,7 +10,7 @@ func _model(id: int) -> Node3D:
 	if id != 0 and Contract.blocks.has(id):
 		var block := MeshInstance3D.new()
 		block.mesh = Contract.models.mesh(Contract.blocks[id])
-		if id != Contract.catalog.ids.water:
+		if id not in [Contract.catalog.ids.water,Contract.catalog.ids.glass]:
 			block.material_override = ground
 		block.scale = Vector3.ONE*0.5
 		return block

@@ -26,7 +26,7 @@ func _surface(data: PackedByteArray, i: int, floor_y: PackedFloat32Array, end: i
 		var id := data[i+256*y]
 		if id!=0 and floor_y[i]==0:
 			floor_y[i] = y+(0.88 if id==5 else 1.0)
-		if id!=0 and id!=5:
+		if id!=0 and id!=5 and id!=29:
 			return y+1
 	return 0
 

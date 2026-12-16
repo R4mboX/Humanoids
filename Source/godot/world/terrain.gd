@@ -281,11 +281,11 @@ func _upload(job: Job) -> void:
 		_visible[key].queue_free()
 	var node := MeshInstance3D.new()
 	var mesh := ArrayMesh.new()
-	for part in [job.land, job.water]:
+	for part in [job.land, job.water, job.glass]:
 		if part.indices.is_empty():
 			continue
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part.arrays())
-		mesh.surface_set_material(mesh.get_surface_count()-1, ground if part == job.land else water)
+		mesh.surface_set_material(mesh.get_surface_count()-1, ground if part == job.land else water if part == job.water else Contract.models.glass)
 	node.mesh = mesh
 	node.position = Vector3(key.x * 16, 0, key.y * 16)
 	_visible[key] = node

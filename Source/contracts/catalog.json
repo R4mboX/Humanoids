@@ -66,7 +66,9 @@
     "iron_block": 24,
     "decorated_iron": 25,
     "sandstone": 26,
-    "smooth_stone": 27
+    "smooth_stone": 27,
+    "brick": 28,
+    "glass": 29
   },
   "reserved": [
     [
@@ -74,7 +76,7 @@
       16
     ],
     [
-      28,
+      30,
       79
     ]
   ],
@@ -301,6 +303,28 @@
       "block": true,
       "hits": {"84": 5, "111": 5, "122": 5},
       "icon": "item-27.png"
+    },
+    {
+      "id": 28,
+      "name": "Ziegelsteinblock",
+      "color": "#b86245",
+      "stack": 48,
+      "place": true,
+      "info": "Terrakotta · Brennofen",
+      "block": true,
+      "hits": {"84": 5, "111": 5, "122": 5},
+      "icon": "item-28.png"
+    },
+    {
+      "id": 29,
+      "name": "Glasblock",
+      "color": "#b4e1e2",
+      "stack": 48,
+      "place": true,
+      "info": "Klarglas · Brennofen",
+      "block": true,
+      "hits": {"84": 2, "111": 2, "122": 2},
+      "icon": "item-29.png"
     },
     {
       "id": 80,
@@ -1651,6 +1675,28 @@
         [
           20,
           1
+        ]
+      ]
+    },
+    {
+      "out": 28,
+      "cost": [
+        [
+          7,
+          1
+        ],
+        [
+          6,
+          1
+        ]
+      ]
+    },
+    {
+      "out": 29,
+      "cost": [
+        [
+          4,
+          2
         ]
       ]
     }
