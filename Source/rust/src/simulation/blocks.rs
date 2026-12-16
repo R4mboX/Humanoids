@@ -237,8 +237,10 @@ impl Player {
         }) else {
             // A lateral step can cross the ray between input and server tick.
             // Only resend terrain if the expected block actually changed.
-            let retarget = kind == "mine" && a.get("target").is_none();
-            if (!retarget || t.world.get(cell).is_none_or(|id| id != a["block"]))
+            let retarget = kind == "mine";
+            let changed_block =
+                a.get("target").is_none() && t.world.get(cell).is_none_or(|id| id != a["block"]);
+            if (!retarget || changed_block)
                 && let Some((at, _)) = address(cell)
                 && let Some(rev) = self.known.get_mut(&at)
             {

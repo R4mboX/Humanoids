@@ -446,11 +446,14 @@ func _message(m: Dictionary) -> void:
 				elif not bag.injured:
 					notice("Du kannst deine Hand wieder benutzen.")
 		"result":
+			var request: String = pending.get(m.uid,"")
+			pending.erase(m.uid)
+			if request=="mine" and m.uid!=aim.mining:
+				return
 			dialog.result(m)
 			aim.receive(m)
-			if pending.get(m.uid,false):
+			if request=="inventory":
 				bag.complete(m.reason)
-			pending.erase(m.uid)
 			if not m.ok and not m.reason.is_empty():
 				notice(m.reason)
 
@@ -639,7 +642,7 @@ func block(cell: Vector3i) -> int:
 func _action(kind: String, args: Dictionary, inventory := false) -> String:
 	action_id += 1
 	var uid := action_prefix + "-" + str(action_id)
-	pending[uid] = inventory
+	pending[uid] = "inventory" if inventory else kind
 	if kind in ["build","drop","pickup","collect","harvest"] and not bag.injured:
 		hands.stroke(kind)
 	connection.send({"t":"action", "uid":uid, "kind":kind, "args":args})
