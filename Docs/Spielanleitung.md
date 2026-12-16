@@ -84,7 +84,9 @@ Unter K siehst du deinen Fortschritt pro Welt. Nur der letzte Schlag auf einen n
 
 Ab Stufe 2 kannst du an der Werkbank Eisenwerkzeuge aus je 1 Holz und Eisenbarren herstellen. Die Schaufel braucht 1 Barren, Axt und Schwert je 2 und die Spitzhacke 3. Sie treffen bei gleichen Einsatzregeln 25 % häufiger als Steinwerkzeuge. Du kannst sie schon vorher benutzen. Stufe 3 schaltet die Herstellung von Eisenrüstung frei.
 
-### Metallblöcke am Steinmetztisch
+### Baublöcke am Steinmetztisch
+
+Für 1 Sandstein brauchst du 2 Sand. Aus 1 Felsblock entsteht 1 glatter Stein. Bruchstein eignet sich dafür nicht. Beide Rezepte dauern je 5 Sekunden.
 
 4 Kupferbarren ergeben 1 Kupferblock und 4 Eisenbarren ergeben 1 Eisenblock. Verarbeite einen Gussblock am gleichen Tisch weiter, um einen verzierten Block mit Rautenmuster zu erhalten. Der Gussblock darf dafür in der Ausgabe liegen bleiben. Jeder Schritt dauert 5 Sekunden. Mit der Spitzhacke erhältst du den jeweiligen Baublock zurück.
 

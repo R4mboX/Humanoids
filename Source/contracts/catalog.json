@@ -64,7 +64,9 @@
     "copper_block": 22,
     "decorated_copper": 23,
     "iron_block": 24,
-    "decorated_iron": 25
+    "decorated_iron": 25,
+    "sandstone": 26,
+    "smooth_stone": 27
   },
   "reserved": [
     [
@@ -72,7 +74,7 @@
       16
     ],
     [
-      26,
+      28,
       79
     ]
   ],
@@ -277,6 +279,28 @@
       "block": true,
       "hits": {"84": 5, "111": 5, "122": 5},
       "icon": "item-25.png"
+    },
+    {
+      "id": 26,
+      "name": "Sandstein",
+      "color": "#d7b778",
+      "stack": 48,
+      "place": true,
+      "info": "Schichten · Steinmetztisch",
+      "block": true,
+      "hits": {"84": 5, "111": 5, "122": 5},
+      "icon": "item-26.png"
+    },
+    {
+      "id": 27,
+      "name": "Glatter Stein",
+      "color": "#a1a1ab",
+      "stack": 48,
+      "place": true,
+      "info": "Feinschliff · Steinmetztisch",
+      "block": true,
+      "hits": {"84": 5, "111": 5, "122": 5},
+      "icon": "item-27.png"
     },
     {
       "id": 80,
@@ -1306,6 +1330,36 @@
       "cost": [
         [
           24,
+          1
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mason": true
+    },
+    {
+      "code": 26,
+      "out": 26,
+      "n": 1,
+      "cost": [
+        [
+          4,
+          2
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mason": true
+    },
+    {
+      "code": 27,
+      "out": 27,
+      "n": 1,
+      "cost": [
+        [
+          1,
           1
         ]
       ],
