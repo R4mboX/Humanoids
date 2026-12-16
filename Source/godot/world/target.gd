@@ -402,7 +402,15 @@ func interact(build: bool) -> void:
 		if hit.get("part") in [-2,-5,-6] or game.hands.started>=0:
 			return
 		if tool!=0 and not hit.is_empty() and not hit.has("target") and not _eligible():
-			game.notice("Zum Blockabbau brauchst du eine Spitzhacke oder eine freie Hand." if Contract.items[hit.block].hits.has("0") else "Mit diesem Gegenstand kannst du den Block nicht abbauen.")
+			var allowed: Dictionary = Contract.items[hit.block].hits
+			if allowed.is_empty():
+				game.notice("Dieser Block lässt sich nicht abbauen.")
+			elif allowed.has(str(Contract.catalog.ids.shovel)):
+				game.notice("Benutze die Schaufel oder die leere Hand.")
+			elif allowed.has("0"):
+				game.notice("Benutze die Spitzhacke oder die leere Hand.")
+			else:
+				game.notice("Hier brauchst du eine Spitzhacke.")
 			return
 		# A deliberate first click can still trigger the empty-hand injury.
 		if hit.is_empty():

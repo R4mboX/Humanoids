@@ -85,7 +85,7 @@
       "place": true,
       "info": "In der Landschaft",
       "block": true,
-      "hits": {"0": 2, "84": 1},
+      "hits": {"0": 2, "86": 1},
       "icon": "item-2.png"
     },
     {
@@ -97,7 +97,7 @@
       "info": "In der Landschaft",
       "drop": 2,
       "block": true,
-      "hits": {"0": 2, "84": 1},
+      "hits": {"0": 2, "86": 1},
       "icon": "item-3.png"
     },
     {
@@ -108,7 +108,7 @@
       "place": true,
       "info": "Am Meeresstrand",
       "block": true,
-      "hits": {"0": 2, "84": 1},
+      "hits": {"0": 2, "86": 1},
       "icon": "item-4.png"
     },
     {
@@ -130,7 +130,7 @@
       "place": true,
       "info": "In der Landschaft",
       "block": true,
-      "hits": {"0": 2, "84": 1},
+      "hits": {"0": 2, "86": 1},
       "icon": "item-6.png"
     },
     {
@@ -141,7 +141,7 @@
       "place": true,
       "info": "In feuchten Flussauen",
       "block": true,
-      "hits": {"0": 2, "84": 2},
+      "hits": {"84": 2},
       "icon": "item-7.png"
     },
     {

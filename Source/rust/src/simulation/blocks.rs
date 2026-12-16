@@ -289,7 +289,9 @@ impl Player {
                 if tool == 0 {
                     self.injure(t.now);
                 }
-                return Err(if hits.contains_key(&0) {
+                return Err(if hits.contains_key(&CATALOG.ids["shovel"]) {
+                    "Benutze die Schaufel oder die leere Hand."
+                } else if hits.contains_key(&0) {
                     "Benutze die Spitzhacke oder die leere Hand."
                 } else {
                     "Hier brauchst du eine Spitzhacke."
