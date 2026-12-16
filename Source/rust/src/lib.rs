@@ -23,6 +23,7 @@ pub struct Item {
     pub raw_fish: bool,
     #[serde(default)]
     pub crafted_hotbar: bool,
+    pub tool_base: Option<u16>,
 }
 
 #[derive(Deserialize)]

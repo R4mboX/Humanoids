@@ -91,7 +91,7 @@ func stroke(action: String, contact: bool) -> void:
 	var aim: Dictionary = game.aim.hit
 	var eye: Vector3 = game.eyes.position
 	if not contact:
-		axe_swing = action=="mine" and game.bag.hand()==Contract.catalog.ids.axe
+		axe_swing = action=="mine" and Contract.tool_base(game.bag.hand())==Contract.catalog.ids.axe
 		missed = aim.is_empty()
 		if action=="build":
 			emit_at("swish",eye-game.eyes.global_basis.z,0.12)
@@ -105,7 +105,7 @@ func stroke(action: String, contact: bool) -> void:
 			chop = (chop+1)%CHOPS.size()
 			return
 		var key := _material(int(aim.block))
-		if action=="mine" and aim.block in [Contract.catalog.ids.rock,Contract.catalog.ids.coal_ore] and game.bag.hand()==Contract.catalog.ids.pick:
+		if action=="mine" and aim.block in [Contract.catalog.ids.rock,Contract.catalog.ids.coal_ore] and Contract.tool_base(game.bag.hand())==Contract.catalog.ids.pick:
 			key = GRANITE[stone]
 			stone = (stone+1)%GRANITE.size()
 		elif aim.has("target"):

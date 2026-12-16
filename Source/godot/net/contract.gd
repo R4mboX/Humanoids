@@ -32,6 +32,10 @@ func _init() -> void:
 			blocks[int(item.id)] = item
 
 
+func tool_base(id: int) -> int:
+	return int(items.get(id,{}).get("tool_base",id))
+
+
 func join_message() -> Dictionary:
 	return {
 		"t": "join", "version": version, "protocols": [int(wire.protocol)],

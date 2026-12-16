@@ -58,6 +58,8 @@ Das Herstellungsmenü zeigt nur freigeschaltete Rezepte für den jeweiligen Ort.
 | Holzbeinschienen ab Holzfällen Stufe 1 | 3 Holz | – | 5 Sekunden |
 | Holzrüstung für die Brust ab Holzfällen Stufe 1 | 4 Holz | – | 5 Sekunden |
 
+An der Werkbank entstehen Steinwerkzeuge in je 5 Sekunden aus 1 Holz und Bruchsteinen. Die Schaufel braucht 1 Bruchstein, Axt und Schwert je 2, die Spitzhacke 3. Sie schlagen bei gleicher Trefferzahl 20 % häufiger zu als Holzwerkzeuge.
+
 Drehe die Figur in der Ausrüstungsansicht durch Ziehen und zoome mit dem Mausrad. Klicke oder ziehe ein Rüstungsteil auf seinen Platz. Helm und Stiefel zählen je einen Rüstungspunkt, Brust und Beinschienen je zwei. Die Punkte verändern den Schaden bisher nicht.
 
 ## Bäume und Blöcke

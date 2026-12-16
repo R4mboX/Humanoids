@@ -5,6 +5,10 @@ const ROD_ARM := 1.12
 const ROD_TIP := Vector3(0.83586,1.62983,0.00963)
 const RIG := ["Schnur","Schwimmer","Haken"]
 const MODELS := {
+	112:preload("res://world/models/112.glb"),
+	111:preload("res://world/models/111.glb"),
+	110:preload("res://world/models/110.glb"),
+	109:preload("res://world/models/109.glb"),
 	106:preload("res://world/models/106.glb"),
 	107:preload("res://world/models/107.glb"),
 	105:preload("res://world/models/105.glb"),
@@ -35,7 +39,7 @@ func equip(id: int) -> void:
 	var hold: Dictionary = Contract.grips.get(str(id),{})
 	fingers.rotation = Vector3.ZERO
 	fingers.scale = Vector3.ONE
-	if id==Contract.catalog.ids.pick:
+	if Contract.tool_base(id)==Contract.catalog.ids.pick:
 		fingers.scale = Vector3.ONE*0.94
 	elif hold.get("crossbar",false):
 		fingers.scale = Vector3(0.9,0.78,0.9)

@@ -109,7 +109,13 @@ const result = await build({
   },
 })
 const { shapes, tools } = await import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].contents).toString('base64'))
-await writeFile(join(source, 'contracts/grips.json'), JSON.stringify(tools, null, 2) + '\n')
+const grips = JSON.parse(await readFile(join(source, 'contracts/grips.json'), 'utf8'))
+const catalog = JSON.parse(await readFile(join(source, 'contracts/catalog.json'), 'utf8'))
+Object.assign(grips, tools)
+for (const item of catalog.items) {
+  if (item.tool_base) grips[item.id] = {...grips[item.tool_base], duration: grips[item.id].duration}
+}
+await writeFile(join(source, 'contracts/grips.json'), JSON.stringify(grips, null, 2) + '\n')
 for (const [name, shape] of Object.entries(shapes)) {
   shape.name = 'Model'
   const data = await new GLTFExporter().parseAsync(shape, { binary: true })

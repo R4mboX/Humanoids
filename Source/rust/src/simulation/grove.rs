@@ -174,10 +174,11 @@ impl Player {
     ) -> Result<u16, &'static str> {
         let obj = t.world.object(o).ok_or(GONE)?;
         let s = &obj["state"];
+        let tool = crate::items::item(tool).and_then(|i| i.tool_base).unwrap_or(tool);
         match o.part {
             -6 | -5 | -2 => Err("Zum Aufheben die Benutzen-Taste drücken."),
             -4 if tool == CATALOG.ids["sword"] => Ok(CATALOG.cut_hits["shrub"]),
-            -4 => Err("Zum Entfernen brauchst du ein Holzschwert."),
+            -4 => Err("Zum Entfernen brauchst du ein Schwert."),
             -1 if grove::stage(s) < 2 => Err("Der Baum wächst noch."),
             _ if tool != CATALOG.ids["axe"] => {
                 if tool == 0 {

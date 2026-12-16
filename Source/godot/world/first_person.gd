@@ -229,7 +229,7 @@ func _tool_pose(hold: Dictionary, weights: Vector3, aspect: float) -> void:
 	var t := inverse_lerp(times[k],times[k+1],phase)
 	var arc := pow(sin(PI*t),2)
 	var force := (1.0 if motion else 0.13) if action=="mine" else 0.0
-	if wrist.current==Contract.catalog.ids.sword:
+	if Contract.tool_base(wrist.current)==Contract.catalog.ids.sword:
 		var start := Vector3(0.245,0.563,0.494+deg_to_rad(40))
 		var angles := [start,Vector3(0.105,0.47,0.805+0.69*deg_to_rad(40)),Vector3(0.198,0.321,0.161),Vector3(0.188,0.209,-0.064),start]
 		var arm := start
@@ -356,7 +356,7 @@ func update_hand(delta: float, now: float) -> void:
 		wrist.transform = old_pose.interpolate_with(mid,smoothstep(0,45,elapsed)) if elapsed<45 else mid.interpolate_with(wrist.transform,smoothstep(45,110,elapsed))
 	sleeve.position = wrist.transform*Vector3(0.025,0,0.033)
 	sleeve.rotation = Vector3(0.56+0.13*weights.x-0.152*(weights.y+weights.z),0.57+0.324*(weights.y+weights.z),0.37*wrist.rotation.z)
-	if wrist.current==Contract.catalog.ids.sword:
+	if Contract.tool_base(wrist.current)==Contract.catalog.ids.sword:
 		sleeve.basis = wrist.basis*Basis.from_euler(GRIP).transposed()
 	support.visible = hold.get("crossbar",false)
 	if support.visible:

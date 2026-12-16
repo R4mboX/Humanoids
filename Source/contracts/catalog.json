@@ -41,7 +41,11 @@
     "rod": 105,
     "salmon": 106,
     "trout": 107,
-    "roast": 108
+    "roast": 108,
+    "stone_shovel": 109,
+    "stone_axe": 110,
+    "stone_pick": 111,
+    "stone_sword": 112
   },
   "reserved": [
     [
@@ -74,7 +78,7 @@
       "place": true,
       "info": "Festes Gestein",
       "block": true,
-      "hits": {"84": 5},
+      "hits": {"84": 5, "111": 5},
       "icon": "item-1.png"
     },
     {
@@ -85,7 +89,7 @@
       "place": true,
       "info": "In der Landschaft",
       "block": true,
-      "hits": {"0": 2, "86": 1},
+      "hits": {"0": 2, "86": 1, "109": 1},
       "icon": "item-2.png"
     },
     {
@@ -97,7 +101,7 @@
       "info": "In der Landschaft",
       "drop": 2,
       "block": true,
-      "hits": {"0": 2, "86": 1},
+      "hits": {"0": 2, "86": 1, "109": 1},
       "icon": "item-3.png"
     },
     {
@@ -108,7 +112,7 @@
       "place": true,
       "info": "Am Meeresstrand",
       "block": true,
-      "hits": {"0": 2, "86": 1},
+      "hits": {"0": 2, "86": 1, "109": 1},
       "icon": "item-4.png"
     },
     {
@@ -130,7 +134,7 @@
       "place": true,
       "info": "In der Landschaft",
       "block": true,
-      "hits": {"0": 2, "86": 1},
+      "hits": {"0": 2, "86": 1, "109": 1},
       "icon": "item-6.png"
     },
     {
@@ -141,7 +145,7 @@
       "place": true,
       "info": "In feuchten Flussauen",
       "block": true,
-      "hits": {"84": 2},
+      "hits": {"84": 2, "111": 2},
       "icon": "item-7.png"
     },
     {
@@ -152,7 +156,7 @@
       "place": true,
       "info": "Mit der Spitzhacke abbauen · ergibt 5–10 Kohle",
       "block": true,
-      "hits": {"84": 5},
+      "hits": {"84": 5, "111": 5},
       "drop": 98,
       "icon": "item-8.png"
     },
@@ -164,7 +168,7 @@
       "place": true,
       "info": "In der Landschaft",
       "block": true,
-      "hits": {"0": 2, "84": 1},
+      "hits": {"0": 2, "84": 1, "111": 1},
       "icon": "item-17.png"
     },
     {
@@ -186,7 +190,7 @@
       "place": false,
       "info": "Aus Totholz oder Baumstämmen",
       "block": false,
-      "hits": {"0": 3, "84": 2},
+      "hits": {"0": 3, "84": 2, "111": 2},
       "icon": "item-80.png"
     },
     {
@@ -197,7 +201,7 @@
       "place": false,
       "info": "Werkbank · ergibt 4 Holz",
       "block": false,
-      "hits": {"0": 7, "84": 5},
+      "hits": {"0": 7, "84": 5, "111": 5},
       "icon": "item-81.png"
     },
     {
@@ -243,7 +247,7 @@
       "place": false,
       "info": "R dreht die Vorschau · Rechtsklick platziert oder öffnet",
       "block": false,
-      "hits": {"0": 5, "84": 3},
+      "hits": {"0": 5, "84": 3, "111": 3},
       "icon": "item-85.webp"
     },
     {
@@ -509,6 +513,59 @@
       "hits": {},
       "icon": "item-108.png",
       "food": 20
+    },
+    {
+      "id": 109,
+      "name": "Steinschaufel",
+      "color": "#8898aa",
+      "stack": 1,
+      "place": false,
+      "info": "Steinwerkzeug · Werkbank",
+      "block": false,
+      "hits": {},
+      "icon": "item-109.png",
+      "crafted_hotbar": true,
+      "tool_base": 86
+    },
+    {
+      "id": 110,
+      "name": "Steinaxt",
+      "color": "#8898aa",
+      "stack": 1,
+      "place": false,
+      "info": "Steinwerkzeug · Werkbank",
+      "block": false,
+      "hits": {},
+      "icon": "item-110.png",
+      "crafted_hotbar": true,
+      "tool_base": 83
+    },
+    {
+      "id": 111,
+      "name": "Steinspitzhacke",
+      "color": "#8898aa",
+      "stack": 1,
+      "place": false,
+      "info": "Steinwerkzeug · Werkbank",
+      "block": false,
+      "hits": {},
+      "icon": "item-111.png",
+      "crafted_hotbar": true,
+      "tool_base": 84
+    },
+    {
+      "id": 112,
+      "name": "Steinschwert",
+      "color": "#8898aa",
+      "stack": 1,
+      "place": false,
+      "info": "Steinwerkzeug · Werkbank",
+      "block": false,
+      "hits": {},
+      "icon": "item-112.png",
+      "crafted_hotbar": true,
+      "tool_base": 87,
+      "swing_sound": true
     }
   ],
   "recipes": [
@@ -715,12 +772,95 @@
       "level": 0,
       "hand_ms": 0,
       "bench_ms": 5000
+    },
+    {
+      "code": 109,
+      "out": 109,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          1
+        ],
+        [
+          96,
+          1
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000
+    },
+    {
+      "code": 110,
+      "out": 110,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          1
+        ],
+        [
+          96,
+          2
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000
+    },
+    {
+      "code": 111,
+      "out": 111,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          1
+        ],
+        [
+          96,
+          3
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000
+    },
+    {
+      "code": 112,
+      "out": 112,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          1
+        ],
+        [
+          96,
+          2
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000
     }
   ],
   "research": [],
   "logging_level_one": 20,
-  "fishing_xp": [10, 20, 40, 80],
-  "fishing_height": [0.24, 0.28, 0.32, 0.36, 0.40],
+  "fishing_xp": [
+    10,
+    20,
+    40,
+    80
+  ],
+  "fishing_height": [
+    0.24,
+    0.28,
+    0.32,
+    0.36,
+    0.4
+  ],
   "armor": [
     {
       "id": 88,
@@ -833,7 +973,7 @@
     "fall": 29,
     "sink": 2.4,
     "step": 0.6,
-    "precision": 0.00001,
+    "precision": 1e-05,
     "bank_speed": 5.8,
     "bank_distance": 0.62,
     "vertical_slice": 0.35,
@@ -907,8 +1047,14 @@
       ]
     },
     "objects": {
-      "9": [0.32, 1.21],
-      "8": [0.19, 0.62],
+      "9": [
+        0.32,
+        1.21
+      ],
+      "8": [
+        0.19,
+        0.62
+      ],
       "1": [
         0.87,
         0.43

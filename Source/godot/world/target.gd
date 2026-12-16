@@ -432,9 +432,9 @@ func _eligible() -> bool:
 	if hit.has("target"):
 		match int(hit.part):
 			-2,-5,-6: return false
-			-4: return tool==Contract.catalog.ids.sword
-			-1: return tool==Contract.catalog.ids.axe and hit.tree.get("age",INF)>=Contract.catalog.timing.tree_ms[1]
-			_: return tool==Contract.catalog.ids.axe and game.terrain.server_ms-hit.tree.get("fallen",0)>=1550
+			-4: return Contract.tool_base(tool)==Contract.catalog.ids.sword
+			-1: return Contract.tool_base(tool)==Contract.catalog.ids.axe and hit.tree.get("age",INF)>=Contract.catalog.timing.tree_ms[1]
+			_: return Contract.tool_base(tool)==Contract.catalog.ids.axe and game.terrain.server_ms-hit.tree.get("fallen",0)>=1550
 	var counts: Dictionary = Contract.items[hit.block].hits
 	return hit.cell.y>=1 and counts.has(str(tool))
 
