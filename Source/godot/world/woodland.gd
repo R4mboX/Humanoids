@@ -41,7 +41,17 @@ func setup(parent: Node3D) -> void:
 	var furniture := preload("res://world/models/85.glb").instantiate()
 	var bench: MeshInstance3D = furniture.get_child(0)
 	bench.name = "Bench"
-	for model: MeshInstance3D in models.get_children()+spruces.get_children()+[bench,plant]:
+	var cutter := preload("res://world/models/128.glb").instantiate()
+	var mason := MeshInstance3D.new()
+	mason.name = "Mason"
+	var stone := ArrayMesh.new()
+	for part: MeshInstance3D in cutter.find_children("*","MeshInstance3D",true,false):
+		for surface in part.mesh.get_surface_count():
+			stone.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,part.mesh.surface_get_arrays(surface))
+			stone.surface_set_material(stone.get_surface_count()-1,part.mesh.surface_get_material(surface))
+	mason.mesh = stone
+	cutter.free()
+	for model: MeshInstance3D in models.get_children()+spruces.get_children()+[bench,plant,mason]:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true
@@ -50,7 +60,7 @@ func setup(parent: Node3D) -> void:
 		var node := MultiMeshInstance3D.new()
 		node.name = model.name
 		node.multimesh = batch
-		if model!=bench and model!=plant:
+		if model not in [bench,plant,mason]:
 			node.material_override = material
 		node.extra_cull_margin = 0.26
 		if model.name.ends_with("Shadow"):
@@ -69,6 +79,7 @@ func setup(parent: Node3D) -> void:
 	spruces.free()
 	furniture.free()
 	plant.free()
+	mason.free()
 
 
 # In the orchard, pick low points among the actual leaf sprays.
@@ -143,7 +154,7 @@ func update(camera: Camera3D, now: int) -> void:
 			var distance := p.distance_to(eye)
 			var name: String = obj.model
 			var radius: float = obj.radius
-			if name=="Bench":
+			if name in ["Bench","Mason"]:
 				if benches.has(obj.bench):
 					continue
 				benches[obj.bench] = true

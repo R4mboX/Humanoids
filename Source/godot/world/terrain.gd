@@ -12,6 +12,7 @@ var blocks := {}
 var cylinders := {}
 var parts := {}
 var benches := {}
+var masons := {}
 var fires := {}
 var kilns := {}
 const KILN := preload("res://world/models/113.glb")
@@ -331,6 +332,7 @@ func _furniture(at: Vector2i, list: Array) -> void:
 		if t.kind == 7:
 			var cell := Vector3i(Vector3(t.x,t.y,t.z).floor())
 			benches.erase(cell)
+			masons.erase(cell)
 			if kilns.has(cell):
 				kilns[cell].model.queue_free()
 				kilns.erase(cell)
@@ -348,6 +350,8 @@ func _furniture(at: Vector2i, list: Array) -> void:
 			var pos := Vector3(t.x,t.y,t.z)
 			var cell := Vector3i(pos.floor())
 			benches[cell] = t.bench
+			if t.get("mason",false):
+				masons[cell] = true
 			if t.get("kiln_until")!=null:
 				var model := Node3D.new()
 				add_child(model)

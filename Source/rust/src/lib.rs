@@ -35,6 +35,8 @@ pub struct Smelt {
 #[derive(Deserialize)]
 pub struct Recipe {
     #[serde(default)]
+    pub mason: bool,
+    #[serde(default)]
     pub mining: u8,
     pub code: u16,
     pub out: u16,

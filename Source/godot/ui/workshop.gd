@@ -13,6 +13,16 @@ var page := 0
 var recipe := 1
 var clock_delta := 0
 var valid := false
+var storage := false
+const SWITCH := Rect2(768,15,205,44)
+
+
+func _table() -> bool:
+	return station.get("input",[]).size()==8
+
+
+func _table_name() -> String:
+	return "Steinmetztisch" if station.get("mason",false) else "Werkbank"
 
 
 func _origin(bag: Control) -> Vector2:
@@ -53,6 +63,8 @@ func visible_recipes(bag) -> Array[int]:
 	for i in Contract.catalog.recipes.size():
 		var entry: Dictionary = Contract.catalog.recipes[i]
 		var duration: int = entry.hand_ms if station.is_empty() else entry.bench_ms
+		if entry.get("mason",false)!=station.get("mason",false):
+			continue
 		if entry.level <= bag.level() and duration>0:
 			indices.append(i)
 	if not indices.has(recipe):
@@ -73,7 +85,12 @@ func handle(bag, event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed):
 		return
 	var mouse: Vector2 = bag.mouse()-_origin(bag)
-	if station.get("kiln")!=null:
+	if _table() and SWITCH.has_point(mouse) and event.button_index==MOUSE_BUTTON_LEFT:
+		storage = not storage
+		bag.message = ""
+		bag.queue_redraw()
+		return
+	if station.get("kiln")!=null or (_table() and storage):
 		if event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
 			_transfer(bag,mouse,event.button_index==MOUSE_BUTTON_RIGHT)
 		return
@@ -128,11 +145,15 @@ func draw(bag) -> void:
 	if station.get("fire")!=null:
 		_fire(bag,o,mouse)
 		return
-	if station.get("kiln")!=null:
+	if _table():
+		bag._box(o+SWITCH.position,SWITCH.size,Color("365040") if SWITCH.has_point(mouse) else INK,3,GOLD,1)
+		var used: int = station.input.size()-station.input.count(null)
+		bag._text(o+SWITCH.position+Vector2(0,28),"Zur Herstellung" if storage else "Eingabe    %d / 8"%used,17,GOLD,205,HORIZONTAL_ALIGNMENT_CENTER)
+	if station.get("kiln")!=null or (_table() and storage):
 		_storage(bag,o,mouse)
 		return
 	bag._text(o+Vector2(26,46),"Rezepte",21,GOLD)
-	bag._text(o+Vector2(400,46),"Rucksack" if station.is_empty() else "Werkbank",21,GOLD)
+	bag._text(o+Vector2(400,46),"Rucksack" if station.is_empty() else _table_name(),21,GOLD)
 	bag.draw_line(o+Vector2(377,28),o+Vector2(377,549),bag.EDGE,1)
 	var recipes: Array = Contract.catalog.recipes
 	var all_rows := visible_recipes(bag)
@@ -209,13 +230,13 @@ func _details(bag,o: Vector2,mouse: Vector2,list: Array,chosen: Dictionary) -> v
 	if chosen.hand_ms>0:
 		info.append("Rucksack   %d s" % (chosen.hand_ms/1000))
 	if chosen.bench_ms>0:
-		info.append("Werkbank   %d s" % (chosen.bench_ms/1000))
+		info.append(_table_name()+"   %d s" % (chosen.bench_ms/1000))
 	bag._text(o+Vector2(487,144),"     ·     ".join(info),17,MUTED)
 	var available := true
 	var cost := []
 	for ingredient in chosen.cost:
 		var id := int(ingredient[0])
-		var count: int = _count(bag.slots,id) + _count(station.get("output",[]),id)
+		var count: int = _count(bag.slots,id) + _count(station.get("output",[]),id) + _count(station.get("input",[]),id)
 		available = available and count>=ingredient[1]
 		cost.append("%s    %d / %d" % [Contract.items[id].name,count,ingredient[1]])
 	bag._text(o+Vector2(400,191),"Zutaten     " + "     ·     ".join(cost),18,GREEN if available else RED)
@@ -348,9 +369,11 @@ func _cells(bag) -> Array:
 		result.append(["bag",i,Vector2(24+i%9*63,106+i/9*65),bag.slots[i]])
 	for i in station.input.size():
 		result.append(["input",i,Vector2(648+i%4*72,102+i/4*70),station.input[i]])
-	result.append(["fuel",0,Vector2(648,201),station.kiln.fuel])
+	if not _table():
+		result.append(["fuel",0,Vector2(648,201),station.kiln.fuel])
 	for i in station.output.size():
-		result.append(["output",i,Vector2(648+i%4*72,402+i/4*65),station.output[i]])
+		var y := 296 if _table() else 402
+		result.append(["output",i,Vector2(648+i%4*72,y+i/4*65),station.output[i]])
 	return result
 
 
@@ -365,7 +388,7 @@ func _transfer(bag,mouse: Vector2,single: bool) -> void:
 			else:
 				a.put = cell[0]=="bag"
 				a.single = single
-				a.fuel = cell[0]=="fuel" or (a.put and cell[3].id in [80,98])
+				a.fuel = not _table() and (cell[0]=="fuel" or (a.put and cell[3].id in [80,98]))
 				bag.request("transfer",a)
 			return
 
@@ -375,6 +398,24 @@ func _storage(bag,o: Vector2,mouse: Vector2) -> void:
 	bag._text(o+Vector2(24,81),"Schnellleiste und Rucksack",16,MUTED)
 	bag.draw_line(o+Vector2(610,26),o+Vector2(610,522),bag.EDGE,1)
 	bag._text(o+Vector2(24,465),"Linksklick verschiebt den Stapel. Rechtsklick verschiebt ein Stück.",16,MUTED)
+	if _table():
+		bag._text(o+Vector2(648,86),"Eingabe",17,GOLD)
+		bag._text(o+Vector2(648,277),"Ausgabe",17,GOLD)
+	else:
+		_kiln_status(bag,o)
+	if bag.message:
+		bag._text(o+Vector2(24,545),bag.message,16,RED,950)
+	for cell in _cells(bag):
+		var pos: Vector2 = cell[2]
+		var hover := Rect2(pos,bag.CELL).has_point(mouse)
+		bag._box(o+pos,bag.CELL,Color("365040") if hover else INK,8,GOLD if hover else bag.EDGE)
+		if cell[3]:
+			bag._stack(o+pos,int(cell[3].id),int(cell[3].n))
+			if hover:
+				bag._text(o+Vector2(24,505),Contract.items[int(cell[3].id)].name,18,GOLD)
+
+
+func _kiln_status(bag,o: Vector2) -> void:
 	bag._text(o+Vector2(648,391),"Ausgabe",17,GOLD)
 	bag._text(o+Vector2(648,46),"Bruchsteinofen",22,GOLD)
 	bag._text(o+Vector2(648,86),"Eingabe",17,MUTED)
@@ -393,11 +434,3 @@ func _storage(bag,o: Vector2,mouse: Vector2) -> void:
 	bag._box(o+Vector2(648,331),Vector2(275,8),INK,3)
 	if k.product and left<30000:
 		bag._box(o+Vector2(648,331),Vector2(275*(1-left/30000.0),8),GOLD,3)
-	for cell in _cells(bag):
-		var pos: Vector2 = cell[2]
-		var hover := Rect2(pos,bag.CELL).has_point(mouse)
-		bag._box(o+pos,bag.CELL,Color("365040") if hover else INK,8,GOLD if hover else bag.EDGE)
-		if cell[3]:
-			bag._stack(o+pos,int(cell[3].id),int(cell[3].n))
-			if hover:
-				bag._text(o+Vector2(24,505),Contract.items[int(cell[3].id)].name,18,GOLD)

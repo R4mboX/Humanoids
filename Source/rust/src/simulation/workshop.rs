@@ -82,7 +82,7 @@ impl Turn<'_> {
             let id = format!("{}-{side}", b.id);
             let data = (!remove).then(|| {
                 json!({"id":id,"kind":7,"p":[x+0.5,y,z+0.5],
-                "state":{"bench":b.id,"kiln_until":b.kiln.as_ref().map(|k|k.until(&b.input,&b.output)),"fire_until":b.fire.as_ref().map(|f|f.until(&b.output)),"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
+                "state":{"bench":b.id,"mason":b.mason,"kiln_until":b.kiln.as_ref().map(|k|k.until(&b.input,&b.output)),"fire_until":b.fire.as_ref().map(|f|f.until(&b.output)),"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
             });
             self.world
                 .set_object(address(cell).unwrap().0, &id, data, &mut self.changes);
@@ -127,7 +127,11 @@ impl Turn<'_> {
         } else if bench.kiln.is_some() {
             CATALOG.ids["kiln"]
         } else {
-            CATALOG.ids["workbench"]
+            if bench.mason {
+                CATALOG.ids["mason"]
+            } else {
+                CATALOG.ids["workbench"]
+            }
         };
         self.world.spawn_drop(
             self.drops,
@@ -148,8 +152,11 @@ impl Player {
     ) -> Result<(), &'static str> {
         let hand = self.state.hand();
         let kiln = hand == CATALOG.ids["kiln"];
-        let fire = !kiln && hand != CATALOG.ids["workbench"];
-        let place = if kiln {
+        let mason = hand == CATALOG.ids["mason"];
+        let fire = !mason && !kiln && hand != CATALOG.ids["workbench"];
+        let place = if mason {
+            "Der Steinmetztisch braucht zwei freie Felder mit festem Boden."
+        } else if kiln {
             "Der Brennofen braucht festen Boden."
         } else if fire {
             "Das Lagerfeuer braucht freien Platz auf festem Boden."
@@ -159,7 +166,9 @@ impl Player {
         if hit.before[1] != hit.cell[1] + 1 {
             return Err(place);
         }
-        let bench = if kiln {
+        let bench = if mason {
+            Bench::mason(hit.before, turn)
+        } else if kiln {
             Bench::kiln(hit.before, turn)
         } else if fire {
             Bench::campfire(hit.before, hand == CATALOG.ids["campfire"])
@@ -211,7 +220,7 @@ impl Player {
             && self.looking_at(world, id)
         {
             if b.rev != *last {
-                self.peer.send(json!({"t":"station","now":now,"closed":false,"id":id,"rev":b.rev,"jobs":b.jobs,"output":b.output,"input":b.input,"kiln":b.kiln,"fire":b.fire}));
+                self.peer.send(json!({"t":"station","now":now,"closed":false,"id":id,"rev":b.rev,"jobs":b.jobs,"output":b.output,"mason":b.mason,"input":b.input,"kiln":b.kiln,"fire":b.fire}));
                 self.bench = Some((id.clone(), b.rev));
             }
         } else {
@@ -244,7 +253,7 @@ impl Player {
         let id = a["station"].as_str().ok_or(RANGE)?;
         let level = self.state.level();
         let bench = !id.is_empty();
-        let (jobs, output) = if bench {
+        let (jobs, input, output, mason) = if bench {
             if !self.looking_at(t.world, id) || self.bench.as_ref().is_none_or(|(key, _)| key != id)
             {
                 return Err(RANGE);
@@ -287,9 +296,14 @@ impl Player {
                 t.halves(&station, false);
                 return Ok(());
             }
-            (&mut b.jobs, Some(b.output.as_mut_slice()))
+            (
+                &mut b.jobs,
+                b.input.as_mut_slice(),
+                Some(b.output.as_mut_slice()),
+                b.mason,
+            )
         } else {
-            (&mut self.state.jobs, None)
+            (&mut self.state.jobs, [].as_mut_slice(), None, false)
         };
         match kind {
             "craft" => {
@@ -298,6 +312,9 @@ impl Player {
                     .iter()
                     .find(|r| r.code == a["recipe"])
                     .ok_or("Unbekanntes Rezept.")?;
+                if mason != recipe.mason {
+                    return Err("Wähle die passende Station.");
+                }
                 if usize::from(recipe.mining)
                     > CATALOG
                         .mining_xp
@@ -314,6 +331,7 @@ impl Player {
                     recipe,
                     &self.owner,
                     t.now,
+                    input,
                     output,
                 )?;
             }
@@ -322,6 +340,7 @@ impl Player {
                 let excess = crafting::cancel(
                     jobs,
                     &mut self.state.slots,
+                    input,
                     output.unwrap_or_default(),
                     target,
                     &self.owner,

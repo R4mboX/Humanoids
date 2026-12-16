@@ -171,7 +171,7 @@ func _floor_item(t: Dictionary) -> void:
 			# Both server halves point to the same centre. Either chunk
 			# can be the first to stream in when the table straddles a seam.
 			frame = Basis(Vector3.UP,t.turn*PI/2)
-			_model("Bench",1.7,11.0,Vector3(0.5-t.side,0,0))
+			_model("Mason" if t.get("mason",false) else "Bench",1.7,11.0,Vector3(0.5-t.side,0,0))
 			models.back().bench = t.bench
 
 

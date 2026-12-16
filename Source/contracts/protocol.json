@@ -1,6 +1,6 @@
 {
   "protocol": 11,
-  "minimum_client": "0.7.23",
+  "minimum_client": "0.7.24",
   "catalog": 1,
   "limits": {
     "client_bytes": 8192,
@@ -61,7 +61,7 @@
     "result": "uid:id ok:bool reason:string",
     "picked": "id:id player:id p:f64[3]",
     "inventory": "now:u53 xp:u32 mining_xp:u32 fishing_level:u8 fishing_xp:u32 armor:u8 rev:u53 selected:u8 slots:stack[] gear:stack[] jobs:job[]",
-    "station": "id:id now:u53 closed:bool rev:u53 jobs:job[] output:stack[] fire?:object|null kiln?:object|null input?:stack[]",
+    "station": "id:id now:u53 closed:bool rev:u53 jobs:job[] output:stack[] fire?:object|null kiln?:object|null input?:stack[] mason?:bool",
     "map": "world:id epoch:u53 tiles:tile[]",
     "weather": "world:id reset:bool region:region",
     "chat": "from:string text:string system:bool",

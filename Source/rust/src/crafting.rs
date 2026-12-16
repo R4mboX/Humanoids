@@ -18,6 +18,8 @@ pub struct Job {
     // Per cost entry. Older jobs drew exclusively from player slots.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub from_output: Vec<u16>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub from_input: Vec<u16>,
     pub product: Stack,
 }
 
@@ -266,6 +268,8 @@ impl Fire {
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Bench {
     #[serde(default)]
+    pub mason: bool,
+    #[serde(default)]
     pub kiln: Option<Kiln>,
     #[serde(default)]
     pub input: Vec<Option<Stack>>,
@@ -292,15 +296,23 @@ impl Bench {
             rev: 1,
             fire: None,
             kiln: None,
-            input: vec![],
+            mason: false,
+            input: vec![None; 8],
             base,
             turn,
             jobs: Vec::new(),
             output: vec![None; CATALOG.inventory.output],
         }
     }
+    pub fn mason(base: Cell, turn: usize) -> Self {
+        let mut b = Self::new(base, turn);
+        b.mason = true;
+        b.output.truncate(4);
+        b
+    }
     pub fn campfire(base: Cell, fresh: bool) -> Self {
         let mut b = Self::new(base, 0);
+        b.input.clear();
         b.fire = Some(Fire {
             meal: None,
             waiting: Vec::new(),
@@ -365,6 +377,7 @@ pub fn enqueue(
     recipe: &Recipe,
     owner: &str,
     now: i64,
+    input: &mut [Option<Stack>],
     output: Option<&mut [Option<Stack>]>,
 ) -> Result<(), &'static str> {
     if jobs.len() >= CATALOG.inventory.jobs {
@@ -378,20 +391,25 @@ pub fn enqueue(
     if ms == 0 {
         return Err("Wähle einen anderen Herstellungsort.");
     }
-    // Stage both sources so missing ingredients cannot consume a partial cost.
+    // Stage all sources so missing ingredients cannot consume a partial cost.
     let output = output.unwrap_or_default();
+    let mut next_input = input.to_owned();
+    let mut from_input = Vec::new();
     let mut next_output = output.to_owned();
     let mut next_slots = slots.to_owned();
     let mut from_output = Vec::new();
     for &[id, n] in &recipe.cost {
-        let left = consume(&mut next_output, id, n);
+        let remaining = consume(&mut next_input, id, n);
+        let left = consume(&mut next_output, id, remaining);
         if consume(&mut next_slots, id, left) != 0 {
             return Err("Es fehlen noch Zutaten.");
         }
         if !output.is_empty() {
-            from_output.push(n - left);
+            from_input.push(n - remaining);
+            from_output.push(remaining - left);
         }
     }
+    input.copy_from_slice(&next_input);
     output.copy_from_slice(&next_output);
     slots.copy_from_slice(&next_slots);
     jobs.push(Job {
@@ -401,6 +419,7 @@ pub fn enqueue(
         ms,
         end_ms: if jobs.is_empty() { now + ms } else { 0 },
         cost: recipe.cost.clone(),
+        from_input,
         from_output,
         product: Stack {
             id: recipe.out,
@@ -413,6 +432,7 @@ pub fn enqueue(
 pub fn cancel(
     jobs: &mut Vec<Job>,
     slots: &mut [Option<Stack>],
+    input: &mut [Option<Stack>],
     output: &mut [Option<Stack>],
     id: &str,
     owner: &str,
@@ -433,9 +453,12 @@ pub fn cancel(
     }
     let mut excess = Vec::new();
     for (i, [id, n]) in job.cost.into_iter().enumerate() {
+        let stored = job.from_input.get(i).copied().unwrap_or(0).min(n);
+        let returned = deposit(input, Stack { id, n: stored });
+        let n = n - stored;
         let reserved = job.from_output.get(i).copied().unwrap_or(0).min(n);
         let overflow = deposit(output, Stack { id, n: reserved });
-        let n = n - reserved + overflow;
+        let n = n - reserved + overflow + returned;
         if n == 0 {
             continue;
         }

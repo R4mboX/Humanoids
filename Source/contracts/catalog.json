@@ -59,7 +59,8 @@
     "iron_helmet": 124,
     "iron_chest": 125,
     "iron_leggings": 126,
-    "iron_boots": 127
+    "iron_boots": 127,
+    "mason": 128
   },
   "reserved": [
     [
@@ -743,6 +744,17 @@
       "block": false,
       "hits": {},
       "icon": "item-127.png"
+    },
+    {
+      "id": 128,
+      "name": "Steinmetztisch",
+      "color": "#a99d88",
+      "stack": 8,
+      "place": false,
+      "info": "Steinsockel · Werkbank",
+      "block": false,
+      "hits": {},
+      "icon": "item-128.png"
     }
   ],
   "recipes": [
@@ -1175,6 +1187,24 @@
       "hand_ms": 0,
       "bench_ms": 5000,
       "mining": 3
+    },
+    {
+      "code": 128,
+      "out": 128,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          6
+        ],
+        [
+          96,
+          3
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 20000
     }
   ],
   "research": [],

@@ -262,6 +262,7 @@ impl Player {
                 CATALOG.ids["campfire"],
                 CATALOG.ids["hearth"],
                 CATALOG.ids["kiln"],
+                CATALOG.ids["mason"],
             ]
             .contains(&self.state.hand())
                 && hit.object.is_none()

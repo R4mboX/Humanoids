@@ -166,20 +166,28 @@ impl WorldDb {
         let mut q = self.db.prepare("SELECT id,data FROM workbenches")?;
         let mut rows = q.query([])?;
         while let Some(r) = rows.next()? {
-            let b: Bench = serde_json::from_str(&r.get::<_, String>(1)?)?;
+            let mut b: Bench = serde_json::from_str(&r.get::<_, String>(1)?)?;
+            let table = b.kiln.is_none() && b.fire.is_none();
+            if table && b.input.is_empty() {
+                b.input.resize(8, None);
+            }
             let spec = &crate::CATALOG.inventory;
             ensure!(
                 b.id == r.get::<_, String>(0)?
                     && b.turn < 4
+                    && (!b.mason || table)
+                    && b.input.iter().flatten().all(|s| s.valid())
                     && b.kiln
                         .as_ref()
-                        .map_or(b.input.is_empty(), |k| b.fire.is_none()
+                        .map_or(b.input.len() == if table { 8 } else { 0 }, |k| b
+                            .fire
+                            .is_none()
                             && b.jobs.is_empty()
                             && b.input.len() == 4
                             && k.valid(&b.input))
                     && b.output.iter().flatten().all(|s| s.valid())
                     && b.output.len()
-                        == if b.fire.is_some() || b.kiln.is_some() {
+                        == if b.mason || b.fire.is_some() || b.kiln.is_some() {
                             4
                         } else {
                             spec.output

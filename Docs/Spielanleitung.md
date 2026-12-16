@@ -22,9 +22,9 @@ Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte 
 | 1–9, 0, Mausrad | Schnellplatz oder leere Hände wählen |
 | Linksklick | Ausgewählte Nahrung essen oder mit der Astangel kurz zuschlagen |
 | Linksklick halten | Abbauen oder mit der Astangel den Wurf aufladen und beim Loslassen auswerfen |
-| Rechtsklick | Platzieren, pflanzen, Werkbank oder Lagerfeuer öffnen oder Nahrung essen |
-| R | Werkbank vor dem Aufstellen drehen |
-| F | Totholz, Bruchsteine und Gegenstände aufheben, ernten oder Werkbank oder Lagerfeuer öffnen |
+| Rechtsklick | Platzieren, pflanzen, Station öffnen oder Nahrung essen |
+| R | Station vor dem Aufstellen drehen |
+| F | Totholz, Bruchsteine und Gegenstände aufheben, ernten oder Station öffnen |
 | E | Offenes Spielmenü schließen oder im freien Spiel das Inventar öffnen |
 | C, K | Herstellen oder Fertigkeiten öffnen |
 | M | Weltkarte öffnen oder schließen |
@@ -42,7 +42,13 @@ Mit **E** öffnest du das Inventar. Mit **E** schließt du auch Werkbank, Lagerf
 
 Fundstücke und Ernte landen ausschließlich im Rucksack. Nur frisch hergestellte Werkzeuge und Waffen kommen automatisch auf den ersten freien Schnellplatz oder bei voller Leiste in den Rucksack. Das gilt auch beim Entnehmen aus der Werkbank.
 
-Das Herstellungsmenü zeigt nur freigeschaltete Rezepte für den jeweiligen Ort. Der Rucksack und jede Werkbank nehmen je fünf Aufträge an. Beim Start nimmt die Werkbank passende Zutaten zuerst aus ihrer eigenen Ausgabe und ergänzt fehlende Mengen aus deinem Inventar. Du kannst zum Beispiel eine fertige Schnur direkt für eine Angel verwenden. Beim Abbrechen gehen Zutaten aus der Ausgabe nach Möglichkeit dorthin zurück. Nimm die fertigen Produkte aus einem der neun Ausgabefächer. Bei voller Ausgabe wartet der Auftrag. Die Werkbank lässt sich erst leer abbauen.
+Das Herstellungsmenü zeigt die Rezepte des jeweiligen Orts. Rucksack, Werkbank und Steinmetztisch haben je fünf Auftragsplätze. Fortschritt und Ausgabe bleiben beim Schließen erhalten.
+
+### Werkbank und Steinmetztisch
+
+Für den Steinmetztisch brauchst du an der Werkbank 6 Holz und 3 Bruchsteine. Beide Tische belegen zwei benachbarte Felder. Drehe sie vor dem Platzieren mit R. Öffne sie an einem der beiden Felder mit F oder Rechtsklick und schließe sie mit E.
+
+Über „Eingabe“ öffnest du acht gemeinsame Lagerfächer pro Tisch. Klicke links für einen Stapel oder rechts für ein Stück. Beim Einreihen nimmt der Tisch zuerst Zutaten aus der Eingabe, dann aus der Ausgabe und zuletzt aus deinem Inventar. Beim Abbrechen gehen sie nach Möglichkeit an ihren Ursprungsort zurück. Überschüsse landen im Rucksack oder vor dir. Die Werkbank hat neun Ausgabefächer, der Steinmetztisch vier. Bei voller Ausgabe wartet der fertige Auftrag. Leere vor dem Abbau alle Fächer und die Warteschlange.
 
 | Ergebnis | Zutaten | Im Rucksack | An der Werkbank |
 | --- | --- | --- | --- |
