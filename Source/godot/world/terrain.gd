@@ -62,7 +62,7 @@ func _ready() -> void:
 	water.render_priority = -8
 	water.set_shader_parameter("noise_grid",preload("res://world/daylight.gd").noise_texture())
 	ground.shader = preload("res://world/ground.gdshader")
-	ground.set_shader_parameter("ore_faces",preload("res://world/coal.png"))
+	ground.set_shader_parameter("ore_faces",Contract.models.atlas)
 	foliage.shader = preload("res://world/foliage.gdshader")
 	_cube.material = foliage
 	grass.shader = preload("res://world/grass.gdshader")

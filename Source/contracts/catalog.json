@@ -45,7 +45,9 @@
     "stone_shovel": 109,
     "stone_axe": 110,
     "stone_pick": 111,
-    "stone_sword": 112
+    "stone_sword": 112,
+    "copper_ore": 19,
+    "iron_ore": 20
   },
   "reserved": [
     [
@@ -53,7 +55,7 @@
       16
     ],
     [
-      19,
+      21,
       79
     ]
   ],
@@ -181,6 +183,28 @@
       "block": true,
       "hits": {},
       "icon": "item-18.png"
+    },
+    {
+      "id": 19,
+      "name": "Kupfererz",
+      "color": "#bd734e",
+      "stack": 48,
+      "place": true,
+      "info": "Platzierbarer Erzblock",
+      "block": true,
+      "hits": {"84": 5, "111": 5},
+      "icon": "item-19.png"
+    },
+    {
+      "id": 20,
+      "name": "Eisenerz",
+      "color": "#ada395",
+      "stack": 48,
+      "place": true,
+      "info": "Platzierbarer Erzblock",
+      "block": true,
+      "hits": {"84": 5, "111": 5},
+      "icon": "item-20.png"
     },
     {
       "id": 80,

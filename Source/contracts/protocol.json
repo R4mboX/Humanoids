@@ -1,6 +1,6 @@
 {
   "protocol": 11,
-  "minimum_client": "0.7.18",
+  "minimum_client": "0.7.19",
   "catalog": 1,
   "limits": {
     "client_bytes": 8192,

@@ -70,6 +70,10 @@ Fichten wachsen genauso schnell. Setze Bucheckern oder Fichtensamen mit Rechtskl
 
 Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeige zählt bestätigte Treffer. Du kannst zwischen Flächen desselben Blocks wechseln. Bei einem anderen Ziel geht es wieder bei null los. Loslassen beendet den Abbau. Erde, Grasblöcke, Sand und Kies brauchen einen Schlag mit der Schaufel oder zwei mit der leeren Hand (**0**). Für Fels und Kohleerz brauchst du fünf Schläge mit der Spitzhacke, für Lehm zwei. Grundgestein bleibt unzerstörbar. Schlägst du mit bloßen Händen gegen Fels oder einen Baumstamm, schmerzt die Hand fünf Sekunden lang. Sammle kleine graue Bruchsteine mit **F** ein. Gras liefert beim Abbau Erde. Ein auf Gras gesetzter Block verwandelt die Oberfläche dauerhaft in Erde. Pflanzen belegen den Platz über dem Erd- oder Grasblock.
 
+## Erzvorkommen
+
+In Welten ab Generator 11 findest du Kupfererz und Eisenerz in verbundenen Gruppen im Fels. Suche Kupfer vor allem ab Höhe 10 und Eisen bis Höhe 18. Mit einer Spitzhacke gewinnst du den vollständigen Erzblock und kannst ihn wieder platzieren.
+
 ## Kohle und Lagerfeuer
 
 Mit der Spitzhacke gewinnst du aus einem Kohleerzblock 5 bis 10 Kohle. Auch ein Lagerfeuer liefert Kohle. Stelle es im Rucksack her und setze es auf festen Boden. Öffne es mit **F** oder Rechtsklick. Das erste Mal enthält es vier Holz. Wähle **Entfachen**, um es zu starten. **Holz nachlegen** füllt den Vorrat aus dem Inventar bis auf 20 auf. Jedes Holz brennt drei Minuten und ergibt eine Kohle. Klicke ein Ausgabefach an, um den Stapel zu entnehmen.

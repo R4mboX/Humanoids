@@ -1,14 +1,27 @@
 extends RefCounted
 ## A single occupied cell uses exactly the same six faces as a terrain job.
 const Job = preload("res://world/chunk_job.gd")
+# First row is coal. The rest follow catalog block IDs starting at 19.
+const FACES := [
+	preload("res://world/coal.png"),
+	preload("res://world/block-19.png"),
+	preload("res://world/block-20.png"),
+]
 var meshes := {}
+var atlas: ImageTexture
 var ground := ShaderMaterial.new()
 var water := ShaderMaterial.new()
 
 
 func _init() -> void:
 	ground.shader = preload("res://world/ground.gdshader")
-	ground.set_shader_parameter("ore_faces",preload("res://world/coal.png"))
+	var rows := Image.create(192,32*FACES.size(),false,Image.FORMAT_RGBA8)
+	for i in FACES.size():
+		var image: Image = FACES[i].get_image()
+		image.convert(Image.FORMAT_RGBA8)
+		rows.blit_rect(image,Rect2i(0,0,192,32),Vector2i(0,32*i))
+	atlas = ImageTexture.create_from_image(rows)
+	ground.set_shader_parameter("ore_faces",atlas)
 	water.shader = preload("res://world/water.gdshader")
 	water.set_shader_parameter("isolated",true)
 	water.set_shader_parameter("noise_grid",preload("res://world/daylight.gd").noise_texture())

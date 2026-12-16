@@ -324,7 +324,7 @@ impl Generator {
             }
         }
         if self.version >= 8 {
-            self.coal(at, &mut blocks);
+            self.veins(at, &mut blocks);
         }
         let mut chunk = Chunk::new(Arc::from(blocks), objects, 1);
         // Nine shared world-space samples. Adjacent chunks compute identical

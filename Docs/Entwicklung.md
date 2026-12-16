@@ -271,3 +271,7 @@ Beim Fällen von Rotbuchen und Fichten erklingt „Schwerer Stamm“. Die [Quell
 Werkzeuge bleiben beim Schwingen stumm. Nur Waffen mit eigenem Schwungklang erhalten im Katalog `swing_sound: true`. Ihr Grundpegel beträgt lokal 0,06 und für Mitspieler 0,075. Materialtreffer erklingen am Kontaktpunkt. Die Spitzhacke wechselt auf Fels zwischen vier Granitklängen (Pegel 0,39).
 
 Der Effekt „Riss“ für bestätigten Fallschaden in `Source/godot/audio/riss.wav` verwendet bearbeitete Ausschnitte von Zane Little Music unter CC0 aus [Deep Bone Crack/Break SFX](https://opengameart.org/content/deep-bone-crackbreak-sfx) und [Fleshy Bone Break/Snap SFX](https://opengameart.org/content/fleshy-bone-breaksnap-sfx). Der Schnitt enthält keinen zusätzlichen Aufprall.
+
+### Erzgruppen ab Generator 11
+
+Das 10er-Raster der Kohle bestimmt auch die Startpunkte der Metallerze. Freie Rasterzellen können je nach Höhe Kupfer- oder Eisenerz enthalten. Außerhalb der Reichweite der bisherigen Kohlevorkommen wachsen Gruppen von 3 bis 8 Blöcken über gemeinsame Flächen. Beide Seiten der Chunkgrenze berechnen die Gruppe vor dem Zuschneiden.

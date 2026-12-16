@@ -28,7 +28,7 @@ void fragment() {
 	vec3 cell = floor(inner);
 	float top = max(side.y, 0.0);
 	float flank = 1.0 - abs(side.y);
-	vec2 plane = side.y != 0.0 ? surface.xz : (side.x != 0.0 ? surface.zy : surface.xy);
+	vec2 plane = abs(side.y) > 0.5 ? surface.xz : (abs(side.x) > 0.5 ? surface.zy : surface.xy);
 	vec2 fw = max(fwidth(plane),vec2(0.0001));
 	float span = max(fw.x,fw.y);
 	float close_up = 1.0 - smoothstep(0.035,0.17,span);
@@ -38,10 +38,12 @@ void fragment() {
 	float grain = speckle(floor(inner * 8.0));
 	float broad = sin(surface.x * 0.29 + surface.z * 0.23) * cos(surface.z * 0.34 - surface.x * 0.04);
 	vec3 tint = COLOR.rgb;
-	if (abs(UV.x-8.0)<0.2) {
+	if (abs(UV.x-8.0)<0.2 || UV.x>18.5) {
 		float face = side.y>0.5 ? 0.0 : side.y< -0.5 ? 1.0 : side.z>0.5 ? 2.0 : side.z< -0.5 ? 3.0 : side.x>0.5 ? 4.0 : 5.0;
 		vec2 local = fract(plane*vec2(side.x>0.5 || side.z< -0.5 ? -1.0 : 1.0,side.y>0.5 ? 1.0 : -1.0));
-		tint = texture(ore_faces,vec2((face+local.x)/6.0,local.y)).rgb;
+		float row = max(0.0,round(UV.x)-18.0);
+		float rows = float(textureSize(ore_faces,0).y)/32.0;
+		tint = texture(ore_faces,vec2((face+local.x)/6.0,(row+local.y)/rows)).rgb;
 	} else if (abs(UV.x-3.0)<0.2) {
 		float roots = speckle(floor(vec3(inner.x*8.0,cell.y,inner.z*8.0)));
 		float rim = step(0.72+0.08*scatter+(roots-0.5)*0.13*close_up,fract(inner.y));
