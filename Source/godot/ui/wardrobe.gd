@@ -53,15 +53,28 @@ func _slot(i: int) -> Vector2:
 	return Vector2(240,78+i*73)
 
 
+func _piece(slot: int,id: int):
+	for a in Contract.catalog.armor:
+		if a.slot==slot and a.id==id:
+			return a
+	return null
+
+
+func _maximum() -> int:
+	var best := [0,0,0,0]
+	for a in Contract.catalog.armor:
+		best[int(a.slot)] = maxi(best[int(a.slot)],a.points)
+	return best.reduce(func(x,y): return x+y)
+
+
 func _place(bag, i: int) -> void:
 	var remove: bool = bag.gear[i]!=null
 	var index := -1
 	if remove:
 		index = bag.slots.find(null)
 	else:
-		var id: int = Contract.catalog.armor[i].id
 		for j in bag.slots.size():
-			if bag.slots[j] and bag.slots[j].id==id and (bag.carrying<0 or bag.carrying==j):
+			if bag.slots[j] and _piece(i,bag.slots[j].id)!=null and (bag.carrying<0 or bag.carrying==j):
 				index = j
 				break
 	bag._cancel()
@@ -124,18 +137,19 @@ func draw(bag,o: Vector2) -> void:
 		refresh(bag)
 	bag._box(o,Vector2(325,528),INK,1)
 	bag._text(o+Vector2(21,48),"Ausrüstung",24)
-	bag._text(o+Vector2(219,46),"%d / 6" % bag.armor,20,GOLD,78,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._text(o+Vector2(219,46),"%d / %d" % [bag.armor,_maximum()],20,GOLD,78,HORIZONTAL_ALIGNMENT_RIGHT)
 	bag._box(o+FRAME.position,FRAME.size,Color("10211f"),16)
 	bag.draw_circle(o+Vector2(119,208),90,Color("233b33"))
 	bag.draw_texture_rect(viewport.get_texture(),Rect2(o+FRAME.position,FRAME.size),false)
 	for i in 4:
 		var p := o+_slot(i)
 		var equipped: bool = bag.gear[i]!=null
+		var piece: Dictionary = _piece(i,bag.gear[i].id) if equipped else Contract.catalog.armor[i]
 		var tint := Color.WHITE if equipped else Color("ffffff4c")
 		var active := Rect2(p,bag.CELL).has_point(bag.mouse())
 		bag._box(p,bag.CELL,Color("364e39") if active else Color("10211f"),10,GOLD if equipped else MUTED,2 if equipped else 0)
-		bag.draw_texture_rect(Contract.icon(int(Contract.catalog.armor[i].id)),Rect2(p+Vector2(7,7),Vector2(45,45)),false,tint)
-		bag._text(p+Vector2(37,54),"+%d" % Contract.catalog.armor[i].points,13,GOLD if equipped else MUTED)
+		bag.draw_texture_rect(Contract.icon(int(piece.id)),Rect2(p+Vector2(7,7),Vector2(45,45)),false,tint)
+		bag._text(p+Vector2(37,54),"+%d" % piece.points,13,GOLD if equipped else MUTED)
 	bag._text(o+Vector2(18,392),"Ziehen zum Drehen   ·   Mausrad für Zoom",14,MUTED,288,HORIZONTAL_ALIGNMENT_CENTER)
 	for i in 2:
 		var p := o+Vector2(18+148*i,418)

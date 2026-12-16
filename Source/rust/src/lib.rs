@@ -135,6 +135,7 @@ pub struct Inventory {
 
 #[derive(Deserialize)]
 pub struct ArmorPiece {
+    pub slot: usize,
     pub id: u16,
     pub points: u8,
 }
@@ -152,7 +153,7 @@ pub struct Crop {
 pub struct Catalog {
     pub cut_hits: std::collections::HashMap<String, u16>,
     pub crops: Vec<Crop>,
-    pub armor: [ArmorPiece; 4],
+    pub armor: Vec<ArmorPiece>,
     pub logging_level_one: u32,
     pub fishing_xp: [u32; 4],
     pub mining_xp: [u32; 3],

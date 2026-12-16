@@ -258,14 +258,17 @@ impl PlayerState {
         u8::from(self.xp >= CATALOG.logging_level_one)
     }
 
+    pub fn piece(slot: usize, id: u16) -> Option<&'static crate::ArmorPiece> {
+        CATALOG.armor.iter().find(|p| p.slot == slot && p.id == id)
+    }
+
     pub fn armor(&self) -> u8 {
         self.gear
             .iter()
-            .zip(&CATALOG.armor)
-            .filter(|(s, piece)| s.is_some_and(|s| s.id == piece.id))
-            .map(|(_, piece)| piece.points)
-            .sum::<u8>()
-            .min(6)
+            .enumerate()
+            .filter_map(|(slot, s)| Self::piece(slot, s.as_ref()?.id))
+            .map(|piece| piece.points)
+            .sum()
     }
 
     pub fn equip(&mut self, slot: usize, place: usize, remove: bool) -> bool {
@@ -276,7 +279,7 @@ impl PlayerState {
             return false;
         };
         let matching =
-            |s: Option<Stack>| s.is_some_and(|s| s.id == CATALOG.armor[slot].id && s.n == 1);
+            |s: Option<Stack>| s.is_some_and(|s| Self::piece(slot, s.id).is_some() && s.n == 1);
         let allowed = if remove {
             matching(*gear) && stack.is_none()
         } else {
@@ -291,12 +294,12 @@ impl PlayerState {
 
     pub fn equip_all(&mut self, remove: bool) -> bool {
         let mut changed = false;
-        for (i, piece) in CATALOG.armor.iter().enumerate() {
+        for i in 0..self.gear.len() {
             let place = self.slots.iter().position(|s| {
                 if remove {
                     s.is_none()
                 } else {
-                    s.is_some_and(|s| s.id == piece.id)
+                    s.is_some_and(|s| Self::piece(i, s.id).is_some())
                 }
             });
             if let Some(j) = place {

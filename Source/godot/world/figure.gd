@@ -9,7 +9,14 @@ var arms := []
 var legs := []
 var head: Node3D
 var label: Label3D
-var worn := -1
+const IRON := {
+	124:preload("res://world/models/124.glb"),
+	125:preload("res://world/models/125.glb"),
+	126:preload("res://world/models/126.glb"),
+	127:preload("res://world/models/127.glb")
+}
+static var iron_meshes := {}
+var worn := [-1,-1,-1,-1]
 
 
 func _joint(at: Vector3) -> Node3D:
@@ -27,6 +34,7 @@ func _fit(model: Node3D, piece: String, joint: Node3D, layer := -1) -> MeshInsta
 	if joint!=self:
 		part.position -= joint.position
 	if layer>=0:
+		part.set_meta("wood",part.mesh)
 		layers[layer].append(part)
 	return part
 
@@ -78,13 +86,18 @@ func setup(nickname: String, named := true) -> void:
 
 
 func dress(gear: Array) -> void:
-	var mask := 0
-	for i in mini(gear.size(),layers.size()):
-		if gear[i] != null:
-			mask |= 1<<i
-	if worn == mask:
-		return
-	worn = mask
 	for i in layers.size():
+		var id := int(gear[i].id) if i<gear.size() and gear[i]!=null else 0
+		if worn[i]==id:
+			continue
+		worn[i] = id
+		if IRON.has(id) and not iron_meshes.has(id):
+			var model: Node3D = IRON[id].instantiate()
+			var pieces := {}
+			for piece in model.find_children("*","MeshInstance3D",true,false):
+				pieces[piece.name] = piece.mesh
+			model.free()
+			iron_meshes[id] = pieces
 		for part in layers[i]:
-			part.visible = (mask & (1<<i)) != 0
+			part.visible = id!=0
+			part.mesh = iron_meshes[id][part.name] if IRON.has(id) else part.get_meta("wood")

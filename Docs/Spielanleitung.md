@@ -60,7 +60,9 @@ Das Herstellungsmenü zeigt nur freigeschaltete Rezepte für den jeweiligen Ort.
 
 An der Werkbank entstehen Steinwerkzeuge in je 5 Sekunden aus 1 Holz und Bruchsteinen. Die Schaufel braucht 1 Bruchstein, Axt und Schwert je 2, die Spitzhacke 3. Sie schlagen bei gleicher Trefferzahl 20 % häufiger zu als Holzwerkzeuge.
 
-Drehe die Figur in der Ausrüstungsansicht durch Ziehen und zoome mit dem Mausrad. Klicke oder ziehe ein Rüstungsteil auf seinen Platz. Helm und Stiefel zählen je einen Rüstungspunkt, Brust und Beinschienen je zwei. Die Punkte verändern den Schaden bisher nicht.
+Drehe die Figur in der Ausrüstungsansicht durch Ziehen und zoome mit dem Mausrad. Klicke oder ziehe ein Rüstungsteil auf seinen Platz. Bei Holz zählen Helm und Stiefel je einen Rüstungspunkt, Brust und Beinschienen je zwei. Die Punkte verändern den Schaden bisher nicht.
+
+Ab Bergbaustufe 3 brauchst du an der Werkbank für jedes Eisenrüstungsteil 5 Sekunden und ausschließlich Eisenbarren. Der Helm und die Stiefel kosten je 3 Barren und geben je 2 Punkte, der Brustpanzer kostet 6 und gibt 5 Punkte, die Beinschienen kosten 4 und geben 3 Punkte. Du kannst Holz und Eisen ohne Stufengrenze tragen und frei mischen. Eine ganze Holzrüstung ergibt 6 Punkte, mit Eisenbrustpanzer 9 und eine ganze Eisenrüstung 12.
 
 ## Bäume und Blöcke
 

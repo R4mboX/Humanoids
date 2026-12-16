@@ -55,7 +55,11 @@
     "iron_shovel": 120,
     "iron_axe": 121,
     "iron_pick": 122,
-    "iron_sword": 123
+    "iron_sword": 123,
+    "iron_helmet": 124,
+    "iron_chest": 125,
+    "iron_leggings": 126,
+    "iron_boots": 127
   },
   "reserved": [
     [
@@ -695,6 +699,50 @@
       "crafted_hotbar": true,
       "tool_base": 87,
       "swing_sound": true
+    },
+    {
+      "id": 124,
+      "name": "Eisenhelm",
+      "color": "#bacfdc",
+      "stack": 1,
+      "place": false,
+      "info": "Werkbank · Bergbau 3 · +2 Rüstung",
+      "block": false,
+      "hits": {},
+      "icon": "item-124.png"
+    },
+    {
+      "id": 125,
+      "name": "Eisenbrustpanzer",
+      "color": "#bacfdc",
+      "stack": 1,
+      "place": false,
+      "info": "Werkbank · Bergbau 3 · +5 Rüstung",
+      "block": false,
+      "hits": {},
+      "icon": "item-125.png"
+    },
+    {
+      "id": 126,
+      "name": "Eisenbeinschienen",
+      "color": "#bacfdc",
+      "stack": 1,
+      "place": false,
+      "info": "Werkbank · Bergbau 3 · +3 Rüstung",
+      "block": false,
+      "hits": {},
+      "icon": "item-126.png"
+    },
+    {
+      "id": 127,
+      "name": "Eisenstiefel",
+      "color": "#bacfdc",
+      "stack": 1,
+      "place": false,
+      "info": "Werkbank · Bergbau 3 · +2 Rüstung",
+      "block": false,
+      "hits": {},
+      "icon": "item-127.png"
     }
   ],
   "recipes": [
@@ -1067,6 +1115,66 @@
       "hand_ms": 0,
       "bench_ms": 5000,
       "mining": 2
+    },
+    {
+      "code": 124,
+      "out": 124,
+      "n": 1,
+      "cost": [
+        [
+          117,
+          3
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mining": 3
+    },
+    {
+      "code": 125,
+      "out": 125,
+      "n": 1,
+      "cost": [
+        [
+          117,
+          6
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mining": 3
+    },
+    {
+      "code": 126,
+      "out": 126,
+      "n": 1,
+      "cost": [
+        [
+          117,
+          4
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mining": 3
+    },
+    {
+      "code": 127,
+      "out": 127,
+      "n": 1,
+      "cost": [
+        [
+          117,
+          3
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "mining": 3
     }
   ],
   "research": [],
@@ -1087,19 +1195,43 @@
   "armor": [
     {
       "id": 88,
-      "points": 1
+      "points": 1,
+      "slot": 0
     },
     {
       "id": 89,
-      "points": 2
+      "points": 2,
+      "slot": 1
     },
     {
       "id": 90,
-      "points": 2
+      "points": 2,
+      "slot": 2
     },
     {
       "id": 91,
-      "points": 1
+      "points": 1,
+      "slot": 3
+    },
+    {
+      "id": 124,
+      "points": 2,
+      "slot": 0
+    },
+    {
+      "id": 125,
+      "points": 5,
+      "slot": 1
+    },
+    {
+      "id": 126,
+      "points": 3,
+      "slot": 2
+    },
+    {
+      "id": 127,
+      "points": 2,
+      "slot": 3
     }
   ],
   "crops": [

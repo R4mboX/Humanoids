@@ -74,8 +74,8 @@ func run(hands, bag, rain, progress: Callable) -> void:
 	sample.opened = true
 	sample.wardrobe = bag.wardrobe
 	sample.slots.resize(int(Contract.catalog.inventory.slots))
-	sample.gear.resize(Contract.catalog.armor.size())
-	sample.gear.fill(true)
+	for i in 4:
+		sample.gear.append({"id":Contract.catalog.armor[i].id,"n":1})
 	var slot := 0
 	for id in Contract.items:
 		if id and slot < sample.slots.size():

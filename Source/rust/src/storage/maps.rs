@@ -180,8 +180,9 @@ impl WorldDb {
                 && state
                     .gear
                     .iter()
-                    .zip(&CATALOG.armor)
-                    .all(|(s, a)| s.is_none_or(|s| s.id == a.id && s.n == 1))
+                    .enumerate()
+                    .all(|(i, s)| s
+                        .is_none_or(|s| PlayerState::piece(i, s.id).is_some() && s.n == 1))
                 && state.slots.len() == CATALOG.inventory.slots
                 && state
                     .slots
