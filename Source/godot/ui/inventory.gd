@@ -5,9 +5,9 @@ signal station_closed
 signal action(kind: String, args: Dictionary)
 const HANDS := preload("res://ui/items/hands.svg")
 const INK := Color("192e2a")
-const GOLD := Color("f4cf84")
+const GOLD := Color("ffcb80")
 const WHITE := Color("fff3dc")
-const MUTED := Color("b4c6b6")
+const MUTED := Color("cdc7dc")
 const PITCH := 64
 const CELL := Vector2(59, 59)
 var font := FontVariation.new()
@@ -44,8 +44,8 @@ var drag := false
 var pointer: Node
 var message := ""
 var boxes := {}
-const PANEL := Vector2(1020,640)
-const EDGE := Color("92784f")
+const SLOT := Vector2(62,62)
+const EDGE := Color("48445e")
 const TABS := ["inv","craft","skills"]
 const LABELS := ["Inventar","Herstellen","Fertigkeiten"]
 
@@ -57,6 +57,8 @@ func mouse() -> Vector2:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_WM_MOUSE_EXIT] and workshop:
 		workshop.release()
+		wardrobe.piece_drag = -1
+		wardrobe.dragging = false
 
 
 func _ready() -> void:
@@ -173,11 +175,13 @@ func close_station() -> void:
 
 func toggle() -> void:
 	opened = not opened
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if opened else CanvasItem.TEXTURE_FILTER_NEAREST
 	if not opened:
 		workshop.reset()
 		close_station()
 		skills = false
 		wardrobe.dragging = false
+		wardrobe.piece_drag = -1
 		crafting = false
 	elif wardrobe.viewport:
 		wardrobe.refresh(self)
@@ -193,12 +197,8 @@ func hand() -> int:
 	return int(slots[selected].id)
 
 
-func _origin() -> Vector2:
-	return panel_origin()+Vector2(365,78)
-
-
-func panel_origin() -> Vector2:
-	return ((size-PANEL)*0.5).floor()
+func local_mouse() -> Vector2:
+	return workshop.local(self)
 
 
 func _tab(index: int) -> void:
@@ -208,6 +208,7 @@ func _tab(index: int) -> void:
 	crafting = index==1
 	skills = index==2
 	wardrobe.dragging = false
+	wardrobe.piece_drag = -1
 	_cancel()
 	hover = -1
 	message = ""
@@ -234,57 +235,58 @@ func _tabs(event: InputEvent) -> bool:
 			_tab(posmod(_active()+(1 if event.physical_keycode==KEY_RIGHT else -1),3))
 			return true
 	if opened and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
-		if crafting:
-			for i in 3:
-				if Rect2(14+184*i,18,176,44).has_point(workshop.local(self)):
-					_tab(i)
-					return true
-			return false
-		var p := mouse()-panel_origin()
-		if Rect2(878,8,134,60).has_point(p):
+		var p := local_mouse()
+		if workshop.CLOSE.has_point(p):
 			toggle()
 			return true
 		for i in 3:
-			if Rect2(8+i*290,8,290,60).has_point(p):
+			if _tab_rect(i).has_point(p):
 				_tab(i)
 				return true
 	return false
 
 
+func _tab_rect(i: int) -> Rect2:
+	return Rect2([1,184,378][i],1,[183,194,225][i],78)
+
+
 func _frame() -> void:
-	var o := panel_origin()
-	draw_rect(Rect2(Vector2.ZERO,size),Color("061512a6"))
-	_box(o,PANEL,INK,1,EDGE,2)
+	workshop.frame(self)
+	var p := local_mouse()
 	for i in 3:
-		var p := o+Vector2(8+i*290,8)
+		var r := _tab_rect(i)
 		var active := i==_active()
-		var over := Rect2(p,Vector2(290,60)).has_point(mouse())
-		_box(p,Vector2(290,60),Color("30493b") if active or over else Color("10211f"),1,Color("475a4a"),1)
-		draw_texture_rect(Contract.icon([89,85,83][i]),Rect2(p+Vector2(19,11),Vector2(38,38)),false)
-		_text(p+Vector2(68,39),LABELS[i],22,GOLD if active else WHITE)
-		_text(p+Vector2(215,37),Prefs.label(TABS[i]),16,MUTED,56,HORIZONTAL_ALIGNMENT_RIGHT)
+		var tint := GOLD if active else MUTED
+		if active or r.has_point(p):
+			_box(r.position,r.size,Color("52405388"),1)
+		workshop.icon(self,[125,85,122][i],Rect2(r.position+Vector2(12,18),Vector2(43,43)))
+		var key := Prefs.label(TABS[i])
+		var w := clampf(font.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+11,23,68)
+		var k := Vector2(r.end.x-w-14,28)
+		_text(r.position+Vector2(59,46),LABELS[i],18 if w<35 else 14,tint,int(k.x-r.position.x-62))
+		_box(k,Vector2(w,23),workshop.WELL,3,Color("766b83"),1)
+		_text(k+Vector2(0,16),key,13,tint,int(w),HORIZONTAL_ALIGNMENT_CENTER)
 		if active:
-			draw_line(p+Vector2(0,59),p+Vector2(290,59),GOLD,3)
-			var m := p+Vector2(145,59)
-			draw_colored_polygon(PackedVector2Array([m+Vector2.UP*8,m+Vector2.RIGHT*8,m+Vector2.DOWN*8,m+Vector2.LEFT*8]),GOLD)
-	_text(o+Vector2(880,45),"Schließen  ×",18,GOLD,129,HORIZONTAL_ALIGNMENT_CENTER)
+			draw_line(Vector2(r.position.x,78),Vector2(r.end.x,78),GOLD,3)
+			var m := Vector2(r.get_center().x,78)
+			draw_colored_polygon(PackedVector2Array([m+Vector2.UP*6,m+Vector2.RIGHT*6,m+Vector2.LEFT*6]),GOLD)
 
 
 func _pos(i: int) -> Vector2:
 	var n := int(Contract.catalog.inventory.hotbar)
 	if not opened:
 		return Vector2(floorf(size.x * 0.5 - (n+1)*32) + i*PITCH, size.y-78)
-	if i < n:
-		return _origin() + Vector2(35+i*PITCH, 55)
-	return _origin() + Vector2(35+(i%n)*PITCH, 161+floori(float(i-n)/n)*PITCH)
+	if i<n:
+		return Vector2(396+i*67.5,131)
+	return Vector2(396+(i%n)*67.5,246+floori(float(i-n)/n)*66)
 
 
 func _hit() -> int:
 	if not opened:
 		return -1
-	var p := mouse()
+	var p := local_mouse()
 	for i in slots.size():
-		if Rect2(_pos(i), CELL).has_point(p):
+		if Rect2(_pos(i),SLOT).has_point(p):
 			return i
 	return -1
 
@@ -314,7 +316,7 @@ func handle(event: InputEvent) -> bool:
 		queue_redraw()
 	if skills:
 		return true
-	if opened and not crafting and wardrobe.viewport and wardrobe.handle(self,event,_origin()-Vector2(340,0)):
+	if opened and not crafting and wardrobe.viewport and wardrobe.handle(self,event):
 		return true
 	if crafting:
 		workshop.handle(self,event)
@@ -336,6 +338,9 @@ func handle(event: InputEvent) -> bool:
 			_choose(posmod(selected+step, int(Contract.catalog.inventory.hotbar)+1))
 			return true
 		return false
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and Rect2(889,88,120,40).has_point(local_mouse()):
+		_choose(int(Contract.catalog.inventory.empty_hand))
+		return true
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
 		hover = _hit()
 		queue_redraw()
@@ -396,48 +401,23 @@ func _stack(p: Vector2, id: int, n: int) -> void:
 func _draw() -> void:
 	if slots.is_empty():
 		return
-	if crafting:
-		if workshop.station.is_empty():
-			workshop.frame(self)
-			for i in 3:
-				workshop.button(self,Rect2(14+184*i,18,176,44),LABELS[i]+"   "+Prefs.label(TABS[i]),i==1)
-		workshop.draw(self)
-		return
-	if opened:
-		_frame()
-	if skills:
-		wardrobe.draw_skills(self)
-		return
-	var o := _origin()
 	var hot := int(Contract.catalog.inventory.hotbar)
 	if opened:
-		wardrobe.draw(self,o-Vector2(340,0))
-		draw_line(o+Vector2(5,16),o+Vector2(5,518),EDGE,1)
-		_text(o+Vector2(35,40),"Schnellleiste",19,GOLD)
-		_text(o+Vector2(390,40),"0   Freie Hände",16,MUTED,215,HORIZONTAL_ALIGNMENT_RIGHT)
-		_text(o+Vector2(35,147),"Rucksack",19,GOLD)
-		_text(o+Vector2(390,147),"%d / %d Plätze" % [slots.slice(hot).size()-slots.slice(hot).count(null),slots.size()-hot],16,MUTED,215,HORIZONTAL_ALIGNMENT_RIGHT)
-		_box(o+Vector2(35,429),Vector2(571,79),Color("10211f"),1,EDGE,1)
-		var focus := carrying if carrying >= 0 else hover
-		if focus < 0:
-			focus = selected if selected<hot else -1
-		var title := "Gegenstand auswählen"
-		var text := "Klicken oder ziehen   ·   Umschalt zum Verschieben"
-		if focus >= 0 and slots[focus] != null:
-			var item: Dictionary = Contract.items[int(slots[focus].id)]
-			title = "%s     × %d" % [item.name, slots[focus].n]
-			text = item.info
-		if waiting or not message.is_empty():
-			text = "Warte auf Bestätigung …" if waiting else message
-		_text(o+Vector2(51,459),title,20,GOLD,540)
-		_text(o+Vector2(51,489),text,16,WHITE,540)
-		_text(o+Vector2(35,537),"Rechts   Teilen / einzeln     ·     Umschalt   Verschieben     ·     %s   Ablegen" % Prefs.label("drop"),15,MUTED)
-	else:
-		_box(_pos(0)-Vector2(6,6), Vector2((hot+1)*PITCH+7,71), Color("10211fea"), 16)
-	for i in (slots.size() if opened else hot+1):
-		var hands := not opened and i == hot
+		if workshop.station.is_empty():
+			_frame()
+		if crafting:
+			workshop.draw(self)
+		elif skills:
+			wardrobe.draw_skills(self)
+		else:
+			wardrobe.draw(self)
+			_draw_bag(hot)
+		return
+	_box(_pos(0)-Vector2(6,6), Vector2((hot+1)*PITCH+7,71), Color("10211fea"), 16)
+	for i in hot+1:
+		var hands := i == hot
 		var p := _pos(i)
-		var chosen := (i == selected and (hands or i < hot)) or (opened and i == carrying)
+		var chosen := i == selected
 		var fill := Color("365040") if chosen else Color("10211f")
 		if i == hover:
 			fill = Color("375547")
@@ -450,7 +430,44 @@ func _draw() -> void:
 			var n := int(slots[i].n) - (amount if carrying == i else 0)
 			if n > 0:
 				_stack(p,int(slots[i].id),n)
-		if hands or i < hot:
-			_text(p+Vector2(6,16), "0" if hands else str(i+1), 13, GOLD if chosen else WHITE)
-	if opened and carrying >= 0:
-		_stack(mouse()-Vector2(22,22), int(slots[carrying].id), amount)
+		_text(p+Vector2(6,16), "0" if hands else str(i+1), 13, GOLD if chosen else WHITE)
+
+
+func _draw_bag(hot: int) -> void:
+	var p := local_mouse()
+	_text(Vector2(396,114),"Schnellleiste",19)
+	var hands := selected==hot or Rect2(889,88,120,40).has_point(p)
+	_box(Vector2(894,98),Vector2(19,19),workshop.WELL,3,GOLD if hands else EDGE,1)
+	_text(Vector2(899,113),"0",13,GOLD if hands else MUTED)
+	_text(Vector2(919,113),"Freie Hände",14,GOLD if hands else MUTED)
+	_text(Vector2(396,229),"Rucksack",19)
+	_text(Vector2(896,227),"%d / %d"%[slots.size()-hot-slots.slice(hot).count(null),slots.size()-hot],15,MUTED,104,HORIZONTAL_ALIGNMENT_RIGHT)
+	for i in slots.size():
+		var r := Rect2(_pos(i),SLOT)
+		var active := (i==selected and i<hot) or i==carrying
+		_box(r.position,r.size,workshop.ACTIVE if active or i==hover else workshop.WELL,5,GOLD if active or i==hover else EDGE,2 if active else 1)
+		if slots[i]!=null:
+			var n := int(slots[i].n)-(amount if i==carrying else 0)
+			if n>0:
+				workshop.icon(self,slots[i].id,r.grow(-3),n)
+		if i<hot:
+			_text(r.position+Vector2(5,14),str(i+1),11,WHITE)
+	draw_line(Vector2(396,526),Vector2(1000,526),EDGE)
+	var focus := carrying if carrying>=0 else hover
+	if focus<0 or slots[focus]==null:
+		focus = selected if selected<hot else -1
+	var stack = slots[focus] if focus>=0 else null
+	for i in gear.size():
+		if Rect2(wardrobe._slot(i),wardrobe.GEAR).has_point(p) and gear[i]!=null:
+			stack = gear[i]
+	if stack!=null:
+		var item: Dictionary = Contract.items[int(stack.id)]
+		workshop.icon(self,stack.id,Rect2(396,535,58,58))
+		_text(Vector2(458,558),item.name,17,GOLD,540)
+		_text(Vector2(458,582),message if message else item.info,14,WHITE,540)
+	else:
+		_text(Vector2(396,568),message if message else "Freie Hände" if selected==hot else "Gegenstand auswählen",16,MUTED,590)
+	if carrying>=0:
+		workshop.icon(self,slots[carrying].id,Rect2(p-Vector2(25,25),Vector2(50,50)),amount)
+	elif wardrobe.piece_drag>=0 and gear[wardrobe.piece_drag]!=null:
+		workshop.icon(self,gear[wardrobe.piece_drag].id,Rect2(p-Vector2(25,25),Vector2(50,50)))

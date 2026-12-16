@@ -79,7 +79,8 @@ func _area() -> Vector2:
 
 
 func tile(i: int) -> Rect2:
-	return Rect2(_area()+Vector2(i*66,0),Vector2(62,62))
+	var pitch := 77 if station.is_empty() else 66
+	return Rect2(_area()+Vector2(i*pitch,0),Vector2(pitch-4,66 if station.is_empty() else 62))
 
 
 func _cell(i: int) -> Rect2:
@@ -319,7 +320,7 @@ func _details(bag,r: Dictionary) -> void:
 	bag._text(Vector2(323,121),_name(r) if station.get("fire")==null else Contract.items[int(r.out)].name,21,WHITE,316)
 	var n := int(r.n)*quantity
 	var duration := int(r.hand_ms if station.is_empty() else r.bench_ms)*quantity
-	bag._text(Vector2(324,143),"%d Stück · %s s"%[n,str(duration/1000.0)],14,GOLD)
+	bag._text(Vector2(324,143),"%d Stück · %s s"%[n,str(ceili(duration/1000.0)) if duration%1000==0 else str(duration/1000.0)],14,GOLD)
 	bag.draw_line(Vector2(255,159),Vector2(639,159),LINE)
 	bag._text(Vector2(255,182),"Zutaten",15,WHITE)
 	bag._text(Vector2(532,182),"Frei / Bedarf",13,DIM,107,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -348,9 +349,10 @@ func _details(bag,r: Dictionary) -> void:
 func _orders(bag,p: Vector2) -> void:
 	var queue := _queue()
 	var o := _area()
+	var width := 381 if station.is_empty() else 328
 	var idx := maxi(0,queue.find_custom(func(j): return j.id==chosen))
 	bag._text(o+Vector2(0,-14),"Aufträge",17,WHITE)
-	bag._text(o+Vector2(286,-14),"%d / 5"%queue.size(),14,DIM)
+	bag._text(o+Vector2(width-42,-14),"%d / 5"%queue.size(),14,DIM)
 	var now := Time.get_ticks_msec()+clock_delta
 	for i in 5:
 		var r := tile(i)
@@ -361,7 +363,7 @@ func _orders(bag,p: Vector2) -> void:
 		var j: Dictionary = queue[i]
 		icon(bag,j.product.id,r,j.count)
 		if j.end_ms>0:
-			bag.draw_rect(Rect2(r.position+Vector2(0,58),Vector2(62*clampf(1-(j.end_ms-now)/float(j.ms),0,1),4)),GREEN)
+			bag.draw_rect(Rect2(r.position+Vector2(0,r.size.y-4),Vector2(r.size.x*clampf(1-(j.end_ms-now)/float(j.ms),0,1),4)),GREEN)
 		if holding==j.id:
 			bag.draw_circle(r.get_center(),26,Color("141225b0"))
 			bag.draw_arc(r.get_center(),24,-PI/2,-PI/2+TAU*minf(1,(Time.get_ticks_msec()-started)/1000.0),64,GOLD,4,true)
@@ -371,18 +373,22 @@ func _orders(bag,p: Vector2) -> void:
 	var left := maxi(0,job.end_ms-now) if job.end_ms>0 else int(job.left)
 	var status := "Wartet"
 	if job.blocked:
-		status = "Ausgabe voll"
+		status = "Inventar voll" if station.is_empty() else "Ausgabe voll"
 	elif job.end_ms>0:
 		status = "Läuft"
 	elif idx==0:
 		status = "Pausiert"
+		if station.get("fire")!=null and not station.fire.enabled:
+			status = "Feuer aus"
+		elif _fuel() and station.fuel.count(null)==2 and (station.fire==null or station.fire.left==0):
+			status = "Brennstoff fehlt"
 	var name: String = Contract.items[int(job.product.id)].name
 	if station.get("fire")!=null:
 		name = Contract.items[int(job.recipe)].name+" braten"
 	bag._text(o+Vector2(0,105),name,14,WHITE,191)
-	bag._text(o+Vector2(188,105),"%s · %d s"%[status,ceili(left/1000.0)],13,DIM,140,HORIZONTAL_ALIGNMENT_RIGHT)
-	bag._box(o+Vector2(0,122),Vector2(328,5),LINE,2)
-	bag._box(o+Vector2(0,122),Vector2(328*clampf(1-left/float(job.ms),0,1),5),GOLD,2)
+	bag._text(o+Vector2(width-140,105),"%s · %d s"%[status,ceili(left/1000.0)],13,DIM,140,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._box(o+Vector2(0,122),Vector2(width,5),LINE,2)
+	bag._box(o+Vector2(0,122),Vector2(width*clampf(1-left/float(job.ms),0,1),5),GOLD,2)
 	var runs := int(job.count)
 	bag._text(o+Vector2(0,149),"%d %s → %d Stück"%[runs,"Durchgang" if runs==1 else "Durchgänge",runs*job.product.n],14,DIM)
 
@@ -425,6 +431,8 @@ func _storage(bag,p: Vector2) -> void:
 func _inventory(bag,p: Vector2) -> void:
 	var selected := -1
 	if station.is_empty():
+		bag.draw_line(Vector2(255,344),Vector2(636,344),LINE)
+		bag.draw_line(Vector2(660,382),Vector2(1000,382),LINE)
 		bag._text(Vector2(660,111),"Schnellleiste",17,WHITE)
 		bag._text(Vector2(660,194),"Rucksack",17,WHITE)
 		bag._text(Vector2(902,111),"0   Freie Hände",13,GOLD if bag.selected==9 else DIM)

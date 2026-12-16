@@ -294,9 +294,9 @@ impl PlayerState {
         let matching =
             |s: Option<Stack>| s.is_some_and(|s| Self::piece(slot, s.id).is_some() && s.n == 1);
         let allowed = if remove {
-            matching(*gear) && stack.is_none()
+            matching(*gear) && (stack.is_none() || matching(*stack))
         } else {
-            matching(*stack) && gear.is_none()
+            matching(*stack) && (gear.is_none() || matching(*gear))
         };
         if !allowed {
             return false;
@@ -308,6 +308,9 @@ impl PlayerState {
     pub fn equip_all(&mut self, remove: bool) -> bool {
         let mut changed = false;
         for i in 0..self.gear.len() {
+            if self.gear[i].is_some() != remove {
+                continue;
+            }
             let place = self.slots.iter().position(|s| {
                 if remove {
                     s.is_none()
