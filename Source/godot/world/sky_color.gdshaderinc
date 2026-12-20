@@ -75,13 +75,27 @@ vec3 discharge(vec3 ray) {
 	return fade*(1.0-smoothstep(0.87,1.24,abs(q.x)))*(ion*(aura*0.68+spark*(ch.b*0.34+ch.g*0.81))+vec3(1.0,0.992,1.0)*spark*ch.r*1.72);
 }
 
+// Distance between unit directions keeps the disc and its haze circular
+// at every elevation, including in the reflected sky.
+vec3 sun_glow(vec3 sky_color, float radius) {
+	float limb = max(radius-0.076,0.0);
+	float warmth = (radius-0.182)/0.061;
+	vec3 haze = vec3(1.0,0.79,0.44)*(0.182*exp(-6.2*radius*radius)+0.254*exp(-59.0*radius*radius));
+	haze += vec3(1.0,0.73,0.35)*(0.25*exp(-11.0*limb)+0.233*exp(-39.0*limb));
+	haze += vec3(1.0,0.61,0.12)*0.042*exp(-warmth*warmth);
+	vec3 disc = mix(vec3(1.0,1.0,0.969),vec3(1.0,0.973,0.821),smoothstep(0.028,0.081,radius));
+	float coverage = 1.0-smoothstep(0.072,0.086,radius);
+	return mix(sky_color+haze*(1.0-night),disc,coverage*(1.0-night));
+}
+
 vec3 dome(vec3 ray, vec3 origin) {
 	float y = clamp(ray.y,0.0,1.0);
 	float elevation = smoothstep(0.0,0.7,y);
 	vec3 sky_color = mix(rim,high,0.37*sqrt(y)+0.63*elevation);
 	float sunlight = max(0.0,dot(ray,to_sun));
-	sky_color += (1.0-night)*vec3(1.0,0.73,0.44)*(0.29*pow(sunlight,12.0)+0.4*pow(sunlight,168.0));
-	sky_color = mix(sky_color,vec3(1.0,0.95,0.79),(1.0-night)*smoothstep(0.9966,0.9971,sunlight));
+	if (night<1.0 && sunlight>0.0) {
+		sky_color = sun_glow(sky_color,length(ray-to_sun));
+	}
 	float disc = max(0.0,dot(ray,to_moon));
 	if (night>0.001 && ray.y>0.0) {
 		vec2 chart = ray.xz * (126.0/(1.0+ray.y));
@@ -154,15 +168,6 @@ vec3 dome(vec3 ray, vec3 origin) {
 		float fade = (1.0-smoothstep(0.01,0.042,abs(band)))*smoothstep(0.0,0.16,y);
 		vec3 spectrum = 0.5+0.5*cos(vec3(0.0,2.0,4.0)+110.0*band);
 		sky_color += spectrum*after_rain*fade*0.255;
-	}
-	if (fine_clouds && sunlight>0.68 && y>0.0 && cloud_cover>0.25 && cloud_cover<0.88) {
-		// Project wisps along rays from the sun, fading at overcast and night.
-		vec2 offset = ray.xz-to_sun.xz;
-		float angle = atan(offset.x,offset.y+0.00001);
-		float gap = texture(cloud_map,vec2(angle*0.95493,0.36)-drift*0.0017).r;
-		float rays = smoothstep(0.54,0.79,gap)*smoothstep(0.68,0.98,sunlight);
-		float fade = smoothstep(0.25,0.4,cloud_cover)*(1.0-smoothstep(0.70,0.88,cloud_cover));
-		sky_color += vec3(0.215,0.167,0.089)*rays*fade*(1.0-night)*smoothstep(0.0,0.12,y);
 	}
 	if (lightning>0.0001) { sky_color += discharge(ray); }
 	return sky_color*gain;
