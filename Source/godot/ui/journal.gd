@@ -94,7 +94,8 @@ func draw(bag) -> void:
 	bag._text(Vector2(399,326),tr("quest.inventory").format(data),18,W.WHITE,400)
 	bag._text(Vector2(804,326),"%d / %d"%[data.have,data.need],17,W.GOLD,178,HORIZONTAL_ALIGNMENT_RIGHT)
 	_bar(bag,Vector2(399,349),583,9,data.ratio)
-	var tip := tr("quest."+data.quest.id+".tip").format({"count":data.need-data.have,"key":Prefs.label("use")})
+	var key := "quest."+str(data.quest.id)+".tip"
+	var tip := tr_n(key,key+".other",maxi(0,data.need-data.have)).format({"count":data.need-data.have,"key":Prefs.label("use")})
 	if data.running:
 		tip = tr("quest.running")
 	elif data.have>=data.need:

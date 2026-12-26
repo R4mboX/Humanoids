@@ -96,6 +96,12 @@ def export(targets, reference=False, threads=False, party=False, valley=False):
             shutil.copyfile(SOURCE / "contracts" / name, definitions / name)
         config = project / "project.godot"
         config.write_text(config.read_text().replace('config/version="Entwicklung"', f'config/version="{version}"'))
+        languages = sorted(p.name for p in (project / "locales").glob("*.po"))
+        if "de.po" not in languages:
+            raise RuntimeError("Deutscher Sprachkatalog fehlt")
+        paths = ", ".join(json.dumps("res://locales/" + lang) for lang in languages)
+        config.write_text(config.read_text().replace('PackedStringArray("res://locales/de.po")',
+                                                      f'PackedStringArray({paths})'))
         presets = project / "export_presets.cfg"
         if reference:
             for name in ("compare.gd", "compare.tscn"):

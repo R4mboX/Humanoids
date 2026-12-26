@@ -83,7 +83,9 @@ msgid "quest.workbench.title"
 msgstr "Stelle eine Werkbank her."
 
 msgid "quest.workbench.tip"
-msgstr "Dir fehlen noch {count} Holz. Hebe Totholz mit {key} auf."
+msgid_plural "quest.workbench.tip.other"
+msgstr[0] "Dir fehlt noch {count} Holz. Hebe Totholz mit {key} auf."
+msgstr[1] "Dir fehlen noch {count} Holz. Hebe Totholz mit {key} auf."
 
 msgid "quest.available"
 msgstr "Öffne mit {key} die Herstellung und starte den Auftrag."
@@ -102,3 +104,24 @@ msgstr "{item}  {have} / {need}"
 
 msgid "quest.goal"
 msgstr "{item}   {count} / {goal}"
+
+msgid "settings.general"
+msgstr "Allgemein"
+
+msgid "settings.language"
+msgstr "Sprache"
+
+msgid "language.auto"
+msgstr "Automatisch"
+
+msgid "language.name"
+msgstr "Deutsch"
+
+msgid "language.help"
+msgstr "Automatisch verwendet die Systemsprache. Fehlt eine Übersetzung, erscheint der deutsche Text."
+
+msgid "language.local"
+msgstr "Die Sprachwahl gilt für alle Server auf diesem Gerät."
+
+msgid "language.failed"
+msgstr "Die Sprache konnte auf diesem Gerät nicht gespeichert werden."

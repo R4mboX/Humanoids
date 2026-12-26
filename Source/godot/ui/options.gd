@@ -12,7 +12,8 @@ const NAMES := {
 	"inv":"Inventar","craft":"Herstellen","skills":"Fertigkeiten","rotate":"Werkbank drehen",
 	"map":"Karte","drop":"Ablegen"
 }
-const PAGES := ["Darstellung","Steuerung","Ton"]
+const PAGES := ["Darstellung","Steuerung","Ton","settings.general"]
+var old_language := ""
 var page := 0
 var original := {}
 var selected := ""
@@ -153,7 +154,7 @@ func _ready() -> void:
 	inset.add_child(stack)
 	stack.add_child(tabs)
 	for i in PAGES.size():
-		var tab := _action(PAGES[i],i)
+		var tab := _action(PAGES[i],i if i<3 else 5)
 		tab.custom_minimum_size = Vector2(160,54)
 		tab.pressed.connect(_show_page.bind(i))
 		tabs.add_child(tab)
@@ -196,6 +197,7 @@ func open(section: int) -> void:
 	if visible:
 		return
 	previous = get_viewport().gui_get_focus_owner()
+	old_language = Lang.choice
 	original = Prefs.values.duplicate(true)
 	Prefs.modal = true
 	show()
@@ -226,6 +228,19 @@ func _show_page(section: int) -> void:
 	var b := _column()
 	hint.text = "Änderungen sind sofort sichtbar. Speichern übernimmt sie für dein Konto."
 	match section:
+		3:
+			a.add_child(_text("settings.language",21,GOLD,title))
+			var languages := ["auto"]
+			languages.append_array(Array(Lang.available))
+			for tag in languages:
+				var button := _action("language.auto" if tag=="auto" else tr("language.name") if tag==TranslationServer.get_locale() else TranslationServer.get_locale_name(tag))
+				_paint(button,tag==Lang.choice)
+				button.pressed.connect(func():
+					Lang.select_language(tag)
+					_show_page(3))
+				a.add_child(button)
+			_description(b,"language.help")
+			hint.text = "language.local"
 		0:
 			for id in ["radius","resolution","fov","brightness","grass","scale"]:
 				_slider(a,id)
@@ -373,8 +388,7 @@ func _save() -> void:
 	if saving:
 		return
 	if get_parent().get("page")!="play":
-		saved.emit()
-		_close()
+		_finish_save()
 		return
 	saving = true
 	block.show()
@@ -388,12 +402,20 @@ func _save() -> void:
 		hint.text = answer.error
 		return
 	account.profile.settings = Prefs.values.duplicate(true)
+	_finish_save()
+
+
+func _finish_save() -> void:
+	if old_language!=Lang.choice and not Lang.save():
+		hint.text = "language.failed"
+		return
 	saved.emit()
 	_close()
 
 
 func discard(force := false) -> void:
 	if visible and (force or not saving):
+		Lang.select_language(old_language)
 		Prefs.install(original)
 		_close()
 
