@@ -1,5 +1,6 @@
 extends "res://ui/widgets.gd"
 ## Persistent title art. Only the small form below the wordmark is rebuilt.
+const Servers = preload("res://net/servers.gd")
 
 var coast: SubViewport
 var background: TextureRect
@@ -230,3 +231,54 @@ func _input(event: InputEvent) -> void:
 	if visible and not busy and not Prefs.modal and event.is_action_pressed("ui_cancel") and back.is_valid():
 		get_viewport().set_input_as_handled()
 		back.call()
+
+
+func server_list(servers: Servers) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size.y = 68 if servers.entries.size()==1 else 148
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	form.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation",6)
+	scroll.add_child(list)
+	var group := ButtonGroup.new()
+	for url: String in servers.entries:
+		var official := url==Servers.OFFICIAL
+		var row := _button("",false)
+		row.toggle_mode = true
+		row.button_group = group
+		row.custom_minimum_size.y = 68
+		row.add_theme_stylebox_override("pressed",_style(Color("42364a"),SUN,2))
+		row.add_theme_stylebox_override("hover_pressed",_style(Color("564252"),SUN,2))
+		var address := url.trim_prefix("https://")
+		row.accessibility_name = address
+		row.tooltip_text = address
+		var name_label := _text("Humanoids" if official else address,19,Color("fff7ec"),bold)
+		var detail := _text(address if official else "Eigener Server",14,PALE,body)
+		for label in [name_label,detail]:
+			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			row.add_child(label)
+			label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+			label.offset_left = 20
+			label.offset_right = -50
+			label.offset_top = 9 if label==name_label else 37
+		var mark := TextureRect.new()
+		mark.texture = _symbol(4)
+		mark.modulate = SUN
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(mark)
+		mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+		mark.position.x -= 20
+		mark.visible = servers.selected==url
+		row.button_pressed = mark.visible
+		row.toggled.connect(func(on: bool):
+			mark.visible = on
+			if on:
+				servers.choose(url))
+		list.add_child(row)
+		buttons.append(row)
+		if mark.visible:
+			scroll.ensure_control_visible.call_deferred(row)

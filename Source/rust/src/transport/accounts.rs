@@ -14,6 +14,18 @@ use axum::{
 use serde_json::json;
 use std::sync::atomic::Ordering::Relaxed;
 
+// Cookies share a host across ports. Keep independent logins for local servers.
+fn cookie_name(origin: &str) -> String {
+    let port = origin
+        .parse::<axum::http::Uri>()
+        .ok()
+        .and_then(|u| u.port_u16());
+    match port {
+        None | Some(443) => "__Host-sid".into(),
+        Some(port) => format!("__Host-sid-{port}"),
+    }
+}
+
 pub fn visitor(host: &Host, headers: &HeaderMap, websocket: bool) -> Result<Visitor, Denied> {
     let forbidden = Denied(403, "Unzulässige Herkunft.", 0);
     let get = |key: &str| {
@@ -52,7 +64,7 @@ pub fn visitor(host: &Host, headers: &HeaderMap, websocket: bool) -> Result<Visi
                 .find_map(|s| s.trim().strip_prefix(key))
                 .unwrap_or_default()
         };
-        cookie("__Host-sid=")
+        cookie(&format!("{}=", cookie_name(site)))
     };
     Ok(Visitor {
         native,
@@ -77,8 +89,9 @@ fn reply(host: &Host, native: bool, mut answer: Reply) -> Response {
             answer.info["session"] = value.into();
         } else {
             let seconds = if value.is_empty() { 0 } else { 400 * 24 * 3600 };
+            let name = cookie_name(&host.origin);
             let cookie = format!(
-                "__Host-sid={value}; Path=/; Max-Age={seconds}; HttpOnly; SameSite=Strict; Secure"
+                "{name}={value}; Path=/; Max-Age={seconds}; HttpOnly; SameSite=Strict; Secure"
             );
             if let Ok(cookie) = header::HeaderValue::from_str(&cookie) {
                 headers.append(header::SET_COOKIE, cookie);

@@ -70,6 +70,8 @@ async function start() {
   })
   if (!lost) overlay.hidden = true
 }
+// Only carry the join intent across sites, never an account or a session.
+window.humanoidsJoin = location.hash === '#beitreten'
 function enter() {
   if (arrival) {
     arrival.hidden = true

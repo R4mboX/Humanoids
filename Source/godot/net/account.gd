@@ -3,7 +3,9 @@ extends HTTPRequest
 const Vault = preload("res://net/vault.gd")
 var vault := Vault.new()
 var web := OS.has_feature("web")
-var origin := "https://humanoids.r4server.eu"
+const Servers = preload("res://net/servers.gd")
+var origin := Servers.OFFICIAL
+var sessions := {}
 var trust: X509Certificate
 var profile := {}
 var session := ""
@@ -25,17 +27,27 @@ func _ready() -> void:
 			if trust.load(arg.trim_prefix("--local-ca=")) == OK:
 				set_tls_options(TLSOptions.client(trust))
 			break
-	vault.setup(trust != null)
 
 
-func start() -> void:
-	if not web:
-		session = await vault.restore()
-		remember = vault.stored
+func select_server(url: String) -> void:
+	# The menu is locked for the whole restore/request cycle.
+	if not session.is_empty():
+		sessions[origin] = session
+	profile = {}
+	session = ""
+	origin = url
+	if web:
+		return
+	vault.setup(url,trust!=null)
+	session = await vault.restore()
+	remember = vault.stored
+	if session.is_empty():
+		session = sessions.get(origin,"")
 
 
 func clear() -> void:
-	profile.clear()
+	profile = {}
+	sessions.erase(origin)
 	session = ""
 	await vault.forget()
 
@@ -62,16 +74,26 @@ func call_api(op: String, data := {}) -> Dictionary:
 	var answer: Dictionary = parsed.data
 	if response[1] != 200:
 		answer.http = response[1]
-		if not answer.has("error"):
+		if not answer.get("error") is String or typeof(answer.get("wait",0)) not in [TYPE_INT, TYPE_FLOAT]:
 			return offline
 		if answer.http == 401:
 			await clear()
 		return answer
+	if answer.has("error"):
+		return offline
 	if answer.get("protocol") != Contract.wire.protocol:
 		return {"error":"Bitte aktualisiere das Spiel.", "http":409}
-	if op == "logout":
+	if op in ["logout","delete"]:
 		await clear()
 	elif answer.has("id"):
+		if not answer.id is String or not answer.get("name") is String or not answer.has("world"):
+			return {"error":"Ungültige Serverantwort.","offline":true}
+		if answer.world!=null and (not answer.world is String or not answer.get("world_name") is String):
+			return {"error":"Ungültige Serverantwort.","offline":true}
+		if not web:
+			var token = answer.get("session",session)
+			if not token is String or token.length()!=64 or not token.is_valid_hex_number(false):
+				return {"error":"Ungültige Serverantwort.","offline":true}
 		profile = answer.duplicate()
 		profile.erase("session")
 		if not web and answer.has("session"):

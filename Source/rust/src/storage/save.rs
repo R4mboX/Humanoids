@@ -91,13 +91,19 @@ impl Changes {
         for id in &self.clear_map {
             tx.execute("DELETE FROM exploration WHERE player=?1", [id])?;
         }
+        // Store::enter creates the player. A queued disconnect save must never
+        // recreate a character or map after its account has been removed.
         for ((owner, at), bits) in &self.exploration {
-            crate::world::atlas::write(&tx, owner, *at, bits)?;
+            if tx
+                .prepare_cached("SELECT 1 FROM players WHERE id=?")?
+                .exists([owner])?
+            {
+                crate::world::atlas::write(&tx, owner, *at, bits)?;
+            }
         }
         for (id, player) in &self.players {
             tx.execute(
-                "INSERT INTO players(id,state) VALUES(?1,?2)
-                ON CONFLICT(id) DO UPDATE SET state=excluded.state",
+                "UPDATE players SET state=?2 WHERE id=?1",
                 params![id, serde_json::to_string(player)?],
             )?;
         }

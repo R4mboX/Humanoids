@@ -1,6 +1,8 @@
 extends "res://ui/widgets.gd"
 ## Multiplayer continues behind the menu. The server alone can replace a character.
 
+signal manage(operation: String, data: Dictionary)
+var server := ""
 var game
 var stack := VBoxContainer.new()
 var mode := ""
@@ -71,8 +73,88 @@ func pause_game() -> void:
 	_add("Weiterspielen",close,true).grab_focus()
 	_add("Einstellungen",game.options_requested.emit.bind(0))
 	_add("Steuerung",game.options_requested.emit.bind(1))
-	_add("Zum Titel",game.leave.emit)
+	_add("Account verwalten",_account)
+	_add("Zur Serverliste",game.leave.emit)
 	_add("Charakter zurücksetzen …",confirm_reset)
+
+
+func _account() -> void:
+	_page("account","Account verwalten")
+	_note(game.profile.name+"  ·  "+server,SUN)
+	_add("Passwort ändern",_account_form.bind("password")).grab_focus()
+	_add("Abmelden",_manage.bind("logout",{}))
+	_add("Account löschen …",_account_form.bind("delete"))
+	_add("Zurück",pause_game)
+
+
+func _secret(label: String) -> LineEdit:
+	var field := LineEdit.new()
+	field.placeholder_text = label
+	field.secret = true
+	field.max_length = 256
+	field.custom_minimum_size.y = 44
+	field.add_theme_font_override("font",body)
+	field.add_theme_font_size_override("font_size",17)
+	stack.add_child(field)
+	return field
+
+
+func _account_form(operation: String) -> void:
+	var deleting := operation=="delete"
+	_page(operation,"Account löschen?" if deleting else "Passwort ändern")
+	_note(game.profile.name+"  ·  "+server,SUN)
+	if deleting:
+		_note("Dein Konto, deine Einstellungen und alle deine Charaktere samt Inventar und Karte auf diesem Server werden dauerhaft gelöscht. Gemeinsame Bauwerke bleiben erhalten.")
+	var old := _secret("Aktuelles Passwort")
+	old.grab_focus()
+	if deleting:
+		_add("Abbrechen",_account,true)
+		_add("Account endgültig löschen",func():
+			_manage("delete",{"password":old.text,"name":game.profile.name,"confirm_delete":true}))
+	else:
+		var password := _secret("Neues Passwort · mindestens 4 Zeichen")
+		var confirm := _secret("Passwort wiederholen")
+		_add("Änderung speichern",func():
+			if password.text!=confirm.text:
+				error.text = "Die Passwörter stimmen nicht überein."
+				error.show()
+				return
+			_manage("password",{"old":old.text,"password":password.text}),true)
+		_add("Abbrechen",_account)
+
+
+func _manage(operation: String, data: Dictionary) -> void:
+	if not waiting.is_empty():
+		return
+	if operation!="logout" and data.get("old",data.get("password","")).is_empty():
+		error.text = "Bitte gib dein aktuelles Passwort ein."
+		error.show()
+		return
+	waiting = "account"
+	for child in stack.get_children():
+		if child is Button:
+			child.disabled = true
+		elif child is LineEdit:
+			child.clear()
+			child.editable = false
+	manage.emit(operation,data)
+
+
+func account_result(message: String) -> void:
+	if waiting!="account":
+		return
+	if message.is_empty():
+		_account()
+		_note("Passwort geändert.",SUN)
+		return
+	waiting = ""
+	error.text = message
+	error.show()
+	for child in stack.get_children():
+		if child is Button:
+			child.disabled = false
+		elif child is LineEdit:
+			child.editable = true
 
 
 func confirm_reset() -> void:
@@ -88,7 +170,7 @@ func death(place: String) -> void:
 	_note(place,SUN)
 	_note("Inventar, Ausrüstung und Karte bleiben erhalten. Am Einstieg bist du zwölf Sekunden geschützt.")
 	_add("Wieder einsteigen",_send.bind("respawn"),true).grab_focus()
-	_add("Zum Titel",game.leave.emit)
+	_add("Zur Serverliste",game.leave.emit)
 
 
 func _send(kind: String) -> void:
@@ -113,7 +195,9 @@ func result(m: Dictionary) -> void:
 
 func back() -> void:
 	if waiting.is_empty():
-		if mode=="reset":
+		if mode in ["password","delete"]:
+			_account()
+		elif mode in ["reset","account"]:
 			pause_game()
 		elif mode=="pause":
 			close()

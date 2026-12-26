@@ -4,13 +4,22 @@
 #include <windows.h>
 #include <wincred.h>
 #include <stdio.h>
+#include <wchar.h>
 #include <string.h>
 
 enum { KEY_LENGTH = 64 };
 
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
-    wchar_t *target = !strcmp(argv[2], "local") ? L"Humanoids/local-test" : L"Humanoids/humanoids.r4server.eu";
+    wchar_t scoped[96];
+    wchar_t *target;
+    if (!strcmp(argv[2], "live")) target = L"Humanoids/humanoids.r4server.eu";
+    else if (!strcmp(argv[2], "local")) target = L"Humanoids/local-test";
+    else {
+        if (strlen(argv[2]) != 64 || strspn(argv[2], "0123456789abcdef") != 64) return 2;
+        if (swprintf(scoped, 96, L"Humanoids/server/%hs", argv[2]) < 0) return 2;
+        target = scoped;
+    }
     if (!strcmp(argv[1], "lookup")) {
         PCREDENTIALW item;
         if (!CredReadW(target, CRED_TYPE_GENERIC, 0, &item))

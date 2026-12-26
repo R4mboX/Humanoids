@@ -170,12 +170,39 @@ impl Store {
         }
         let server = connect(&path, SERVER_DB, fresh)?;
         private_dir(&maps)?;
-        Ok(Self {
+        let store = Self {
             root,
             climate: tokio::sync::watch::Sender::new(crate::climate::Control::read(&server)?),
             server,
             _lock: lock,
-        })
+        };
+        store.finish_erasure()?;
+        Ok(store)
+    }
+
+    // Repeatable after an interruption between the account and world commits.
+    pub(crate) fn finish_erasure(&self) -> Result<()> {
+        let pending = self
+            .server
+            .prepare("SELECT v FROM meta WHERE k GLOB 'erase:*'")?
+            .query_map([], |r| r.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        if pending.is_empty() {
+            return Ok(());
+        }
+        for map in self.worlds()? {
+            let mut world = WorldDb::open(&self.world_file(&map.id)?, &map.id)?;
+            let tx = world.db.transaction()?;
+            for id in &pending {
+                tx.execute("DELETE FROM players WHERE id=?", [id])?;
+            }
+            tx.commit()?;
+        }
+        for id in pending {
+            self.server
+                .execute("DELETE FROM meta WHERE k='erase:' || ?", [id])?;
+        }
+        Ok(())
     }
 
     pub fn active_id(&self) -> Result<Option<String>> {

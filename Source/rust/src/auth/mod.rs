@@ -48,6 +48,8 @@ pub struct Request {
     pub code: String,
     #[serde(default)]
     pub settings: Value,
+    #[serde(default)]
+    pub confirm_delete: bool,
 }
 
 pub struct Visitor {
@@ -261,7 +263,7 @@ impl Auth {
                     session: Some(String::new()),
                 });
             }
-            "register" | "login" | "password" | "reset" => {}
+            "register" | "login" | "password" | "reset" | "delete" => {}
             _ => bail!(Denied(404, "Unbekannte API-Anfrage.", 0)),
         }
         let pw = data
@@ -270,6 +272,13 @@ impl Auth {
             .filter(|s| valid_len(s, 0))
             .ok_or(Denied(400, "Ungültige Eingabe.", 0))?;
         self.limit(&visitor.ip, "account", 18)?;
+        if op == "delete" {
+            let who = current.ok_or(Denied(401, "Bitte neu anmelden.", 0))?;
+            if !data.confirm_delete || data.name != who.name {
+                bail!(Denied(400, "Kontolöschung nicht bestätigt.", 0))
+            }
+            return self.delete(&sid, who, pw);
+        }
         if op != "login" && !valid_len(pw, 4) {
             bail!(Denied(
                 400,
@@ -297,6 +306,38 @@ impl Auth {
             pw,
             &data.code,
         )
+    }
+
+    fn delete(&self, sid: &str, who: Identity, password: &str) -> Result<Reply> {
+        let hash: String = self.store()?.server.query_row(
+            "SELECT hash FROM users WHERE id=?",
+            [&who.id],
+            |r| r.get(0),
+        )?;
+        if !password::verify(&hash, password) {
+            bail!(Denied(400, "Das Passwort stimmt nicht.", 0))
+        }
+        let mut store = self.store()?;
+        let tx = store.server.transaction()?;
+        if !lookup(&tx, sid)?.is_some_and(|user| user.id == who.id)
+            || tx.execute(
+                "DELETE FROM users WHERE id=? AND hash=?",
+                params![who.id, hash],
+            )? != 1
+        {
+            bail!(Denied(401, "Bitte neu anmelden.", 0))
+        }
+        // Profiles, sessions and reset codes cascade. World files have separate transactions.
+        tx.execute("INSERT INTO meta(k,v) VALUES('erase:' || ?1,?1)", [&who.id])?;
+        tx.commit()?;
+        let _ = self.revoked.send(sid.to_owned());
+        if let Err(err) = store.finish_erasure() {
+            eprintln!("Offene Charakterlöschung beim nächsten Start nachholen: {err}");
+        }
+        Ok(Reply {
+            info: json!({"deleted":true}),
+            session: Some(String::new()),
+        })
     }
 
     fn change(&self, sid: &str, who: Identity, old: &str, new: &str) -> Result<Reply> {

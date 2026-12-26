@@ -11,7 +11,11 @@ var options := preload("res://ui/options.gd").new()
 var page := ""
 var username := ""
 const LOGIN_AUDIO := "user://login-audio.cfg"
-var login_audio := false
+const LOCAL := "user://menu.json"
+var servers := Account.Servers.new()
+var local_settings := {}
+var visiting := false
+var account_busy := false
 var last_volume := 0.6
 var progress: Label
 
@@ -20,7 +24,7 @@ func _ready() -> void:
 	Prefs.restore_window()
 	$Chime.stream = _make_chime()
 	options.account = account
-	options.saved.connect(_remember_audio)
+	options.saved.connect(_saved)
 	add_child(options)
 	Prefs.changed.connect(_sound)
 	menu.sound_changed.connect(_toggle_sound)
@@ -29,8 +33,18 @@ func _ready() -> void:
 	if not OS.has_feature("web") and not OS.has_feature("editor"):
 		await RenderingServer.frame_post_draw
 		_confirm_start()
-	await account.start()
-	_request("status")
+	servers.restore(account.origin)
+	_restore_audio()
+	if FileAccess.file_exists(LOCAL):
+		var data = JSON.parse_string(FileAccess.get_file_as_string(LOCAL))
+		if data is Dictionary:
+			Prefs.install(data)
+	local_settings = Prefs.values.duplicate(true)
+	_home()
+	if account.web and JavaScriptBridge.get_interface("window").humanoidsJoin==true:
+		visiting = true
+		servers.choose(account.origin)
+		_start()
 
 
 func _confirm_start() -> void:
@@ -79,64 +93,107 @@ func _restore_audio() -> void:
 	Prefs.install(settings)
 
 
+func _saved() -> void:
+	if page=="play":
+		return
+	local_settings = Prefs.values.duplicate(true)
+	var file := FileAccess.open(LOCAL,FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(local_settings))
+	_remember_audio()
+
+
 func _toggle_sound(on: bool) -> void:
-	if menu.busy:
+	if menu.busy or Prefs.modal:
 		_sound()
 		return
 	if Prefs.values.volume > 0:
 		last_volume = Prefs.values.volume
 	Prefs.values.volume = last_volume if on else 0.0
 	Prefs.apply()
-	if login_audio:
-		_remember_audio()
+	_saved()
 	if on:
 		$Chime.bus = "effects"
 		$Chime.play()
-	if page=="home":
-		menu.lock(true)
-		var answer := await account.call_api("settings",{"settings":Prefs.values.duplicate(true)})
-		menu.lock(false)
-		if answer.has("error"):
-			menu.failure(answer.error)
-		else:
-			account.profile.settings = Prefs.values.duplicate(true)
-			_remember_audio()
+
+
+func _home(message := "") -> void:
+	page = "home"
+	username = ""
+	Prefs.install(local_settings)
+	menu.show()
+	menu.server("Serverauswahl")
+	menu.begin_form("Server")
+	menu.server_list(servers)
+	menu.action("Spiel starten",_start,true)
+	menu.action("Server hinzufügen",_add_server)
+	menu.action("Einstellungen",options.open.bind(0))
+	menu.action("Spiel beenden",_quit_game)
+	menu.finish(message)
+
+
+func _add_server() -> void:
+	page = "add"
+	menu.begin_form("Server hinzufügen")
+	menu.field("host","IP-Adresse oder Hostname",false)
+	menu.fields.host.max_length = 260
+	menu.note("Optional mit Port, z. B. 192.168.1.20:8443. Der Server benötigt HTTPS.")
+	menu.back = _home
+	menu.action("Hinzufügen",_add_address,true)
+	menu.action("Zurück",menu.back)
+	menu.finish()
+
+
+func _add_address() -> void:
+	var url := Account.Servers.address(menu.fields.host.text)
+	if url.is_empty():
+		menu.failure("Bitte prüfe die Adresse und den Port.")
+		return
+	var exists := servers.entries.has(url)
+	servers.choose(url)
+	_home("Dieser Server ist bereits in der Liste." if exists else "")
+
+
+func _start() -> void:
+	if menu.busy:
+		return
+	var url := servers.selected
+	if account.web and url!=account.origin:
+		# Each web server handles its own origin, cookies and WebSocket.
+		JavaScriptBridge.get_interface("location").assign(url+"/?spielen#beitreten")
+		return
+	menu.lock(true)
+	menu.server("Verbinde …")
+	await account.select_server(url)
+	menu.lock(false)
+	_request("status")
 
 
 func _form(where: String, message := "") -> void:
 	if menu.fields.has("name"):
 		username = menu.fields.name.text
-	if where=="login" and not login_audio:
-		login_audio = true
-		_restore_audio()
 	page = where
-	menu.begin_form({"login":"Anmelden", "register":"Konto erstellen",
-			"reset":"Passwort zurücksetzen", "password":"Passwort ändern"}[where])
-	if where == "password":
-		menu.field("old", "Bisheriges Passwort")
-	else:
-		if where == "reset":
-			menu.note("Den Einmalcode erhältst du vom Serverteam. Er gilt zehn Minuten.")
-		menu.field("name", "Spielername", false, username)
-		if where == "reset":
-			menu.field("code", "Einmalcode")
+	menu.begin_form({"login":"Anmelden", "register":"Konto erstellen","reset":"Passwort zurücksetzen"}[where])
+	menu.note(account.origin.trim_prefix("https://"),menu.SUN)
+	if where == "reset":
+		menu.note("Den Einmalcode erhältst du vom Serverteam. Er gilt zehn Minuten.")
+	menu.field("name", "Spielername", false, username)
+	if where == "reset":
+		menu.field("code", "Einmalcode")
 	menu.field("password", "Passwort" if where == "login" else "Neues Passwort · mindestens 4 Zeichen")
 	if where != "login":
 		menu.field("confirm", "Passwort wiederholen")
-	if not account.web and where != "password":
+	if not account.web:
 		_remember()
-	menu.action({"login":"Anmelden", "register":"Konto erstellen", "reset":"Passwort setzen",
-			"password":"Änderung speichern"}[where], _submit, true)
+	menu.action({"login":"Anmelden", "register":"Konto erstellen", "reset":"Passwort setzen"}[where], _submit, true)
 	if where == "login":
 		var row := menu.pair()
 		menu.action("Neues Konto", _form.bind("register"), false, row)
 		menu.action("Passwort vergessen", _form.bind("reset"), false, row)
-	elif where == "password":
-		menu.back = _home
+		menu.back = _return_to_list
 	else:
 		menu.back = _form.bind("login")
-	if menu.back.is_valid():
-		menu.action("Zurück", menu.back)
+	menu.action("Zurück", menu.back)
 	menu.finish(message)
 
 
@@ -171,7 +228,7 @@ func _submit() -> void:
 	_request(page, data)
 
 
-func _request(op: String, data := {}, join := false) -> void:
+func _request(op: String, data := {}) -> void:
 	if menu.busy:
 		return
 	menu.lock(true)
@@ -187,57 +244,41 @@ func _request(op: String, data := {}, join := false) -> void:
 			_problem("maintenance", message)
 		elif answer.get("http") == 401:
 			_form("login", message)
-		elif op in ["status", "logout"] or answer.has("offline"):
+		elif op=="status" or answer.has("offline"):
 			_problem("offline", message)
 		else:
 			menu.failure(message)
 		return
 	menu.server("Server online", Color("91efa1"))
-	if not account.profile.is_empty():
-		login_audio = false
-		username = account.profile.name
-		Prefs.install(account.profile.get("settings"))
-		_remember_audio()
-		if join and account.profile.world:
-			_join()
-		else:
-			_home("Passwort geändert." if op == "password" else "")
-	else:
+	if account.profile.is_empty():
 		_form("login")
-
-
-func _home(message := "") -> void:
-	page = "home"
-	var profile := account.profile
-	menu.begin_form("Hallo, " + profile.name)
-	if not profile.motd.is_empty():
-		var motd := menu.note(profile.motd, Color("fff7e2"), 18)
-		motd.max_lines_visible = 5
-		motd.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		motd.tooltip_text = profile.motd
-	if not account.web and account.remember and not account.vault.stored:
-		menu.note("Die Anmeldung konnte nicht gespeichert werden. Sie gilt nur bis zum Beenden.")
-	if profile.world:
-		menu.action(profile.world_name + " betreten", _request.bind("status", {}, true), true)
+	elif not account.profile.world:
+		_problem("no_world","Momentan ist keine Spielwelt aktiv.")
 	else:
-		menu.note("Momentan ist keine Spielwelt aktiv.")
-		menu.action("Aktualisieren", _request.bind("status"), true)
-	var row := menu.pair()
-	menu.action("Einstellungen",options.open.bind(0))
-	menu.action("Passwort ändern", _form.bind("password"), false, row)
-	menu.action("Abmelden", _request.bind("logout"), false, row)
-	if not account.web:
-		menu.action("Spiel beenden", _quit_game)
-	menu.finish(message)
+		Prefs.install(account.profile.get("settings"))
+		_join()
+
+
+func _return_to_list() -> void:
+	if visiting:
+		visiting = false
+		var history = JavaScriptBridge.get_interface("history")
+		if history.length>1:
+			history.back()
+	_home()
 
 
 func _quit_game() -> void:
+	if account.web:
+		JavaScriptBridge.get_interface("location").assign("/")
+		return
 	Prefs.save_window()
 	get_tree().quit()
 
 
 func _problem(code: String, text: String) -> void:
 	page = "problem"
+	Prefs.install(local_settings)
 	menu.show()
 	menu.server({"maintenance":"Wartung", "offline":"Server offline"}.get(code, "Getrennt"), Color("ffac8c"))
 	menu.begin_form({"maintenance":"Wartungsarbeiten", "offline":"Server nicht erreichbar",
@@ -249,14 +290,10 @@ func _problem(code: String, text: String) -> void:
 		else:
 			menu.note("Aktualisiere Humanoids vor dem nächsten Start.")
 			menu.action("Zum Launcher", _launcher, true)
-	elif code in ["login", "replaced"]:
-		menu.action("Erneut anmelden", _request.bind("status"), true)
-	elif code in ["maintenance", "offline", "no_world"]:
-		menu.action("Status prüfen", _request.bind("status"), true)
 	else:
-		menu.action("Erneut verbinden", _request.bind("status", {}, true), true)
-		menu.back = _request.bind("status")
-		menu.action("Zum Titel", menu.back)
+		menu.action("Erneut versuchen",_start,true)
+	menu.back = _return_to_list
+	menu.action("Zur Serverliste",menu.back)
 	menu.finish()
 
 
@@ -276,6 +313,9 @@ func _launcher() -> void:
 func _join() -> void:
 	page = "joining"
 	menu.begin_form(account.profile.world_name)
+	if account.profile.get("motd","") is String and not account.profile.get("motd","").is_empty():
+		var motd := menu.note(account.profile.motd)
+		motd.max_lines_visible = 4
 	progress = menu.note("Bereite Spiel vor …")
 	menu.back = _leave
 	menu.action("Abbrechen", _leave)
@@ -295,6 +335,8 @@ func _join() -> void:
 	game.profile = account.profile
 	add_child(game)
 	game.options_requested.connect(options.open)
+	game.dialog.server = account.origin.trim_prefix("https://")
+	game.dialog.manage.connect(_manage)
 	game.leave.connect(_leave, CONNECT_DEFERRED)
 	game.progress.connect(func(text: String):
 		if page == "joining":
@@ -306,6 +348,26 @@ func _join() -> void:
 	game.begin(account.origin.replace("https://", "wss://") + "/play", account.session, account.trust)
 
 
+func _manage(op: String, data: Dictionary) -> void:
+	if account_busy or not game:
+		return
+	account_busy = true
+	var current := game
+	var answer := await account.call_api(op,data)
+	account_busy = false
+	if not is_instance_valid(current) or game!=current:
+		return
+	if answer.has("error"):
+		if answer.get("http")==401 or game.connection.stopped:
+			_leave()
+		else:
+			game.dialog.account_result(answer.error)
+	elif op=="password":
+		game.dialog.account_result("")
+	else:
+		_leave()
+
+
 func _leave() -> void:
 	if game:
 		game.ended.disconnect(_ended)
@@ -313,12 +375,12 @@ func _leave() -> void:
 		game.connection.close()
 		game.queue_free()
 		game = null
-	menu.show()
-	_home()
+	_return_to_list()
 
 
 func _ended(code: String, reason: String) -> void:
-	if not game:
+	# Revoking the current session can close the socket before HTTP completes.
+	if not game or account_busy:
 		return
 	options.discard(true)
 	game.queue_free()

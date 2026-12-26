@@ -4,6 +4,16 @@ Seit 0.5.17 ist [humanoids.r4server.eu](https://humanoids.r4server.eu) die Haupt
 
 Alle Shell-Beispiele beginnen im Projektstamm auf dem Linux-Server. Wartungsbefehle brauchen lokale Administratorrechte. Der Entwicklungsbetrieb ist in [Entwicklung.md](Entwicklung.md) beschrieben.
 
+## Eigene Server in der Serverliste
+
+Ab 0.7.49 akzeptiert die Serverliste IP-Adressen und Hostnamen mit optionalem Port. Beispiele sind `spiel.example.org`, `192.168.1.20:8443` und `[2001:db8::1]:8443`. Standard ist Port 443. Für den gewählten Namen oder die IP muss ein vertrauenswürdiges TLS-Zertifikat gelten. Eine IP-Adresse muss als IP im Zertifikat eingetragen sein.
+
+Setze `GAME_ORIGIN` auf die öffentliche HTTPS-Adresse einschließlich eines abweichenden Ports, ohne abschließenden Schrägstrich. Liefere den passenden Webclient unter `/?spielen` aus. Leite auf demselben Ursprung `/api/*` über HTTPS und `/play` mit WebSocket-Upgrade über WSS an den Spielserver weiter. Für den Beitritt muss eine Welt aktiv sein.
+
+Im Browser wechselt die Seite beim Start zum Zielserver. Die Serverliste bleibt pro Website gespeichert. Die Zurück-Funktion führt zur ursprünglichen Liste. Der Client übergibt keine Anmeldedaten in der Adresse. Unterschiedliche Ports verwenden getrennte Sitzungsnamen. Browser senden Cookies jedoch hostweit. Betreibe deshalb Server verschiedener Betreiber unter getrennten Hostnamen.
+
+Beim Löschen eines Kontos entfernt der Server die Kontodaten und bereinigt die Charaktere in allen Welten. Nach einer Unterbrechung setzt er die Bereinigung beim nächsten Start fort. Bestehende Sicherungen unterliegen weiter der Aufbewahrungsfrist. Beachte bei einer Wiederherstellung, dass eine ältere Sicherung bereits gelöschte Konten enthalten kann.
+
 ## Linux-Betrieb ab 0.4
 
 Seit dem [Weltwechsel mit 0.4.44](Wechsel.md) betreibt der Rust-Server Lichttal für Browser, Windows und Linux. Die Dienstvorlagen stehen in `Source/deploy/`. Der [vorige Gesamtstand](Betrieb-0.3.md) bleibt für eine Rückkehr separat erhalten.

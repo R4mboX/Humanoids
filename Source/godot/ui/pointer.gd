@@ -86,6 +86,9 @@ func _input(event: InputEvent) -> void:
 		return
 	_sync()
 	if event is InputEventKey and event.pressed and not event.echo and not Prefs.modal and not game.chat.writing:
+		# Let the GUI handle text and Tab focus inside account forms.
+		if game.dialog.mode in ["password","delete"] and event.physical_keycode!=KEY_ESCAPE:
+			return
 		if event.physical_keycode==KEY_F3:
 			game.stats.toggle()
 			get_viewport().set_input_as_handled()

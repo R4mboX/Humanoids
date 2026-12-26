@@ -7,8 +7,14 @@ var available := false
 var stored := false
 
 
-func setup(local: bool) -> void:
-	scope = "local" if local else "live"
+func setup(origin: String, local: bool) -> void:
+	stored = false
+	program = ""
+	scope = origin.sha256_text()
+	if origin=="https://humanoids.r4server.eu" and not local:
+		scope = "live"
+	elif local and origin=="https://127.0.0.1:18444":
+		scope = "local"
 	if OS.get_name() == "Windows":
 		program = OS.get_executable_path().get_base_dir().path_join("HumanoidsVault.exe")
 	elif OS.get_name() == "Linux" and OS.has_environment("DBUS_SESSION_BUS_ADDRESS"):

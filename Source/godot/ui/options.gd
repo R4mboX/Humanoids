@@ -372,6 +372,10 @@ func _input(event: InputEvent) -> void:
 func _save() -> void:
 	if saving:
 		return
+	if get_parent().get("page")!="play":
+		saved.emit()
+		_close()
+		return
 	saving = true
 	block.show()
 	hint.text = "Speichere …"
