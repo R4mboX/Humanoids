@@ -363,6 +363,8 @@ impl Game {
                 &mut p.state.slots,
                 now,
                 crate::items::crafted,
+                &p.owner,
+                &mut p.state.quests,
             ) {
                 p.state.inv_rev += 1
             }

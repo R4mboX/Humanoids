@@ -434,6 +434,8 @@ func _message(m: Dictionary) -> void:
 			var unlocked: bool = bag.rev>=0 and bag.level()==0 and m.xp>=Contract.catalog.logging_level_one
 			var previous: int = bag.mining_level() if bag.rev>=0 else 3
 			bag.receive(m)
+			$Hud.meters.bag = bag
+			$Hud.meters.queue_redraw()
 			if bag.mining_level()>previous:
 				notice("Bergbau   ·   Stufe %d erreicht"%bag.mining_level())
 			if unlocked:

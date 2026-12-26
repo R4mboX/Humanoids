@@ -4,6 +4,7 @@ const SYMBOLS := preload("res://ui/art/vitals.svg")
 const STEP := 35
 var track := StyleBoxFlat.new()
 var fill := StyleBoxFlat.new()
+var bag
 var food := 100
 var air := 100
 var hp := 100
@@ -68,6 +69,8 @@ func _meter(row: int, value: int, accent: Color) -> void:
 
 
 func _draw() -> void:
+	if bag:
+		bag.journal.hud(self,bag)
 	_meter(0,hp,Color("ff817a"))
 	_meter(1,food,Color("ffd37a"))
 	if air<100:

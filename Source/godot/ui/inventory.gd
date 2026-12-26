@@ -34,6 +34,9 @@ var mining_xp := 0
 var fishing_level := 0
 var fishing_xp := 0
 var last_display := 0
+var journal := preload("res://ui/journal.gd").new()
+var quests := {}
+var book := false
 var lab := preload("res://ui/research.gd").new()
 var researched := []
 var lab_open := false
@@ -78,6 +81,7 @@ func receive(m: Dictionary) -> void:
 		return
 	confirmed = int(m.selected)
 	rev = int(m.rev)
+	quests = m.get("quests",{})
 	researched = m.get("researched",[])
 	slots = m.slots
 	xp = int(m.xp)
@@ -178,6 +182,7 @@ func close_station() -> void:
 
 
 func toggle() -> void:
+	book = false
 	lab_open = false
 	opened = not opened
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if opened else CanvasItem.TEXTURE_FILTER_NEAREST
@@ -212,6 +217,7 @@ func _tab(index: int) -> void:
 	workshop.release()
 	crafting = index==1
 	skills = index==2
+	book = index==3
 	wardrobe.dragging = false
 	wardrobe.piece_drag = -1
 	_cancel()
@@ -221,7 +227,7 @@ func _tab(index: int) -> void:
 
 
 func _active() -> int:
-	return 2 if skills else 1 if crafting else 0
+	return 3 if book else 2 if skills else 1 if crafting else 0
 
 
 func _tabs(event: InputEvent) -> bool:
@@ -237,14 +243,14 @@ func _tabs(event: InputEvent) -> bool:
 					_tab(i)
 				return true
 		if opened and event.physical_keycode in [KEY_LEFT,KEY_RIGHT]:
-			_tab(posmod(_active()+(1 if event.physical_keycode==KEY_RIGHT else -1),3))
+			_tab(posmod(_active()+(1 if event.physical_keycode==KEY_RIGHT else -1),4))
 			return true
 	if opened and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		var p := local_mouse()
 		if workshop.CLOSE.has_point(p):
 			toggle()
 			return true
-		for i in 3:
+		for i in 4:
 			if _tab_rect(i).has_point(p):
 				_tab(i)
 				return true
@@ -252,18 +258,21 @@ func _tabs(event: InputEvent) -> bool:
 
 
 func _tab_rect(i: int) -> Rect2:
-	return Rect2([1,184,378][i],1,[183,194,225][i],78)
+	return Rect2([1,184,378,603][i],1,[183,194,225,199][i],78)
 
 
 func _frame() -> void:
 	workshop.frame(self)
 	var p := local_mouse()
-	for i in 3:
+	for i in 4:
 		var r := _tab_rect(i)
 		var active := i==_active()
 		var tint := GOLD if active else MUTED
 		if active or r.has_point(p):
 			_box(r.position,r.size,Color("52405388"),1)
+		if i==3:
+			journal.tab(self,r,active)
+			continue
 		workshop.icon(self,[125,85,122][i],Rect2(r.position+Vector2(12,18),Vector2(43,43)))
 		var key := Prefs.label(TABS[i])
 		var w := clampf(font.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+11,23,68)
@@ -325,6 +334,9 @@ func handle(event: InputEvent) -> bool:
 		return true
 	if opened and event is InputEventMouseMotion:
 		queue_redraw()
+	if book:
+		journal.handle(self,event)
+		return true
 	if skills:
 		return true
 	if opened and not crafting and wardrobe.viewport and wardrobe.handle(self,event):
@@ -421,6 +433,8 @@ func _draw() -> void:
 			_frame()
 		if crafting:
 			workshop.draw(self)
+		elif book:
+			journal.draw(self)
 		elif skills:
 			wardrobe.draw_skills(self)
 		else:

@@ -63,3 +63,42 @@ msgstr "Material · Besitz / Bedarf"
 
 msgid "research.unlock"
 msgstr "Erforschen"
+
+msgid "quest.book"
+msgstr "Questbuch"
+
+msgid "quest.current"
+msgstr "Aktuell"
+
+msgid "quest.done"
+msgstr "Abgeschlossen"
+
+msgid "quest.active"
+msgstr "Aktive Quest"
+
+msgid "quest.recipe"
+msgstr "Zum Rezept"
+
+msgid "quest.workbench.title"
+msgstr "Stelle eine Werkbank her."
+
+msgid "quest.workbench.tip"
+msgstr "Dir fehlen noch {count} Holz. Hebe Totholz mit {key} auf."
+
+msgid "quest.available"
+msgstr "Öffne mit {key} die Herstellung und starte den Auftrag."
+
+msgid "quest.running"
+msgstr "Der Auftrag läuft. Die Quest zählt, sobald du das Ergebnis erhältst."
+
+msgid "quest.inventory"
+msgstr "{item} im Inventar"
+
+msgid "quest.complete"
+msgstr "Quest abgeschlossen"
+
+msgid "quest.material"
+msgstr "{item}  {have} / {need}"
+
+msgid "quest.goal"
+msgstr "{item}   {count} / {goal}"

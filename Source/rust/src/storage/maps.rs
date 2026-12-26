@@ -114,6 +114,8 @@ pub struct PlayerState {
     pub jobs: Vec<crate::crafting::Job>,
     pub xp: u32,
     #[serde(default)]
+    pub quests: std::collections::BTreeMap<String, u32>,
+    #[serde(default)]
     pub researched: std::collections::BTreeSet<String>,
     #[serde(default)]
     pub mining_xp: u32,
@@ -144,6 +146,7 @@ impl PlayerState {
             gear: [const { None }; 4],
             jobs: Vec::new(),
             xp: 0,
+            quests: Default::default(),
             researched: Default::default(),
             mining_xp: 0,
             fishing_level: 0,

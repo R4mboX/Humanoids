@@ -10,7 +10,7 @@ Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte 
 2. Wähle **Spiel starten**. Mit gültiger Sitzung betrittst du sofort die aktive Welt. Sonst meldest du dich an oder wählst **Neues Konto**. Du kannst dein Konto auf demselben Server im Browser und auf dem PC nutzen. Jeder Server verwaltet eigene Konten. Im Browser öffnet sich beim Serverwechsel die Spielseite des Zielservers. Klicke ins Bild, um dich mit der Maus umzusehen. Falls der Browser die Maus nicht einfängt, halte beim Umsehen die mittlere Maustaste gedrückt.
 3. Beim ersten Einstieg erwachst du im Kryopod deines notgelandeten **Sturmfalken**. Öffne die Glasfront mit **F**. Wenn du „Benutzen“ unter **Tab → Steuerung** anders belegt hast, zeigt das Spiel deine Taste an. Geh durch die gegenüberliegende Tür und die Rampe hinunter. Neben der Tür steht außen dein Accountname.
 4. Ziele auf einen Reisighaufen, Moosstamm oder eine Astgabel und drücke einmal **F**. Du kannst dabei etwas in der Hand halten. Passt das Holz nicht vollständig ins Inventar, bleibt das Totholz liegen.
-5. Sammle mindestens vier Holz. Öffne mit **C** den Tab „Herstellen“ und wähle die Werkbank. Nach 20 Sekunden findest du sie im Inventar.
+5. Deine erste Quest lautet „Stelle eine Werkbank her.“ Sammle 20 Holz. Im Questbuch unter **E** siehst du den Fortschritt und kommst direkt zum Rezept. Öffne mit **C** den Tab „Herstellen“ und wähle die Werkbank. Nach 20 Sekunden findest du sie im Inventar.
 6. Lege die Bank in die erste Reihe, wähle sie aus und ziele auf zwei freie, ebene Blockoberseiten. Drehe sie mit **R** und stelle sie mit Rechtsklick auf. An der Bank öffnest du mit **F**, **C** oder Rechtsklick die gemeinsamen Aufträge.
 
 ## Steuerung
@@ -39,7 +39,7 @@ Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte 
 
 ## Inventar, Ausrüstung und Herstellung
 
-Mit **E** öffnest du das Inventar. Mit **E** schließt du auch Werkbank, Lagerfeuer, Karte, Pause und Einstellungen. Ungespeicherte Einstellungen werden verworfen. Aufträge und Feuer laufen weiter. Oben im Inventar wechselst du per Klick, Pfeiltaste oder Direktzugriff zwischen Inventar, Herstellen und Fertigkeiten. **Esc** oder das Kreuz oben rechts bringt dich zurück ins Spiel. Aufträge laufen beim Tabwechsel weiter. Das Inventar hat 45 Plätze. Die erste Reihe entspricht **1–9**. Mit **0** oder einem Klick auf „Freie Hände“ legst du den gehaltenen Gegenstand aus der Hand. Verschiebe Stapel mit der Maus. Rechtsklick teilt einen Stapel oder legt aus dem angehobenen Stapel ein Stück ab. Umschalt-Klick verschiebt zwischen Schnellleiste und Rucksack. Einen abgelegten Gegenstand kannst du wieder aufsammeln. Gleichartige Blockfunde bilden am Boden bis zu zwei Blöcke weit gemeinsame Stapel. Beim Vorbeigehen oder mit **F** nimmst du so viel auf, wie in den Rucksack passt. Der Rest bleibt liegen. Lose Stapel verschwinden zehn Minuten nach dem jüngsten Fund.
+Mit **E** öffnest du das Inventar. Mit **E** schließt du auch Werkbank, Lagerfeuer, Karte, Pause und Einstellungen. Ungespeicherte Einstellungen werden verworfen. Aufträge und Feuer laufen weiter. Oben im Inventar wechselst du per Klick, Pfeiltaste oder Direktzugriff zwischen Inventar, Herstellen, Fertigkeiten und Questbuch. Deine aktuelle Quest siehst du auch neben den Lebensbalken. Erst die fertige, selbst hergestellte Werkbank zählt. Bei Abbruch erhältst du das Holz zurück. **Esc** oder das Kreuz oben rechts bringt dich zurück ins Spiel. Aufträge laufen beim Tabwechsel weiter. Das Inventar hat 45 Plätze. Die erste Reihe entspricht **1–9**. Mit **0** oder einem Klick auf „Freie Hände“ legst du den gehaltenen Gegenstand aus der Hand. Verschiebe Stapel mit der Maus. Rechtsklick teilt einen Stapel oder legt aus dem angehobenen Stapel ein Stück ab. Umschalt-Klick verschiebt zwischen Schnellleiste und Rucksack. Einen abgelegten Gegenstand kannst du wieder aufsammeln. Gleichartige Blockfunde bilden am Boden bis zu zwei Blöcke weit gemeinsame Stapel. Beim Vorbeigehen oder mit **F** nimmst du so viel auf, wie in den Rucksack passt. Der Rest bleibt liegen. Lose Stapel verschwinden zehn Minuten nach dem jüngsten Fund.
 
 Fundstücke und Ernte landen im Rucksack. Aufgesammelte und mit **F** abgenommene Fackeln füllen zuerst Fackelstapel in der Schnellleiste auf, dann freie Schnellplätze von 1 bis 9 und zuletzt den Rucksack. Deine Auswahl bleibt gleich. Nur frisch hergestellte Werkzeuge und Waffen kommen automatisch auf den ersten freien Schnellplatz oder bei voller Leiste in den Rucksack. Das gilt auch beim Entnehmen aus der Werkbank.
 
@@ -61,7 +61,7 @@ Deine Aufträge für dasselbe stapelbare Ergebnis teilen sich einen Platz. Du ka
 | --- | --- | --- | --- |
 | Fackel | 1 Holz und 1 Kohle | 3 Sekunden | – |
 | Lagerfeuer | 4 Holz | 10 Sekunden | – |
-| Werkbank | 4 Holz | 20 Sekunden | – |
+| Werkbank | 20 Holz | 20 Sekunden | – |
 | 4 Holz | 1 Baumstamm | – | 5 Sekunden |
 | Schnur | 5 Flachs | – | 5 Sekunden |
 | Astangel | 1 Holz und 1 Schnur | – | 5 Sekunden |

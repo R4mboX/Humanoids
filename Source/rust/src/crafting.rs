@@ -301,6 +301,8 @@ pub fn complete(
     slots: &mut Slots,
     now: i64,
     store: fn(&mut Slots, Stack) -> u16,
+    owner: &str,
+    progress: &mut std::collections::BTreeMap<String, u32>,
 ) -> bool {
     let mut changed = false;
     while let Some(j) = jobs.first_mut().filter(|j| j.end_ms <= now) {
@@ -311,6 +313,16 @@ pub fn complete(
             break;
         }
         slots.copy_from_slice(&next);
+        // Credit only the first unfinished quest, after delivery succeeds.
+        if j.owner == owner
+            && let Some(q) = CATALOG
+                .quests
+                .iter()
+                .find(|q| progress.get(&q.id).copied().unwrap_or(0) < q.goal)
+            && q.recipe == j.recipe
+        {
+            *progress.entry(q.id.clone()).or_default() += 1;
+        }
         let at = if j.blocked { now } else { j.end_ms };
         if j.finish() {
             jobs.remove(0);

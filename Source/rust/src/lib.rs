@@ -52,6 +52,13 @@ pub struct Recipe {
 }
 
 #[derive(Deserialize)]
+pub struct Quest {
+    pub id: String,
+    pub recipe: u16,
+    pub goal: u32,
+}
+
+#[derive(Deserialize)]
 pub struct Research {
     pub id: String,
     pub requires: Vec<String>,
@@ -182,6 +189,7 @@ pub struct Catalog {
     pub schema: u16,
     pub ids: std::collections::HashMap<String, u16>,
     pub items: Vec<Item>,
+    pub quests: Vec<Quest>,
     pub research: Vec<Research>,
     pub recipes: Vec<Recipe>,
     pub smelts: Vec<Smelt>,

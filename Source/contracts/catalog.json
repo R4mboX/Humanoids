@@ -881,6 +881,7 @@
       "icon": "item-129.png"
     }
   ],
+  "quests": [{"id":"workbench","recipe":85,"goal":1}],
   "research": [],
   "recipes": [
     {
@@ -905,7 +906,7 @@
       "cost": [
         [
           80,
-          4
+          20
         ]
       ],
       "hand_ms": 20000,
@@ -1470,7 +1471,6 @@
       "station": 128
     }
   ],
-  "research": [],
   "logging_level_one": 20,
   "fishing_xp": [
     10,
