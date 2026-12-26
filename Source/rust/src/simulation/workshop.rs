@@ -20,11 +20,15 @@ impl World {
         }
     }
 
-    pub(super) fn production(&mut self, now: i64, deliveries: &mut Vec<(String, u16)>) -> bool {
+    pub(super) fn production(
+        &mut self,
+        now: i64,
+        deliveries: &mut Vec<(String, crate::crafting::Delivery)>,
+    ) -> bool {
         let mut changed = false;
         for (id, b) in &mut self.workshops.all {
-            if b.advance(now, &mut |owner, recipe| {
-                deliveries.push((owner.to_owned(), recipe))
+            if b.advance(now, &mut |owner, delivery| {
+                deliveries.push((owner.to_owned(), delivery))
             }) {
                 b.rev += 1;
                 if let Some(stream) = &mut self.stream {
@@ -359,8 +363,8 @@ impl Player {
         }
         self.state.inv_rev += 1;
         if let Some(b) = station {
-            b.resume(t.now, &mut |owner, recipe| {
-                t.deliveries.push((owner.to_owned(), recipe))
+            b.resume(t.now, &mut |owner, delivery| {
+                t.deliveries.push((owner.to_owned(), delivery))
             });
             b.rev += 1;
             if b.kiln.is_some() || b.fire.is_some() {
@@ -384,20 +388,20 @@ impl Game {
         world: &mut World,
         players: &mut BTreeMap<String, Player>,
         recent: &mut BTreeMap<String, (u64, PlayerState)>,
-        deliveries: &mut Vec<(String, u16)>,
+        deliveries: &mut Vec<(String, crate::crafting::Delivery)>,
     ) {
-        for (owner, recipe) in deliveries.drain(..) {
+        for (owner, delivery) in deliveries.drain(..) {
             if let Some(player) = players.get_mut(&owner) {
-                if crafting::credit(&mut player.state.quests, recipe) {
+                if crafting::credit(&mut player.state.quests, delivery) {
                     player.state.inv_rev += 1;
                 }
             } else if let Some(stream) = &mut world.stream {
                 if let Some((_, state)) = recent.get_mut(&owner)
-                    && crafting::credit(&mut state.quests, recipe)
+                    && crafting::credit(&mut state.quests, delivery)
                 {
                     state.inv_rev += 1;
                 }
-                stream.dirty.deliveries.push((owner, recipe));
+                stream.dirty.deliveries.push((owner, delivery));
             }
         }
     }

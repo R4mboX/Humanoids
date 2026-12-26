@@ -54,8 +54,16 @@ pub struct Recipe {
 #[derive(Deserialize)]
 pub struct Quest {
     pub id: String,
-    pub recipe: u16,
+    #[serde(flatten)]
+    pub target: QuestTarget,
     pub goal: u32,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum QuestTarget {
+    Recipe(u16),
+    Output(u16),
 }
 
 #[derive(Deserialize)]

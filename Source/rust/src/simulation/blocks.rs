@@ -13,7 +13,7 @@ pub(super) struct Turn<'a> {
     pub drops: &'a mut Drops,
     pub now: i64,
     pub messages: Vec<Value>,
-    pub deliveries: Vec<(String, u16)>,
+    pub deliveries: Vec<(String, crate::crafting::Delivery)>,
     pub positions: Vec<Position>,
     pub changes: Vec<(Key, Value)>,
 }

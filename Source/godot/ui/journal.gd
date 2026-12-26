@@ -43,14 +43,22 @@ func _active(bag) -> Dictionary:
 	return {}
 
 
+func _title(q: Dictionary) -> String:
+	return tr("quest."+str(q.id)+".title").format({"goal":int(q.goal)})
+
+
 func _data(bag,q: Dictionary) -> Dictionary:
 	var count := int(bag.quests.get(q.id,0))
 	var key := "quest."+str(q.id)
-	var data := {"title":tr(key+".title"),"count":count,"goal":int(q.goal),
+	var data := {"title":_title(q),"count":count,"goal":int(q.goal),
 			"materials":[],"recipe":{},"tip":"","ratio":count/float(q.goal)}
-	var args := {}
+	var args := {"goal":int(q.goal)}
+	if q.has("output"):
+		data.icon = int(q.output)
+		data.item = Contract.items[data.icon].name
+		data.progress = tr(key+".progress").format(data)
 	for r in Contract.catalog.recipes:
-		if r.code!=q.recipe:
+		if r.code!=q.get("recipe",-1):
 			continue
 		data.recipe = r
 		data.icon = int(r.out)
@@ -96,10 +104,12 @@ func hud(m,bag) -> void:
 	var labels := PackedStringArray()
 	for part in data.materials:
 		labels.append(tr("quest.material").format(part))
-	var text := "  ·  ".join(labels)
+	var text: String = data.get("progress","  ·  ".join(labels))
+	if labels.is_empty():
+		_bar(m,Vector2(381,42),120,5,data.ratio)
 	if labels.size()==1:
 		_bar(m,Vector2(381,42),120,5,data.materials[0].ratio)
-	var width := 125 if labels.size()==1 else 253
+	var width := 125 if labels.size()<=1 else 253
 	m.draw_string(m.font,Vector2(249,47),text,HORIZONTAL_ALIGNMENT_LEFT,width,Lang.fit(m.font,text,14,width),W.GOLD)
 
 
@@ -136,7 +146,7 @@ func draw(bag) -> void:
 		entries[id] = rect
 		if chosen.id==id:
 			bag._box(rect.position,rect.size,W.WELL,5,W.GREEN,1)
-		bag._text(rect.position+Vector2(8,23),tr("quest."+id+".title"),14,W.GREEN,240)
+		bag._text(rect.position+Vector2(8,23),_title(done[i]),14,W.GREEN,240)
 	if chosen.is_empty():
 		return
 	var data := _data(bag,chosen)
@@ -148,6 +158,9 @@ func draw(bag) -> void:
 	bag.workshop.icon(bag,data.icon,Rect2(792,88,166,166))
 	bag.draw_multiline_string(bag.font,Vector2(337,305),data.description,HORIZONTAL_ALIGNMENT_LEFT,642,18,3,W.WHITE)
 	if not finished:
+		if data.has("progress"):
+			bag._text(Vector2(337,407),data.progress,18,W.GOLD,628)
+			_bar(bag,Vector2(337,430),645,9,data.ratio)
 		for i in data.materials.size():
 			var part: Dictionary = data.materials[i]
 			var y: int = 389+i*55

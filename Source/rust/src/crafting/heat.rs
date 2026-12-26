@@ -116,7 +116,7 @@ impl Bench {
         }
         at
     }
-    pub fn advance(&mut self, now: i64, delivered: &mut impl FnMut(&str, u16)) -> bool {
+    pub fn advance(&mut self, now: i64, delivered: &mut impl FnMut(&str, Delivery)) -> bool {
         let mut changed = false;
         while let Some(at) = self.event().filter(|&t| t <= now) {
             changed = true;
@@ -141,14 +141,14 @@ impl Bench {
         }
         changed
     }
-    pub fn resume(&mut self, at: i64, delivered: &mut impl FnMut(&str, u16)) {
+    pub fn resume(&mut self, at: i64, delivered: &mut impl FnMut(&str, Delivery)) {
         if self
             .jobs
             .first()
             .is_some_and(|j| j.blocked && fits(&self.output, j.product))
         {
             deposit(&mut self.output, self.jobs[0].product);
-            delivered(&self.jobs[0].owner, self.jobs[0].recipe);
+            delivered(&self.jobs[0].owner, self.jobs[0].delivery());
             if self.jobs[0].finish() {
                 self.jobs.remove(0);
             }

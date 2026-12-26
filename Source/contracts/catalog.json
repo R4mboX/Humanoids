@@ -883,7 +883,8 @@
   ],
   "quests": [
     {"id":"workbench","recipe":85,"goal":1},
-    {"id":"rod","recipe":105,"goal":1}
+    {"id":"rod","recipe":105,"goal":1},
+    {"id":"grill","output":108,"goal":5}
   ],
   "research": [],
   "recipes": [

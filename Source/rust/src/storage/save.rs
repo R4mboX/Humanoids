@@ -20,7 +20,7 @@ pub struct Changes {
     pub exploration: BTreeMap<(String, Key), Vec<u8>>,
     pub clear_map: std::collections::BTreeSet<String>,
     pub players: BTreeMap<String, PlayerState>,
-    pub deliveries: Vec<(String, u16)>,
+    pub deliveries: Vec<(String, crate::crafting::Delivery)>,
     pub blocks: BTreeMap<(Key, usize), u16>,
     pub revisions: BTreeMap<Key, u64>,
 }
@@ -110,7 +110,7 @@ impl Changes {
             )?;
         }
         // Offline progress and the corresponding station output commit together.
-        for (owner, recipe) in &self.deliveries {
+        for (owner, delivery) in &self.deliveries {
             use rusqlite::OptionalExtension;
             let saved: Option<String> = tx
                 .query_row("SELECT state FROM players WHERE id=?", [owner], |r| {
@@ -119,7 +119,7 @@ impl Changes {
                 .optional()?;
             if let Some(raw) = saved {
                 let mut player: PlayerState = serde_json::from_str(&raw)?;
-                if crate::crafting::credit(&mut player.quests, *recipe) {
+                if crate::crafting::credit(&mut player.quests, *delivery) {
                     player.inv_rev += 1;
                     tx.execute(
                         "UPDATE players SET state=?2 WHERE id=?1",

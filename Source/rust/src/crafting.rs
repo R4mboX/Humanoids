@@ -42,7 +42,20 @@ pub struct Job {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     later: Vec<Batch>,
 }
+#[derive(Clone, Copy)]
+pub struct Delivery {
+    pub recipe: u16,
+    pub output: u16,
+}
+
 impl Job {
+    fn delivery(&self) -> Delivery {
+        Delivery {
+            recipe: self.recipe,
+            output: self.product.id,
+        }
+    }
+
     fn new(r: &Recipe, owner: &str, count: u32, hand: bool) -> Self {
         let ms = i64::from(if hand { r.hand_ms } else { r.bench_ms });
         Self {
@@ -297,12 +310,15 @@ pub fn cancel(
     Ok(excess)
 }
 // Only the first unfinished quest can advance. Call after a successful deposit.
-pub fn credit(progress: &mut BTreeMap<String, u32>, recipe: u16) -> bool {
+pub fn credit(progress: &mut BTreeMap<String, u32>, result: Delivery) -> bool {
     if let Some(q) = CATALOG
         .quests
         .iter()
         .find(|q| progress.get(&q.id).copied().unwrap_or(0) < q.goal)
-        && q.recipe == recipe
+        && match q.target {
+            crate::QuestTarget::Recipe(id) => id == result.recipe,
+            crate::QuestTarget::Output(id) => id == result.output,
+        }
     {
         *progress.entry(q.id.clone()).or_default() += 1;
         return true;
@@ -328,7 +344,7 @@ pub fn complete(
         }
         slots.copy_from_slice(&next);
         if j.owner == owner {
-            credit(progress, j.recipe);
+            credit(progress, j.delivery());
         }
         let at = if j.blocked { now } else { j.end_ms };
         if j.finish() {

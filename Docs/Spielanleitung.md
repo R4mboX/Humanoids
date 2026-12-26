@@ -133,6 +133,8 @@ Mit der Spitzhacke gewinnst du aus einem Kohleerzblock 5 bis 10 Kohle. Auch ein 
 
 **Löschen** pausiert die Brenndauer. Bei fehlendem Brennstoff oder voller Ausgabe pausiert die Station bis zum Nachlegen oder Entnehmen. Zum Abbauen lass angebrochenes Holz fertig brennen und leere alle Fächer. Wähle links die Fischart und stelle die Menge ein. Pro zehn Sekunden am brennenden Feuer erhältst du einen **Gebratenen Fisch** mit 20 Nahrungspunkten.
 
+Die dritte Quest „Grille 5 Fische am Lagerfeuer“ zählt jeden fertig gegrillten Lachs und jede Forelle aus deinen Aufträgen. Du kannst beide Fischarten kombinieren. Der Fortschritt im Questbuch und neben der Nahrung steigt, sobald ein Fisch in der Ausgabe liegt.
+
 Stelle eine Fackel aus einem Holz und einer Kohle her. Ziehe die frisch hergestellte Fackel vom Rucksack in die Schnellleiste und wähle sie aus, um den Weg zu beleuchten. Mit Rechtsklick befestigst du sie auf einem Block oder seitlich an einer Wand. Mit **F** kannst du sie wieder abnehmen. Fackeln brennen dauerhaft.
 
 ## Nahrung und Überleben

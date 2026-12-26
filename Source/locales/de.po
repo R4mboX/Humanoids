@@ -91,6 +91,15 @@ msgstr "Stelle eine Astangel her."
 msgid "quest.rod.description"
 msgstr "Die Astangel kannst du mit {wood} Holz und {cord} Schnur an der Werkbank herstellen."
 
+msgid "quest.grill.title"
+msgstr "Grille {goal} Fische am Lagerfeuer"
+
+msgid "quest.grill.description"
+msgstr "Du kannst im Herstellen-Menü ein Lagerfeuer bauen. Platziere es und grille darauf {goal} Fische, die du geangelt hast."
+
+msgid "quest.grill.progress"
+msgstr "Gegrillt  {count} / {goal}"
+
 msgid "quest.workbench.tip"
 msgid_plural "quest.workbench.tip.other"
 msgstr[0] "Dir fehlt noch {count} Holz. Hebe Totholz mit {key} auf."
