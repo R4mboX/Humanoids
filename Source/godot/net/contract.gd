@@ -32,6 +32,21 @@ func _init() -> void:
 			blocks[int(item.id)] = item
 
 
+func _ready() -> void:
+	Lang.changed.connect(_translate_catalog)
+	_translate_catalog()
+
+
+func _translate_catalog() -> void:
+	for key in catalog.ids:
+		var id := int(catalog.ids[key])
+		if items.has(id):
+			items[id].name = tr("item."+key)
+			items[id].info = tr("item."+key+".info")
+	for crop in catalog.crops:
+		crop.name = items[int(crop.fruit)].name
+
+
 func tool_base(id: int) -> int:
 	return int(items.get(id,{}).get("tool_base",id))
 

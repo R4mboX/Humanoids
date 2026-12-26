@@ -492,7 +492,7 @@ func _draw_bag(hot: int) -> void:
 		var item: Dictionary = Contract.items[int(stack.id)]
 		workshop.icon(self,stack.id,Rect2(396,535,58,58))
 		_text(Vector2(458,558),item.name,17,GOLD,540)
-		_text(Vector2(458,582),message if message else item.info,14,WHITE,540)
+		_text(Vector2(458,582),message if message else item.info.format({"key":Prefs.label("rotate")}),14,WHITE,540)
 	else:
 		_text(Vector2(396,568),message if message else "Freie Hände" if selected==hot else "Gegenstand auswählen",16,MUTED,590)
 	if carrying>=0:

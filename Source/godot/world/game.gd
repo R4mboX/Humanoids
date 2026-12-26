@@ -313,32 +313,32 @@ func _process(delta: float) -> void:
 			pass
 		elif not aimed_drop.is_empty():
 			var stack: Dictionary = drops.records[aimed_drop].stack
-			notice(Prefs.label("use")+"    %s × %d aufheben" % [Contract.items[int(stack.id)].name, stack.n])
+			notice(tr("action.pickup").format({"key":Prefs.label("use"),"item":Contract.items[int(stack.id)].name,"count":int(stack.n)}))
 			hint_until = Time.get_ticks_msec() + 120
 		elif aim.terminal:
 			notice(tr("research.open").format({"key":Prefs.label("use")}))
 			hint_until = Time.get_ticks_msec()+120
 		elif aim.hit.get("block") == Contract.catalog.ids.workbench:
 			var station_id: int = terrain.station_items.get(aim.hit.cell,85)
-			notice(Prefs.label("use")+"    "+Contract.items[station_id].name+" öffnen")
+			notice(tr("action.open").format({"key":Prefs.label("use"),"item":Contract.items[station_id].name}))
 			hint_until = Time.get_ticks_msec()+120
 		elif aim.hit.get("part")==-4:
 			var tree: Dictionary = aim.hit.tree
 			var fruit: Dictionary = Contract.crops[int(tree.kind)]
 			var left: int = int(tree.get("ripeAt",0))-terrain.server_ms
 			if left<=0:
-				notice(Prefs.label("use")+" · %s ernten"%fruit.name+("   × %d"%fruit["yield"] if fruit["yield"]>1 else ""))
+				notice(tr("action.harvest").format({"key":Prefs.label("use"),"item":fruit.name,"count":int(fruit["yield"])}))
 			else:
-				notice("%s   ·   Reif in %d min" % [fruit.name, ceili(left/60000.0)])
+				notice(tr("action.ripe").format({"item":fruit.name,"minutes":ceili(left/60000.0)}))
 			hint_until = Time.get_ticks_msec()+120
 		elif aim.hit.get("part") in [-2,-6]:
-			var label := "Fackel"
+			var label: String = Contract.items[int(Contract.catalog.ids.torch)].name
 			if aim.hit.part == -2:
-				label = ["Reisighaufen","Moosstamm","Astgabel"][int(aim.hit.tree.kind)-1]
-			notice(Prefs.label("use")+"    "+label+" aufheben")
+				label = [tr("object.brush"),tr("object.moss"),tr("object.branch")][int(aim.hit.tree.kind)-1]
+			notice(tr("action.collect").format({"key":Prefs.label("use"),"item":label}))
 			hint_until = Time.get_ticks_msec()+120
 		elif Target.rotatable(bag.hand()):
-			notice(Prefs.label("rotate")+"    "+Contract.items[bag.hand()].name+" drehen")
+			notice(tr("action.rotate").format({"key":Prefs.label("rotate"),"item":Contract.items[bag.hand()].name}))
 			hint_until = Time.get_ticks_msec()+120
 		var pain := aim.hurt_until-Time.get_ticks_msec()
 		hand_light.visible = not in_pod and bag.hand()==Contract.catalog.ids.torch
@@ -459,7 +459,7 @@ func _message(m: Dictionary) -> void:
 		"catch":
 			fishing.finish(m.caught,m.get("haul"))
 			if m.caught:
-				notice("%s gefangen!"%Contract.items[int(m.item)].name+("   ·   Rucksack voll, der Fang liegt vor dir." if m.dropped else ""))
+				notice(tr("action.dropped" if m.dropped else "action.catch").format({"item":Contract.items[int(m.item)].name}))
 			else:
 				notice("Der Fisch ist entkommen.")
 		"damage":

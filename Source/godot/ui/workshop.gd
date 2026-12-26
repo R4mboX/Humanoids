@@ -309,7 +309,7 @@ func icon(bag,id: int,r: Rect2,n:=1) -> void:
 
 func _name(r: Dictionary) -> String:
 	if station.get("fire")!=null:
-		return Contract.items[int(r.code)].name+" braten"
+		return tr("recipe.roast").format({"item":Contract.items[int(r.code)].name})
 	return Contract.items[int(r.out)].name
 
 
@@ -384,7 +384,7 @@ func _orders(bag,p: Vector2) -> void:
 			status = "Brennstoff fehlt"
 	var name: String = Contract.items[int(job.product.id)].name
 	if station.get("fire")!=null:
-		name = Contract.items[int(job.recipe)].name+" braten"
+		name = tr("recipe.roast").format({"item":Contract.items[int(job.recipe)].name})
 	bag._text(o+Vector2(0,105),name,14,WHITE,191)
 	bag._text(o+Vector2(width-140,105),"%s · %d s"%[status,ceili(left/1000.0)],13,DIM,140,HORIZONTAL_ALIGNMENT_RIGHT)
 	bag._box(o+Vector2(0,122),Vector2(width,5),LINE,2)
@@ -453,7 +453,7 @@ func _inventory(bag,p: Vector2) -> void:
 		var id := int(bag.slots[selected].id)
 		icon(bag,id,Rect2(660,396,58,58))
 		bag._text(Vector2(726,419),Contract.items[id].name,18,GOLD,270)
-		bag._text(Vector2(726,444),Contract.items[id].info,13,DIM,270)
+		bag._text(Vector2(726,444),Contract.items[id].info.format({"key":Prefs.label("rotate")}),13,DIM,270)
 
 
 func draw(bag) -> void:

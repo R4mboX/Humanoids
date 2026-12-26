@@ -125,3 +125,453 @@ msgstr "Die Sprachwahl gilt für alle Server auf diesem Gerät."
 
 msgid "language.failed"
 msgstr "Die Sprache konnte auf diesem Gerät nicht gespeichert werden."
+
+msgid "item.air"
+msgstr "Luft"
+
+msgid "item.air.info"
+msgstr "In der Landschaft"
+
+msgid "item.rock"
+msgstr "Fels"
+
+msgid "item.rock.info"
+msgstr "Festes Gestein"
+
+msgid "item.soil"
+msgstr "Erde"
+
+msgid "item.soil.info"
+msgstr "In der Landschaft"
+
+msgid "item.grass"
+msgstr "Grass-Block"
+
+msgid "item.grass.info"
+msgstr "In der Landschaft"
+
+msgid "item.sand"
+msgstr "Sand"
+
+msgid "item.sand.info"
+msgstr "Am Meeresstrand"
+
+msgid "item.water"
+msgstr "Wasser"
+
+msgid "item.water.info"
+msgstr "In der Landschaft"
+
+msgid "item.gravel"
+msgstr "Kies"
+
+msgid "item.gravel.info"
+msgstr "In der Landschaft"
+
+msgid "item.clay"
+msgstr "Lehm"
+
+msgid "item.clay.info"
+msgstr "In feuchten Flussauen"
+
+msgid "item.coal_ore"
+msgstr "Kohleerz"
+
+msgid "item.coal_ore.info"
+msgstr "Mit der Spitzhacke abbauen · ergibt 5–10 Kohle"
+
+msgid "item.snow"
+msgstr "Firn"
+
+msgid "item.snow.info"
+msgstr "In der Landschaft"
+
+msgid "item.base"
+msgstr "Grundgestein"
+
+msgid "item.base.info"
+msgstr "In der Landschaft"
+
+msgid "item.copper_ore"
+msgstr "Kupfererz"
+
+msgid "item.copper_ore.info"
+msgstr "Platzierbarer Erzblock"
+
+msgid "item.iron_ore"
+msgstr "Eisenerz"
+
+msgid "item.iron_ore.info"
+msgstr "Platzierbarer Erzblock"
+
+msgid "item.dolomite"
+msgstr "Dolomit"
+
+msgid "item.dolomite.info"
+msgstr "Helles, körniges Gestein"
+
+msgid "item.copper_block"
+msgstr "Kupferblock"
+
+msgid "item.copper_block.info"
+msgstr "Guss · Steinmetztisch"
+
+msgid "item.decorated_copper"
+msgstr "Verzierter Kupferblock"
+
+msgid "item.decorated_copper.info"
+msgstr "Rauten · Steinmetztisch"
+
+msgid "item.iron_block"
+msgstr "Eisenblock"
+
+msgid "item.iron_block.info"
+msgstr "Guss · Steinmetztisch"
+
+msgid "item.decorated_iron"
+msgstr "Verzierter Eisenblock"
+
+msgid "item.decorated_iron.info"
+msgstr "Rauten · Steinmetztisch"
+
+msgid "item.sandstone"
+msgstr "Sandstein"
+
+msgid "item.sandstone.info"
+msgstr "Schichten · Steinmetztisch"
+
+msgid "item.smooth_stone"
+msgstr "Glatter Stein"
+
+msgid "item.smooth_stone.info"
+msgstr "Feinschliff · Steinmetztisch"
+
+msgid "item.brick"
+msgstr "Ziegelsteinblock"
+
+msgid "item.brick.info"
+msgstr "Terrakotta · Brennofen"
+
+msgid "item.glass"
+msgstr "Glasblock"
+
+msgid "item.glass.info"
+msgstr "Klarglas · Brennofen"
+
+msgid "item.planks"
+msgstr "Bretterblock"
+
+msgid "item.planks.info"
+msgstr "Honigdielen · Schreinertisch"
+
+msgid "item.beam"
+msgstr "Balkenblock"
+
+msgid "item.beam.info"
+msgstr "Kernholz · Schreinertisch"
+
+msgid "item.wood"
+msgstr "Holz"
+
+msgid "item.wood.info"
+msgstr "Aus Totholz oder Baumstämmen"
+
+msgid "item.log"
+msgstr "Baumstamm"
+
+msgid "item.log.info"
+msgstr "Werkbank · ergibt 4 Holz"
+
+msgid "item.beech_seed"
+msgstr "Buchecker"
+
+msgid "item.beech_seed.info"
+msgstr "Auf Erde oder Grasblöcken einpflanzen"
+
+msgid "item.axe"
+msgstr "Axt (Holz)"
+
+msgid "item.axe.info"
+msgstr "Holzwerkzeug"
+
+msgid "item.pick"
+msgstr "Spitzhacke (Holz)"
+
+msgid "item.pick.info"
+msgstr "Holzwerkzeug"
+
+msgid "item.workbench"
+msgstr "Werkbank"
+
+msgid "item.workbench.info"
+msgstr "{key} dreht die Vorschau · Rechtsklick platziert oder öffnet"
+
+msgid "item.shovel"
+msgstr "Schaufel (Holz)"
+
+msgid "item.shovel.info"
+msgstr "Holzwerkzeug"
+
+msgid "item.sword"
+msgstr "Schwert (Holz)"
+
+msgid "item.sword.info"
+msgstr "Holzwerkzeug"
+
+msgid "item.helmet"
+msgstr "Helm (Holz)"
+
+msgid "item.helmet.info"
+msgstr "Holzrüstung"
+
+msgid "item.chest"
+msgstr "Rüstung (Holz)"
+
+msgid "item.chest.info"
+msgstr "Holzrüstung"
+
+msgid "item.leggings"
+msgstr "Beinschienen (Holz)"
+
+msgid "item.leggings.info"
+msgstr "Holzrüstung"
+
+msgid "item.boots"
+msgstr "Stiefel (Holz)"
+
+msgid "item.boots.info"
+msgstr "Holzrüstung"
+
+msgid "item.blackberry"
+msgstr "Brombeere"
+
+msgid "item.blackberry.info"
+msgstr "Links oder rechts klicken zum Essen · +2 Nahrung"
+
+msgid "item.strawberry"
+msgstr "Walderdbeere"
+
+msgid "item.strawberry.info"
+msgstr "Links oder rechts klicken zum Essen · +4 Nahrung"
+
+msgid "item.blackberry_seed"
+msgstr "Brombeerensamen"
+
+msgid "item.blackberry_seed.info"
+msgstr "Auf Erde oder Grasblöcken einpflanzen"
+
+msgid "item.strawberry_seed"
+msgstr "Walderdbeerensamen"
+
+msgid "item.strawberry_seed.info"
+msgstr "Auf Erde oder Grasblöcken einpflanzen"
+
+msgid "item.spruce_seed"
+msgstr "Fichtensamen"
+
+msgid "item.spruce_seed.info"
+msgstr "Auf Erde oder Grasblöcken einpflanzen"
+
+msgid "item.coal"
+msgstr "Kohle"
+
+msgid "item.coal.info"
+msgstr "Aus Kohleadern"
+
+msgid "item.campfire"
+msgstr "Lagerfeuer"
+
+msgid "item.campfire.info"
+msgstr "Kreuzstapel · 4 Holz"
+
+msgid "item.hearth"
+msgstr "Lagerfeuer (leer)"
+
+msgid "item.hearth.info"
+msgstr "Kreuzstapel · Holz nachlegen"
+
+msgid "item.torch"
+msgstr "Fackel"
+
+msgid "item.torch.info"
+msgstr "Dauerlicht · in der Hand, auf dem Boden oder an einer Wand"
+
+msgid "item.flax"
+msgstr "Flachs"
+
+msgid "item.flax.info"
+msgstr "Pflanzenfasern mit hellblauen Blüten"
+
+msgid "item.flax_seed"
+msgstr "Flachssamen"
+
+msgid "item.flax_seed.info"
+msgstr "Auf Erde oder Grasblöcken einpflanzen"
+
+msgid "item.cord"
+msgstr "Schnur"
+
+msgid "item.cord.info"
+msgstr "Aus Flachs gedrehte Schnur"
+
+msgid "item.rod"
+msgstr "Astangel"
+
+msgid "item.rod.info"
+msgstr "Einfache Angel aus Holz und Schnur"
+
+msgid "item.salmon"
+msgstr "Lachs"
+
+msgid "item.salmon.info"
+msgstr "Roh · +5 Nahrung"
+
+msgid "item.trout"
+msgstr "Forelle"
+
+msgid "item.trout.info"
+msgstr "Roh · +5 Nahrung"
+
+msgid "item.roast"
+msgstr "Gebratener Fisch"
+
+msgid "item.roast.info"
+msgstr "Am Lagerfeuer gebraten · +20 Nahrung"
+
+msgid "item.stone_shovel"
+msgstr "Steinschaufel"
+
+msgid "item.stone_shovel.info"
+msgstr "Steinwerkzeug · Werkbank"
+
+msgid "item.stone_axe"
+msgstr "Steinaxt"
+
+msgid "item.stone_axe.info"
+msgstr "Steinwerkzeug · Werkbank"
+
+msgid "item.stone_pick"
+msgstr "Steinspitzhacke"
+
+msgid "item.stone_pick.info"
+msgstr "Steinwerkzeug · Werkbank"
+
+msgid "item.stone_sword"
+msgstr "Steinschwert"
+
+msgid "item.stone_sword.info"
+msgstr "Steinwerkzeug · Werkbank"
+
+msgid "item.kiln"
+msgstr "Brennofen"
+
+msgid "item.kiln.info"
+msgstr "Schmilzt Erze mit Holz oder Kohle · Werkbank"
+
+msgid "item.copper_ingot"
+msgstr "Kupferbarren"
+
+msgid "item.copper_ingot.info"
+msgstr "Aus Kupfererz · Brennofen"
+
+msgid "item.iron_ingot"
+msgstr "Eisenbarren"
+
+msgid "item.iron_ingot.info"
+msgstr "Aus Eisenerz · Brennofen"
+
+msgid "item.iron_shovel"
+msgstr "Eisenschaufel"
+
+msgid "item.iron_shovel.info"
+msgstr "Eisenwerkzeug · Werkbank"
+
+msgid "item.iron_axe"
+msgstr "Eisenaxt"
+
+msgid "item.iron_axe.info"
+msgstr "Eisenwerkzeug · Werkbank"
+
+msgid "item.iron_pick"
+msgstr "Eisenspitzhacke"
+
+msgid "item.iron_pick.info"
+msgstr "Eisenwerkzeug · Werkbank"
+
+msgid "item.iron_sword"
+msgstr "Eisenschwert"
+
+msgid "item.iron_sword.info"
+msgstr "Eisenwerkzeug · Werkbank"
+
+msgid "item.iron_helmet"
+msgstr "Eisenhelm"
+
+msgid "item.iron_helmet.info"
+msgstr "Werkbank · Bergbau 3 · +2 Rüstung"
+
+msgid "item.iron_chest"
+msgstr "Eisenbrustpanzer"
+
+msgid "item.iron_chest.info"
+msgstr "Werkbank · Bergbau 3 · +5 Rüstung"
+
+msgid "item.iron_leggings"
+msgstr "Eisenbeinschienen"
+
+msgid "item.iron_leggings.info"
+msgstr "Werkbank · Bergbau 3 · +3 Rüstung"
+
+msgid "item.iron_boots"
+msgstr "Eisenstiefel"
+
+msgid "item.iron_boots.info"
+msgstr "Werkbank · Bergbau 3 · +2 Rüstung"
+
+msgid "item.mason"
+msgstr "Steinmetztisch"
+
+msgid "item.mason.info"
+msgstr "Steinsockel · Werkbank"
+
+msgid "item.carpenter"
+msgstr "Schreinertisch"
+
+msgid "item.carpenter.info"
+msgstr "Sägebank · Werkbank"
+
+msgid "action.pickup"
+msgstr "{key}    {item} × {count} aufheben"
+
+msgid "action.open"
+msgstr "{key}    {item} öffnen"
+
+msgid "action.harvest"
+msgstr "{key}    {item} ernten × {count}"
+
+msgid "action.ripe"
+msgstr "{item}   ·   Reif in {minutes} min"
+
+msgid "action.rotate"
+msgstr "{key}    {item} drehen"
+
+msgid "action.collect"
+msgstr "{key}    {item} aufheben"
+
+msgid "action.catch"
+msgstr "{item} gefangen!"
+
+msgid "action.dropped"
+msgstr "{item} gefangen! Der Rucksack ist voll. Der Fang liegt vor dir."
+
+msgid "object.brush"
+msgstr "Reisighaufen"
+
+msgid "object.moss"
+msgstr "Moosstamm"
+
+msgid "object.branch"
+msgstr "Astgabel"
+
+msgid "recipe.roast"
+msgstr "{item} braten"

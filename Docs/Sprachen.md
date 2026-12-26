@@ -10,3 +10,7 @@ Deutsch ist die Rückfallsprache. Unter **Einstellungen → Allgemein → Sprach
 4. Zum Prüfen eine zweite Sprache nur in einer lokalen Projektkopie unter `Temp/` anlegen. Lange Texte mit Umlauten, einen fehlenden Eintrag, eine regionale Variante und die Einzahl und Mehrzahl prüfen. Im geöffneten Menü wechseln und anschließend die gespeicherte Wahl beim Neustart prüfen.
 
 Die Humanoids Administration verwendet vorerst die deutschen Katalogfelder.
+
+## Katalog
+
+Die bestehenden Schlüssel in `catalog.ids` ergeben die Kennungen `item.<Schlüssel>` und `item.<Schlüssel>.info`. Die deutschen Felder `name` und `info` im JSON bleiben für die Humanoids Administration erhalten. Rezepte und Aufträge zeigen das Ergebnis anhand der Ausgabe-ID an. Beim Braten setzt `recipe.roast` den Fisch aus der Rezept-ID ein.
