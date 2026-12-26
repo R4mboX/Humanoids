@@ -2,6 +2,36 @@
 //! one can still be compiled, but will not accept any update.
 use std::{env, fs, path::PathBuf};
 fn main() {
+    // Embed just the launcher entries. A new install has no game or network yet.
+    println!("cargo:rerun-if-changed=../locales");
+    let mut catalogs = String::from("&[");
+    let mut sources: Vec<_> = fs::read_dir("../locales")
+        .unwrap()
+        .map(|file| file.unwrap().path())
+        .filter(|file| file.extension().is_some_and(|ext| ext == "po"))
+        .collect();
+    sources.sort();
+    for file in sources {
+        let locale = file.file_stem().unwrap().to_str().unwrap();
+        let data = fs::read_to_string(&file).unwrap().replace("\r\n", "\n");
+        for block in data.split("\n\n") {
+            if let Some((id, value)) = block
+                .strip_prefix("msgid ")
+                .and_then(|b| b.split_once("\nmsgstr "))
+                && id.starts_with("\"launcher.")
+                && value.trim() != "\"\""
+            {
+                catalogs.push_str(&format!("({locale:?},{id:?},{value:?}),"));
+            }
+        }
+    }
+    catalogs.push(']');
+    fs::write(
+        PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("catalog.rs"),
+        catalogs,
+    )
+    .unwrap();
+
     if env::var("TARGET").as_deref() == Ok("x86_64-pc-windows-gnu") {
         println!("cargo:rerun-if-changed=launcher.rc");
         println!("cargo:rerun-if-changed=launcher.ico");

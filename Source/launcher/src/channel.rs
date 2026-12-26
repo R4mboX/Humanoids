@@ -19,7 +19,7 @@ pub struct Offer {
 fn limited(reader: impl Read, max: usize) -> Result<Vec<u8>> {
     let mut bytes = Vec::new();
     reader.take(max as u64 + 1).read_to_end(&mut bytes)?;
-    ensure!(bytes.len() <= max, "Versionsdaten zu groß");
+    ensure!(bytes.len() <= max, crate::tr("launcher.channel_size"));
     Ok(bytes)
 }
 fn request(url: &str, timeout: u64) -> Result<Box<dyn Read>> {
@@ -64,9 +64,8 @@ impl Offer {
                 limit,
             )
         };
-        let bytes =
-            fetch("json", LIMIT).context("GitHub nicht erreichbar oder keine Veröffentlichung")?;
-        let sig = fetch("sig", 64).context("Signatur konnte nicht geladen werden")?;
+        let bytes = fetch("json", LIMIT).context(crate::tr("launcher.offline"))?;
+        let sig = fetch("sig", 64).context(crate::tr("launcher.signature_download"))?;
         let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
         let (info, seen) = Manifest::online(
             &bytes,
@@ -79,12 +78,12 @@ impl Offer {
         if let Some(old) = &state.legacy_seen {
             ensure!(
                 seen.version >= old.version && seen.issued >= old.issued,
-                "Älterer Updatekanal"
+                crate::tr("launcher.stale")
             );
         }
         Ok((Self { info }, seen))
     }
     pub fn reader(&self, asset: &Asset) -> Result<Box<dyn Read>> {
-        request(&asset.url, 600).context("Paket konnte nicht geladen werden")
+        request(&asset.url, 600).context(crate::tr("launcher.package_download"))
     }
 }

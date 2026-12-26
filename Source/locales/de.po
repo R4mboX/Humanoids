@@ -1966,3 +1966,303 @@ msgstr "{cause}  ·  {x} / {y} / {z}"
 
 msgid "server.unknown"
 msgstr "Der Server hat eine unbekannte Meldung gesendet."
+
+msgid "launcher.channel_size"
+msgstr "Versionsdaten zu groß"
+
+msgid "launcher.offline"
+msgstr "GitHub nicht erreichbar oder keine Veröffentlichung"
+
+msgid "launcher.signature_download"
+msgstr "Signatur konnte nicht geladen werden"
+
+msgid "launcher.stale"
+msgstr "Älterer Updatekanal"
+
+msgid "launcher.package_download"
+msgstr "Paket konnte nicht geladen werden"
+
+msgid "launcher.unexpected"
+msgstr "Unerwartete Datei im Paket"
+
+msgid "launcher.size"
+msgstr "Unzulässige Paketgröße"
+
+msgid "launcher.mismatch"
+msgstr "Dateigröße stimmt nicht"
+
+msgid "launcher.incomplete"
+msgstr "Unvollständiges Windows-Paket"
+
+msgid "launcher.file"
+msgstr "Unzulässige Datei"
+
+msgid "launcher.cancelled"
+msgstr "Installation abgebrochen"
+
+msgid "launcher.download"
+msgstr "Fehler beim Laden des Pakets"
+
+msgid "launcher.oversized"
+msgstr "Paket größer als angegeben"
+
+msgid "launcher.checksum"
+msgstr "Prüfsumme oder Größe stimmt nicht"
+
+msgid "launcher.release_entry"
+msgstr "Unerwarteter Eintrag in Releases."
+
+msgid "launcher.space"
+msgstr "Zu wenig freier Speicherplatz"
+
+msgid "launcher.extract"
+msgstr "Spielpaket konnte nicht entpackt werden"
+
+msgid "launcher.version"
+msgstr "Falsche Version im Spielpaket"
+
+msgid "launcher.occupied"
+msgstr "Versionsverzeichnis bereits belegt"
+
+msgid "launcher.none"
+msgstr "Keine"
+
+msgid "launcher.searching"
+msgstr "Suche …"
+
+msgid "launcher.unknown"
+msgstr "Unbekannt"
+
+msgid "launcher.fetching"
+msgstr "Die aktuelle Version wird abgerufen."
+
+msgid "launcher.cancelling"
+msgstr "Wird abgebrochen …"
+
+msgid "launcher.checking"
+msgstr "Prüfe und entpacke das Paket …"
+
+msgid "launcher.progress"
+msgstr "Lade Paket … {percent} %"
+
+msgid "launcher.stored"
+msgstr "Geprüfte Downloads bleiben in Releases/ gespeichert."
+
+msgid "launcher.cancel"
+msgstr "Abbrechen"
+
+msgid "launcher.failed_start"
+msgstr "Fehlstart. Bitte auf eine neuere Version warten."
+
+msgid "launcher.close_game"
+msgstr "Spiel beenden und den Launcher erneut öffnen."
+
+msgid "launcher.install"
+msgstr "Installieren"
+
+msgid "launcher.upgrade"
+msgstr "Aktualisieren"
+
+msgid "launcher.play"
+msgstr "Spielen"
+
+msgid "launcher.retry"
+msgstr "Erneut prüfen"
+
+msgid "launcher.shortcut"
+msgstr "Verknüpfung anlegen"
+
+msgid "launcher.checking_updates"
+msgstr "Suche nach Updates …"
+
+msgid "launcher.pending"
+msgstr "Update vorgemerkt"
+
+msgid "launcher.required"
+msgstr "Update erforderlich"
+
+msgid "launcher.available"
+msgstr "Update verfügbar"
+
+msgid "launcher.ready_install"
+msgstr "Bereit zur Installation"
+
+msgid "launcher.ready_play"
+msgstr "Bereit zum Spielen"
+
+msgid "launcher.unavailable"
+msgstr "Installation nicht verfügbar"
+
+msgid "launcher.size_hint"
+msgstr "{size} MiB Download  ·  Installation in Game/"
+
+msgid "launcher.installed_hint"
+msgstr "Dein Spiel ist in Game/ installiert."
+
+msgid "launcher.network"
+msgstr "Prüfe deine Verbindung und versuche es erneut."
+
+msgid "launcher.shortcut_done"
+msgstr "Desktop-Verknüpfung erstellt."
+
+msgid "launcher.missing"
+msgstr "Paket fehlt"
+
+msgid "launcher.close"
+msgstr "Schließen"
+
+msgid "launcher.version_missing"
+msgstr "Versionsnummer unvollständig"
+
+msgid "launcher.version_invalid"
+msgstr "Ungültige Versionsnummer"
+
+msgid "launcher.manifest_length"
+msgstr "Ungültige Länge der Aktualisierungsdaten"
+
+msgid "launcher.key"
+msgstr "Öffentlicher Prüfschlüssel fehlt"
+
+msgid "launcher.signature"
+msgstr "Signatur der Versionsdaten ungültig"
+
+msgid "launcher.parse"
+msgstr "Unlesbare Versionsdaten"
+
+msgid "launcher.channel"
+msgstr "Unbekanntes Format oder falscher Kanal"
+
+msgid "launcher.protocol"
+msgstr "Protokoll oder Hinweise ungültig"
+
+msgid "launcher.partial"
+msgstr "Unvollständige Veröffentlichung"
+
+msgid "launcher.platform"
+msgstr "Paket für eine Zielplattform fehlt"
+
+msgid "launcher.platform_invalid"
+msgstr "Paketangabe für {platform} ungültig"
+
+msgid "launcher.unsupported"
+msgstr "System nicht unterstützt"
+
+msgid "launcher.expired"
+msgstr "Versionsdaten abgelaufen oder Systemzeit falsch"
+
+msgid "launcher.downgrade"
+msgstr "Online-Version älter als die Installation"
+
+msgid "launcher.replay"
+msgstr "Ältere oder veränderte Versionsdaten abgewiesen"
+
+msgid "launcher.wrong_game"
+msgstr "Spielpaket für diese Plattform ungeeignet"
+
+msgid "launcher.trial"
+msgstr "Probeversion im Spielpaket"
+
+msgid "launcher.game_missing"
+msgstr "Spieldatei fehlt"
+
+msgid "launcher.helper"
+msgstr "Windows-Helfer fehlt"
+
+msgid "launcher.permissions"
+msgstr "Das Spiel ist nicht ausführbar"
+
+msgid "launcher.home"
+msgstr "Benutzerverzeichnis fehlt"
+
+msgid "launcher.desktop"
+msgstr "Kein Desktop-Ordner eingerichtet."
+
+msgid "launcher.root"
+msgstr "Launcher-Ordner fehlt"
+
+msgid "launcher.directory"
+msgstr "Game ist belegt. Den Launcher in einen eigenen Ordner entpacken."
+
+msgid "launcher.writable"
+msgstr "Den Launcher in einen beschreibbaren Ordner entpacken."
+
+msgid "launcher.opened"
+msgstr "Der Humanoids-Launcher ist bereits geöffnet."
+
+msgid "launcher.newer"
+msgstr "Ein neuerer Launcher ist schon installiert."
+
+msgid "launcher.state"
+msgstr "Spielstand der Installation stimmt nicht"
+
+msgid "launcher.certificate"
+msgstr "Testzertifikat fehlt"
+
+msgid "launcher.start"
+msgstr "Spiel konnte nicht gestartet werden"
+
+msgid "launcher.path"
+msgstr "Ungültiger Pfad"
+
+msgid "launcher.menu_path"
+msgstr "Pfad für Menüeintrag ungeeignet"
+
+msgid "launcher.unsuitable"
+msgstr "Diese Version ist nicht als Update geeignet"
+
+msgid "launcher.incompatible"
+msgstr "Noch nicht mit dem Server kompatibel"
+
+msgid "launcher.discarded"
+msgstr "Unvollständiges Update verworfen."
+
+msgid "launcher.completed"
+msgstr "Installation abgeschlossen"
+
+msgid "launcher.running"
+msgstr "Humanoids läuft bereits. Bitte zuerst beenden."
+
+msgid "launcher.absent"
+msgstr "Spiel fehlt"
+
+msgid "launcher.first"
+msgstr "Bitte zuerst aktualisieren."
+
+msgid "launcher.interrupted"
+msgstr "Installation wurde unterbrochen."
+
+msgid "launcher.restored"
+msgstr "Vorige Version wiederhergestellt"
+
+msgid "launcher.failed"
+msgstr "Start fehlgeschlagen. Bitte erneut starten."
+
+msgid "launcher.title"
+msgstr "Humanoids · Launcher"
+
+msgid "launcher.font"
+msgstr "Schrift fehlt"
+
+msgid "launcher.image_large"
+msgstr "Titelbild zu groß"
+
+msgid "launcher.image_small"
+msgstr "Titelbild zu niedrig"
+
+msgid "launcher.badge"
+msgstr "Launcher {version}"
+
+msgid "launcher.online"
+msgstr "Server online"
+
+msgid "launcher.unreachable"
+msgstr "Server nicht erreichbar"
+
+msgid "launcher.probing"
+msgstr "Server wird geprüft …"
+
+msgid "launcher.installed"
+msgstr "Installiert"
+
+msgid "launcher.latest"
+msgstr "Verfügbar"

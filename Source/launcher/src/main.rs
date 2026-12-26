@@ -140,13 +140,16 @@ impl Launcher {
         let active = self.state.active.as_ref();
         let offer = self.offer.as_ref().map(|o| &o.info);
         let mut v = View {
-            active: active.map_or_else(|| "Keine".to_owned(), |g| g.version.to_string()),
+            active: active.map_or_else(
+                || crate::tr("launcher.none").to_owned(),
+                |g| g.version.to_string(),
+            ),
             latest: offer.map_or_else(
                 || {
                     if self.checking {
-                        "Suche …"
+                        crate::tr("launcher.searching")
                     } else {
-                        "Unbekannt"
+                        crate::tr("launcher.unknown")
                     }
                     .to_owned()
                 },
@@ -159,7 +162,7 @@ impl Launcher {
             },
             status: self.message.clone(),
             detail: if self.checking {
-                "Die aktuelle Version wird abgerufen.".to_owned()
+                crate::tr("launcher.fetching").to_owned()
             } else {
                 self.network.clone()
             },
@@ -169,17 +172,18 @@ impl Launcher {
         if let Some(t) = &self.transfer {
             let pct = t.percent.load(Ordering::Relaxed);
             v.status = if t.cancel.load(Ordering::Relaxed) {
-                "Wird abgebrochen …".to_owned()
+                crate::tr("launcher.cancelling").to_owned()
             } else if pct == 100 {
-                "Prüfe und entpacke das Paket …".to_owned()
+                crate::tr("launcher.checking").to_owned()
             } else if upgrade {
                 tr("launcher.update.progress").replace("{percent}", &pct.to_string())
             } else {
-                format!("Lade Paket … {pct} %")
+                tr("launcher.progress").replace("{percent}", &pct.to_string())
             };
-            v.detail = "Geprüfte Downloads bleiben in Releases/ gespeichert.".into();
+            v.detail = crate::tr("launcher.stored").into();
             v.percent = Some(pct);
-            v.buttons.push((Action::Cancel, "Abbrechen"));
+            v.buttons
+                .push((Action::Cancel, crate::tr("launcher.cancel")));
             return v;
         }
         let playable = active.is_some_and(|g| self.state.compatible(g));
@@ -189,14 +193,14 @@ impl Launcher {
                     .push((Action::Install, tr("launcher.update.title")));
                 v.detail = tr("launcher.update.restart").into();
             } else if Some(m.version) == self.state.failed {
-                v.detail = "Fehlstart. Bitte auf eine neuere Version warten.".into();
+                v.detail = crate::tr("launcher.failed_start").into();
             } else if self
                 .state
                 .pending
                 .as_ref()
                 .is_some_and(|p| m.version <= p.version)
             {
-                v.detail = "Spiel beenden und den Launcher erneut öffnen.".into();
+                v.detail = crate::tr("launcher.close_game").into();
             } else if active.is_none_or(|g| m.version > g.version)
                 && self
                     .state
@@ -207,36 +211,37 @@ impl Launcher {
                 v.buttons.push((
                     Action::Install,
                     if active.is_none() {
-                        "Installieren"
+                        crate::tr("launcher.install")
                     } else {
-                        "Aktualisieren"
+                        crate::tr("launcher.upgrade")
                     },
                 ));
             }
         }
         if playable {
-            v.buttons.push((Action::Play, "Spielen"));
+            v.buttons.push((Action::Play, crate::tr("launcher.play")));
         }
         if !self.checking && !self.probing {
-            v.buttons.push((Action::Retry, "Erneut prüfen"));
+            v.buttons.push((Action::Retry, crate::tr("launcher.retry")));
         }
-        v.buttons.push((Action::Shortcut, "Verknüpfung anlegen"));
+        v.buttons
+            .push((Action::Shortcut, crate::tr("launcher.shortcut")));
         let install = v.buttons[0].0 == Action::Install;
         if v.status.is_empty() {
             v.status = if self.checking && !playable {
-                "Suche nach Updates …".into()
+                crate::tr("launcher.checking_updates").into()
             } else if self.state.pending.is_some() {
-                "Update vorgemerkt".into()
+                crate::tr("launcher.pending").into()
             } else if active.is_some() && !playable {
-                "Update erforderlich".into()
+                crate::tr("launcher.required").into()
             } else if install && active.is_some() {
-                "Update verfügbar".into()
+                crate::tr("launcher.available").into()
             } else if install {
-                "Bereit zur Installation".into()
+                crate::tr("launcher.ready_install").into()
             } else if playable {
-                "Bereit zum Spielen".into()
+                crate::tr("launcher.ready_play").into()
             } else {
-                "Installation nicht verfügbar".into()
+                crate::tr("launcher.unavailable").into()
             };
         }
         if v.detail.is_empty() {
@@ -244,15 +249,15 @@ impl Launcher {
                 let size = offer
                     .and_then(|m| m.asset("game").ok())
                     .map_or(0, |a| a.size);
-                format!(
-                    "{:.1} MiB Download  ·  Installation in Game/",
-                    size as f64 / 1048576.
-                )
-                .replace('.', ",")
+                let mut amount = format!("{:.1}", size as f64 / 1048576.);
+                if humanoids_launcher::language().starts_with("de") {
+                    amount = amount.replace('.', ",");
+                }
+                tr("launcher.size_hint").replace("{size}", &amount)
             } else if playable {
-                "Dein Spiel ist in Game/ installiert.".into()
+                crate::tr("launcher.installed_hint").into()
             } else {
-                "Prüfe deine Verbindung und versuche es erneut.".into()
+                crate::tr("launcher.network").into()
             };
         }
         v
@@ -266,7 +271,7 @@ impl Launcher {
             }
             Action::Shortcut => {
                 self.home.shortcut()?;
-                self.message = "Desktop-Verknüpfung erstellt.".into();
+                self.message = crate::tr("launcher.shortcut_done").into();
             }
             Action::Exit | Action::Cancel => {
                 if let Some(t) = &self.transfer {
@@ -279,7 +284,7 @@ impl Launcher {
                 return Ok(true);
             }
             Action::Install => {
-                let offer = self.offer.clone().context("Paket fehlt")?;
+                let offer = self.offer.clone().context(crate::tr("launcher.missing"))?;
                 let starter = offer.info.launcher()? > self.version;
                 let tx = self.sender.clone();
                 let home = self.home.clone();
@@ -309,7 +314,7 @@ fn main() -> Result<()> {
         Err(e) => loop {
             let v = View {
                 status: e.to_string(),
-                buttons: vec![(Action::Exit, "Schließen")],
+                buttons: vec![(Action::Exit, crate::tr("launcher.close"))],
                 ..Default::default()
             };
             if display.tick(v)?.is_some() {

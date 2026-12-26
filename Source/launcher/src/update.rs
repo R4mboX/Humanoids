@@ -54,7 +54,7 @@ impl Home {
                 .as_ref()
                 .is_none_or(|a| game.version > a.version)
                 && state.failed != Some(game.version),
-            "Diese Version ist nicht als Update geeignet"
+            crate::tr("launcher.unsuitable")
         );
         self.commit(
             state,
@@ -70,10 +70,10 @@ impl Home {
             return Ok(String::new());
         };
         if self.running()? {
-            return Ok("Update vorgemerkt".into());
+            return Ok(crate::tr("launcher.pending").into());
         }
         if !state.compatible(game) {
-            return Ok("Noch nicht mit dem Server kompatibel".into());
+            return Ok(crate::tr("launcher.incompatible").into());
         }
         if Game::read(&self.folder(game.version)).ok().as_ref() != Some(game) {
             self.commit(
@@ -83,7 +83,7 @@ impl Home {
                     ..state.clone()
                 },
             )?;
-            return Ok("Unvollständiges Update verworfen.".into());
+            return Ok(crate::tr("launcher.discarded").into());
         }
         let path = self.ready(game.version);
         if path.try_exists()? {
@@ -105,18 +105,15 @@ impl Home {
                 ..state.clone()
             },
         )?;
-        Ok("Installation abgeschlossen".into())
+        Ok(crate::tr("launcher.completed").into())
     }
     pub fn play(&self, state: &mut State) -> Result<()> {
-        ensure!(
-            !self.running()?,
-            "Humanoids läuft bereits. Bitte zuerst beenden."
-        );
+        ensure!(!self.running()?, crate::tr("launcher.running"));
         let game = state
             .active
             .clone()
-            .ok_or_else(|| anyhow::anyhow!("Spiel fehlt"))?;
-        ensure!(state.compatible(&game), "Bitte zuerst aktualisieren.");
+            .ok_or_else(|| anyhow::anyhow!(crate::tr("launcher.absent")))?;
+        ensure!(state.compatible(&game), crate::tr("launcher.first"));
         if state.awaiting {
             self.commit(
                 state,
@@ -138,7 +135,7 @@ impl Home {
         let staging = self.root.join("versions/.install");
         if staging.try_exists()? {
             fs::remove_dir_all(&staging)?;
-            message = "Installation wurde unterbrochen.".into();
+            message = crate::tr("launcher.interrupted").into();
         }
         if state.awaiting
             && let Some(game) = &state.active
@@ -170,9 +167,9 @@ impl Home {
                             ..state.clone()
                         },
                     )?;
-                    message = "Vorige Version wiederhergestellt".into();
+                    message = crate::tr("launcher.restored").into();
                 } else {
-                    message = "Start fehlgeschlagen. Bitte erneut starten.".into();
+                    message = crate::tr("launcher.failed").into();
                 }
             }
         }

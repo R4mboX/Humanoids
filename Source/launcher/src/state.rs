@@ -50,28 +50,28 @@ impl Game {
                 && meta["tag"] == format!("v{}", game.version)
                 && meta["catalog"].is_u64()
                 && !game.protocols.is_empty(),
-            "Spielpaket für diese Plattform ungeeignet"
+            crate::tr("launcher.wrong_game")
         );
         #[cfg(not(feature = "rehearsal"))]
-        ensure!(meta["trial"] == false, "Probeversion im Spielpaket");
+        ensure!(meta["trial"] == false, crate::tr("launcher.trial"));
         let [binary, data, _helper] = installed_files(game.version);
         for name in [binary, data, "Lizenzen.txt", "Start.txt"] {
             ensure!(
                 folder.join(name).symlink_metadata()?.is_file(),
-                "Spieldatei fehlt"
+                crate::tr("launcher.game_missing")
             );
         }
         #[cfg(windows)]
         ensure!(
             folder.join(_helper).symlink_metadata()?.is_file(),
-            "Windows-Helfer fehlt"
+            crate::tr("launcher.helper")
         );
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
             ensure!(
                 folder.join(binary).metadata()?.permissions().mode() & 0o100 != 0,
-                "Das Spiel ist nicht ausführbar"
+                crate::tr("launcher.permissions")
             );
         }
         Ok(game)
@@ -120,7 +120,7 @@ pub struct Home {
 }
 #[cfg(unix)]
 fn desktop() -> Result<PathBuf> {
-    let home = PathBuf::from(env::var_os("HOME").context("Benutzerverzeichnis fehlt")?);
+    let home = PathBuf::from(env::var_os("HOME").context(crate::tr("launcher.home"))?);
     let config = env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
@@ -137,7 +137,7 @@ fn desktop() -> Result<PathBuf> {
         .unwrap_or_else(|| home.join("Desktop"));
     ensure!(
         desktop.is_absolute() && desktop != home,
-        "Kein Desktop-Ordner eingerichtet."
+        crate::tr("launcher.desktop")
     );
     Ok(desktop)
 }
@@ -157,14 +157,14 @@ fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
 impl Home {
     pub fn open() -> Result<(Self, State)> {
         let launcher = env::current_exe()?;
-        let base = launcher.parent().context("Launcher-Ordner fehlt")?;
+        let base = launcher.parent().context(crate::tr("launcher.root"))?;
         let root = base.join("Game");
         let releases = base.join("Releases");
         if root.exists() && fs::read_dir(&root)?.next().is_some() {
             ensure!(
                 root.join("state/launcher.lock").is_file()
                     || root.join("state/launcher.txt").is_file(),
-                "Game ist belegt. Den Launcher in einen eigenen Ordner entpacken."
+                crate::tr("launcher.directory")
             );
         }
         for dir in [
@@ -173,8 +173,7 @@ impl Home {
             root.join("diagnose"),
             releases.clone(),
         ] {
-            fs::create_dir_all(dir)
-                .context("Den Launcher in einen beschreibbaren Ordner entpacken.")?;
+            fs::create_dir_all(dir).context(crate::tr("launcher.writable"))?;
         }
         let lock = File::options()
             .create(true)
@@ -182,8 +181,7 @@ impl Home {
             .read(true)
             .write(true)
             .open(root.join("state/launcher.lock"))?;
-        lock.try_lock()
-            .context("Der Humanoids-Launcher ist bereits geöffnet.")?;
+        lock.try_lock().context(crate::tr("launcher.opened"))?;
         crate::starter::check_gate(&root.join("state"))?;
         let home = Self {
             root,
@@ -213,16 +211,13 @@ impl Home {
         if let Ok(v) = fs::read_to_string(&marker)
             && v.trim().parse::<Version>()? > VERSION.parse::<Version>()?
         {
-            bail!("Ein neuerer Launcher ist schon installiert.")
+            bail!(crate::tr("launcher.newer"))
         }
         replace(&marker, VERSION.as_bytes())
     }
     pub fn spawn(&self, game: &Game) -> Result<Child> {
         let folder = self.folder(game.version);
-        ensure!(
-            Game::read(&folder)? == *game,
-            "Spielstand der Installation stimmt nicht"
-        );
+        ensure!(Game::read(&folder)? == *game, crate::tr("launcher.state"));
         let log = File::create(self.root.join("diagnose/spiel.log"))?;
         let mut cmd = Command::new(folder.join(installed_files(game.version)[0]));
         cmd.current_dir(folder)
@@ -231,7 +226,8 @@ impl Home {
             .stdout(log);
         #[cfg(feature = "rehearsal")]
         {
-            let path = env::var("HUMANOIDS_TEST_GAME_CA").context("Testzertifikat fehlt")?;
+            let path =
+                env::var("HUMANOIDS_TEST_GAME_CA").context(crate::tr("launcher.certificate"))?;
             cmd.args([
                 "--audio-driver",
                 "Dummy",
@@ -239,7 +235,7 @@ impl Home {
                 &format!("--local-ca={path}"),
             ]);
         }
-        cmd.spawn().context("Spiel konnte nicht gestartet werden")
+        cmd.spawn().context(crate::tr("launcher.start"))
     }
     #[cfg(unix)]
     pub fn shortcut(&self) -> Result<()> {
@@ -248,10 +244,10 @@ impl Home {
         let icon = self.root.join("state/Humanoids.svg");
         replace(&icon, include_bytes!("../launcher.svg"))?;
         let exe = &self.launcher;
-        let path = exe.to_str().context("Ungültiger Pfad")?;
+        let path = exe.to_str().context(crate::tr("launcher.path"))?;
         ensure!(
             !path.contains(['\n', '\r', '"', '`', '$', '\\']),
-            "Pfad für Menüeintrag ungeeignet"
+            crate::tr("launcher.menu_path")
         );
         let entry = format!(
             "[Desktop Entry]\nType=Application\nName=Humanoids\nExec=\"{}\"\nIcon={}\nCategories=Game;\nTerminal=false\n",

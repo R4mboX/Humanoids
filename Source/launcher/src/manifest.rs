@@ -28,11 +28,14 @@ impl FromStr for Version {
         let mut next = || -> Result<u32> {
             Ok(parts
                 .next()
-                .context("Versionsnummer unvollständig")?
+                .context(crate::tr("launcher.version_missing"))?
                 .parse()?)
         };
         let version = Self([next()?, next()?, next()?]);
-        ensure!(version.to_string() == raw, "Ungültige Versionsnummer");
+        ensure!(
+            version.to_string() == raw,
+            crate::tr("launcher.version_invalid")
+        );
         Ok(version)
     }
 }
@@ -99,15 +102,15 @@ impl Manifest {
     fn signed(bytes: &[u8], signature: &[u8]) -> Result<Self> {
         ensure!(
             bytes.len() <= LIMIT && signature.len() == 64,
-            "Ungültige Länge der Aktualisierungsdaten"
+            crate::tr("launcher.manifest_length")
         );
-        VerifyingKey::from_bytes(KEY.try_into().context("Öffentlicher Prüfschlüssel fehlt")?)?
+        VerifyingKey::from_bytes(KEY.try_into().context(crate::tr("launcher.key"))?)?
             .verify_strict(bytes, &Signature::from_slice(signature)?)
-            .context("Signatur der Versionsdaten ungültig")?;
-        let m: Self = serde_json::from_slice(bytes).context("Unlesbare Versionsdaten")?;
+            .context(crate::tr("launcher.signature"))?;
+        let m: Self = serde_json::from_slice(bytes).context(crate::tr("launcher.parse"))?;
         ensure!(
             m.schema == 1 && m.channel == "stable" && hex(&m.commit, 40),
-            "Unbekanntes Format oder falscher Kanal"
+            crate::tr("launcher.channel")
         );
         ensure!(
             !m.protocols.is_empty()
@@ -115,12 +118,12 @@ impl Manifest {
                 && !m.protocols.contains(&0)
                 && !m.notes.trim().is_empty()
                 && m.notes.len() <= 8000,
-            "Protokoll oder Hinweise ungültig"
+            crate::tr("launcher.protocol")
         );
         let kinds = &["game", "starter"];
         ensure!(
             m.assets.len() == 2 * kinds.len(),
-            "Unvollständige Veröffentlichung"
+            crate::tr("launcher.partial")
         );
         for platform in ["linux", "windows"] {
             for kind in kinds {
@@ -128,7 +131,7 @@ impl Manifest {
                     .assets
                     .iter()
                     .find(|a| a.platform == platform && a.kind == *kind)
-                    .context("Paket für eine Zielplattform fehlt")?;
+                    .context(crate::tr("launcher.platform"))?;
                 let prefix = if *kind == "starter" {
                     "Humanoids-Start"
                 } else {
@@ -144,13 +147,13 @@ impl Manifest {
                         && item.url == url
                         && (1..=512 * 1024 * 1024).contains(&item.size)
                         && hex(&item.sha256, 64),
-                    "Paketangabe für {platform} ungültig"
+                    crate::tr("launcher.platform_invalid").replace("{platform}", platform)
                 );
             }
         }
         ensure!(
             std::env::consts::ARCH == "x86_64" && matches!(PLATFORM, "windows" | "linux"),
-            "System nicht unterstützt"
+            crate::tr("launcher.unsupported")
         );
         Ok(m)
     }
@@ -168,7 +171,7 @@ impl Manifest {
                 && m.expires > now
                 && m.expires > m.issued
                 && m.expires - m.issued <= 366 * 86400,
-            "Versionsdaten abgelaufen oder Systemzeit falsch"
+            crate::tr("launcher.expired")
         );
         let seen = Seen {
             version: m.version,
@@ -177,12 +180,12 @@ impl Manifest {
         };
         ensure!(
             local.is_none_or(|v| m.version >= v),
-            "Online-Version älter als die Installation"
+            crate::tr("launcher.downgrade")
         );
         if let Some(old) = previous {
             ensure!(
                 *old == seen || (seen.version > old.version && seen.issued >= old.issued),
-                "Ältere oder veränderte Versionsdaten abgewiesen"
+                crate::tr("launcher.replay")
             );
         }
         m.launcher()?;
@@ -200,7 +203,10 @@ impl Manifest {
             return Ok(self.min_launcher);
         };
         let version = raw.parse()?;
-        ensure!(version >= self.min_launcher, "Ungültige Versionsnummer");
+        ensure!(
+            version >= self.min_launcher,
+            crate::tr("launcher.version_invalid")
+        );
         Ok(version)
     }
 
@@ -208,6 +214,6 @@ impl Manifest {
         self.assets
             .iter()
             .find(|a| a.platform == PLATFORM && a.kind == kind)
-            .context("Paket fehlt")
+            .context(crate::tr("launcher.missing"))
     }
 }

@@ -133,3 +133,9 @@ Der zweite Aufruf liest Spiel- und Startpakete über die signierten Versionsadre
 Für das neue Würfelsymbol das aktuelle Startpaket neben dem vorhandenen Ordner `Game/` entpacken und **Verknüpfung anlegen** erneut wählen. Unter Linux verweist der Eintrag auf `Game/state/Humanoids.svg`. Unter Windows enthält der Launcher das Symbol in sieben Größen von 16 bis 256 Pixeln. Ein Spielupdate ändert diese Pfade nicht.
 
 Die gemeinsame Vorlage liegt in `Source/launcher/launcher.svg`. Nach einer Änderung aus dem Projektstamm mit `godot --headless --script Source/next/launcher_icon.gd` die ICO-Datei neu erzeugen. Der Windows-Bau bindet sie mit MinGW `x86_64-w64-mingw32-windres` ein.
+
+## Sprache des Launchers ab 1.3.0
+
+Beim ersten Start verwendet der Launcher die Systemsprache. Unter **Einstellungen → Allgemein → Sprache** im Spiel kannst du die Auswahl speichern. Sie gilt beim nächsten Launcherstart auch nach einem Update. Unter Linux liegt die Datei in `$XDG_CONFIG_HOME/Humanoids/language.txt` oder `~/.config/Humanoids/language.txt`, unter Windows in `%APPDATA%\Humanoids\language.txt`. Ohne passende Übersetzung erscheint Deutsch.
+
+Die Texte für Installation, Fortschritt, Selbstaktualisierung und Fehler gehören als einzeilige Gettext-Einträge mit dem Präfix `launcher.` in [den Sprachkatalog](Sprachen.md). Der Rust-Bau bettet sie direkt in beide Programme ein. Der Launcher braucht dafür weder eine vorhandene Spielinstallation noch eine Verbindung zum Server.

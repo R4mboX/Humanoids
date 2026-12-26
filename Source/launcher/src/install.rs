@@ -32,13 +32,13 @@ fn unpack(dir: &Path, archive: &Path, starter: bool) -> Result<()> {
                     GAME | "build.json" | "Lizenzen.txt" | "Start.txt" | "Humanoids.pck"
                 ) || cfg!(windows) && name == "HumanoidsVault.exe"
             },
-            "Unerwartete Datei im Paket"
+            crate::tr("launcher.unexpected")
         );
-        ensure!(len > 0 && len <= remaining, "Unzulässige Paketgröße");
+        ensure!(len > 0 && len <= remaining, crate::tr("launcher.size"));
         let mut output = File::create_new(dir.join(name))?;
         ensure!(
             io::copy(&mut file.take(len + 1), &mut output)? == len,
-            "Dateigröße stimmt nicht"
+            crate::tr("launcher.mismatch")
         );
         remaining -= len;
         #[cfg(unix)]
@@ -54,11 +54,14 @@ fn unpack(dir: &Path, archive: &Path, starter: bool) -> Result<()> {
         let mut zip = zip::ZipArchive::new(File::open(archive)?)?;
         ensure!(
             zip.len() == if starter { 3 } else { 6 },
-            "Unvollständiges Windows-Paket"
+            crate::tr("launcher.incomplete")
         );
         for i in 0..zip.len() {
             let mut item = zip.by_index(i)?;
-            ensure!(item.is_file() && !item.is_symlink(), "Unzulässige Datei");
+            ensure!(
+                item.is_file() && !item.is_symlink(),
+                crate::tr("launcher.file")
+            );
             let name = item.name().to_owned();
             entry(&name, item.size(), &mut item)?;
         }
@@ -68,7 +71,10 @@ fn unpack(dir: &Path, archive: &Path, starter: bool) -> Result<()> {
         let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(File::open(archive)?));
         for file in tar.entries()? {
             let mut file = file?;
-            ensure!(file.header().entry_type().is_file(), "Unzulässige Datei");
+            ensure!(
+                file.header().entry_type().is_file(),
+                crate::tr("launcher.file")
+            );
             let name = String::from_utf8(file.path_bytes().into_owned())?;
             entry(&name, file.size(), &mut file)?;
         }
@@ -90,27 +96,30 @@ fn download(
     let mut size = 0;
     loop {
         if cancel.load(Ordering::Relaxed) {
-            bail!("Installation abgebrochen")
+            bail!(crate::tr("launcher.cancelled"))
         }
         let n = source
             .read(&mut buf)
-            .context("Fehler beim Laden des Pakets")?;
+            .context(crate::tr("launcher.download"))?;
         if n == 0 {
             break;
         }
         size += n as u64;
-        ensure!(size <= asset.size, "Paket größer als angegeben");
+        ensure!(size <= asset.size, crate::tr("launcher.oversized"));
         sum.update(&buf[..n]);
         output.write_all(&buf[..n])?;
         progress(size, asset.size);
     }
     ensure!(
         size == asset.size && format!("{:x}", sum.finalize()) == asset.sha256,
-        "Prüfsumme oder Größe stimmt nicht"
+        crate::tr("launcher.checksum")
     );
     output.sync_all()?;
     drop(output);
-    ensure!(!cancel.load(Ordering::Relaxed), "Installation abgebrochen");
+    ensure!(
+        !cancel.load(Ordering::Relaxed),
+        crate::tr("launcher.cancelled")
+    );
     Ok(())
 }
 
@@ -127,7 +136,7 @@ pub fn install(
     let mut cached = false;
     if archive.try_exists()? {
         let meta = archive.symlink_metadata()?;
-        ensure!(meta.is_file(), "Unerwarteter Eintrag in Releases.");
+        ensure!(meta.is_file(), crate::tr("launcher.release_entry"));
         if meta.len() == asset.size {
             let mut sum = Sha256::new();
             io::copy(&mut File::open(&archive)?, &mut sum)?;
@@ -143,7 +152,7 @@ pub fn install(
         if cached { 0 } else { asset.size } + if starter { 64 * 1024 * 1024 } else { LIMIT };
     ensure!(
         fs2::available_space(&staging)? > needed + 8 * 1024 * 1024,
-        "Zu wenig freier Speicherplatz"
+        crate::tr("launcher.space")
     );
     if !cached {
         // Only a complete, verified file becomes a reusable release.
@@ -152,7 +161,10 @@ pub fn install(
         fs::rename(part, &archive)?;
     }
     progress(asset.size, asset.size);
-    ensure!(!cancel.load(Ordering::Relaxed), "Installation abgebrochen");
+    ensure!(
+        !cancel.load(Ordering::Relaxed),
+        crate::tr("launcher.cancelled")
+    );
     if starter {
         let dir = home.root.join("state/starter");
         if dir.try_exists()? {
@@ -164,24 +176,27 @@ pub fn install(
             crate::starter::FILES.iter().all(|f| dir.join(f).is_file()),
             crate::tr("launcher.update.invalid")
         );
-        ensure!(!cancel.load(Ordering::Relaxed), "Installation abgebrochen");
+        ensure!(
+            !cancel.load(Ordering::Relaxed),
+            crate::tr("launcher.cancelled")
+        );
         return Ok(Finished::Starter(dir));
     }
     let dir = staging.join("new");
     fs::create_dir(&dir)?;
-    unpack(&dir, &archive, false).context("Spielpaket konnte nicht entpackt werden")?;
+    unpack(&dir, &archive, false).context(crate::tr("launcher.extract"))?;
     let game = Game::read(&dir)?;
     ensure!(
         game.version == info.version
             && game.protocols == info.protocols
             && game.commit == info.commit,
-        "Falsche Version im Spielpaket"
+        crate::tr("launcher.version")
     );
     if cancel.load(Ordering::Relaxed) {
-        bail!("Installation abgebrochen")
+        bail!(crate::tr("launcher.cancelled"))
     }
     let target = home.folder(game.version);
-    ensure!(!target.try_exists()?, "Versionsverzeichnis bereits belegt");
+    ensure!(!target.try_exists()?, crate::tr("launcher.occupied"));
     File::create_new(dir.join(".managed"))?.sync_all()?;
     #[cfg(unix)]
     File::open(&dir)?.sync_all()?;

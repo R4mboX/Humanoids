@@ -57,6 +57,13 @@ fn width(font: &Font, text: &str, px: f32) -> usize {
         .ceil() as usize
 }
 // Keep secondary controls in place as network results arrive.
+fn fitted(font: &Font, text: &str, size: u16, max: usize) -> u16 {
+    (11..=size)
+        .rev()
+        .find(|px| width(font, text, *px as f32) <= max)
+        .unwrap_or(11)
+}
+
 fn button(i: usize, action: Action) -> (usize, usize, usize, usize) {
     match action {
         Action::Shortcut => (600, 382, 208, 43),
@@ -69,7 +76,7 @@ fn button(i: usize, action: Action) -> (usize, usize, usize, usize) {
 impl Display {
     pub fn new() -> Result<Self> {
         let mut window = Window::new(
-            "Humanoids · Launcher",
+            crate::tr("launcher.title"),
             WIDTH,
             HEIGHT,
             WindowOptions::default(),
@@ -78,7 +85,7 @@ impl Display {
         let font = |data: &'static [u8]| {
             Font::from_bytes(data, Default::default())
                 .ok()
-                .context("Schrift fehlt")
+                .context(crate::tr("launcher.font"))
         };
         let mut app = Self {
             window,
@@ -94,12 +101,17 @@ impl Display {
         let mut image = image_webp::WebPDecoder::new(Cursor::new(include_bytes!(
             "../../godot/ui/art/night.webp"
         )))?;
-        let mut landscape = vec![0; image.output_buffer_size().context("Titelbild zu groß")?];
+        let mut landscape = vec![
+            0;
+            image
+                .output_buffer_size()
+                .context(crate::tr("launcher.image_large"))?
+        ];
         image.read_image(&mut landscape)?;
         let (w, h) = image.dimensions();
         anyhow::ensure!(
             h as usize * WIDTH >= (SKY + 12) * w as usize,
-            "Titelbild zu niedrig"
+            crate::tr("launcher.image_small")
         );
         let stride = if image.has_alpha() { 4 } else { 3 };
         for y in 0..SKY {
@@ -116,8 +128,8 @@ impl Display {
         app.rect(37, 68, 32, 3, GOLD);
         app.text(81, 75, "L I C H T T A L", 15, GOLD, true);
         app.logo();
-        let badge = format!("Launcher {}", crate::VERSION);
-        let size = width(&app.heading, &badge, 14.) + 28;
+        let badge = crate::tr("launcher.badge").replace("{version}", crate::VERSION);
+        let size = (width(&app.heading, &badge, 14.) + 28).min(480);
         app.rect(WIDTH - 26 - size, 23, size, 31, 0x19213b);
         app.text(WIDTH - 12 - size, 44, &badge, 14, INK, true);
         Ok(app)
@@ -158,6 +170,7 @@ impl Display {
 
     fn fit(&mut self, x: usize, base: usize, text: &str, size: u16, color: u32, bold: bool) {
         let font = if bold { &self.heading } else { &self.font };
+        let size = fitted(font, text, size, 522);
         let mut line = String::new();
         let mut used = 0.;
         for c in text.chars() {
@@ -229,11 +242,17 @@ impl Display {
     fn render(&mut self, v: &View) {
         self.pixels[WIDTH * SKY..].fill(NIGHT);
         let (dot, label) = match v.server {
-            Some(true) => (0x78edc4, "Server online"),
-            Some(false) => (0xffb49e, "Server nicht erreichbar"),
-            None => (GOLD, "Server wird geprüft …"),
+            Some(true) => (0x78edc4, crate::tr("launcher.online")),
+            Some(false) => (0xffb49e, crate::tr("launcher.unreachable")),
+            None => (GOLD, crate::tr("launcher.probing")),
         };
-        self.rect(36, 182, 218, 32, 0x19213b);
+        self.rect(
+            36,
+            182,
+            (width(&self.font, label, 15.) + 52).clamp(218, 740),
+            32,
+            0x19213b,
+        );
         self.rect(49, 193, 10, 10, dot);
         self.text(70, 203, label, 15, INK, false);
         self.fit(36, 292, &v.status, 25, INK, true);
@@ -245,10 +264,17 @@ impl Display {
             self.rect(36, 353, 772, 1, EDGE);
         }
         for (x, label, value) in [
-            (36, "Installiert", &v.active),
-            (174, "Verfügbar", &v.latest),
+            (36, crate::tr("launcher.installed"), &v.active),
+            (174, crate::tr("launcher.latest"), &v.latest),
         ] {
-            self.text(x, 393, label, 14, MUTE, false);
+            self.text(
+                x,
+                393,
+                label,
+                fitted(&self.font, label, 14, 106),
+                MUTE,
+                false,
+            );
             self.text(x, 421, value, 21, INK, true);
         }
         self.rect(145, 382, 1, 44, EDGE);
@@ -276,7 +302,7 @@ impl Display {
             } else {
                 self.rect(x + 1, y + 1, w - 2, h - 2, bg);
             }
-            let font = if primary { 19 } else { 15 };
+            let font = fitted(&self.heading, label, if primary { 19 } else { 15 }, w - 35);
             let offset = w.saturating_sub(width(&self.heading, label, font as f32) + 27) / 2;
             let center = y + h / 2 - usize::from(primary);
             self.icon(
