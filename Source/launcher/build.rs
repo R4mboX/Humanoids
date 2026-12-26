@@ -2,6 +2,25 @@
 //! one can still be compiled, but will not accept any update.
 use std::{env, fs, path::PathBuf};
 fn main() {
+    if env::var("TARGET").as_deref() == Ok("x86_64-pc-windows-gnu") {
+        println!("cargo:rerun-if-changed=launcher.rc");
+        println!("cargo:rerun-if-changed=launcher.ico");
+        let object = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("launcher-icon.o");
+        let status = std::process::Command::new("x86_64-w64-mingw32-windres")
+            .arg("--preprocessor")
+            .arg(
+                env::var("CC_x86_64_pc_windows_gnu")
+                    .unwrap_or_else(|_| "x86_64-w64-mingw32-gcc".into()),
+            )
+            .arg("--preprocessor-arg=-E")
+            .arg("--preprocessor-arg=-xc")
+            .args(["-J", "rc", "-O", "coff", "-i", "launcher.rc", "-o"])
+            .arg(&object)
+            .status()
+            .expect("MinGW windres für das Launcher-Symbol");
+        assert!(status.success(), "Launcher-Symbol fehlt");
+        println!("cargo:rustc-link-arg-bins={}", object.display());
+    }
     let test = env::var_os("CARGO_FEATURE_REHEARSAL").is_some();
     let name = if test {
         "HUMANOIDS_TEST_PUBLIC_KEY"

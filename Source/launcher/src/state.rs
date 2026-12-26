@@ -245,7 +245,7 @@ impl Home {
         let folder = desktop()?;
         fs::create_dir_all(&folder)?;
         let icon = self.root.join("state/Humanoids.svg");
-        replace(&icon, include_bytes!("../../godot/icon.svg"))?;
+        replace(&icon, include_bytes!("../launcher.svg"))?;
         let exe = &self.launcher;
         let path = exe.to_str().context("Ungültiger Pfad")?;
         ensure!(
@@ -291,6 +291,7 @@ impl Home {
                 let target = HSTRING::from(folder.join("Humanoids.lnk").as_os_str());
                 let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
                 link.SetPath(&binary)?;
+                link.SetIconLocation(&binary, 0)?;
                 let file: IPersistFile = link.cast()?;
                 file.Save(&target, true)?;
                 Ok(())

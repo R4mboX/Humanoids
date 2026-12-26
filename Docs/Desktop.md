@@ -121,3 +121,9 @@ python3 Source/next/github.py "$ordner" --notes "$hinweise" --installation "$pak
 ~~~
 
 Der zweite Aufruf liest Spiel- und Startpakete über die signierten Versionsadressen sowie das Manifest und seine Signatur über den [Link zum jüngsten Release](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases). Alle zwölf Größen und SHA-256-Werte müssen stimmen. Bei einem unterbrochenen Aufruf zunächst den Zustand auf GitHub prüfen. Die öffentliche Prüfung ist unabhängig von der Veröffentlichung wiederholbar.
+
+## Desktop-Symbol ab Launcher 1.2.1
+
+Für das neue Würfelsymbol das aktuelle Startpaket neben dem vorhandenen Ordner `Game/` entpacken und **Verknüpfung anlegen** erneut wählen. Unter Linux verweist der Eintrag auf `Game/state/Humanoids.svg`. Unter Windows enthält der Launcher das Symbol in sieben Größen von 16 bis 256 Pixeln. Ein Spielupdate ändert diese Pfade nicht.
+
+Die gemeinsame Vorlage liegt in `Source/launcher/launcher.svg`. Nach einer Änderung aus dem Projektstamm mit `godot --headless --script Source/next/launcher_icon.gd` die ICO-Datei neu erzeugen. Der Windows-Bau bindet sie mit MinGW `x86_64-w64-mingw32-windres` ein.

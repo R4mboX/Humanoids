@@ -56,7 +56,8 @@ def sign(document, key, anchor=ANCHOR):
         sign(old[-2], key, anchor)
 
 
-def payload(plan, folder, notes, channel, issued, minimum=LAUNCHER):
+# The 1.2.1 desktop icon does not change the installation format.
+def payload(plan, folder, notes, channel, issued, minimum="1.2.0"):
     check(len(notes.encode()) <= 8000 and notes.strip(), "Versionshinweise fehlen oder sind zu lang")
     check(channel in ("stable", "bundle"), "Unbekannter Kanal")
     check(re.fullmatch(r"[a-f0-9]{40}", plan["commit"]) and plan["tag"] == "v" + plan["version"]
