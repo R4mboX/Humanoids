@@ -57,6 +57,12 @@ var ready_sent := false
 var prepared := false
 var loading_web := false
 var playing := false
+var in_pod := false
+var pod_ready := false
+var pod_error_until := 0
+var exit_from := Vector3.ZERO
+var exit_elapsed := 1.0
+var pod_cover := ColorRect.new()
 var initial := 0
 var prediction: Prediction
 var body := {}
@@ -97,7 +103,13 @@ func _ready() -> void:
 	hands.game = self
 	$Hud.add_child(hands)
 	$Hud.move_child(hands,0)
+	pod_cover.color = Color("101e30")
+	pod_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pod_cover.hide()
+	$Hud.add_child(pod_cover)
+	pod_cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	status = $Hud.hint
+	$Hud.move_child(status,-1)
 	notice("Verbinde …")
 
 
@@ -224,6 +236,30 @@ func _disconnected(reason: String) -> void:
 	ended.emit(failure_code, reason)
 
 
+func _pod_state(closed: bool) -> void:
+	exit_elapsed = 1.0
+	in_pod = closed
+	pod_ready = false
+	pod_error_until = 0
+	pod_cover.visible = closed
+	hands.visible = not closed
+	hint_until = 0
+
+
+func _pod_prompt() -> void:
+	if not pod_ready:
+		pod_ready = terrain.ships.has(player_id) and _ground_ready()
+		pod_cover.visible = not pod_ready
+	if Time.get_ticks_msec()<pod_error_until:
+		return
+	var prompt := "Lade dein Schiff …"
+	if pod_ready:
+		prompt = "Kryopod öffnet sich …" if pending.values().has("open_pod") else Prefs.label("use")+"    Kryopod öffnen"
+	if status.text!=prompt:
+		notice(prompt)
+	hint_until = Time.get_ticks_msec()+120
+
+
 func _process(delta: float) -> void:
 	if not connection or not prepared:
 		return
@@ -245,21 +281,30 @@ func _process(delta: float) -> void:
 	else:
 		terrain.build()
 	if prepared and not ready_sent and _ground_ready():
+		pod_ready = in_pod and terrain.ships.has(player_id)
+		pod_cover.visible = in_pod and not pod_ready
 		ready_sent = true
 		connection.send({"t":"ready", "world":world})
 		notice("Warte auf deine Figur …")
 	if playing:
 		var now := Time.get_ticks_usec() / 1000.0
-		_controls(now)
-		body = players[player_id].body.duplicate(true) if fishing.locked() else prediction.draw(now)
+		if not in_pod:
+			_controls(now)
+		body = players[player_id].body.duplicate(true) if in_pod or fishing.locked() else prediction.draw(now)
 		eyes.position = _eye(prediction.camera(body, delta))
+		if exit_elapsed<0.5:
+			exit_elapsed += delta
+			eyes.position = exit_from.lerp(eyes.position,smoothstep(0.18,0.5,exit_elapsed))
 		label_delay -= delta
 		if label_delay<=0 and not figures.is_empty():
 			label_delay = 0.08
 			_show_names()
-		aim.update(not fishing.locked() and focused and not bag.opened and not chat.writing and not atlas.visible and not dialog.visible)
+		aim.update(not in_pod and exit_elapsed>=0.5 and not fishing.locked() and focused and not bag.opened and not chat.writing and not atlas.visible and not dialog.visible)
 		aimed_drop = drops.target(eyes.position,-eyes.global_basis.z,block)
-		if fishing.locked():
+		if in_pod:
+			aimed_drop = ""
+			_pod_prompt()
+		elif fishing.locked():
 			aimed_drop = ""
 		elif aim.required>0:
 			notice("Treffer   %d / %d" % [aim.hits,aim.required])
@@ -293,9 +338,10 @@ func _process(delta: float) -> void:
 			notice(Prefs.label("rotate")+"    "+Contract.items[bag.hand()].name+" drehen")
 			hint_until = Time.get_ticks_msec()+120
 		var pain := aim.hurt_until-Time.get_ticks_msec()
-		hand_light.visible = bag.hand()==Contract.catalog.ids.torch
+		hand_light.visible = not in_pod and bag.hand()==Contract.catalog.ids.torch
 		fishing.update()
-		hands.update_hand(delta,now)
+		if not in_pod:
+			hands.update_hand(delta,now)
 		if pain > 0:
 			notice("Hand verletzt   ·   Noch %d s" % ceili(pain/1000.0))
 			hint_until = aim.hurt_until
@@ -359,6 +405,7 @@ func _message(m: Dictionary) -> void:
 		world = m.world
 		terrain.server_ms = int(m.now)
 		player_id = m.self
+		_pod_state(m.get("pod",false))
 		bag.owner_id = player_id
 		bag.nickname = profile.get("name",player_id)
 		initial = int(m.get("initial_chunks", 1))
@@ -419,6 +466,11 @@ func _message(m: Dictionary) -> void:
 				weather.accept(m, Time.get_ticks_msec())
 		"teleport":
 			if playing and m.world == world:
+				var leaving: bool = in_pod and not m.get("pod",false)
+				_pod_state(m.get("pod",false))
+				if leaving and Prefs.values.motion and eyes.position.distance_to(_eye(m.body.p))<1.3:
+					exit_from = eyes.position
+					exit_elapsed = 0.0
 				if m.reset:
 					atlas.clear(int(m.epoch))
 				dialog.close(false)
@@ -459,6 +511,8 @@ func _message(m: Dictionary) -> void:
 			if request=="inventory":
 				bag.complete(m.reason)
 			if not m.ok and not m.reason.is_empty():
+				if request=="open_pod":
+					pod_error_until = Time.get_ticks_msec()+2000
 				notice(m.reason)
 
 
@@ -654,7 +708,7 @@ func _action(kind: String, args: Dictionary, inventory := false) -> String:
 
 
 func interact(build: bool) -> void:
-	if not playing or bag.opened:
+	if not playing or in_pod or exit_elapsed<0.5 or bag.opened:
 		return
 	_sync_look()
 	if bag.hand()==Contract.catalog.ids.rod:
@@ -692,7 +746,7 @@ func interrupt() -> void:
 		chat.end(false,false)
 	for action in Prefs.values["keys"]:
 		Input.action_release(action)
-	if players.has(player_id) and not connection.stopped:
+	if not in_pod and players.has(player_id) and not connection.stopped:
 		_motion({"x":0,"z":0,"jump":false,"slow":false,"run":false,"yaw":eyes.rotation.y,
 				"pitch":eyes.rotation.x,"active":false,"slot":bag.confirmed},Time.get_ticks_usec()/1000.0,true)
 
@@ -727,6 +781,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if playing and dialog.visible:
 		if event.is_action_pressed("ui_cancel"):
 			dialog.back()
+		get_viewport().set_input_as_handled()
+		return
+	if (in_pod or exit_elapsed<0.5) and not event.is_action_pressed("ui_cancel"):
+		if event.is_action_pressed("use") and pod_ready and not pending.values().has("open_pod"):
+			_action("open_pod",{})
+		elif event is InputEventMouseButton and event.pressed and not pointer.locked:
+			pointer.capture()
 		get_viewport().set_input_as_handled()
 		return
 	if playing and atlas.visible:

@@ -8,9 +8,10 @@ Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte 
 
 1. In der Serverliste ist **Humanoids** mit der Welt Lichttal vorausgewählt. Über **Server hinzufügen** kannst du eine IP-Adresse oder einen Hostnamen mit optionalem Port eintragen. Das Spiel merkt sich deine letzte Auswahl. **Einstellungen** gilt vor der Anmeldung für dieses Gerät.
 2. Wähle **Spiel starten**. Mit gültiger Sitzung betrittst du sofort die aktive Welt. Sonst meldest du dich an oder wählst **Neues Konto**. Du kannst dein Konto auf demselben Server im Browser und auf dem PC nutzen. Jeder Server verwaltet eigene Konten. Im Browser öffnet sich beim Serverwechsel die Spielseite des Zielservers. Klicke ins Bild, um dich mit der Maus umzusehen. Falls der Browser die Maus nicht einfängt, halte beim Umsehen die mittlere Maustaste gedrückt.
-3. Ziele auf einen Reisighaufen, Moosstamm oder eine Astgabel und drücke einmal **F**. Du kannst dabei etwas in der Hand halten. Passt das Holz nicht vollständig ins Inventar, bleibt das Totholz liegen.
-4. Sammle mindestens vier Holz. Öffne mit **C** den Tab „Herstellen“ und wähle die Werkbank. Nach 20 Sekunden findest du sie im Inventar.
-5. Lege die Bank in die erste Reihe, wähle sie aus und ziele auf zwei freie, ebene Blockoberseiten. Drehe sie mit **R** und stelle sie mit Rechtsklick auf. An der Bank öffnest du mit **F**, **C** oder Rechtsklick die gemeinsamen Aufträge.
+3. Beim ersten Einstieg erwachst du im Kryopod deines notgelandeten **Sturmfalken**. Öffne die Glasfront mit **F**. Wenn du „Benutzen“ unter **Tab → Steuerung** anders belegt hast, zeigt das Spiel deine Taste an. Geh durch die gegenüberliegende Tür und die Rampe hinunter. Neben der Tür steht außen dein Accountname.
+4. Ziele auf einen Reisighaufen, Moosstamm oder eine Astgabel und drücke einmal **F**. Du kannst dabei etwas in der Hand halten. Passt das Holz nicht vollständig ins Inventar, bleibt das Totholz liegen.
+5. Sammle mindestens vier Holz. Öffne mit **C** den Tab „Herstellen“ und wähle die Werkbank. Nach 20 Sekunden findest du sie im Inventar.
+6. Lege die Bank in die erste Reihe, wähle sie aus und ziele auf zwei freie, ebene Blockoberseiten. Drehe sie mit **R** und stelle sie mit Rechtsklick auf. An der Bank öffnest du mit **F**, **C** oder Rechtsklick die gemeinsamen Aufträge.
 
 ## Steuerung
 
@@ -24,7 +25,7 @@ Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte 
 | Linksklick halten | Abbauen oder mit der Astangel den Wurf aufladen und beim Loslassen auswerfen |
 | Rechtsklick | Platzieren, pflanzen, Station öffnen oder Nahrung essen |
 | R | Station vor dem Aufstellen drehen |
-| F | Totholz und Gegenstände aufheben, ernten oder Station öffnen |
+| F | Kryopod öffnen, Totholz und Gegenstände aufheben, ernten oder Station öffnen |
 | E | Offenes Spielmenü schließen oder im freien Spiel das Inventar öffnen |
 | C, K | Herstellen oder Fertigkeiten öffnen |
 | M | Weltkarte öffnen oder schließen |
@@ -156,7 +157,11 @@ Ernte mit **F** fünf Brombeeren oder zwei Walderdbeeren an einer reifen Pflanze
 
 Oben links zeigt das Herz dein Leben und der Apfel deine Nahrung. Beide Werte beginnen bei 100. Im Spiel kostet dich jede Viertelminute einen Nahrungspunkt. Bei leerem Balken wirst du langsamer und die Heilung pausiert. Mit Nahrung und ausreichend Luft erholst du dich nach der Schutzzeit um einen Lebenspunkt alle zehn Sekunden. Unter Wasser zeigt ein eigener Balken den Luftvorrat. Meide tiefe Stürze und tauche rechtzeitig auf.
 
-Nach dem Tod bleiben deine Gegenstände und deine Karte erhalten. Bestätige den Wiedereinstieg am Startplatz. **Tab → Charakter zurücksetzen** hat weitreichendere Folgen. Erst nach der Bestätigung gehen dein Inventar, Ausrüstung, persönliche Aufträge, Erfahrung und Erkundung in dieser Welt verloren. Konto, Einstellungen und gemeinsame Welt bleiben erhalten.
+Nach dem Tod behältst du deine Gegenstände, deine Karte und deine Erfahrung. Wähle **Wieder einsteigen**, um im Kryopod deines Schiffs zu erwachen. Nach dem Öffnen bist du zwölf Sekunden geschützt. Wenn du vorher die Verbindung verlierst, kannst du den Kryopod beim nächsten Login öffnen.
+
+Bestehende Charaktere ohne Schiff bleiben beim Anmelden an ihrer letzten sicheren Position. Beim ersten Wiedereinstieg nach einem Tod sucht der Server auch für sie einen Landeplatz.
+
+**Tab → Charakter zurücksetzen** hat weitreichendere Folgen. Erst nach der Bestätigung gehen dein Inventar, Ausrüstung, persönliche Aufträge, Erfahrung und Erkundung in dieser Welt verloren. Konto, Einstellungen und gemeinsame Welt bleiben erhalten.
 
 ## Gemeinsam unterwegs
 

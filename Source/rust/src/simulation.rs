@@ -101,6 +101,7 @@ struct Player {
     peer: Peer,
     owner: String,
     landing_zone: usize,
+    pending_respawn: Option<String>,
     sent_ships: BTreeMap<String, crate::world::ship::Ship>,
     bench: Option<(String, u64)>,
     name: String,
@@ -172,9 +173,12 @@ impl Player {
                         task.contact(&uid, strike);
                     }
                 }
-                Client::Fish { op, ms, bite } if self.ready => self.fish_input(t, &op, ms, bite),
+                Client::Fish { op, ms, bite } if self.ready && !self.in_pod() => {
+                    self.fish_input(t, &op, ms, bite)
+                }
                 Client::Swing
                     if self.ready
+                        && !self.in_pod()
                         && self.clock.keys.active
                         && self.state.death.is_empty()
                         && !self.fishing.locked()
@@ -184,7 +188,7 @@ impl Player {
                 {
                     self.gesture = ("swing".to_string(), t.now);
                 }
-                Client::Input(i) if self.ready && self.state.death.is_empty() => {
+                Client::Input(i) if self.ready && !self.in_pod() && self.state.death.is_empty() => {
                     if !i.active {
                         self.fishing = Default::default();
                     }
@@ -274,6 +278,7 @@ impl Game {
             Player {
                 owner: id,
                 landing_zone: 0,
+                pending_respawn: None,
                 sent_ships: Default::default(),
                 bench: None,
                 peer,
@@ -372,13 +377,17 @@ impl Game {
                 .collect(),
         };
         for player in self.players.values_mut() {
-            player.input(&mut t)
+            player.input(&mut t);
+            player.try_respawn(&mut t);
         }
         for player in self
             .players
             .values_mut()
             .filter(|p| p.ready && p.state.death.is_empty())
         {
+            if player.in_pod() {
+                continue;
+            }
             if player.state.pain_until > 0 && player.state.pain_until <= t.now {
                 player.state.pain_until = 0;
                 player
@@ -432,7 +441,7 @@ impl Game {
         t.world.save_flow();
         t.world.step_drops(t.drops, now);
         if self.tick.is_multiple_of(5) {
-            for p in self.players.values_mut().filter(|p| p.ready) {
+            for p in self.players.values_mut().filter(|p| p.ready && !p.in_pod()) {
                 p.nearby(t.world, t.drops, now)
             }
         }

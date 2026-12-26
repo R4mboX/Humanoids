@@ -14,6 +14,18 @@ pub struct Ship {
 }
 
 impl Ship {
+    pub fn pod(&self) -> Position {
+        self.point([-2.6, 1., 1.675])
+    }
+
+    fn bounds(&self) -> impl Iterator<Item = &[f64; 6]> {
+        CATALOG
+            .shapes
+            .ship
+            .iter()
+            .chain(self.closed.then_some(&CATALOG.shapes.pod_door))
+    }
+
     pub fn point(&self, [x, y, z]: Position) -> Position {
         let [a, b, c] = self.at.map(f64::from);
         [a + x, b + y, c + z]
@@ -24,7 +36,7 @@ impl Ship {
         let (x, z) = (x - a, z - c);
         let mut top = f64::NEG_INFINITY;
         if x.abs() <= 5. + r && z.abs() <= 5. + r && high > b && low < b + 5. {
-            for &[u, v, w, i, j, k] in &CATALOG.shapes.ship {
+            for &[u, v, w, i, j, k] in self.bounds() {
                 if x + r > u && x - r < i && z + r > w && z - r < k && low < b + j && high > b + v {
                     top = top.max(b + j);
                 }
@@ -45,7 +57,7 @@ impl Ship {
         if o[0].abs() > length + 5. || o[2].abs() > length + 5. {
             return false;
         }
-        CATALOG.shapes.ship.iter().any(|bounds| {
+        self.bounds().any(|bounds| {
             let (mut lo, mut hi) = (0f64, length);
             for i in 0..3 {
                 if v[i].abs() < 1e-10 {

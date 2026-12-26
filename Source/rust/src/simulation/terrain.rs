@@ -84,13 +84,15 @@ impl Game {
         let limit = (CACHE_LIMIT - FIRST) / self.players.len().max(1);
         let mut demand = BTreeMap::new();
         for player in self.players.values_mut() {
-            if player.state.needs_ship {
+            if player.state.needs_ship || player.pending_respawn.is_some() {
                 if let Some(keys) = player.landing_area(world) {
                     for key in keys {
                         demand.insert(key, (-2, 0));
                     }
                 }
-                continue;
+                if player.state.needs_ship {
+                    continue;
+                }
             }
             let center = stream::center(player.body.p);
             let r = if player.ready { player.radius } else { 1 };

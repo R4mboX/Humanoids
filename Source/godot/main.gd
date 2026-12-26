@@ -274,6 +274,11 @@ func _quit_game() -> void:
 		JavaScriptBridge.get_interface("location").assign("/")
 		return
 	Prefs.save_window()
+	# Let the audio mixer release the title stream before the desktop process exits.
+	Sound.set_process(false)
+	Sound.title.stop()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	get_tree().quit()
 
 

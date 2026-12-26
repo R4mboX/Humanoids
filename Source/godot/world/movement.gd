@@ -56,7 +56,7 @@ func _foot(p: Array, feet: float, head: float) -> float:
 		var z: float = p[2]-at.z
 		if absf(x)>5+r or absf(z)>5+r or high<=at.y or low>=at.y+5:
 			continue
-		for b in Contract.catalog.shapes.ship:
+		for b in ship.bounds:
 			if x+r>b[0] and x-r<b[3] and z+r>b[2] and z-r<b[5] and low<at.y+b[4] and high>at.y+b[1]:
 				top = maxf(top,at.y+b[4])
 	for x in range(floori(p[0] - r), floori(p[0] + r) + 1):

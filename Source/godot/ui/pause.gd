@@ -170,7 +170,7 @@ func confirm_reset() -> void:
 func death(place: String) -> void:
 	_page("death","Du bist gestorben")
 	_note(place,SUN)
-	_note("Inventar, Ausrüstung und Karte bleiben erhalten. Am Einstieg bist du zwölf Sekunden geschützt.")
+	_note("Du erwachst in deinem Kryopod. Inventar, Ausrüstung und Karte bleiben erhalten. Nach dem Ausstieg bist du zwölf Sekunden geschützt.")
 	_add("Wieder einsteigen",_send.bind("respawn"),true).grab_focus()
 	_add("Zur Serverliste",game.leave.emit)
 

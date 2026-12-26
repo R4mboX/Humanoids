@@ -173,7 +173,7 @@ impl World {
                 }
             }
         }
-        hit.filter(|_| !self.ships.values().any(|s| s.blocks_ray(o,v,best)))
+        hit.filter(|_| !self.ships.values().any(|s| s.blocks_ray(o, v, best)))
     }
 
     pub fn object(&self, target: &ObjectHit) -> Option<&Value> {

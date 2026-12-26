@@ -6,6 +6,7 @@ var smoke := Node3D.new()
 var age := 0.0
 var closed := false
 var plaque := Label3D.new()
+var bounds: Array = []
 var boxes: Array[AABB] = []
 
 
@@ -75,15 +76,18 @@ func _piece(at: Vector3, size: Vector3, material: Material) -> void:
 
 func setup(data: Dictionary) -> void:
 	position = Vector3(data.at[0],data.at[1],data.at[2])
-	update_status(data)
 	set_closed(data.closed,false)
-	boxes.clear()
-	for b in Contract.catalog.shapes.ship:
-		boxes.append(AABB(position+Vector3(b[0],b[1],b[2]),Vector3(b[3]-b[0],b[4]-b[1],b[5]-b[2])))
+	update_status(data)
 
 
 func set_closed(value: bool, animate := true) -> void:
 	closed = value
+	bounds = Contract.catalog.shapes.ship.duplicate()
+	if closed:
+		bounds.append(Contract.catalog.shapes.pod_door)
+	boxes.clear()
+	for b in bounds:
+		boxes.append(AABB(position+Vector3(b[0],b[1],b[2]),Vector3(b[3]-b[0],b[4]-b[1],b[5]-b[2])))
 	door.visible = true
 	var height := 1.0 if closed else 0.001
 	if animate and Prefs.values.motion:

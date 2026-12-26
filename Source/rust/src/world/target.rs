@@ -64,7 +64,9 @@ pub fn touches(p: Position, c: Cell) -> bool {
 
 impl World {
     pub fn occupied(&self, c: Cell) -> bool {
-        if self.ships.values().any(|s| s.reserved(c)) {return true;}
+        if self.ships.values().any(|s| s.reserved(c)) {
+            return true;
+        }
         let [x, y, z] = c.map(f64::from);
         let [cx, cz] = stream::center([x, y, z]);
         for i in cx - 1..=cx + 1 {

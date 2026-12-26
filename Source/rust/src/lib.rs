@@ -113,6 +113,7 @@ pub struct PlayerShape {
 
 #[derive(Deserialize)]
 pub struct Shapes {
+    pub pod_door: [f64; 6],
     pub ship: Vec<[f64; 6]>,
     pub workbench: [[i32; 2]; 4],
     pub objects: std::collections::HashMap<String, Vec<f64>>,

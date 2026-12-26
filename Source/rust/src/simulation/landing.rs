@@ -4,47 +4,88 @@ use crate::world::{Position, address, grove, ship::Ship, stream};
 
 pub(super) fn welcome(world: &World, id: &str, p: Position, tick: u64) -> Value {
     json!({"t":"welcome","sea":world.sea,"now":now_ms(),"initial_chunks":stream::FIRST,
+        "pod":world.ships.get(id).is_some_and(|ship| ship.closed),
         "world":world.id,"self":id,"p":p,"tick":tick,"version":VERSION,
         "protocol":WIRE.protocol,"catalog":WIRE.catalog})
 }
 
 impl Player {
     pub(super) fn landing_area(&self, world: &World) -> Option<Vec<Key>> {
+        if let Some(ship) = &self.state.ship {
+            return Some(stream::around(
+                stream::center(ship.pod()),
+                1,
+                0.,
+                stream::FIRST,
+            ));
+        }
         let at = *stream::around(stream::center(world.spawn), 7, 0., 160).get(self.landing_zone)?;
         Some(stream::around(at, 1, 0., stream::FIRST))
     }
 
-    pub(super) fn land(&mut self, world: &mut World, players: &[Position], tick: u64) {
-        let Some(keys) = self.landing_area(world) else {
-            self.peer.send(reject(
-                "spawn",
-                "Kein freier Landeplatz gefunden. Bitte versuche es später erneut.",
-            ));
-            self.kicked = true;
-            return;
-        };
+    // A previous character can need a first landing after death. Use the same
+    // search as for new arrivals and reserve the site only on the simulation thread.
+    fn prepare_ship(
+        &mut self,
+        world: &World,
+        players: &[Position],
+    ) -> Result<Option<Ship>, &'static str> {
+        let keys = self
+            .landing_area(world)
+            .ok_or("Kein freier Landeplatz gefunden. Bitte versuche es später erneut.")?;
         if !keys.iter().all(|key| world.chunks.contains_key(key)) {
-            return;
+            return Ok(None);
+        }
+        if let Some(ship) = &self.state.ship {
+            return Ok(Some(ship.clone()));
         }
         let Some(at) = site(world, &keys, players) else {
             self.landing_zone += 1;
-            return;
+            return Ok(None);
         };
-        let ship = Ship {
+        Ok(Some(Ship {
             at,
             name: self.name.clone(),
             yaw: 0,
             damaged: true,
             engines: false,
-            closed: false,
+            closed: true,
+        }))
+    }
+
+    pub(super) fn land(&mut self, world: &mut World, players: &[Position], tick: u64) {
+        let ship = match self.prepare_ship(world, players) {
+            Ok(Some(ship)) => ship,
+            Ok(None) => return,
+            Err(reason) => {
+                self.peer.send(reject("spawn", reason));
+                self.kicked = true;
+                return;
+            }
         };
-        let p = ship.point([-1.5, 1., 1.5]);
+        let p = ship.pod();
         self.body = Body::from_position(p);
         self.body.yaw = -std::f64::consts::FRAC_PI_2;
         self.state.needs_ship = false;
         self.state.ship = Some(ship.clone());
         world.ships.insert(self.owner.clone(), ship);
         self.peer.send(welcome(world, &self.owner, p, tick));
+    }
+
+    pub(super) fn try_respawn(&mut self, t: &mut Turn) {
+        let Some(uid) = self.pending_respawn.take() else {
+            return;
+        };
+        let outcome = match self.prepare_ship(t.world, &t.positions) {
+            Ok(None) => {
+                self.pending_respawn = Some(uid);
+                return;
+            }
+            Ok(Some(ship)) => self.respawn(t, ship),
+            Err(reason) => Err(reason),
+        };
+        self.landing_zone = 0;
+        self.result(uid, outcome);
     }
 
     pub(super) fn send_ships(&mut self, world: &World) {

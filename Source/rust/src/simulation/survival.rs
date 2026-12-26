@@ -60,9 +60,56 @@ pub(super) struct Survival {
 }
 
 impl Player {
+    pub(super) fn in_pod(&self) -> bool {
+        self.state.ship.as_ref().is_some_and(|s| s.closed)
+    }
+
+    fn set_pod(&mut self, t: &mut Turn, closed: bool, p: Position) {
+        let ship = self.state.ship.as_mut().expect("assigned ship");
+        ship.closed = closed;
+        t.world.ships.insert(self.owner.clone(), ship.clone());
+        self.relocate(p, false, t.now);
+        self.body.yaw = -std::f64::consts::FRAC_PI_2;
+        self.clock.keys.yaw = self.body.yaw;
+        self.snapshot();
+    }
+
+    pub(super) fn open_pod(&mut self, t: &mut Turn) -> Result<(), &'static str> {
+        let ship = t
+            .world
+            .ships
+            .get(&self.owner)
+            .filter(|s| {
+                s.closed && Some(*s) == self.state.ship.as_ref() && self.state.death.is_empty()
+            })
+            .ok_or("Du bist in keinem geschlossenen Kryopod.")?;
+        let pod = ship.pod();
+        if self
+            .body
+            .p
+            .iter()
+            .zip(pod)
+            .any(|(a, b)| (a - b).abs() > 0.01)
+        {
+            return Err("Du bist nicht im Kryopod.");
+        }
+        let cabin =
+            (0..4).flat_map(|x| [1.5, 0.5, 2.5, -0.5, -1.5].map(|z| [f64::from(x) - 1.5, 1., z]));
+        let p = std::iter::once([-1.5, 1., 1.675])
+            .chain(cabin)
+            .chain([[4.5, 0., 1.5], [4.5, 0., 2.5]])
+            .map(|offset| ship.point(offset))
+            .find(|&p| vacant(t, p))
+            .ok_or("Ausstieg belegt. Versuche es gleich noch einmal.")?;
+        t.positions.retain(|q| *q != self.body.p);
+        t.positions.push(p);
+        self.set_pod(t, false, p);
+        Ok(())
+    }
+
     pub(super) fn enter(&mut self, t: &mut Turn) {
         if self.state.death.is_empty() {
-            if !vacant(t, self.body.p) {
+            if !self.in_pod() && !vacant(t, self.body.p) {
                 let Some(p) = safe(t) else {
                     self.peer.send(reject(
                         "spawn",
@@ -79,31 +126,51 @@ impl Player {
         self.ready = true;
     }
 
-    pub(super) fn restart(
+    pub(super) fn respawn(
         &mut self,
         t: &mut Turn,
-        reset: bool,
-        a: &Value,
+        ship: crate::world::ship::Ship,
     ) -> Result<(), &'static str> {
-        if reset {
-            if !self.state.death.is_empty()
-                || a["confirmed"] != true
-                || a["rev"] != self.state.inv_rev
-            {
-                return Err("Zurücksetzen abgebrochen. Prüfe deinen Rucksack.");
-            }
-        } else if self.state.death.is_empty() {
+        if self.state.death.is_empty() {
             return Err("Du lebst noch.");
         }
+        let p = ship.pod();
+        // A newly selected site was just checked and has no hull in the world yet.
+        // Do not close the glass onto another character in the doorway.
+        let [x, y, z] = ship.point([-2.01, 1., 1.675]);
+        let shape = &CATALOG.shapes.player;
+        if (self.state.ship.is_some() && !vacant(t, p))
+            || t.positions.iter().any(|q| {
+                (q[0] - x).abs() < shape.radius + 0.04
+                    && (q[2] - z).abs() < shape.radius + 0.6
+                    && (q[1] - y).abs() < shape.height
+            })
+        {
+            return Err("Kryopod belegt. Versuche es gleich noch einmal.");
+        }
+        t.positions.push(p);
+        self.state.ship = Some(ship);
+        self.state.hp = 100;
+        self.state.air = 100.;
+        self.state.food = 100;
+        self.state.food_ms = 0;
+        self.state.death.clear();
+        self.state.pain_until = 0;
+        self.set_pod(t, true, p);
+        Ok(())
+    }
+
+    pub(super) fn reset_character(&mut self, t: &mut Turn, a: &Value) -> Result<(), &'static str> {
+        if !self.state.death.is_empty() || a["confirmed"] != true || a["rev"] != self.state.inv_rev
+        {
+            return Err("Zurücksetzen abgebrochen. Prüfe deinen Rucksack.");
+        }
         // Exclude the current live body from the occupancy test.
-        let prior = if reset {
-            t.positions
-                .iter()
-                .position(|q| *q == self.body.p)
-                .map(|i| t.positions.swap_remove(i))
-        } else {
-            None
-        };
+        let prior = t
+            .positions
+            .iter()
+            .position(|q| *q == self.body.p)
+            .map(|i| t.positions.swap_remove(i));
         let Some(p) = safe(t) else {
             if let Some(q) = prior {
                 t.positions.push(q)
@@ -111,35 +178,29 @@ impl Player {
             return Err("Kein freier Startplatz. Bitte später erneut versuchen.");
         };
         t.positions.push(p);
-        if reset {
-            let rev = self.state.inv_rev + 1;
-            let ship = self.state.ship.take();
-            self.state = PlayerState::fresh(p);
-            self.state.ship = ship;
-            self.state.inv_rev = rev;
-            if let Some(stream) = &mut t.world.stream {
-                self.atlas.reset();
-                stream
-                    .dirty
-                    .exploration
-                    .retain(|(owner, _), _| owner != &self.owner);
-                stream.dirty.clear_map.insert(self.owner.clone());
-            }
-        } else {
-            self.state.hp = 100;
-            self.state.air = 100.;
-            self.state.food = 100;
-            self.state.food_ms = 0;
-            self.state.death.clear();
+        let rev = self.state.inv_rev + 1;
+        let ship = self.state.ship.take();
+        self.state = PlayerState::fresh(p);
+        self.state.ship = ship;
+        self.state.inv_rev = rev;
+        if let Some(stream) = &mut t.world.stream {
+            self.atlas.reset();
+            stream
+                .dirty
+                .exploration
+                .retain(|(owner, _), _| owner != &self.owner);
+            stream.dirty.clear_map.insert(self.owner.clone());
         }
-        self.state.pain_until = 0;
-        self.relocate(p, reset, t.now);
+        self.relocate(p, true, t.now);
         Ok(())
     }
 
     pub(super) fn recall(&mut self, t: &Turn) -> Result<(), &'static str> {
         if !self.state.death.is_empty() {
             return Err("Diese Figur muss zuerst wieder einsteigen.");
+        }
+        if self.in_pod() {
+            return Err("Diese Figur befindet sich im Kryopod.");
         }
         let p = safe(t).ok_or("Kein freier Startplatz gefunden.")?;
         self.relocate(p, false, t.now);
@@ -235,7 +296,7 @@ impl Player {
         if let Some(reset) = self.survival.teleport.take() {
             self.peer
                 .send(json!({"t":"teleport","world":world.id,"body":self.body,
-                "seq":self.clock.confirmed,"tick":tick,"reset":reset,"epoch":self.atlas.epoch}));
+                "pod":self.in_pod(),"seq":self.clock.confirmed,"tick":tick,"reset":reset,"epoch":self.atlas.epoch}));
         }
         let values = (s.hp, s.air, s.food, s.death.clone());
         if self.survival.last.as_ref() != Some(&values) {

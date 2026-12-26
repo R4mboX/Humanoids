@@ -1,6 +1,6 @@
 {
   "protocol": 11,
-  "minimum_client": "0.7.52",
+  "minimum_client": "0.7.53",
   "catalog": 1,
   "limits": {
     "client_bytes": 8192,
@@ -45,10 +45,10 @@
   },
   "server": {
     "ships": "world:id ships:{owner:{at:cell,name:string,yaw:u8,damaged:bool,engines:bool,closed:bool}}",
-    "welcome": "version:semver protocol:u16 catalog:u16 world:id self:id tick:u53 p:xyz initial_chunks:u16 now:u53 sea:u8",
+    "welcome": "version:semver protocol:u16 catalog:u16 world:id self:id tick:u53 p:xyz initial_chunks:u16 now:u53 sea:u8 pod:bool",
     "reject": "code:string reason:string minimum:semver protocol:u16",
     "frame": "now:u53 tick:u53 seq:u53 discarded:u53 players:player[] drops:drop[] markers:marker[]",
-    "teleport": "world:id body:body seq:u53 tick:u53 reset:bool epoch:u53",
+    "teleport": "world:id body:body seq:u53 tick:u53 reset:bool epoch:u53 pod:bool",
     "vitals": "hp:u8 air:f64 food:u8 death:string protection:u32",
     "catch": "caught:bool item:u16 dropped:bool haul?:haul|null",
     "damage": "cause:string amount:u8",
@@ -89,6 +89,7 @@
     "withdraw": "station:id bench_rev:u53 slot:u8 rev:u53 single?:bool",
     "equip": "rev:u53 slot:u8 place:u8 remove:bool",
     "equip_all": "rev:u53 remove:bool",
+    "open_pod": "",
     "respawn": "",
     "reset": "rev:u53 confirmed:bool"
   },
