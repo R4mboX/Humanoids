@@ -52,27 +52,27 @@ func _data(bag,q: Dictionary) -> Dictionary:
 	var key := "quest."+str(q.id)
 	var data := {"title":_title(q),"count":count,"goal":int(q.goal),
 			"materials":[],"recipe":{},"tip":"","ratio":count/float(q.goal)}
+	if q.has("research"):
+		return _research(bag,q,data)
 	var args := {"goal":int(q.goal)}
 	if q.has("output"):
 		data.icon = int(q.output)
 		data.item = Contract.items[data.icon].name
 		data.progress = tr(key+".progress").format(data)
+		data.description = tr(key+".description").format(args)
+		return data
 	for r in Contract.catalog.recipes:
-		if r.code!=q.get("recipe",-1):
+		if r.code!=q.recipe:
 			continue
 		data.recipe = r
 		data.icon = int(r.out)
 		data.item = Contract.items[data.icon].name
 		for cost in r.cost:
-			var id := int(cost[0])
-			var have: int = bag.workshop._count(bag.slots,id)
-			var need := int(cost[1])
-			var part := {"id":id,"item":Contract.items[id].name,"have":have,"need":need,"ratio":minf(1,have/float(need))}
+			var part := _material(bag,cost)
 			data.materials.append(part)
-			for name in Contract.catalog.ids:
-				if Contract.catalog.ids[name]==id:
-					args[name] = need
-					break
+			var name = Contract.catalog.ids.find_key(cost[0])
+			if name!=null:
+				args[name] = part.need
 		break
 	if q.id=="workbench":
 		var wood: Dictionary = data.materials[0]
@@ -84,6 +84,33 @@ func _data(bag,q: Dictionary) -> Dictionary:
 		else:
 			data.tip = tr_n(key+".tip",key+".tip.other",missing).format({"count":missing,"key":Prefs.label("use")})
 	data.description = tr(key+".description").format(args)
+	return data
+
+
+func _material(bag,cost: Array) -> Dictionary:
+	var id := int(cost[0])
+	var have: int = bag.workshop._count(bag.slots,id)
+	var need := int(cost[1])
+	return {"id":id,"item":Contract.items[id].name,"have":have,"need":need,"ratio":minf(1,have/float(need))}
+
+
+func _research(bag,q: Dictionary,data: Dictionary) -> Dictionary:
+	for node in Contract.catalog.research:
+		if node.id!=q.research:
+			continue
+		var cost: Array = node.cost[0]
+		var minutes := int(node.duration_ms/60000.0)
+		var key := "quest."+str(q.id)+".description"
+		data.item = tr("research.node."+node.key+".title")
+		data.icon = int(node.icon)
+		data.description = tr_n(key,key+".other",minutes).format({"fish":int(cost[1]),"minutes":minutes})
+		if bag.research.get("id")==q.research:
+			data.progress = bag.lab.remaining(bag)
+			var left: float = int(bag.research.end_ms)-Time.get_ticks_msec()-bag.workshop.clock_delta
+			data.ratio = clampf(1-left/node.duration_ms,0,1)
+		else:
+			data.materials.append(_material(bag,cost))
+		break
 	return data
 
 
@@ -105,11 +132,11 @@ func hud(m,bag) -> void:
 	for part in data.materials:
 		labels.append(tr("quest.material").format(part))
 	var text: String = data.get("progress","  ·  ".join(labels))
-	if labels.is_empty():
-		_bar(m,Vector2(381,42),120,5,data.ratio)
-	if labels.size()==1:
-		_bar(m,Vector2(381,42),120,5,data.materials[0].ratio)
-	var width := 125 if labels.size()<=1 else 253
+	var width := 253
+	if labels.size()<=1:
+		width = clampi(ceili(m.font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x),120,205)
+		var ratio: float = data.ratio if labels.is_empty() else data.materials[0].ratio
+		_bar(m,Vector2(261+width,42),240-width,5,ratio)
 	m.draw_string(m.font,Vector2(249,47),text,HORIZONTAL_ALIGNMENT_LEFT,width,Lang.fit(m.font,text,14,width),W.GOLD)
 
 
@@ -163,7 +190,7 @@ func draw(bag) -> void:
 			_bar(bag,Vector2(337,430),645,9,data.ratio)
 		for i in data.materials.size():
 			var part: Dictionary = data.materials[i]
-			var y: int = 389+i*55
+			var y: int = 389+i*55+(26 if chosen.has("research") else 0)
 			bag.workshop.icon(bag,part.id,Rect2(331,y-25,48,48))
 			bag._text(Vector2(393,y),tr("quest.inventory").format(part),17,W.WHITE,400)
 			bag._text(Vector2(804,y),"%d / %d"%[part.have,part.need],17,W.GOLD,178,HORIZONTAL_ALIGNMENT_RIGHT)

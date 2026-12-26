@@ -150,7 +150,7 @@ func level() -> int:
 func _process(_delta: float) -> void:
 	if opened and crafting:
 		workshop.tick(self)
-	if opened and (crafting or (lab_open and not research.is_empty())) and Time.get_ticks_msec()-last_display>=150:
+	if opened and (crafting or ((book or lab_open) and not research.is_empty())) and Time.get_ticks_msec()-last_display>=150:
 		last_display = Time.get_ticks_msec()
 		queue_redraw()
 

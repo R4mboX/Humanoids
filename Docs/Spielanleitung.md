@@ -197,6 +197,8 @@ Unter **Tab → Account verwalten** kannst du dein Passwort ändern oder dich ab
 
 Richte im Schiff das Fadenkreuz auf den Bildschirm neben dem Kryopod und drücke **F**. Im Bordlabor siehst du die Forschungskategorien, ihre Voraussetzungen und die Materialkosten. Mit **E**, **Esc** oder dem Kreuz schließt du das Fenster.
 
+Die vierte Quest lautet „Erforsche Stufe 1 von ‚Ruhige Hand‘.“ Wenn du die erste Stufe schon erreicht hast, ist die Aufgabe nach der Grillquest automatisch erfüllt. Sonst zählt der Abschluss der Forschung. Die Quest kostet keine zusätzlichen Fische.
+
 Wähle unter **Angeln** die nächste Stufe von **Ruhige Hand**. Nimm die gebratenen Fische aus der Ausgabe des Lagerfeuers mit. Beim Start zieht das Bordlabor die Kosten einmal aus deinem Inventar ab. Du kannst das Schiff verlassen oder dich abmelden. Sobald die Zeit um ist, gilt der größere Fangbereich beim nächsten Angelspiel.
 
 | Stufe | Gebratene Fische | Dauer | Fangbereich |

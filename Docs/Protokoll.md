@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Die drei Godot-Clients und der Rust-Server verwenden in 0.7.69 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.7.69. Ältere Clients verwenden noch das alte Lagerfeuerrezept und Angel-EP. Das Inventar liefert unter `quests` die erreichten Mengen nach Quest-ID. Die erste noch nicht abgeschlossene Quest im Katalog ist aktiv. Fehlende Einträge zählen als null. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
+Die drei Godot-Clients und der Rust-Server verwenden in 0.7.70 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.7.70. Ab dieser Version kennen alle Clients die vierte Quest. Das Inventar liefert unter `quests` die erreichten Mengen nach Quest-ID. Die erste noch nicht abgeschlossene Quest im Katalog ist aktiv. Fehlende Einträge zählen als null. Jedes Ziel verweist auf ein Rezept (`recipe`), ein hergestelltes Produkt (`output`) oder eine abgeschlossene Forschungsstufe (`research`). Der Server wertet die erfolgreiche Ausgabe für den Auftraggeber aus. Bereits abgeschlossene Forschungsstufen zählen, sobald das Ziel aktiv wird. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
 
 Der frühere Webclient und sein Node-Server verwendeten Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Version 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein, 0.4.13 Protokoll 9 für die Bewegungsbestätigung und 0.4.17 Protokoll 10 für serverseitige Treffer.
 
@@ -13,7 +13,7 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.7.69","protocols":[11],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.7.70","protocols":[11],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.

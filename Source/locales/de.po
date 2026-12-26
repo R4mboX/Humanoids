@@ -130,6 +130,14 @@ msgstr "Du kannst im Herstellen-Menü ein Lagerfeuer bauen. Platziere es und gri
 msgid "quest.grill.progress"
 msgstr "Gegrillt  {count} / {goal}"
 
+msgid "quest.steady_hand.title"
+msgstr "Erforsche Stufe 1 von „Ruhige Hand“."
+
+msgid "quest.steady_hand.description"
+msgid_plural "quest.steady_hand.description.other"
+msgstr[0] "Nimm {fish} gebratene Fische mit ins Bordlabor deines Raumschiffs. Wähle am Terminal die Kategorie „Angeln“ und erforsche die erste Stufe von „Ruhige Hand“. Die Forschung dauert {minutes} Minute."
+msgstr[1] "Nimm {fish} gebratene Fische mit ins Bordlabor deines Raumschiffs. Wähle am Terminal die Kategorie „Angeln“ und erforsche die erste Stufe von „Ruhige Hand“. Die Forschung dauert {minutes} Minuten."
+
 msgid "quest.workbench.tip"
 msgid_plural "quest.workbench.tip.other"
 msgstr[0] "Dir fehlt noch {count} Holz. Hebe Totholz mit {key} auf."

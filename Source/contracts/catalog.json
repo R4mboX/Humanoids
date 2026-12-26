@@ -884,7 +884,8 @@
   "quests": [
     {"id":"workbench","recipe":85,"goal":1},
     {"id":"rod","recipe":105,"goal":1},
-    {"id":"grill","output":108,"goal":5}
+    {"id":"grill","output":108,"goal":5},
+    {"id":"steady_hand","research":"steady_hand_1","goal":1}
   ],
   "research": [
     {"id":"steady_hand_1","category":"fishing","key":"steady_hand","name":"Ruhige Hand 1","icon":105,"level":1,"row":0,"column":1,"requires":[],"cost":[[108,5]],"duration_ms":60000,"fishing_height":0.28,"recipes":[]},

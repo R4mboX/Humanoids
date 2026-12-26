@@ -14,6 +14,7 @@ var until := 0
 var damage_until := 0
 var damage := ""
 var left := 0
+var research_second := -1
 
 
 func _ready() -> void:
@@ -48,6 +49,9 @@ func hurt(cause: String, amount: int) -> void:
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	var seconds := maxi(0, ceili((until-now)/1000.0))
+	if bag and not bag.research.is_empty() and research_second!=floori(now/1000.0):
+		research_second = floori(now/1000.0)
+		queue_redraw()
 	if left!=seconds or (not damage.is_empty() and damage_until<=now):
 		left = seconds
 		if damage_until<=now:

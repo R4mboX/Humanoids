@@ -21,6 +21,31 @@ impl PlayerState {
         }
     }
 
+    // A project may predate its quest (including migrated levels).
+    pub fn sync_research_quests(&mut self) {
+        for quest in &CATALOG.quests {
+            if self.quests.get(&quest.id).copied().unwrap_or_default() >= quest.goal {
+                continue;
+            }
+            let crate::QuestTarget::Research(node) = &quest.target else {
+                break;
+            };
+            if !self.researched.contains(node) {
+                break;
+            }
+            self.quests.insert(quest.id.clone(), quest.goal);
+        }
+    }
+
+    pub fn credit_delivery(&mut self, result: crafting::Delivery) -> bool {
+        if !crafting::credit(&mut self.quests, result) {
+            return false;
+        }
+        self.sync_research_quests();
+        self.inv_rev += 1;
+        true
+    }
+
     pub fn fishing_height(&self) -> f64 {
         CATALOG
             .research
@@ -64,6 +89,7 @@ impl PlayerState {
     pub fn finish_research(&mut self, now: i64) {
         if let Some(project) = self.research.take_if(|job| job.end_ms <= now) {
             self.researched.insert(project.id);
+            self.sync_research_quests();
             self.inv_rev += 1;
         }
     }

@@ -65,6 +65,7 @@ pub struct Quest {
 pub enum QuestTarget {
     Recipe(u16),
     Output(u16),
+    Research(String),
 }
 
 #[derive(Deserialize)]

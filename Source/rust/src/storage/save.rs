@@ -119,8 +119,7 @@ impl Changes {
                 .optional()?;
             if let Some(raw) = saved {
                 let mut player: PlayerState = serde_json::from_str(&raw)?;
-                if crate::crafting::credit(&mut player.quests, *delivery) {
-                    player.inv_rev += 1;
+                if player.credit_delivery(*delivery) {
                     tx.execute(
                         "UPDATE players SET state=?2 WHERE id=?1",
                         params![owner, serde_json::to_string(&player)?],

@@ -274,6 +274,7 @@ impl Game {
             old.peer.send(reject("replaced", "server.replaced"));
         }
         state.migrate_fishing();
+        state.sync_research_quests();
         // Closed pods anchor the occupant, including saves predating a cabin remodel.
         if let Some(ship) = state.ship.as_ref().filter(|s| s.closed) {
             state.p = ship.pod();
@@ -374,6 +375,7 @@ impl Game {
                 &p.owner,
                 &mut p.state.quests,
             ) {
+                p.state.sync_research_quests();
                 p.state.inv_rev += 1
             }
         }

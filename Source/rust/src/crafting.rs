@@ -318,6 +318,7 @@ pub fn credit(progress: &mut BTreeMap<String, u32>, result: Delivery) -> bool {
         && match q.target {
             crate::QuestTarget::Recipe(id) => id == result.recipe,
             crate::QuestTarget::Output(id) => id == result.output,
+            crate::QuestTarget::Research(_) => false,
         }
     {
         *progress.entry(q.id.clone()).or_default() += 1;

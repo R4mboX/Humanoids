@@ -373,14 +373,10 @@ impl Game {
     ) {
         for (owner, delivery) in deliveries.drain(..) {
             if let Some(player) = players.get_mut(&owner) {
-                if crafting::credit(&mut player.state.quests, delivery) {
-                    player.state.inv_rev += 1;
-                }
+                player.state.credit_delivery(delivery);
             } else if let Some(stream) = &mut world.stream {
-                if let Some((_, state)) = recent.get_mut(&owner)
-                    && crafting::credit(&mut state.quests, delivery)
-                {
-                    state.inv_rev += 1;
+                if let Some((_, state)) = recent.get_mut(&owner) {
+                    state.credit_delivery(delivery);
                 }
                 stream.dirty.deliveries.push((owner, delivery));
             }
