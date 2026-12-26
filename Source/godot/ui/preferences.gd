@@ -128,8 +128,8 @@ func rebind(action: String, event: InputEventKey) -> String:
 
 func label(action: String) -> String:
 	var code: String = values["keys"][action]
-	return {"Space":"Leertaste","ShiftLeft":"Umschalt L","ShiftRight":"Umschalt R","ControlLeft":"Strg L",
-			"ControlRight":"Strg R","AltLeft":"Alt L","AltRight":"Alt R","ArrowUp":"↑","ArrowDown":"↓",
+	return {"Space":tr("preferences.space"),"ShiftLeft":tr("preferences.shift_left"),"ShiftRight":tr("preferences.shift_right"),"ControlLeft":tr("preferences.ctrl_left"),
+			"ControlRight":tr("preferences.ctrl_right"),"AltLeft":tr("preferences.alt_left"),"AltRight":tr("preferences.alt_right"),"ArrowUp":"↑","ArrowDown":"↓",
 			"ArrowLeft":"←","ArrowRight":"→"}.get(code,code.trim_prefix("Key"))
 
 

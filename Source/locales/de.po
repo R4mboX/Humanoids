@@ -575,3 +575,1007 @@ msgstr "Astgabel"
 
 msgid "recipe.roast"
 msgstr "{item} braten"
+
+msgid "main.choose"
+msgstr "Serverauswahl"
+
+msgid "main.server"
+msgstr "Server"
+
+msgid "main.play"
+msgstr "Spiel starten"
+
+msgid "main.add"
+msgstr "Server hinzufügen"
+
+msgid "main.settings"
+msgstr "Einstellungen"
+
+msgid "main.quit"
+msgstr "Spiel beenden"
+
+msgid "main.host"
+msgstr "IP-Adresse oder Hostname"
+
+msgid "main.https"
+msgstr "Optional mit Port, z. B. 192.168.1.20:8443. Der Server benötigt HTTPS."
+
+msgid "main.create"
+msgstr "Hinzufügen"
+
+msgid "main.back"
+msgstr "Zurück"
+
+msgid "main.invalid"
+msgstr "Bitte prüfe die Adresse und den Port."
+
+msgid "main.duplicate"
+msgstr "Dieser Server ist bereits in der Liste."
+
+msgid "main.connect"
+msgstr "Verbinde …"
+
+msgid "main.login"
+msgstr "Anmelden"
+
+msgid "main.register"
+msgstr "Konto erstellen"
+
+msgid "main.reset"
+msgstr "Passwort zurücksetzen"
+
+msgid "main.pin_help"
+msgstr "Den Einmalcode erhältst du vom Serverteam. Er gilt zehn Minuten."
+
+msgid "main.name"
+msgstr "Spielername"
+
+msgid "main.pin"
+msgstr "Einmalcode"
+
+msgid "main.password"
+msgstr "Passwort"
+
+msgid "main.new_password"
+msgstr "Neues Passwort · mindestens 4 Zeichen"
+
+msgid "main.repeat"
+msgstr "Passwort wiederholen"
+
+msgid "main.set_password"
+msgstr "Passwort setzen"
+
+msgid "main.new_account"
+msgstr "Neues Konto"
+
+msgid "main.forgot"
+msgstr "Passwort vergessen"
+
+msgid "main.session"
+msgstr "Kein Systemschlüsselspeicher verfügbar. Du bleibst nur bis zum Beenden angemeldet."
+
+msgid "main.remember"
+msgstr "Angemeldet bleiben"
+
+msgid "main.missing"
+msgstr "Bitte fülle alle Felder aus."
+
+msgid "main.mismatch"
+msgstr "Die Passwörter stimmen nicht überein."
+
+msgid "main.wait"
+msgstr "{message} Bitte {minutes} Min. warten."
+
+msgid "main.online"
+msgstr "Server online"
+
+msgid "main.no_world"
+msgstr "Momentan ist keine Spielwelt aktiv."
+
+msgid "main.maintenance"
+msgstr "Wartung"
+
+msgid "main.offline"
+msgstr "Server offline"
+
+msgid "main.disconnected"
+msgstr "Getrennt"
+
+msgid "main.maintenance_title"
+msgstr "Wartungsarbeiten"
+
+msgid "main.unreachable"
+msgstr "Server nicht erreichbar"
+
+msgid "main.update"
+msgstr "Update erforderlich"
+
+msgid "main.replaced"
+msgstr "Sitzung beendet"
+
+msgid "main.sign_in"
+msgstr "Bitte anmelden"
+
+msgid "main.lost"
+msgstr "Verbindung getrennt"
+
+msgid "main.reload"
+msgstr "Spiel neu laden"
+
+msgid "main.update_hint"
+msgstr "Aktualisiere Humanoids vor dem nächsten Start."
+
+msgid "main.launcher"
+msgstr "Zum Launcher"
+
+msgid "main.retry"
+msgstr "Erneut versuchen"
+
+msgid "main.list"
+msgstr "Zur Serverliste"
+
+msgid "main.prepare"
+msgstr "Bereite Spiel vor …"
+
+msgid "main.cancel"
+msgstr "Abbrechen"
+
+msgid "account.https"
+msgstr "Für die Anmeldung ist HTTPS erforderlich."
+
+msgid "account.offline"
+msgstr "Spielserver nicht erreichbar. Prüfe deine Verbindung oder versuche es später erneut."
+
+msgid "account.update"
+msgstr "Bitte aktualisiere das Spiel."
+
+msgid "account.invalid"
+msgstr "Ungültige Serverantwort."
+
+msgid "link.secure"
+msgstr "Verschlüsselte Verbindung erforderlich."
+
+msgid "link.failed"
+msgstr "Verbindung konnte nicht gestartet werden."
+
+msgid "link.closed"
+msgstr "Verbindung getrennt."
+
+msgid "link.unavailable"
+msgstr "Der Server ist nicht erreichbar."
+
+msgid "link.unknown"
+msgstr "Unbekannte Servernachricht."
+
+msgid "link.before_join"
+msgstr "Verbindung vor dem Beitritt geschlossen ({code})."
+
+msgid "link.ended"
+msgstr "Die Verbindung zum Server wurde beendet ({code})."
+
+msgid "link.timeout"
+msgstr "Der Server antwortet nicht."
+
+msgid "atlas.position"
+msgstr "X {x}    Z {z}"
+
+msgid "atlas.location"
+msgstr "{location}    ·    Höhe {height}    ·    {biome}"
+
+msgid "atlas.unexplored"
+msgstr "{location}    ·    Unerkundet"
+
+msgid "atlas.title"
+msgstr "Weltkarte"
+
+msgid "atlas.grid"
+msgstr "Persönliche Karte     ·     Raster 8 × 8"
+
+msgid "atlas.close"
+msgstr "{key}    Schließen"
+
+msgid "atlas.north"
+msgstr "N"
+
+msgid "atlas.blocks"
+msgstr "{count} Blöcke"
+
+msgid "atlas.section"
+msgstr "Ausschnitt"
+
+msgid "atlas.center"
+msgstr "Zentrieren"
+
+msgid "atlas.drag"
+msgstr "Ziehen zum Verschieben"
+
+msgid "atlas.zoom"
+msgstr "Mausrad für Zoom"
+
+msgid "atlas.players"
+msgstr "Spieler"
+
+msgid "atlas.pin"
+msgstr "Markieren oder Namen wählen"
+
+msgid "atlas.self"
+msgstr "Ich"
+
+msgid "chat.world"
+msgstr "Weltchat"
+
+msgid "chat.placeholder"
+msgstr "Nachricht an alle …"
+
+msgid "chat.counter"
+msgstr "Enter   Senden      ·      Tab oder Esc   Abbrechen       {length} / {limit}"
+
+msgid "diagnostics.threaded"
+msgstr "mit Threads"
+
+msgid "diagnostics.single"
+msgstr "ohne Threads"
+
+msgid "diagnostics.versions"
+msgstr "Humanoids  {game}    ·    Server  {server}    ·    Protokoll  {protocol}"
+
+msgid "diagnostics.fps"
+msgstr "\n{fps} FPS    ·    Bildzeit  {last} ms    ·    P95  {p95} ms"
+
+msgid "diagnostics.position"
+msgstr "\nX  {x}     Y  {y}     Z  {z}     ·     Sicht  {radius} Chunks"
+
+msgid "diagnostics.meshes"
+msgstr "\nMeshes  {visible}    ·    offen  {pending}    ·    Aufbau  {elapsed} ms"
+
+msgid "diagnostics.memory"
+msgstr "\nSpeicher    Blöcke  {blocks} MiB    ·    Engine  {engine}    ·    Grafik  {graphics}"
+
+msgid "diagnostics.network"
+msgstr "\nTick  {tick}    ·    Bilder  {frame} ms    ·    Fehlend  {missed}    ·    Ping  {ping}"
+
+msgid "diagnostics.ping"
+msgstr "{ms} ms"
+
+msgid "diagnostics.actions"
+msgstr "\nEingaben  {inputs} offen    ·    Aktionen  {actions}    ·    Bestätigung  {ack} ms"
+
+msgid "diagnostics.correction"
+msgstr "\nKorrektur  {amount}    ·    Spitze  {peak}    ·    Verworfen  {discarded}"
+
+msgid "diagnostics.memory_unit"
+msgstr "{size} MiB"
+
+msgid "inventory.bag"
+msgstr "Inventar"
+
+msgid "inventory.craft"
+msgstr "Herstellen"
+
+msgid "inventory.skills"
+msgstr "Fertigkeiten"
+
+msgid "inventory.belt"
+msgstr "Schnellleiste"
+
+msgid "inventory.hands"
+msgstr "Freie Hände"
+
+msgid "inventory.backpack"
+msgstr "Rucksack"
+
+msgid "inventory.select"
+msgstr "Gegenstand auswählen"
+
+msgid "meters.damage"
+msgstr "{cause}   −{amount}"
+
+msgid "meters.protection"
+msgstr "Geschützt   ·   {seconds} s"
+
+msgid "options.radius"
+msgstr "Sichtweite"
+
+msgid "options.resolution"
+msgstr "3D-Auflösung"
+
+msgid "options.fov"
+msgstr "Sichtfeld"
+
+msgid "options.brightness"
+msgstr "Helligkeit"
+
+msgid "options.grass"
+msgstr "Gras bis"
+
+msgid "options.scale"
+msgstr "Menügröße"
+
+msgid "options.sensitivity"
+msgstr "Mausgeschwindigkeit"
+
+msgid "options.volume"
+msgstr "Gesamtlautstärke"
+
+msgid "options.effects"
+msgstr "Geräusche"
+
+msgid "options.music"
+msgstr "Musik"
+
+msgid "options.ambient"
+msgstr "Umgebung"
+
+msgid "options.hints"
+msgstr "Spielhinweise"
+
+msgid "options.motion"
+msgstr "Bewegte Details"
+
+msgid "options.flashes"
+msgstr "Blitze"
+
+msgid "options.forward"
+msgstr "Vorwärts"
+
+msgid "options.back"
+msgstr "Rückwärts"
+
+msgid "options.left"
+msgstr "Links"
+
+msgid "options.right"
+msgstr "Rechts"
+
+msgid "options.jump"
+msgstr "Springen"
+
+msgid "options.run"
+msgstr "Rennen"
+
+msgid "options.sneak"
+msgstr "Schleichen"
+
+msgid "options.use"
+msgstr "Benutzen"
+
+msgid "options.inv"
+msgstr "Inventar"
+
+msgid "options.craft"
+msgstr "Herstellen"
+
+msgid "options.skills"
+msgstr "Fertigkeiten"
+
+msgid "options.rotate"
+msgstr "Werkbank drehen"
+
+msgid "options.map"
+msgstr "Karte"
+
+msgid "options.drop"
+msgstr "Ablegen"
+
+msgid "options.display"
+msgstr "Darstellung"
+
+msgid "options.controls"
+msgstr "Steuerung"
+
+msgid "options.audio"
+msgstr "Ton"
+
+msgid "options.title"
+msgstr "Einstellungen"
+
+msgid "options.defaults"
+msgstr "Standardwerte"
+
+msgid "options.reset"
+msgstr "Alle Kontoeinstellungen auf Standard gesetzt. Speichern übernimmt die Änderung."
+
+msgid "options.cancel"
+msgstr "Abbrechen"
+
+msgid "options.save"
+msgstr "Speichern"
+
+msgid "options.instant"
+msgstr "Änderungen sind sofort sichtbar. Speichern übernimmt sie für dein Konto."
+
+msgid "options.profiles"
+msgstr "G R A F I K P R O F I L"
+
+msgid "options.low"
+msgstr "Sparsam"
+
+msgid "options.standard"
+msgstr "Standard"
+
+msgid "options.low_tip"
+msgstr "2 Chunks · 50 % · Gras automatisch"
+
+msgid "options.high_tip"
+msgstr "4 Chunks · 100 % · Gras automatisch"
+
+msgid "options.fullscreen"
+msgstr "Vollbild"
+
+msgid "options.size_help"
+msgstr "Die 3D-Auflösung betrifft nur die Spielwelt. Menüs und Schrift bleiben scharf."
+
+msgid "options.bind_help"
+msgstr "Taste anklicken und neu belegen. Doppelte Tasten tauschen die Plätze. Esc bricht die Eingabe ab."
+
+msgid "options.shortcuts"
+msgstr "1–0 oder Mausrad wählen aus. Enter öffnet den Chat, {key} das Menü und F3 die Diagnose."
+
+msgid "options.tab"
+msgstr "Tab"
+
+msgid "options.menu"
+msgstr "Tab oder Esc"
+
+msgid "options.sound"
+msgstr "Lautstärke"
+
+msgid "options.sample"
+msgstr "Hörprobe"
+
+msgid "options.audio_help"
+msgstr "Die Gesamtlautstärke gilt für alle drei Kanäle. Wähle einen Kanal, um seine Lautstärke zu testen."
+
+msgid "options.test"
+msgstr "{channel} testen"
+
+msgid "options.profile"
+msgstr "Standardgrafik"
+
+msgid "options.chunks"
+msgstr "{count} Chunks"
+
+msgid "options.blocks"
+msgstr "{count} Blöcke"
+
+msgid "options.automatic"
+msgstr "Automatisch"
+
+msgid "options.press"
+msgstr "Taste drücken …"
+
+msgid "options.rebind"
+msgstr "Neue Taste für „{action}“ wählen. Esc bricht ab."
+
+msgid "options.retained"
+msgstr "Belegung beibehalten."
+
+msgid "options.reserved"
+msgstr "Diese Taste ist reserviert. Wähle eine andere Taste."
+
+msgid "options.swapped"
+msgstr "Tasten getauscht mit „{action}“."
+
+msgid "options.changed"
+msgstr "Neue Belegung übernommen."
+
+msgid "options.saving"
+msgstr "Speichere …"
+
+msgid "overlay.controls"
+msgstr "Klicken zum Umsehen   ·   {move} zum Gehen   ·   {jump} zum Springen   ·   Esc für den Mauszeiger"
+
+msgid "pause.continues"
+msgstr "Die Welt läuft weiter."
+
+msgid "pause.resume"
+msgstr "Weiterspielen"
+
+msgid "pause.controls"
+msgstr "Steuerung"
+
+msgid "pause.settings"
+msgstr "Einstellungen"
+
+msgid "pause.account"
+msgstr "Account verwalten"
+
+msgid "pause.reset"
+msgstr "Charakter zurücksetzen"
+
+msgid "pause.list"
+msgstr "Zur Serverliste"
+
+msgid "pause.quit"
+msgstr "Spiel beenden"
+
+msgid "pause.password"
+msgstr "Passwort ändern"
+
+msgid "pause.logout"
+msgstr "Abmelden"
+
+msgid "pause.remove"
+msgstr "Account löschen …"
+
+msgid "pause.back"
+msgstr "Zurück"
+
+msgid "pause.confirm_remove"
+msgstr "Account löschen?"
+
+msgid "pause.remove_warning"
+msgstr "Dein Konto, deine Einstellungen und alle deine Charaktere samt Inventar und Karte auf diesem Server werden dauerhaft gelöscht. Gemeinsame Bauwerke bleiben erhalten."
+
+msgid "pause.current_password"
+msgstr "Aktuelles Passwort"
+
+msgid "pause.cancel"
+msgstr "Abbrechen"
+
+msgid "pause.delete"
+msgstr "Account endgültig löschen"
+
+msgid "pause.new_password"
+msgstr "Neues Passwort · mindestens 4 Zeichen"
+
+msgid "pause.repeat"
+msgstr "Passwort wiederholen"
+
+msgid "pause.save"
+msgstr "Änderung speichern"
+
+msgid "pause.mismatch"
+msgstr "Die Passwörter stimmen nicht überein."
+
+msgid "pause.required"
+msgstr "Bitte gib dein aktuelles Passwort ein."
+
+msgid "pause.changed"
+msgstr "Passwort geändert."
+
+msgid "pause.reset_title"
+msgstr "Charakter zurücksetzen?"
+
+msgid "pause.lost"
+msgstr "Dein Inventar, deine Ausrüstung, deine Aufträge, deine Forschung, dein Questfortschritt, deine Erfahrung und deine Karte in dieser Welt gehen dauerhaft verloren."
+
+msgid "pause.respawn"
+msgstr "Du erwachst im Kryopod deines Schiffs. Falls du noch kein Schiff hast, erhältst du eines."
+
+msgid "pause.unchanged"
+msgstr "Die Welt, dein Konto und deine Einstellungen bleiben erhalten."
+
+msgid "pause.confirm_reset"
+msgstr "Charakter dauerhaft zurücksetzen"
+
+msgid "pause.died"
+msgstr "Du bist gestorben"
+
+msgid "pause.death_help"
+msgstr "Du erwachst in deinem Kryopod. Inventar, Ausrüstung und Karte bleiben erhalten. Nach dem Ausstieg bist du zwölf Sekunden geschützt."
+
+msgid "pause.rejoin"
+msgstr "Wieder einsteigen"
+
+msgid "pointer.click"
+msgstr "Zum Umsehen ins Spiel klicken."
+
+msgid "pointer.middle"
+msgstr "Zum Umsehen die mittlere Maustaste gedrückt halten."
+
+msgid "preferences.space"
+msgstr "Leertaste"
+
+msgid "preferences.shift_left"
+msgstr "Umschalt L"
+
+msgid "preferences.shift_right"
+msgstr "Umschalt R"
+
+msgid "preferences.ctrl_left"
+msgstr "Strg L"
+
+msgid "preferences.ctrl_right"
+msgstr "Strg R"
+
+msgid "preferences.alt_left"
+msgstr "Alt L"
+
+msgid "preferences.alt_right"
+msgstr "Alt R"
+
+msgid "star_clock.day"
+msgstr "Tag {day}   ·   {season}"
+
+msgid "star_clock.weather"
+msgstr "{weather}   {degrees} °C"
+
+msgid "title.mute"
+msgstr "Ton ausschalten"
+
+msgid "title.enable"
+msgstr "Ton einschalten"
+
+msgid "title.connecting"
+msgstr "Verbinde …"
+
+msgid "title.version"
+msgstr "Humanoids   /   {version}   ·   Alpha"
+
+msgid "title.custom"
+msgstr "Eigener Server"
+
+msgid "wardrobe.full"
+msgstr "Kein Platz im Inventar."
+
+msgid "wardrobe.missing"
+msgstr "Dieses Teil fehlt im Inventar."
+
+msgid "wardrobe.title"
+msgstr "Ausrüstung"
+
+msgid "wardrobe.equip"
+msgstr "Alle anlegen"
+
+msgid "wardrobe.remove"
+msgstr "Alle ablegen"
+
+msgid "wardrobe.level"
+msgstr "Stufe {level}"
+
+msgid "wardrobe.points"
+msgstr "{xp} / {goal} EP"
+
+msgid "wardrobe.xp"
+msgstr "{xp} EP"
+
+msgid "wardrobe.next"
+msgstr "Noch {xp} EP bis Stufe {level}"
+
+msgid "wardrobe.max"
+msgstr "Höchste Stufe erreicht"
+
+msgid "wardrobe.logging"
+msgstr "Holzfällen"
+
+msgid "wardrobe.log_gain"
+msgstr "1 EP pro Stammabschnitt"
+
+msgid "wardrobe.wood_armor"
+msgstr "Stufe 1 · Holzrüstung"
+
+msgid "wardrobe.fishing"
+msgstr "Angeln"
+
+msgid "wardrobe.fish_gain"
+msgstr "1 EP pro gefangenem Fisch"
+
+msgid "wardrobe.range"
+msgstr "Fangbereich pro Stufe"
+
+msgid "wardrobe.mining"
+msgstr "Bergbau"
+
+msgid "wardrobe.mining_gain"
+msgstr "1–4 EP pro abgebautem Block"
+
+msgid "wardrobe.tools"
+msgstr "Stufe 2 · Eisenwerkzeuge"
+
+msgid "wardrobe.armor"
+msgstr "Stufe 3 · Eisenrüstung"
+
+msgid "workshop.queue_full"
+msgstr "Alle Auftragsplätze belegt"
+
+msgid "workshop.missing"
+msgstr "Zutaten fehlen"
+
+msgid "workshop.input_full"
+msgstr "Eingabe voll"
+
+msgid "workshop.result"
+msgstr "{count} Stück · {seconds} s"
+
+msgid "workshop.ingredients"
+msgstr "Zutaten"
+
+msgid "workshop.cost"
+msgstr "Frei / Bedarf"
+
+msgid "workshop.quantity"
+msgstr "Menge"
+
+msgid "workshop.make"
+msgstr "Herstellen · {count} Stück"
+
+msgid "workshop.orders"
+msgstr "Aufträge"
+
+msgid "workshop.waiting"
+msgstr "Wartet"
+
+msgid "workshop.full"
+msgstr "Inventar voll"
+
+msgid "workshop.output_full"
+msgstr "Ausgabe voll"
+
+msgid "workshop.running"
+msgstr "Läuft"
+
+msgid "workshop.paused"
+msgstr "Pausiert"
+
+msgid "workshop.cold"
+msgstr "Feuer aus"
+
+msgid "workshop.fuel_missing"
+msgstr "Brennstoff fehlt"
+
+msgid "workshop.remaining"
+msgstr "{status} · {seconds} s"
+
+msgid "workshop.input"
+msgstr "Eingabe"
+
+msgid "workshop.output"
+msgstr "Ausgabe"
+
+msgid "workshop.stop"
+msgstr "Löschen"
+
+msgid "workshop.light"
+msgstr "Entfachen"
+
+msgid "workshop.fuel"
+msgstr "Brennstoff"
+
+msgid "workshop.embers"
+msgstr "{seconds} s Restglut"
+
+msgid "workshop.belt"
+msgstr "Schnellleiste"
+
+msgid "workshop.backpack"
+msgstr "Rucksack"
+
+msgid "workshop.hands"
+msgstr "0   Freie Hände"
+
+msgid "workshop.inventory"
+msgstr "Dein Inventar"
+
+msgid "workshop.recipes"
+msgstr "Rezepte"
+
+msgid "fishing.distance"
+msgstr "Wurfweite   {percent} %"
+
+msgid "fishing.reel"
+msgstr "Halten ↑   ·   Loslassen ↓   ·   Rechtsklick zum Abbrechen"
+
+msgid "fishing.bite"
+msgstr "Biss!   ·   Jetzt klicken"
+
+msgid "fishing.dry"
+msgstr "Der Köder hat kein Wasser getroffen."
+
+msgid "game.connecting"
+msgstr "Verbinde …"
+
+msgid "game.retry"
+msgstr "{reason}   ·   Eingabetaste zum Verbinden"
+
+msgid "game.ship"
+msgstr "Lade dein Schiff …"
+
+msgid "game.opening"
+msgstr "Kryopod öffnet sich …"
+
+msgid "game.open"
+msgstr "{key}    Kryopod öffnen"
+
+msgid "game.mesh"
+msgstr "Zeichne Landschaft   ·   {count} / {total}"
+
+msgid "game.prepare"
+msgstr "Bereite Spielansicht vor …"
+
+msgid "game.waiting"
+msgstr "Warte auf deine Figur …"
+
+msgid "game.hits"
+msgstr "Treffer   {hits} / {required}"
+
+msgid "game.injured"
+msgstr "Hand verletzt   ·   Noch {seconds} s"
+
+msgid "game.version"
+msgstr "Die Spielversion passt nicht."
+
+msgid "game.changed"
+msgstr "Das Konto oder die Welt hat sich geändert. Bitte erneut verbinden."
+
+msgid "game.loading"
+msgstr "Lade Landschaft …"
+
+msgid "game.mining"
+msgstr "Bergbau   ·   Stufe {level} erreicht"
+
+msgid "game.logging"
+msgstr "Holzfällen   ·   Stufe 1 erreicht   ·   Holzrüstung freigeschaltet"
+
+msgid "game.escaped"
+msgstr "Der Fisch ist entkommen."
+
+msgid "game.healed"
+msgstr "Du kannst deine Hand wieder benutzen."
+
+msgid "game.terrain"
+msgstr "Ungültige Geländeteile."
+
+msgid "game.data"
+msgstr "Zu viele Geländedaten."
+
+msgid "game.chunks"
+msgstr "Lade Landschaft   ·   {count} / {total}"
+
+msgid "game.hints"
+msgstr "Klick   Umsehen      ·      {bag}   Inventar      ·      {drop}   Ablegen      ·      Enter   Chat      ·      {menu}   Menü"
+
+msgid "game.tab"
+msgstr "Tab"
+
+msgid "game.menu"
+msgstr "Tab / Esc"
+
+msgid "game.click"
+msgstr "Zum Umsehen ins Spiel klicken."
+
+msgid "target.full"
+msgstr "Du bist satt."
+
+msgid "target.unbreakable"
+msgstr "Dieser Block lässt sich nicht abbauen."
+
+msgid "target.dig"
+msgstr "Benutze die Schaufel oder die leere Hand."
+
+msgid "target.mine"
+msgstr "Benutze die Spitzhacke oder die leere Hand."
+
+msgid "target.pick"
+msgstr "Hier brauchst du eine Spitzhacke."
+
+msgid "warmup.sky"
+msgstr "Himmel"
+
+msgid "warmup.pictures"
+msgstr "Bilder"
+
+msgid "warmup.sounds"
+msgstr "Klänge"
+
+msgid "warmup.hands"
+msgstr "Hände"
+
+msgid "warmup.avatar"
+msgstr "Figur"
+
+msgid "warmup.loading"
+msgstr "Lade {stage} …"
+
+msgid "warmup.preparing"
+msgstr "Lade Bilder und Klänge   ·   1 / 5"
+
+msgid "warmup.bag"
+msgstr "Inventar"
+
+msgid "warmup.equipment"
+msgstr "Ausrüstung"
+
+msgid "warmup.craft"
+msgstr "Herstellung"
+
+msgid "warmup.map"
+msgstr "Karte"
+
+msgid "warmup.step"
+msgstr "Lade {stage}   ·   {index} / 5"
+
+msgid "weather.auto"
+msgstr "Automatisch"
+
+msgid "weather.clear"
+msgstr "Klar"
+
+msgid "weather.partly_cloudy"
+msgstr "Leicht bewölkt"
+
+msgid "weather.overcast"
+msgstr "Bedeckt"
+
+msgid "weather.drizzle"
+msgstr "Nieselregen"
+
+msgid "weather.rain"
+msgstr "Regen"
+
+msgid "weather.thunder"
+msgstr "Gewitter"
+
+msgid "weather.snow"
+msgstr "Schneefall"
+
+msgid "weather.fog"
+msgstr "Nebel"
+
+msgid "weather.storm"
+msgstr "Sturm"
+
+msgid "weather.blizzard"
+msgstr "Schneesturm"
+
+msgid "weather.spring"
+msgstr "Frühling"
+
+msgid "weather.summer"
+msgstr "Sommer"
+
+msgid "weather.autumn"
+msgstr "Herbst"
+
+msgid "weather.winter"
+msgstr "Winter"
+
+msgid "weather.sunny"
+msgstr "Sonnig"
+
+msgid "options.profile_info"
+msgstr "{profile}   ·   {radius}   ·   {resolution}   ·   Gras automatisch"
+
+msgid "biome.0"
+msgstr "Grasland"
+
+msgid "biome.1"
+msgstr "Hügelland"
+
+msgid "biome.2"
+msgstr "Bergwiesen"
+
+msgid "biome.3"
+msgstr "Auen"
+
+msgid "biome.4"
+msgstr "Hochland"
+
+msgid "biome.5"
+msgstr "Schneefeld"
+
+msgid "biome.6"
+msgstr "Küste"
+
+msgid "biome.7"
+msgstr "See"
+
+msgid "biome.8"
+msgstr "Fluss"
+
+msgid "biome.9"
+msgstr "Ozean"
+
+msgid "biome.10"
+msgstr "Laubwald"
+
+msgid "biome.11"
+msgstr "Flachland"
+
+msgid "biome.12"
+msgstr "Gebirge"
+
+msgid "workshop.runs"
+msgid_plural "workshop.runs.other"
+msgstr[0] "{count} Durchgang → {items} Stück"
+msgstr[1] "{count} Durchgänge → {items} Stück"

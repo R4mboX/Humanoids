@@ -147,7 +147,7 @@ func _update(bag) -> Dictionary:
 		if stackable and j.owner==bag.owner_id and j.recipe==recipe:
 			places = 1
 	maximum = (65535 if stackable else places) if places>0 else 0
-	reason = "Alle Auftragsplätze belegt" if places==0 else "Zutaten fehlen"
+	reason = tr("workshop.queue_full") if places==0 else tr("workshop.missing")
 	for cost in current.cost:
 		var id := int(cost[0])
 		var available := _count(station.get("input",[]),id)
@@ -169,7 +169,7 @@ func _update(bag) -> Dictionary:
 				hi = mid-1
 		maximum = lo
 		if maximum==0:
-			reason = "Eingabe voll"
+			reason = tr("workshop.input_full")
 	quantity = clampi(quantity,1,maxi(1,maximum))
 	return current
 
@@ -320,10 +320,10 @@ func _details(bag,r: Dictionary) -> void:
 	bag._text(Vector2(323,121),_name(r) if station.get("fire")==null else Contract.items[int(r.out)].name,21,WHITE,316)
 	var n := int(r.n)*quantity
 	var duration := int(r.hand_ms if station.is_empty() else r.bench_ms)*quantity
-	bag._text(Vector2(324,143),"%d Stück · %s s"%[n,str(ceili(duration/1000.0)) if duration%1000==0 else str(duration/1000.0)],14,GOLD)
+	bag._text(Vector2(324,143),tr("workshop.result").format({"count":int(n),"seconds":str(ceili(duration/1000.0)) if duration%1000==0 else str(duration/1000.0)}),14,GOLD)
 	bag.draw_line(Vector2(255,159),Vector2(639,159),LINE)
-	bag._text(Vector2(255,182),"Zutaten",15,WHITE)
-	bag._text(Vector2(532,182),"Frei / Bedarf",13,DIM,107,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._text(Vector2(255,182),tr("workshop.ingredients"),15,WHITE)
+	bag._text(Vector2(532,182),tr("workshop.cost"),13,DIM,107,HORIZONTAL_ALIGNMENT_RIGHT)
 	var w: float = 384.0/r.cost.size()
 	for i in r.cost.size():
 		var id := int(r.cost[i][0])
@@ -334,7 +334,7 @@ func _details(bag,r: Dictionary) -> void:
 		icon(bag,id,Rect2(pos,Vector2(34,34)))
 		bag._text(pos+Vector2(37,23),Contract.items[id].name,13,WHITE,int(w-112))
 		bag._text(pos+Vector2(w-77,23),"%d / %d"%[have,need],13,GREEN if have>=need else RED,67,HORIZONTAL_ALIGNMENT_RIGHT)
-	bag._text(Vector2(255,256),"Menge",15,WHITE)
+	bag._text(Vector2(255,256),tr("workshop.quantity"),15,WHITE)
 	button(bag,LESS,"−")
 	button(bag,MORE,"+")
 	var x := BAR.position.x+BAR.size.x*(quantity-1)/maxi(1,maximum-1)
@@ -342,7 +342,7 @@ func _details(bag,r: Dictionary) -> void:
 	bag._box(Vector2(357,249),Vector2(x-357,5),GOLD,2)
 	bag.draw_circle(Vector2(x,251),7,GOLD,true,-1,true)
 	bag._text(Vector2(588,256),"%d / %d"%[mini(maximum,quantity),maximum],12,GOLD,54,HORIZONTAL_ALIGNMENT_RIGHT)
-	var label := "Herstellen · %d Stück"%n if maximum else reason
+	var label := tr("workshop.make").format({"count":int(n)}) if maximum else reason
 	button(bag,MAKE,label if bag.message.is_empty() else bag.message,maximum>0 and bag.message.is_empty())
 
 
@@ -351,7 +351,7 @@ func _orders(bag,p: Vector2) -> void:
 	var o := _area()
 	var width := 381 if station.is_empty() else 328
 	var idx := maxi(0,queue.find_custom(func(j): return j.id==chosen))
-	bag._text(o+Vector2(0,-14),"Aufträge",17,WHITE)
+	bag._text(o+Vector2(0,-14),tr("workshop.orders"),17,WHITE)
 	bag._text(o+Vector2(width-42,-14),"%d / 5"%queue.size(),14,DIM)
 	var now := Time.get_ticks_msec()+clock_delta
 	for i in 5:
@@ -371,26 +371,26 @@ func _orders(bag,p: Vector2) -> void:
 		return
 	var job: Dictionary = queue[idx]
 	var left := maxi(0,job.end_ms-now) if job.end_ms>0 else int(job.left)
-	var status := "Wartet"
+	var status := tr("workshop.waiting")
 	if job.blocked:
-		status = "Inventar voll" if station.is_empty() else "Ausgabe voll"
+		status = tr("workshop.full") if station.is_empty() else tr("workshop.output_full")
 	elif job.end_ms>0:
-		status = "Läuft"
+		status = tr("workshop.running")
 	elif idx==0:
-		status = "Pausiert"
+		status = tr("workshop.paused")
 		if station.get("fire")!=null and not station.fire.enabled:
-			status = "Feuer aus"
+			status = tr("workshop.cold")
 		elif _fuel() and station.fuel.count(null)==2 and (station.fire==null or station.fire.left==0):
-			status = "Brennstoff fehlt"
+			status = tr("workshop.fuel_missing")
 	var name: String = Contract.items[int(job.product.id)].name
 	if station.get("fire")!=null:
 		name = tr("recipe.roast").format({"item":Contract.items[int(job.recipe)].name})
 	bag._text(o+Vector2(0,105),name,14,WHITE,191)
-	bag._text(o+Vector2(width-140,105),"%s · %d s"%[status,ceili(left/1000.0)],13,DIM,140,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._text(o+Vector2(width-140,105),tr("workshop.remaining").format({"status":status,"seconds":int(ceili(left/1000.0))}),13,DIM,140,HORIZONTAL_ALIGNMENT_RIGHT)
 	bag._box(o+Vector2(0,122),Vector2(width,5),LINE,2)
 	bag._box(o+Vector2(0,122),Vector2(width*clampf(1-left/float(job.ms),0,1),5),GOLD,2)
 	var runs := int(job.count)
-	bag._text(o+Vector2(0,149),"%d %s → %d Stück"%[runs,"Durchgang" if runs==1 else "Durchgänge",runs*job.product.n],14,DIM)
+	bag._text(o+Vector2(0,149),tr_n("workshop.runs","workshop.runs.other",runs).format({"count":runs,"items":runs*int(job.product.n)}),14,DIM)
 
 
 func _storage(bag,p: Vector2) -> void:
@@ -400,7 +400,7 @@ func _storage(bag,p: Vector2) -> void:
 		var slots: Array = station[kind]
 		if kind!="fuel":
 			var y := 109 if kind=="input" else 226
-			bag._text(Vector2(673,y),"Eingabe" if kind=="input" else "Ausgabe",17,WHITE)
+			bag._text(Vector2(673,y),tr("workshop.input") if kind=="input" else tr("workshop.output"),17,WHITE)
 			bag._text(Vector2(910,y),"%d / %d"%[slots.size()-slots.count(null),slots.size()],15,DIM,91,HORIZONTAL_ALIGNMENT_RIGHT)
 		for i in slots.size():
 			var r := _slot(kind,i)
@@ -414,7 +414,7 @@ func _storage(bag,p: Vector2) -> void:
 		var left := 0
 		if fire!=null:
 			left = int(fire.due)-now if fire.due>0 else int(fire.left)
-			button(bag,LIGHT,"Löschen" if fire.enabled else "Entfachen")
+			button(bag,LIGHT,tr("workshop.stop") if fire.enabled else tr("workshop.light"))
 		else:
 			left = int(station.kiln.left)
 			if not station.jobs.is_empty():
@@ -423,8 +423,8 @@ func _storage(bag,p: Vector2) -> void:
 			var o := Vector2(689,363)
 			var k := 1.0 if i==0 else 0.53
 			bag.draw_colored_polygon(PackedVector2Array([o+Vector2(-13,-6)*k,o+Vector2(-7,-23)*k,o+Vector2(-4,-15)*k,o+Vector2(1,-34)*k,o+Vector2(13,-6)*k,o+Vector2(9,1)*k,o+Vector2(-9,1)*k]),Color("ff8849") if i==0 else Color("ffe596"))
-		bag._text(Vector2(713,339),"Brennstoff",16,WHITE)
-		bag._text(Vector2(713,359),"%d s Restglut"%ceili(maxi(0,left)/1000.0),14,GOLD)
+		bag._text(Vector2(713,339),tr("workshop.fuel"),16,WHITE)
+		bag._text(Vector2(713,359),tr("workshop.embers").format({"seconds":int(ceili(maxi(0,left)/1000.0))}),14,GOLD)
 		bag.draw_line(Vector2(657,396),Vector2(1019,396),LINE)
 
 
@@ -433,13 +433,13 @@ func _inventory(bag,p: Vector2) -> void:
 	if station.is_empty():
 		bag.draw_line(Vector2(255,344),Vector2(636,344),LINE)
 		bag.draw_line(Vector2(660,382),Vector2(1000,382),LINE)
-		bag._text(Vector2(660,111),"Schnellleiste",17,WHITE)
-		bag._text(Vector2(660,194),"Rucksack",17,WHITE)
-		bag._text(Vector2(902,111),"0   Freie Hände",13,GOLD if bag.selected==9 else DIM)
+		bag._text(Vector2(660,111),tr("workshop.belt"),17,WHITE)
+		bag._text(Vector2(660,194),tr("workshop.backpack"),17,WHITE)
+		bag._text(Vector2(902,111),tr("workshop.hands"),13,GOLD if bag.selected==9 else DIM)
 		bag._text(Vector2(942,194),"%d / 36"%[36-bag.slots.slice(9).count(null)],14,DIM)
 	else:
 		bag.draw_line(Vector2(240,328),Vector2(657,328),LINE)
-		bag._text(Vector2(255,357),"Dein Inventar",17,WHITE)
+		bag._text(Vector2(255,357),tr("workshop.inventory"),17,WHITE)
 		bag._text(Vector2(580,357),"%d / 45"%[45-bag.slots.count(null)],14,DIM)
 	for i in bag.slots.size():
 		var r := _cell(i)
@@ -466,7 +466,7 @@ func draw(bag) -> void:
 		_storage(bag,p)
 	for x in [240,648 if station.is_empty() else 657]:
 		bag.draw_line(Vector2(x,80),Vector2(x,603),LINE)
-	bag._text(Vector2(16,109),"Rezepte",17,WHITE)
+	bag._text(Vector2(16,109),tr("workshop.recipes"),17,WHITE)
 	bag._text(Vector2(185,109),str(rows.size()),15,DIM,44,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in mini(10,rows.size()-scroll):
 		var r: Dictionary = rows[i+scroll]

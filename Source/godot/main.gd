@@ -23,6 +23,7 @@ var progress: Label
 func _ready() -> void:
 	Prefs.restore_window()
 	$Chime.stream = _make_chime()
+	Lang.changed.connect(_language_changed)
 	options.account = account
 	options.saved.connect(_saved)
 	add_child(options)
@@ -45,6 +46,13 @@ func _ready() -> void:
 		visiting = true
 		servers.choose(account.origin)
 		_start()
+
+
+func _language_changed() -> void:
+	if page=="home" and not menu.busy:
+		menu.server(tr("main.choose"))
+		menu.begin_form(tr("main.server"))
+		_server_buttons()
 
 
 func _confirm_start() -> void:
@@ -122,36 +130,40 @@ func _home(message := "") -> void:
 	username = ""
 	Prefs.install(local_settings)
 	menu.show()
-	menu.server("Serverauswahl")
-	menu.begin_form("Server")
+	menu.server(tr("main.choose"))
+	menu.begin_form(tr("main.server"))
+	_server_buttons(message)
+
+
+func _server_buttons(message := "") -> void:
 	menu.server_list(servers)
-	menu.action("Spiel starten",_start,true)
-	menu.action("Server hinzufügen",_add_server)
-	menu.action("Einstellungen",options.open.bind(0))
-	menu.action("Spiel beenden",_quit_game)
+	menu.action(tr("main.play"),_start,true)
+	menu.action(tr("main.add"),_add_server)
+	menu.action(tr("main.settings"),options.open.bind(0))
+	menu.action(tr("main.quit"),_quit_game)
 	menu.finish(message)
 
 
 func _add_server() -> void:
 	page = "add"
-	menu.begin_form("Server hinzufügen")
-	menu.field("host","IP-Adresse oder Hostname",false)
+	menu.begin_form(tr("main.add"))
+	menu.field("host",tr("main.host"),false)
 	menu.fields.host.max_length = 260
-	menu.note("Optional mit Port, z. B. 192.168.1.20:8443. Der Server benötigt HTTPS.")
+	menu.note(tr("main.https"))
 	menu.back = _home
-	menu.action("Hinzufügen",_add_address,true)
-	menu.action("Zurück",menu.back)
+	menu.action(tr("main.create"),_add_address,true)
+	menu.action(tr("main.back"),menu.back)
 	menu.finish()
 
 
 func _add_address() -> void:
 	var url := Account.Servers.address(menu.fields.host.text)
 	if url.is_empty():
-		menu.failure("Bitte prüfe die Adresse und den Port.")
+		menu.failure(tr("main.invalid"))
 		return
 	var exists := servers.entries.has(url)
 	servers.choose(url)
-	_home("Dieser Server ist bereits in der Liste." if exists else "")
+	_home(tr("main.duplicate") if exists else "")
 
 
 func _start() -> void:
@@ -163,7 +175,7 @@ func _start() -> void:
 		JavaScriptBridge.get_interface("location").assign(url+"/?spielen#beitreten")
 		return
 	menu.lock(true)
-	menu.server("Verbinde …")
+	menu.server(tr("main.connect"))
 	await account.select_server(url)
 	menu.lock(false)
 	_request("status")
@@ -173,36 +185,36 @@ func _form(where: String, message := "") -> void:
 	if menu.fields.has("name"):
 		username = menu.fields.name.text
 	page = where
-	menu.begin_form({"login":"Anmelden", "register":"Konto erstellen","reset":"Passwort zurücksetzen"}[where])
+	menu.begin_form({"login":tr("main.login"), "register":tr("main.register"),"reset":tr("main.reset")}[where])
 	menu.note(account.origin.trim_prefix("https://"),menu.SUN)
 	if where == "reset":
-		menu.note("Den Einmalcode erhältst du vom Serverteam. Er gilt zehn Minuten.")
-	menu.field("name", "Spielername", false, username)
+		menu.note(tr("main.pin_help"))
+	menu.field("name", tr("main.name"), false, username)
 	if where == "reset":
-		menu.field("code", "Einmalcode")
-	menu.field("password", "Passwort" if where == "login" else "Neues Passwort · mindestens 4 Zeichen")
+		menu.field("code", tr("main.pin"))
+	menu.field("password", tr("main.password") if where == "login" else tr("main.new_password"))
 	if where != "login":
-		menu.field("confirm", "Passwort wiederholen")
+		menu.field("confirm", tr("main.repeat"))
 	if not account.web:
 		_remember()
-	menu.action({"login":"Anmelden", "register":"Konto erstellen", "reset":"Passwort setzen"}[where], _submit, true)
+	menu.action({"login":tr("main.login"), "register":tr("main.register"), "reset":tr("main.set_password")}[where], _submit, true)
 	if where == "login":
 		var row := menu.pair()
-		menu.action("Neues Konto", _form.bind("register"), false, row)
-		menu.action("Passwort vergessen", _form.bind("reset"), false, row)
+		menu.action(tr("main.new_account"), _form.bind("register"), false, row)
+		menu.action(tr("main.forgot"), _form.bind("reset"), false, row)
 		menu.back = _return_to_list
 	else:
 		menu.back = _form.bind("login")
-	menu.action("Zurück", menu.back)
+	menu.action(tr("main.back"), menu.back)
 	menu.finish(message)
 
 
 func _remember() -> void:
 	if not account.vault.available:
-		menu.note("Kein Systemschlüsselspeicher verfügbar. Du bleibst nur bis zum Beenden angemeldet.")
+		menu.note(tr("main.session"))
 		return
 	var check := CheckBox.new()
-	check.text = "Angemeldet bleiben"
+	check.text = tr("main.remember")
 	check.button_pressed = account.remember
 	check.add_theme_font_override("font", menu.bold)
 	check.toggled.connect(func(on: bool): account.remember = on)
@@ -215,14 +227,14 @@ func _submit() -> void:
 	for key in menu.fields:
 		var field: LineEdit = menu.fields[key]
 		if field.text.is_empty():
-			menu.failure("Bitte fülle alle Felder aus.")
+			menu.failure(tr("main.missing"))
 			field.grab_focus()
 			return
 		data[key] = field.text
 	if data.has("confirm"):
 		if data.confirm != data.password:
 			menu.fields.confirm.clear()
-			menu.failure("Die Passwörter stimmen nicht überein.")
+			menu.failure(tr("main.mismatch"))
 			return
 		data.erase("confirm")
 	_request(page, data)
@@ -237,7 +249,7 @@ func _request(op: String, data := {}) -> void:
 	if answer.has("error"):
 		var message: String = answer.error
 		if answer.get("wait", 0) > 0:
-			message += " Bitte %d Min. warten." % ceili(answer.wait / 60000.0)
+			message = tr("main.wait").format({"message":message,"minutes":ceili(answer.wait / 60000.0)})
 		if answer.get("http") == 409:
 			_problem("version", message)
 		elif answer.get("maintenance", false):
@@ -249,11 +261,11 @@ func _request(op: String, data := {}) -> void:
 		else:
 			menu.failure(message)
 		return
-	menu.server("Server online", Color("91efa1"))
+	menu.server(tr("main.online"), Color("91efa1"))
 	if account.profile.is_empty():
 		_form("login")
 	elif not account.profile.world:
-		_problem("no_world","Momentan ist keine Spielwelt aktiv.")
+		_problem("no_world",tr("main.no_world"))
 	else:
 		Prefs.install(account.profile.get("settings"))
 		_join()
@@ -286,20 +298,20 @@ func _problem(code: String, text: String) -> void:
 	page = "problem"
 	Prefs.install(local_settings)
 	menu.show()
-	menu.server({"maintenance":"Wartung", "offline":"Server offline"}.get(code, "Getrennt"), Color("ffac8c"))
-	menu.begin_form({"maintenance":"Wartungsarbeiten", "offline":"Server nicht erreichbar",
-			"version":"Update erforderlich", "replaced":"Sitzung beendet", "login":"Bitte anmelden"}.get(code, "Verbindung getrennt"))
+	menu.server({"maintenance":tr("main.maintenance"), "offline":tr("main.offline")}.get(code, tr("main.disconnected")), Color("ffac8c"))
+	menu.begin_form({"maintenance":tr("main.maintenance_title"), "offline":tr("main.unreachable"),
+			"version":tr("main.update"), "replaced":tr("main.replaced"), "login":tr("main.sign_in")}.get(code, tr("main.lost")))
 	menu.note(text)
 	if code == "version":
 		if account.web:
-			menu.action("Spiel neu laden", func(): JavaScriptBridge.get_interface("location").reload(), true)
+			menu.action(tr("main.reload"), func(): JavaScriptBridge.get_interface("location").reload(), true)
 		else:
-			menu.note("Aktualisiere Humanoids vor dem nächsten Start.")
-			menu.action("Zum Launcher", _launcher, true)
+			menu.note(tr("main.update_hint"))
+			menu.action(tr("main.launcher"), _launcher, true)
 	else:
-		menu.action("Erneut versuchen",_start,true)
+		menu.action(tr("main.retry"),_start,true)
 	menu.back = _return_to_list
-	menu.action("Zur Serverliste",menu.back)
+	menu.action(tr("main.list"),menu.back)
 	menu.finish()
 
 
@@ -322,9 +334,9 @@ func _join() -> void:
 	if account.profile.get("motd","") is String and not account.profile.get("motd","").is_empty():
 		var motd := menu.note(account.profile.motd)
 		motd.max_lines_visible = 4
-	progress = menu.note("Bereite Spiel vor …")
+	progress = menu.note(tr("main.prepare"))
 	menu.back = _leave
-	menu.action("Abbrechen", _leave)
+	menu.action(tr("main.cancel"), _leave)
 	menu.finish()
 	if menu.sound:
 		$Chime.bus = "effects"

@@ -7,19 +7,19 @@ func _web(hands, bag, progress: Callable) -> void:
 	var view: SubViewport = hands.view
 	view.size = Vector2i(64,64)
 	hands.wrist.position = Vector3(0,-0.16,-1.0)
-	var steps := ["Himmel","Bilder","Klänge","Hände","Figur"]
+	var steps := ["warmup.sky","warmup.pictures","warmup.sounds","warmup.hands","warmup.avatar"]
 	for step in steps:
-		progress.call("Lade %s …" % step)
+		progress.call(tr("warmup.loading").format({"stage":tr(step)}))
 		match step:
-			"Bilder":
+			"warmup.pictures":
 				for id in Contract.items:
 					Contract.icon(id)
-			"Klänge":
+			"warmup.sounds":
 				_sounds()
-			"Hände":
+			"warmup.hands":
 				hands.wrist.equip(0)
 				view.render_target_update_mode = SubViewport.UPDATE_ONCE
-			"Figur":
+			"warmup.avatar":
 				bag.wardrobe.refresh(bag)
 		await RenderingServer.frame_post_draw
 		if not is_instance_valid(bag) or not bag.is_inside_tree():
@@ -36,7 +36,7 @@ func run(hands, bag, rain, progress: Callable) -> void:
 	if OS.has_feature("web"):
 		await _web(hands,bag,progress)
 		return
-	progress.call("Lade Bilder und Klänge   ·   1 / 5")
+	progress.call(tr("warmup.preparing"))
 	for id in Contract.items:
 		Contract.icon(id)
 	_sounds()
@@ -82,10 +82,10 @@ func run(hands, bag, rain, progress: Callable) -> void:
 			sample.slots[slot] = {"id":id,"n":1}
 			slot += 1
 	var ids: Dictionary = Contract.catalog.ids
-	var labels := ["Inventar","Ausrüstung","Herstellung","Karte"]
+	var labels := [tr("warmup.bag"),tr("warmup.equipment"),tr("warmup.craft"),tr("warmup.map")]
 	var examples := [ids.wood,ids.axe,ids.grass,0]
 	for step in labels.size():
-		progress.call("Lade %s   ·   %d / 5" % [labels[step],step+2])
+		progress.call(tr("warmup.step").format({"stage":labels[step],"index":int(step+2)}))
 		hands.wrist.equip(examples[step])
 		sample.slots[0] = {"id":examples[step],"n":1} if examples[step] else null
 		sample.skills = step==1

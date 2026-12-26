@@ -110,7 +110,7 @@ func _ready() -> void:
 	pod_cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	status = $Hud.hint
 	$Hud.move_child(status,-1)
-	notice("Verbinde …")
+	notice(tr("game.connecting"))
 
 
 func apply_settings() -> void:
@@ -213,7 +213,7 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	if not is_inside_tree() or is_queued_for_deletion() or joining!=connection or joining.stopped:
 		return
 	prepared = true
-	notice("Verbinde …")
+	notice(tr("game.connecting"))
 	connection.open(url, session, trust)
 
 
@@ -231,7 +231,7 @@ func _disconnected(reason: String) -> void:
 	chat.clear()
 	playing = false
 	pointer.release()
-	notice(reason + "   ·   Eingabetaste zum Verbinden")
+	notice(tr("game.retry").format({"reason":reason}))
 	print("HUMANOIDS_DISCONNECT ", reason)
 	ended.emit(failure_code, reason)
 
@@ -252,9 +252,9 @@ func _pod_prompt() -> void:
 		pod_cover.visible = not pod_ready
 	if Time.get_ticks_msec()<pod_error_until:
 		return
-	var prompt := "Lade dein Schiff …"
+	var prompt := tr("game.ship")
 	if pod_ready:
-		prompt = "Kryopod öffnet sich …" if pending.values().has("open_pod") else Prefs.label("use")+"    Kryopod öffnen"
+		prompt = tr("game.opening") if pending.values().has("open_pod") else tr("game.open").format({"key":Prefs.label("use")})
 	if status.text!=prompt:
 		notice(prompt)
 	hint_until = Time.get_ticks_msec()+120
@@ -271,11 +271,11 @@ func _process(delta: float) -> void:
 	if loading_web and not ready_sent:
 		if not terrain.build_entry(initial):
 			if terrain.last_uploads:
-				notice("Zeichne Landschaft   ·   %d / %d" % [initial-terrain.pending_meshes(),initial])
+				notice(tr("game.mesh").format({"count":int(initial-terrain.pending_meshes()),"total":int(initial)}))
 			return
 		# Allocate the final framebuffer before telling the server we're
 		# ready. This draw still belongs to the loading timeout.
-		notice("Bereite Spielansicht vor …")
+		notice(tr("game.prepare"))
 		_restore_resolution()
 		return
 	else:
@@ -285,7 +285,7 @@ func _process(delta: float) -> void:
 		pod_cover.visible = in_pod and not pod_ready
 		ready_sent = true
 		connection.send({"t":"ready", "world":world})
-		notice("Warte auf deine Figur …")
+		notice(tr("game.waiting"))
 	if playing:
 		var now := Time.get_ticks_usec() / 1000.0
 		if not in_pod:
@@ -307,7 +307,7 @@ func _process(delta: float) -> void:
 		elif fishing.locked():
 			aimed_drop = ""
 		elif aim.required>0:
-			notice("Treffer   %d / %d" % [aim.hits,aim.required])
+			notice(tr("game.hits").format({"hits":int(aim.hits),"required":int(aim.required)}))
 			hint_until = Time.get_ticks_msec()+120
 		elif not Prefs.values.hints or not aim.eating.is_empty():
 			pass
@@ -346,7 +346,7 @@ func _process(delta: float) -> void:
 		if not in_pod:
 			hands.update_hand(delta,now)
 		if pain > 0:
-			notice("Hand verletzt   ·   Noch %d s" % ceili(pain/1000.0))
+			notice(tr("game.injured").format({"seconds":int(ceili(pain/1000.0))}))
 			hint_until = aim.hurt_until
 		status.visible = not bag.opened and not chat.writing and not atlas.visible and not dialog.visible and Time.get_ticks_msec() < hint_until
 		if not weather.region.is_empty():
@@ -397,12 +397,12 @@ func _message(m: Dictionary) -> void:
 	if m.t == "welcome":
 		if not world.is_empty() or not Contract.compatible(m):
 			failure_code = "version"
-			connection.close("Die Spielversion passt nicht.")
+			connection.close(tr("game.version"))
 			return
 		if not profile.is_empty() and (profile.id != m.self or profile.world != m.world):
-			connection.close("Das Konto oder die Welt hat sich geändert. Bitte erneut verbinden.")
+			connection.close(tr("game.changed"))
 			return
-		notice("Lade Landschaft …")
+		notice(tr("game.loading"))
 		stats.server = m.version
 		terrain.sea = int(m.get("sea",28))
 		world = m.world
@@ -414,7 +414,7 @@ func _message(m: Dictionary) -> void:
 		initial = int(m.get("initial_chunks", 1))
 		eyes.position = _eye(m.p)
 		if prepared:
-			notice("Lade Landschaft …")
+			notice(tr("game.loading"))
 		return
 	if world.is_empty():
 		return
@@ -437,9 +437,9 @@ func _message(m: Dictionary) -> void:
 			$Hud.meters.bag = bag
 			$Hud.meters.queue_redraw()
 			if bag.mining_level()>previous:
-				notice("Bergbau   ·   Stufe %d erreicht"%bag.mining_level())
+				notice(tr("game.mining").format({"level":int(bag.mining_level())}))
 			if unlocked:
-				notice("Holzfällen   ·   Stufe 1 erreicht   ·   Holzrüstung freigeschaltet")
+				notice(tr("game.logging"))
 		"vitals":
 			food = int(m.food)
 			$Hud.meters.update_values(m)
@@ -461,7 +461,7 @@ func _message(m: Dictionary) -> void:
 			if m.caught:
 				notice(tr("action.dropped" if m.dropped else "action.catch").format({"item":Contract.items[int(m.item)].name}))
 			else:
-				notice("Der Fisch ist entkommen.")
+				notice(tr("game.escaped"))
 		"damage":
 			var key := "riss" if m.cause=="Sturz" and m.amount>0 else "tss"
 			sound.emit_at(key,eyes.position-eyes.global_basis.z,0.42)
@@ -505,7 +505,7 @@ func _message(m: Dictionary) -> void:
 				if m.fresh:
 					hands.injury()
 				elif not bag.injured:
-					notice("Du kannst deine Hand wieder benutzen.")
+					notice(tr("game.healed"))
 		"result":
 			var request: String = pending.get(m.uid,"")
 			pending.erase(m.uid)
@@ -566,7 +566,7 @@ func _landscape(m: Dictionary) -> void:
 	var part := int(m.part)
 	var count := int(m.parts)
 	if count < 1 or count > 256 or part < 0 or part >= count:
-		connection.close("Ungültige Geländeteile.")
+		connection.close(tr("game.terrain"))
 		return
 	if m.t == "chunk" and part == 0:
 		requested.erase(at)
@@ -584,7 +584,7 @@ func _landscape(m: Dictionary) -> void:
 	if m.t == "chunk":
 		batch.runs.append_array(m.data)
 		if batch.runs.size() > 2 * 16 * 16 * 96:
-			connection.close("Zu viele Geländedaten.")
+			connection.close(tr("game.data"))
 			return
 		if batch.part == count:
 			batch.type = "objects"
@@ -602,7 +602,7 @@ func _landscape(m: Dictionary) -> void:
 	terrain.put(at, data, batch.objects, batch.current)
 	revisions[at] = rev
 	if prepared and not ready_sent:
-		notice("Lade Landschaft   ·   %d / %d" % [revisions.size(), initial])
+		notice(tr("game.chunks").format({"count":int(revisions.size()),"total":int(initial)}))
 
 
 func _ground_ready() -> bool:
@@ -650,7 +650,7 @@ func _frame(m: Dictionary) -> void:
 				apply_settings()
 				entered.emit()
 				if Prefs.values.hints:
-					notice("Klick   Umsehen      ·      %s   Inventar      ·      %s   Ablegen      ·      Enter   Chat      ·      %s   Menü" % [Prefs.label("inv"),Prefs.label("drop"),"Tab" if Prefs.web else "Tab / Esc"])
+					notice(tr("game.hints").format({"bag":Prefs.label("inv"),"drop":Prefs.label("drop"),"menu":tr("game.tab") if Prefs.web else tr("game.menu")}))
 				else:
 					hint_until = 0
 				print("HUMANOIDS_PLAY ", player_id, " ", Time.get_ticks_msec() - connection.started, " ms ", connection.bytes, " Byte")
@@ -847,7 +847,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		fishing.cancel()
 		if pointer.locked or pointer.manual:
 			pointer.release()
-			notice("Zum Umsehen ins Spiel klicken.")
+			notice(tr("game.click"))
 		else:
 			dialog.pause_game()
 		get_viewport().set_input_as_handled()

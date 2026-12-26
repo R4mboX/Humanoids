@@ -60,7 +60,7 @@ func _background() -> void:
 func set_sound(enabled: bool) -> void:
 	sound = enabled
 	volume.icon = _symbol(2 if sound else 6)
-	volume.tooltip_text = "Ton ausschalten" if sound else "Ton einschalten"
+	volume.tooltip_text = tr("title.mute") if sound else tr("title.enable")
 	volume.accessibility_name = volume.tooltip_text
 
 
@@ -78,7 +78,7 @@ func _ready() -> void:
 	bar.offset_right = -55
 	bar.offset_top = 30
 	bar.add_theme_constant_override("separation", 10)
-	status = _button("     Verbinde …", false)
+	status = _button("     "+tr("title.connecting"), false)
 	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	status.focus_mode = Control.FOCUS_NONE
 	bar.add_child(status)
@@ -86,7 +86,7 @@ func _ready() -> void:
 	dot.size = Vector2(9, 9)
 	dot.position = Vector2(16, 15)
 	status.add_child(dot)
-	server("Verbinde …")
+	server(tr("title.connecting"))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(spacer)
@@ -112,11 +112,14 @@ func _ready() -> void:
 	logo.custom_minimum_size.y = 100
 	stack.add_child(form)
 	form.add_theme_constant_override("separation", 11)
-	var version := _text("Humanoids   /   " + Contract.version + "   ·   Alpha", 16, PALE, bold)
+	var version := _text(tr("title.version").format({"version":Contract.version}), 16, PALE, bold)
 	add_child(version)
+	Lang.changed.connect(func():
+		version.text = tr("title.version").format({"version":Contract.version})
+		set_sound(sound))
 	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	version.position += Vector2(56, -28)
-	begin_form("Verbinde …")
+	begin_form(tr("title.connecting"))
 
 
 func server(value: String, color := SUN) -> void:
@@ -256,8 +259,9 @@ func server_list(servers: Servers) -> void:
 		row.accessibility_name = address
 		row.tooltip_text = address
 		var name_label := _text("Humanoids" if official else address,19,Color("fff7ec"),bold)
-		var detail := _text(address if official else "Eigener Server",14,PALE,body)
+		var detail := _text(address if official else tr("title.custom"),14,PALE,body)
 		for label in [name_label,detail]:
+			label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			row.add_child(label)

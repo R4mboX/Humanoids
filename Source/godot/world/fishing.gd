@@ -213,7 +213,7 @@ func update() -> void:
 	if pending and now>pending:
 		pending = 0
 	if held_since>=0 and now-held_since>=500:
-		game.notice("Wurfweite   %d %%"%clampi(roundi(20+(now-held_since-500)*0.032),20,100))
+		game.notice(tr("fishing.distance").format({"percent":int(clampi(roundi(20+(now-held_since-500)*0.032),20,100))}))
 		game.hint_until = now+100
 	var player: Dictionary = game.players[game.player_id]
 	var cast = player.get("line")
@@ -225,7 +225,7 @@ func update() -> void:
 	var was_playing := locked()
 	meter.show_round(line.get("fight"))
 	if locked() and not was_playing:
-		game.notice("Halten ↑   ·   Loslassen ↓   ·   Rechtsklick zum Abbrechen")
+		game.notice(tr("fishing.reel"))
 		steer(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
 	var event := int(line.get("bite",0))
 	if event!=bite:
@@ -235,7 +235,7 @@ func update() -> void:
 			struck = false
 			game.sound.emit_at("splash",game.eyes.position-game.eyes.global_basis.z,0.42)
 	if bite and not struck and now-signal_at<=1000:
-		game.notice("Biss!   ·   Jetzt klicken")
+		game.notice(tr("fishing.bite"))
 		game.hint_until = signal_at+1000
 	if not line.is_empty():
 		if pending and game.hands.action=="cast":
@@ -244,7 +244,7 @@ func update() -> void:
 			game.hands.started = now-maxi(0,elapsed)
 		pending = 0
 		if not line.water and game.terrain.visual_time()>=line.landed:
-			game.notice("Der Köder hat kein Wasser getroffen.")
+			game.notice(tr("fishing.dry"))
 	# Wait for both the first-person hand and the other players' arms to move.
 	_draw_rigs.call_deferred()
 

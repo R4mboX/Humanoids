@@ -80,7 +80,7 @@ func _place(bag,i: int,destination:=-1) -> void:
 				break
 	bag._cancel()
 	if index<0:
-		bag.complete("Kein Platz im Inventar." if remove else "Dieses Teil fehlt im Inventar.")
+		bag.complete(tr("wardrobe.full") if remove else tr("wardrobe.missing"))
 	else:
 		bag.request("equip",{"slot":i,"place":index,"remove":remove})
 
@@ -150,7 +150,7 @@ func draw(bag) -> void:
 	var ui = bag.workshop
 	var mouse: Vector2 = bag.local_mouse()
 	bag.draw_line(Vector2(376,80),Vector2(376,603),ui.LINE)
-	bag._text(Vector2(18,114),"Ausrüstung",19)
+	bag._text(Vector2(18,114),tr("wardrobe.title"),19)
 	var max_points := _maximum()
 	var shield := PackedVector2Array([Vector2(285,97),Vector2(293,100),Vector2(293,109),Vector2(285,115),Vector2(277,109),Vector2(277,100),Vector2(285,97)])
 	bag.draw_polyline(shield,GOLD,1.5,true)
@@ -178,21 +178,21 @@ func draw(bag) -> void:
 	for i in max_points:
 		bag._box(Vector2(18+pitch*i,526),Vector2(pitch-4,6),GOLD if i<bag.armor else ui.LINE,2)
 	for i in 2:
-		ui.button(bag,_all(i),"Alle anlegen" if i==0 else "Alle ablegen",i==0)
+		ui.button(bag,_all(i),tr("wardrobe.equip") if i==0 else tr("wardrobe.remove"),i==0)
 
 
 func _skill(bag,x: int,id: int,title: String,level: int,xp: int,goal: int,source: String) -> void:
 	var ui = bag.workshop
 	ui.icon(bag,id,Rect2(x+108,101,82,82))
 	bag._text(Vector2(x,223),title,21,ui.WHITE,296,HORIZONTAL_ALIGNMENT_CENTER)
-	bag._text(Vector2(x,266),"Stufe %d"%level,16,GOLD)
-	var points := "%d / %d EP"%[xp,goal] if goal else "%d EP"%xp
+	bag._text(Vector2(x,266),tr("wardrobe.level").format({"level":int(level)}),16,GOLD)
+	var points := tr("wardrobe.points").format({"xp":int(xp),"goal":int(goal)}) if goal else tr("wardrobe.xp").format({"xp":xp})
 	bag._text(Vector2(x+90,266),points,16,MUTED,206,HORIZONTAL_ALIGNMENT_RIGHT)
 	bag._box(Vector2(x,282),Vector2(296,8),ui.LINE,3)
 	var ratio := minf(1,xp/float(goal)) if goal else 1.0
 	if ratio>0:
 		bag._box(Vector2(x,282),Vector2(296*ratio,8),GOLD,3)
-	var next := "Noch %d EP bis Stufe %d"%[goal-xp,level+1] if goal else "Höchste Stufe erreicht"
+	var next := tr("wardrobe.next").format({"xp":int(goal-xp),"level":int(level+1)}) if goal else tr("wardrobe.max")
 	bag._text(Vector2(x,317),next,15,MUTED)
 	bag.draw_line(Vector2(x,339),Vector2(x+296,339),ui.LINE)
 	bag._text(Vector2(x,370),source,15,ui.WHITE)
@@ -212,13 +212,13 @@ func draw_skills(bag) -> void:
 	var c := Contract.catalog
 	for x in [340,680]:
 		bag.draw_line(Vector2(x,80),Vector2(x,603),ui.LINE)
-	_skill(bag,22,c.ids.axe,"Holzfällen",bag.level(),bag.xp,c.logging_level_one if bag.level()==0 else 0,"1 EP pro Stammabschnitt")
+	_skill(bag,22,c.ids.axe,tr("wardrobe.logging"),bag.level(),bag.xp,c.logging_level_one if bag.level()==0 else 0,tr("wardrobe.log_gain"))
 	var armor: Array = c.armor.map(func(a): return int(a.id))
-	_unlock(bag,22,406,"Stufe 1 · Holzrüstung",armor.slice(0,4),bag.level()>=1)
+	_unlock(bag,22,406,tr("wardrobe.wood_armor"),armor.slice(0,4),bag.level()>=1)
 	var levels: Array = c.fishing_xp
 	var level: int = mini(bag.fishing_level,levels.size())
-	_skill(bag,362,c.ids.rod,"Angeln",level,bag.fishing_xp,levels[level] if level<levels.size() else 0,"1 EP pro gefangenem Fisch")
-	bag._text(Vector2(362,406),"Fangbereich pro Stufe",16,GOLD)
+	_skill(bag,362,c.ids.rod,tr("wardrobe.fishing"),level,bag.fishing_xp,levels[level] if level<levels.size() else 0,tr("wardrobe.fish_gain"))
+	bag._text(Vector2(362,406),tr("wardrobe.range"),16,GOLD)
 	for i in c.fishing_height.size():
 		var p := Vector2(362+i*60,421)
 		var h := float(c.fishing_height[i])*118
@@ -229,10 +229,10 @@ func draw_skills(bag) -> void:
 	levels = c.mining_xp
 	var base := int(levels[level-1]) if level>0 else 0
 	var last := level>=levels.size()
-	_skill(bag,702,111,"Bergbau",level,bag.mining_xp if last else bag.mining_xp-base,0 if last else int(levels[level])-base,"1–4 EP pro abgebautem Block")
+	_skill(bag,702,111,tr("wardrobe.mining"),level,bag.mining_xp if last else bag.mining_xp-base,0 if last else int(levels[level])-base,tr("wardrobe.mining_gain"))
 	var tools: Array = []
 	for r in c.recipes:
 		if r.get("mining",0)==2:
 			tools.append(int(r.out))
-	_unlock(bag,702,406,"Stufe 2 · Eisenwerkzeuge",tools,level>=2)
-	_unlock(bag,702,506,"Stufe 3 · Eisenrüstung",armor.slice(4),level>=3)
+	_unlock(bag,702,406,tr("wardrobe.tools"),tools,level>=2)
+	_unlock(bag,702,506,tr("wardrobe.armor"),armor.slice(4),level>=3)

@@ -120,6 +120,7 @@ func update_status(data: Dictionary) -> void:
 	if closed!=data.closed:
 		set_closed(data.closed)
 	if plaque.text!=data.name:
+		plaque.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		plaque.text = data.name
 		var width := plaque.font.get_string_size(plaque.text,HORIZONTAL_ALIGNMENT_LEFT,-1,plaque.font_size).x
 		plaque.pixel_size = minf(0.0038,0.86/maxf(1.0,width))

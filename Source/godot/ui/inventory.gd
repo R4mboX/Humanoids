@@ -53,7 +53,7 @@ var boxes := {}
 const SLOT := Vector2(62,62)
 const EDGE := Color("48445e")
 const TABS := ["inv","craft","skills"]
-const LABELS := ["Inventar","Herstellen","Fertigkeiten"]
+const LABELS := ["inventory.bag","inventory.craft","inventory.skills"]
 
 
 func mouse() -> Vector2:
@@ -277,7 +277,7 @@ func _frame() -> void:
 		var key := Prefs.label(TABS[i])
 		var w := clampf(font.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+11,23,68)
 		var k := Vector2(r.end.x-w-14,28)
-		_text(r.position+Vector2(59,46),LABELS[i],18 if w<35 else 14,tint,int(k.x-r.position.x-62))
+		_text(r.position+Vector2(59,46),tr(LABELS[i]),18 if w<35 else 14,tint,int(k.x-r.position.x-62))
 		_box(k,Vector2(w,23),workshop.WELL,3,Color("766b83"),1)
 		_text(k+Vector2(0,16),key,13,tint,int(w),HORIZONTAL_ALIGNMENT_CENTER)
 		if active:
@@ -411,7 +411,7 @@ func _box(p: Vector2, dimensions: Vector2, fill: Color, radius: int, edge := Col
 
 
 func _text(p: Vector2, text: String, px: int, tint := WHITE, length := -1, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string(font, p, text, align, length, px, tint)
+	draw_string(font, p, text, align, length, Lang.fit(font,text,px,length), tint)
 
 
 func _stack(p: Vector2, id: int, n: int) -> void:
@@ -463,12 +463,12 @@ func _draw() -> void:
 
 func _draw_bag(hot: int) -> void:
 	var p := local_mouse()
-	_text(Vector2(396,114),"Schnellleiste",19)
+	_text(Vector2(396,114),tr("inventory.belt"),19)
 	var hands := selected==hot or Rect2(889,88,120,40).has_point(p)
 	_box(Vector2(894,98),Vector2(19,19),workshop.WELL,3,GOLD if hands else EDGE,1)
 	_text(Vector2(899,113),"0",13,GOLD if hands else MUTED)
-	_text(Vector2(919,113),"Freie Hände",14,GOLD if hands else MUTED)
-	_text(Vector2(396,229),"Rucksack",19)
+	_text(Vector2(919,113),tr("inventory.hands"),14,GOLD if hands else MUTED)
+	_text(Vector2(396,229),tr("inventory.backpack"),19)
 	_text(Vector2(896,227),"%d / %d"%[slots.size()-hot-slots.slice(hot).count(null),slots.size()-hot],15,MUTED,104,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in slots.size():
 		var r := Rect2(_pos(i),SLOT)
@@ -494,7 +494,7 @@ func _draw_bag(hot: int) -> void:
 		_text(Vector2(458,558),item.name,17,GOLD,540)
 		_text(Vector2(458,582),message if message else item.info.format({"key":Prefs.label("rotate")}),14,WHITE,540)
 	else:
-		_text(Vector2(396,568),message if message else "Freie Hände" if selected==hot else "Gegenstand auswählen",16,MUTED,590)
+		_text(Vector2(396,568),message if message else tr("inventory.hands") if selected==hot else tr("inventory.select"),16,MUTED,590)
 	if carrying>=0:
 		workshop.icon(self,slots[carrying].id,Rect2(p-Vector2(25,25),Vector2(50,50)),amount)
 	elif wardrobe.piece_drag>=0 and gear[wardrobe.piece_drag]!=null:

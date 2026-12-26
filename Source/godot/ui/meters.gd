@@ -41,7 +41,7 @@ func update_values(packet: Dictionary) -> void:
 
 func hurt(cause: String, amount: int) -> void:
 	damage_until = Time.get_ticks_msec()+1350
-	damage = "%s   −%d" % [cause,amount]
+	damage = tr("meters.damage").format({"cause":cause,"amount":int(amount)})
 	queue_redraw()
 
 
@@ -78,6 +78,6 @@ func _draw() -> void:
 	if not damage.is_empty() or left>0:
 		var y := STEP*(3 if air<100 else 2)
 		draw_style_box(background,Rect2(0,y,185,27))
-		var text := damage if damage else "Geschützt   ·   %d s" % left
+		var text := damage if damage else tr("meters.protection").format({"seconds":int(left)})
 		draw_string(font,Vector2(6,y+18),text,HORIZONTAL_ALIGNMENT_CENTER,173,14,
 				Color("ff9889") if damage else Color("98ebc0"))

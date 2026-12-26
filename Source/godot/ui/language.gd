@@ -55,3 +55,12 @@ func save() -> bool:
 	file.store_line(choice)
 	file.flush()
 	return file.get_error()==OK
+
+
+func fit(font: Font,text: String,px: int,width: float) -> int:
+	if width<=0:
+		return px
+	var actual := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+	if actual<=width:
+		return px
+	return maxi(9,floori(px*width/actual))

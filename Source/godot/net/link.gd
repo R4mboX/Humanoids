@@ -19,7 +19,7 @@ func open(url: String, session := "", trust: X509Certificate = null) -> void:
 	started = Time.get_ticks_msec()
 	last = started
 	if not url.begins_with("wss://"):
-		close("Verschlüsselte Verbindung erforderlich.")
+		close(tr("link.secure"))
 		return
 	if not session.is_empty() and not OS.has_feature("web"):
 		socket.handshake_headers = PackedStringArray(["Authorization: Bearer " + session])
@@ -28,16 +28,16 @@ func open(url: String, session := "", trust: X509Certificate = null) -> void:
 	socket.max_queued_packets = 128
 	var tls := TLSOptions.client(trust) if trust else null
 	if socket.connect_to_url(url, tls) != OK:
-		close("Verbindung konnte nicht gestartet werden.")
+		close(tr("link.failed"))
 
 
-func close(reason := "Verbindung getrennt.") -> void:
+func close(reason := "") -> void:
 	if stopped:
 		return
 	stopped = true
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		socket.close(1000)
-	disconnected.emit(reason)
+	disconnected.emit(reason if reason else tr("link.closed"))
 
 
 func send(message: Dictionary) -> void:
@@ -45,7 +45,7 @@ func send(message: Dictionary) -> void:
 		return
 	var text := Contract.encode(message)
 	if text.is_empty() or socket.send_text(text) != OK:
-		close("Der Server ist nicht erreichbar.")
+		close(tr("link.unavailable"))
 	elif loading_web and message.t=="ready":
 		loading_web = false
 		last = Time.get_ticks_msec()
@@ -71,7 +71,7 @@ func poll() -> void:
 		bytes += packet.size()
 		var message := Contract.decode(packet)
 		if message.is_empty() or not socket.was_string_packet():
-			close("Unbekannte Servernachricht.")
+			close(tr("link.unknown"))
 			return
 		last = now
 		if message.t=="pong":
@@ -80,8 +80,8 @@ func poll() -> void:
 	if socket.get_ready_state() == WebSocketPeer.STATE_CLOSED:
 		var code := socket.get_close_code()
 		if not joined:
-			close("Verbindung vor dem Beitritt geschlossen (%d)."%code)
+			close(tr("link.before_join").format({"code":int(code)}))
 		else:
-			close("Die Verbindung zum Server wurde beendet (%d)."%code)
+			close(tr("link.ended").format({"code":int(code)}))
 	elif now - last > (60000 if loading_web else 20000):
-		close("Der Server antwortet nicht.")
+		close(tr("link.timeout"))

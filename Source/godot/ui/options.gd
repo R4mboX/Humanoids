@@ -3,16 +3,16 @@ extends "res://ui/widgets.gd"
 signal saved
 
 const NAMES := {
-	"radius":"Sichtweite", "resolution":"3D-Auflösung", "fov":"Sichtfeld", "brightness":"Helligkeit",
-	"grass":"Gras bis", "scale":"Menügröße", "sensitivity":"Mausgeschwindigkeit",
-	"volume":"Gesamtlautstärke", "effects":"Geräusche", "music":"Musik", "ambient":"Umgebung",
-	"hints":"Spielhinweise", "motion":"Bewegte Details", "flashes":"Blitze",
-	"forward":"Vorwärts","back":"Rückwärts","left":"Links","right":"Rechts",
-	"jump":"Springen","run":"Rennen","sneak":"Schleichen","use":"Benutzen",
-	"inv":"Inventar","craft":"Herstellen","skills":"Fertigkeiten","rotate":"Werkbank drehen",
-	"map":"Karte","drop":"Ablegen"
+	"radius":"options.radius", "resolution":"options.resolution", "fov":"options.fov", "brightness":"options.brightness",
+	"grass":"options.grass", "scale":"options.scale", "sensitivity":"options.sensitivity",
+	"volume":"options.volume", "effects":"options.effects", "music":"options.music", "ambient":"options.ambient",
+	"hints":"options.hints", "motion":"options.motion", "flashes":"options.flashes",
+	"forward":"options.forward","back":"options.back","left":"options.left","right":"options.right",
+	"jump":"options.jump","run":"options.run","sneak":"options.sneak","use":"options.use",
+	"inv":"options.inv","craft":"options.craft","skills":"options.skills","rotate":"options.rotate",
+	"map":"options.map","drop":"options.drop"
 }
-const PAGES := ["Darstellung","Steuerung","Ton","settings.general"]
+const PAGES := ["options.display","options.controls","options.audio","settings.general"]
 var old_language := ""
 var page := 0
 var original := {}
@@ -141,7 +141,7 @@ func _ready() -> void:
 	sun.modulate = GOLD
 	sun.position = Vector2(34,17)
 	banner.add_child(sun)
-	var heading := _text("Einstellungen",34,PAPER,title)
+	var heading := _text("options.title",34,PAPER,title)
 	heading.position = Vector2(34,40)
 	banner.add_child(heading)
 	var inset := MarginContainer.new()
@@ -169,19 +169,19 @@ func _ready() -> void:
 	stack.add_child(hint)
 	stack.add_child(HSeparator.new())
 	var actions := _row(stack)
-	var reset := _action("Standardwerte",3)
+	var reset := _action("options.defaults",3)
 	actions.add_child(reset)
 	reset.pressed.connect(func():
 		Prefs.install(null)
 		_show_page(page)
-		hint.text = "Alle Kontoeinstellungen auf Standard gesetzt. Speichern übernimmt die Änderung.")
+		hint.text = tr("options.reset"))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(spacer)
-	var cancel := _action("Abbrechen")
+	var cancel := _action("options.cancel")
 	cancel.pressed.connect(discard)
 	actions.add_child(cancel)
-	save = _action("Speichern",4,true)
+	save = _action("options.save",4,true)
 	save.custom_minimum_size.x = 180
 	save.pressed.connect(_save)
 	actions.add_child(save)
@@ -226,7 +226,7 @@ func _show_page(section: int) -> void:
 		_paint(tabs.get_child(i),i==page,true)
 	var a := _column()
 	var b := _column()
-	hint.text = "Änderungen sind sofort sichtbar. Speichern übernimmt sie für dein Konto."
+	hint.text = tr("options.instant")
 	match section:
 		3:
 			a.add_child(_text("settings.language",21,GOLD,title))
@@ -244,40 +244,40 @@ func _show_page(section: int) -> void:
 		0:
 			for id in ["radius","resolution","fov","brightness","grass","scale"]:
 				_slider(a,id)
-			b.add_child(_text("G R A F I K P R O F I L",13,SUB,bold))
+			b.add_child(_text(tr("options.profiles"),13,SUB,bold))
 			var graphics := _row(b)
 			for compact in [false,true]:
-				var choose := _action("Sparsam" if compact else "Standard")
+				var choose := _action(tr("options.low") if compact else tr("options.standard"))
 				choose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				choose.tooltip_text = ("2 Chunks · 50 %" if compact else "4 Chunks · 100 %")+" · Gras automatisch"
+				choose.tooltip_text = (tr("options.low_tip") if compact else tr("options.high_tip"))
 				choose.pressed.connect(_graphics.bind(compact))
 				graphics.add_child(choose)
 				profiles.append(choose)
 			_profiles()
 			for id in ["hints","motion","flashes"]:
-				_toggle(b,NAMES[id],Prefs.values[id],func(on: bool):
+				_toggle(b,tr(NAMES[id]),Prefs.values[id],func(on: bool):
 					Prefs.values[id] = on
 					Prefs.apply())
 			if not Prefs.web:
-				_toggle(b,"Vollbild",Prefs.fullscreen,func(_on: bool): Prefs.switch_screen())
+				_toggle(b,tr("options.fullscreen"),Prefs.fullscreen,func(_on: bool): Prefs.switch_screen())
 			b.add_child(HSeparator.new())
-			_description(b,"Die 3D-Auflösung betrifft nur die Spielwelt. Menüs und Schrift bleiben scharf.")
+			_description(b,tr("options.size_help"))
 		1:
-			hint.text = "Taste anklicken und neu belegen. Doppelte Tasten tauschen die Plätze. Esc bricht die Eingabe ab."
+			hint.text = tr("options.bind_help")
 			for id in ["forward","back","left","right","jump","run","sneak"]:
 				_key(a,id)
 			_slider(a,"sensitivity")
 			for id in ["inv","craft","skills","map","use","drop","rotate"]:
 				_key(b,id)
-			_description(b,"1–0 oder Mausrad wählen aus. Enter öffnet den Chat, %s das Menü und F3 die Diagnose." % ("Tab" if Prefs.web else "Tab oder Esc"))
+			_description(b,tr("options.shortcuts").format({"key":(tr("options.tab") if Prefs.web else tr("options.menu"))}))
 		2:
-			a.add_child(_text("Lautstärke",21,GOLD,title))
+			a.add_child(_text(tr("options.sound"),21,GOLD,title))
 			for id in ["volume","effects","ambient","music"]:
 				_slider(a,id)
-			b.add_child(_text("Hörprobe",21,GOLD,title))
-			_description(b,"Die Gesamtlautstärke gilt für alle drei Kanäle. Wähle einen Kanal, um seine Lautstärke zu testen.")
+			b.add_child(_text(tr("options.sample"),21,GOLD,title))
+			_description(b,tr("options.audio_help"))
 			for id in ["effects","ambient","music"]:
-				var play := _action(NAMES[id]+" testen",2)
+				var play := _action(tr("options.test").format({"channel":tr(NAMES[id])}),2)
 				b.add_child(play)
 				play.pressed.connect(func():
 					var chime = get_parent().get_node("Chime")
@@ -288,14 +288,14 @@ func _show_page(section: int) -> void:
 func _graphics(compact: bool) -> void:
 	Prefs.graphics(compact)
 	_show_page(0)
-	hint.text = ("Sparsam" if compact else "Standardgrafik")+"   ·   "+_format("radius")+"   ·   "+_format("resolution")+"   ·   Gras automatisch"
+	hint.text = tr("options.profile_info").format({"profile":tr("options.low") if compact else tr("options.profile"),"radius":_format("radius"),"resolution":_format("resolution")})
 
 
 func _format(id: String) -> String:
 	var n: float = Prefs.values[id]
 	match id:
-		"radius": return "%d Chunks" % n
-		"grass": return "%d Blöcke" % n if n else "Automatisch"
+		"radius": return tr("options.chunks").format({"count":int(n)})
+		"grass": return tr("options.blocks").format({"count":int(n)}) if n else tr("options.automatic")
 		"fov": return "%d°" % n
 		"resolution": return "%d %%" % n
 	return "%d %%" % roundi(n*100)
@@ -306,14 +306,14 @@ func _slider(parent: Control, id: String) -> void:
 	group.add_theme_constant_override("separation",1)
 	parent.add_child(group)
 	var row := _row(group)
-	var name_label := _text(NAMES[id],16,PAPER,bold)
+	var name_label := _text(tr(NAMES[id]),16,PAPER,bold)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
 	var value := _text(_format(id),16,GOLD,bold)
 	row.add_child(value)
 	var slider := HSlider.new()
 	slider.custom_minimum_size.y = 22
-	slider.accessibility_name = NAMES[id]
+	slider.accessibility_name = tr(NAMES[id])
 	for state in ["grabber","grabber_highlight"]:
 		slider.add_theme_icon_override(state,preload("res://ui/art/diamond.svg"))
 	for state in ["slider","grabber_area","grabber_area_highlight"]:
@@ -337,7 +337,7 @@ func _slider(parent: Control, id: String) -> void:
 
 func _key(parent: Control, id: String) -> void:
 	var row := _row(parent)
-	var label := _text(NAMES[id],16,PAPER,bold)
+	var label := _text(tr(NAMES[id]),16,PAPER,bold)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
 	var bind := _action(Prefs.label(id))
@@ -347,8 +347,8 @@ func _key(parent: Control, id: String) -> void:
 	bind.pressed.connect(func():
 		_stop_binding()
 		selected = id
-		bind.text = "Taste drücken …"
-		hint.text = "Neue Taste für „"+NAMES[id]+"“ wählen. Esc bricht ab.")
+		bind.text = tr("options.press")
+		hint.text = tr("options.rebind").format({"action":tr(NAMES[id])}))
 
 
 func _stop_binding() -> void:
@@ -367,13 +367,13 @@ func _input(event: InputEvent) -> void:
 	if event.pressed and not event.echo and not selected.is_empty():
 		get_viewport().set_input_as_handled()
 		if key==KEY_ESCAPE:
-			hint.text = "Belegung beibehalten."
+			hint.text = tr("options.retained")
 		else:
 			var other := Prefs.rebind(selected,event)
 			if other=="reserved":
-				hint.text = "Diese Taste ist reserviert. Wähle eine andere Taste."
+				hint.text = tr("options.reserved")
 				return
-			hint.text = "Tasten getauscht mit „"+NAMES[other]+"“." if other else "Neue Belegung übernommen."
+			hint.text = tr("options.swapped").format({"action":tr(NAMES[other])}) if other else tr("options.changed")
 		_stop_binding()
 	elif event.is_action_pressed("inv") and get_parent().get("page")=="play":
 		get_viewport().set_input_as_handled()
@@ -392,7 +392,7 @@ func _save() -> void:
 		return
 	saving = true
 	block.show()
-	hint.text = "Speichere …"
+	hint.text = tr("options.saving")
 	var answer: Dictionary = await account.call_api("settings",{"settings":Prefs.values.duplicate(true)})
 	saving = false
 	block.hide()

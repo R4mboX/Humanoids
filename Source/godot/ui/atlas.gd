@@ -224,7 +224,7 @@ func handle(event: InputEvent) -> void:
 
 
 func _text(p: Vector2, value: String, px := 17, color := PAPER, length := -1, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string(font,p,value,align,length,px,color)
+	draw_string(font,p,value,align,length,Lang.fit(font,value,px,length),color)
 
 
 func _button(rect: Rect2, id: String, label: String, selected := false) -> void:
@@ -241,13 +241,13 @@ func _button(rect: Rect2, id: String, label: String, selected := false) -> void:
 
 func _info(at: Vector2i) -> String:
 	var key := Vector2i(at.x>>5,at.y>>5)
-	var location := "X %d    Z %d" % [at.x,at.y]
+	var location := tr("atlas.position").format({"x":int(at.x),"z":int(at.y)})
 	if tiles.has(key):
 		var i := 2*((at.x&31)+SIDE*(at.y&31))
 		var details: PackedByteArray = tiles[key].details
 		if details[i+1]<Contract.catalog.world.biomes.size():
-			return "%s    ·    Höhe %d    ·    %s" % [location,details[i],Contract.catalog.world.biomes[details[i+1]]]
-	return location+"    ·    Unerkundet"
+			return tr("atlas.location").format({"location":location,"height":int(details[i]),"biome":tr("biome."+str(int(details[i+1])))})
+	return tr("atlas.unexplored").format({"location":location})
 
 
 func _marker(id: String) -> void:
@@ -275,9 +275,9 @@ func _draw() -> void:
 	var sidebar := area.end.x+20
 	var scale_px := _scale_px()
 	draw_rect(Rect2(Vector2.ZERO,size),INK)
-	_text(Vector2(28,52),game.profile.get("world_name","Weltkarte"),30,GOLD,int(sidebar-452))
-	_text(Vector2(sidebar-434,49),"Persönliche Karte     ·     Raster 8 × 8",17,DIM)
-	_button(Rect2(size.x-198,18,174,42),"close",Prefs.label("map")+"    Schließen")
+	_text(Vector2(28,52),game.profile.get("world_name",tr("atlas.title")),30,GOLD,int(sidebar-452))
+	_text(Vector2(sidebar-434,49),tr("atlas.grid"),17,DIM)
+	_button(Rect2(size.x-198,18,174,42),"close",tr("atlas.close").format({"key":Prefs.label("map")}))
 	draw_rect(area,Color("232a44"))
 	for at in tiles:
 		var origin := _screen(Vector2(at*SIDE)).round()
@@ -305,22 +305,22 @@ func _draw() -> void:
 		_marker(game.player_id)
 	var north := area.position+Vector2(44,48)
 	draw_circle(north,30,INK,true,-1,true)
-	_text(north+Vector2(-6,-5),"N",17,GOLD)
+	_text(north+Vector2(-6,-5),tr("atlas.north"),17,GOLD)
 	draw_colored_polygon(PackedVector2Array([north,north+Vector2(-7,17),north+Vector2(7,17)]),GOLD)
 	var at := _world(cursor) if area.has_point(cursor) else middle
 	_text(Vector2(28,size.y-28),_info(Vector2i(at.floor())),18,PAPER,int(area.size.x-232))
 	var bar := Vector2(area.end.x-172,size.y-35)
 	var blocks := 4 if scale_px>16 else 8
 	draw_line(bar,bar+Vector2(blocks*scale_px,0),GOLD,3)
-	_text(bar+Vector2(0,-10),"%d Blöcke" % blocks,14,GOLD)
-	_text(Vector2(sidebar,105),"Ausschnitt",20)
+	_text(bar+Vector2(0,-10),tr("atlas.blocks").format({"count":int(blocks)}),14,GOLD)
+	_text(Vector2(sidebar,105),tr("atlas.section"),20)
 	_button(Rect2(sidebar,122,47,44),"-","−")
 	_button(Rect2(sidebar+55,122,47,44),"+","+")
-	_button(Rect2(sidebar+110,122,142,44),"home","Zentrieren",focus_id==game.player_id)
-	_text(Vector2(sidebar,199),"Ziehen zum Verschieben",16,DIM)
-	_text(Vector2(sidebar,222),"Mausrad für Zoom",16,DIM)
-	_text(Vector2(sidebar,273),"Spieler",20)
-	_text(Vector2(sidebar,300),"Markieren oder Namen wählen",16,DIM)
+	_button(Rect2(sidebar+110,122,142,44),"home",tr("atlas.center"),focus_id==game.player_id)
+	_text(Vector2(sidebar,199),tr("atlas.drag"),16,DIM)
+	_text(Vector2(sidebar,222),tr("atlas.zoom"),16,DIM)
+	_text(Vector2(sidebar,273),tr("atlas.players"),20)
+	_text(Vector2(sidebar,300),tr("atlas.pin"),16,DIM)
 	var ids: Array = game.markers.keys()
 	ids.sort()
 	ids.erase(game.player_id)
@@ -338,5 +338,5 @@ func _draw() -> void:
 		if not mine:
 			_button(Rect2(sidebar,y,42,40),"pin/"+id,"",checked)
 		draw_circle(pin,8,GOLD if mine else MINT if checked else DIM,checked,-1 if checked else 2,true)
-		_button(Rect2(sidebar+50,y,202,40),id,"Ich" if mine else game.markers[id].name,focus_id==id)
+		_button(Rect2(sidebar+50,y,202,40),id,tr("atlas.self") if mine else game.markers[id].name,focus_id==id)
 		row+=1

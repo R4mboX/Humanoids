@@ -15,6 +15,9 @@ func _ready() -> void:
 	super()
 	layer = 12
 	game = get_parent()
+	Lang.changed.connect(func():
+		if visible and mode=="pause":
+			pause_game())
 	var shade := ColorRect.new()
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.color = Color("11132999")
@@ -46,6 +49,8 @@ func _page(kind: String, heading: String) -> void:
 	show()
 	var label := _text(heading,29,Color("fff5df"),title)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if kind=="pause":
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	stack.add_child(label)
 	error = _text("",16,Color("ffa494"),bold)
 	error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -70,23 +75,23 @@ func _add(text: String, callback: Callable, primary := false) -> Button:
 
 func pause_game() -> void:
 	_page("pause",game.profile.get("world_name","Humanoids"))
-	_note("Die Welt läuft weiter.")
-	_add("Weiterspielen",close,true).grab_focus()
-	_add("Steuerung",game.options_requested.emit.bind(1))
-	_add("Einstellungen",game.options_requested.emit.bind(0))
-	_add("Account verwalten",_account)
-	_add("Charakter zurücksetzen",confirm_reset)
-	_add("Zur Serverliste",game.leave.emit)
-	_add("Spiel beenden",quit_requested.emit)
+	_note(tr("pause.continues"))
+	_add(tr("pause.resume"),close,true).grab_focus()
+	_add(tr("pause.controls"),game.options_requested.emit.bind(1))
+	_add(tr("pause.settings"),game.options_requested.emit.bind(0))
+	_add(tr("pause.account"),_account)
+	_add(tr("pause.reset"),confirm_reset)
+	_add(tr("pause.list"),game.leave.emit)
+	_add(tr("pause.quit"),quit_requested.emit)
 
 
 func _account() -> void:
-	_page("account","Account verwalten")
+	_page("account",tr("pause.account"))
 	_note(game.profile.name+"  ·  "+server,SUN)
-	_add("Passwort ändern",_account_form.bind("password")).grab_focus()
-	_add("Abmelden",_manage.bind("logout",{}))
-	_add("Account löschen …",_account_form.bind("delete"))
-	_add("Zurück",pause_game)
+	_add(tr("pause.password"),_account_form.bind("password")).grab_focus()
+	_add(tr("pause.logout"),_manage.bind("logout",{}))
+	_add(tr("pause.remove"),_account_form.bind("delete"))
+	_add(tr("pause.back"),pause_game)
 
 
 func _secret(label: String) -> LineEdit:
@@ -103,33 +108,33 @@ func _secret(label: String) -> LineEdit:
 
 func _account_form(operation: String) -> void:
 	var deleting := operation=="delete"
-	_page(operation,"Account löschen?" if deleting else "Passwort ändern")
+	_page(operation,tr("pause.confirm_remove") if deleting else tr("pause.password"))
 	_note(game.profile.name+"  ·  "+server,SUN)
 	if deleting:
-		_note("Dein Konto, deine Einstellungen und alle deine Charaktere samt Inventar und Karte auf diesem Server werden dauerhaft gelöscht. Gemeinsame Bauwerke bleiben erhalten.")
-	var old := _secret("Aktuelles Passwort")
+		_note(tr("pause.remove_warning"))
+	var old := _secret(tr("pause.current_password"))
 	old.grab_focus()
 	if deleting:
-		_add("Abbrechen",_account,true)
-		_add("Account endgültig löschen",func():
+		_add(tr("pause.cancel"),_account,true)
+		_add(tr("pause.delete"),func():
 			_manage("delete",{"password":old.text,"name":game.profile.name,"confirm_delete":true}))
 	else:
-		var password := _secret("Neues Passwort · mindestens 4 Zeichen")
-		var confirm := _secret("Passwort wiederholen")
-		_add("Änderung speichern",func():
+		var password := _secret(tr("pause.new_password"))
+		var confirm := _secret(tr("pause.repeat"))
+		_add(tr("pause.save"),func():
 			if password.text!=confirm.text:
-				error.text = "Die Passwörter stimmen nicht überein."
+				error.text = tr("pause.mismatch")
 				error.show()
 				return
 			_manage("password",{"old":old.text,"password":password.text}),true)
-		_add("Abbrechen",_account)
+		_add(tr("pause.cancel"),_account)
 
 
 func _manage(operation: String, data: Dictionary) -> void:
 	if not waiting.is_empty():
 		return
 	if operation!="logout" and data.get("old",data.get("password","")).is_empty():
-		error.text = "Bitte gib dein aktuelles Passwort ein."
+		error.text = tr("pause.required")
 		error.show()
 		return
 	waiting = "account"
@@ -147,7 +152,7 @@ func account_result(message: String) -> void:
 		return
 	if message.is_empty():
 		_account()
-		_note("Passwort geändert.",SUN)
+		_note(tr("pause.changed"),SUN)
 		return
 	waiting = ""
 	error.text = message
@@ -160,20 +165,20 @@ func account_result(message: String) -> void:
 
 
 func confirm_reset() -> void:
-	_page("reset","Charakter zurücksetzen?")
-	_note("Dein Inventar, deine Ausrüstung, deine persönlichen Aufträge, deine Erfahrung und deine Karte in dieser Welt gehen dauerhaft verloren.")
-	_note("Du erwachst im Kryopod deines Schiffs. Falls du noch kein Schiff hast, erhältst du eines.")
-	_note("Die Welt, dein Konto und deine Einstellungen bleiben erhalten.",SUN)
-	_add("Abbrechen",pause_game,true).grab_focus()
-	_add("Charakter dauerhaft zurücksetzen",_send.bind("reset"))
+	_page("reset",tr("pause.reset_title"))
+	_note(tr("pause.lost"))
+	_note(tr("pause.respawn"))
+	_note(tr("pause.unchanged"),SUN)
+	_add(tr("pause.cancel"),pause_game,true).grab_focus()
+	_add(tr("pause.confirm_reset"),_send.bind("reset"))
 
 
 func death(place: String) -> void:
-	_page("death","Du bist gestorben")
+	_page("death",tr("pause.died"))
 	_note(place,SUN)
-	_note("Du erwachst in deinem Kryopod. Inventar, Ausrüstung und Karte bleiben erhalten. Nach dem Ausstieg bist du zwölf Sekunden geschützt.")
-	_add("Wieder einsteigen",_send.bind("respawn"),true).grab_focus()
-	_add("Zur Serverliste",game.leave.emit)
+	_note(tr("pause.death_help"))
+	_add(tr("pause.rejoin"),_send.bind("respawn"),true).grab_focus()
+	_add(tr("pause.list"),game.leave.emit)
 
 
 func _send(kind: String) -> void:

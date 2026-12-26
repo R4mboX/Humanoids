@@ -24,7 +24,10 @@ func _ready() -> void:
 	add_child(meters)
 	var cursor := _label("+", 24)
 	cursor.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	hint = _label("Klicken zum Umsehen   ·   WASD zum Gehen   ·   Leertaste zum Springen   ·   Esc für den Mauszeiger", 18)
+	hint = _label("", 18)
+	Prefs.changed.connect(_controls)
+	Lang.changed.connect(_controls)
+	_controls()
 	var ink := StyleBoxFlat.new()
 	ink.bg_color = Color("18182bd6")
 	ink.set_corner_radius_all(14)
@@ -34,6 +37,10 @@ func _ready() -> void:
 	hint.add_theme_stylebox_override("normal",ink)
 	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	hint.position.y -= 36
+
+
+func _controls() -> void:
+	hint.text = tr("overlay.controls").format({"move":"/".join(["forward","left","back","right"].map(Prefs.label)),"jump":Prefs.label("jump")})
 
 
 func hide_hint() -> void:

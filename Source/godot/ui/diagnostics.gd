@@ -70,24 +70,24 @@ func _process(_delta: float) -> void:
 	var terrain = game.terrain
 	var pos: Array = game.body.p
 	var web := "WebGL 2" if Prefs.web else OS.get_name()
-	var mode := "mit Threads" if terrain.parallel else "ohne Threads"
+	var mode := tr("diagnostics.threaded") if terrain.parallel else tr("diagnostics.single")
 	var driver := RenderingServer.get_current_rendering_driver_name()
 	var method := RenderingServer.get_current_rendering_method()
 	var system := Performance.get_monitor(Performance.MEMORY_STATIC)
 	var gpu := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
-	var line := "Humanoids  %s    ·    Server  %s    ·    Protokoll  %d" % [Contract.version,server,Contract.wire.protocol]
+	var line := tr("diagnostics.versions").format({"game":Contract.version,"server":server,"protocol":int(Contract.wire.protocol)})
 	line += "\n%s  ·  %s / %s  ·  %s" % [web,method,driver,mode]
-	line += "\n%.1f FPS    ·    Bildzeit  %d ms    ·    P95  %d ms" % [Engine.get_frames_per_second(),samples[-1],sorted[ceili(sorted.size()*0.95)-1]]
-	line += "\nX  %.2f     Y  %.2f     Z  %.2f     ·     Sicht  %d Chunks" % [pos[0],pos[1],pos[2],Prefs.radius()]
-	line += "\nMeshes  %d    ·    offen  %d    ·    Aufbau  %.2f ms" % [terrain._visible.size(),terrain.pending_meshes(),terrain.mesh_us*0.001]
-	line += "\nSpeicher    Blöcke  %.1f MiB    ·    Engine  %s    ·    Grafik  %s" % [terrain.blocks.size()*16*16*96/1048576.0,_mem(system),_mem(gpu)]
-	line += "\nTick  %d    ·    Bilder  %d ms    ·    Fehlend  %d    ·    Ping  %s" % [last_tick,frame_ms,gap,("%d ms" % game.connection.rtt) if game.connection.rtt>=0 else "…"]
-	line += "\nEingaben  %d offen    ·    Aktionen  %d    ·    Bestätigung  %d ms" % [maxi(0,game.seq-game.acknowledged),game.pending.size(),maxi(0,now-last_ack)]
-	line += "\nKorrektur  %.3f    ·    Spitze  %.3f    ·    Verworfen  %d" % [game.prediction.correction,correction,game.prediction.discarded]
+	line += tr("diagnostics.fps").format({"fps":"%.1f" % Engine.get_frames_per_second(),"last":int(samples[-1]),"p95":int(sorted[ceili(sorted.size()*0.95)-1])})
+	line += tr("diagnostics.position").format({"x":"%.2f" % pos[0],"y":"%.2f" % pos[1],"z":"%.2f" % pos[2],"radius":int(Prefs.radius())})
+	line += tr("diagnostics.meshes").format({"visible":int(terrain._visible.size()),"pending":int(terrain.pending_meshes()),"elapsed":"%.2f" % (terrain.mesh_us*0.001)})
+	line += tr("diagnostics.memory").format({"blocks":"%.1f" % (terrain.blocks.size()*16*16*96/1048576.0),"engine":_mem(system),"graphics":_mem(gpu)})
+	line += tr("diagnostics.network").format({"tick":int(last_tick),"frame":int(frame_ms),"missed":int(gap),"ping":(tr("diagnostics.ping").format({"ms":game.connection.rtt})) if game.connection.rtt>=0 else "…"})
+	line += tr("diagnostics.actions").format({"inputs":int(maxi(0,game.seq-game.acknowledged)),"actions":int(game.pending.size()),"ack":int(maxi(0,now-last_ack))})
+	line += tr("diagnostics.correction").format({"amount":"%.3f" % game.prediction.correction,"peak":"%.3f" % correction,"discarded":int(game.prediction.discarded)})
 	text.text = line
 	gap = 0
 	correction = 0
 
 
 func _mem(n: float) -> String:
-	return "%.1f MiB" % (n/1048576) if n>0 else "–"
+	return tr("diagnostics.memory_unit").format({"size":"%.1f" % (n/1048576)}) if n>0 else "–"

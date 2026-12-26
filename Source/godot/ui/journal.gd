@@ -88,7 +88,7 @@ func draw(bag) -> void:
 	bag.workshop.icon(bag,r.out,Rect2(31,213,62,62))
 	bag._text(Vector2(104,250),name,18,W.GOLD,165)
 	bag._text(Vector2(337,132),"◇   "+tr("quest.active").to_upper(),16,W.GOLD,400)
-	bag.draw_multiline_string(bag.font,Vector2(337,184),data.title,HORIZONTAL_ALIGNMENT_LEFT,405,31,3,W.WHITE)
+	bag.draw_multiline_string(bag.font,Vector2(337,180),data.title,HORIZONTAL_ALIGNMENT_LEFT,405,27 if data.title.length()>40 else 31,3,W.WHITE)
 	bag.workshop.icon(bag,r.out,Rect2(780,84,184,184))
 	bag.workshop.icon(bag,int(r.cost[0][0]),Rect2(330,304,58,58))
 	bag._text(Vector2(399,326),tr("quest.inventory").format(data),18,W.WHITE,400)

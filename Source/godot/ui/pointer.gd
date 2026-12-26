@@ -60,11 +60,11 @@ func _sync() -> void:
 	elif locked:
 		release()
 		if Prefs.values.hints:
-			game.notice("Zum Umsehen ins Spiel klicken.")
+			game.notice(tr("pointer.click"))
 	elif request_at>=0 and Time.get_ticks_msec()-request_at>800:
 		manual = true
 		request_at = -1
-		game.notice("Zum Umsehen die mittlere Maustaste gedrückt halten.")
+		game.notice(tr("pointer.middle"))
 	locked = captured
 	var in_menu: bool = game.dialog.visible or game.bag.opened or game.atlas.visible or game.chat.writing
 	var bounds := get_viewport().get_visible_rect().size

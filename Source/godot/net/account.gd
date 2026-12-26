@@ -54,7 +54,7 @@ func clear() -> void:
 
 func call_api(op: String, data := {}) -> Dictionary:
 	if not origin.begins_with("https://"):
-		return {"error":"Für die Anmeldung ist HTTPS erforderlich."}
+		return {"error":tr("account.https")}
 	var headers := PackedStringArray(["Content-Type: application/json"])
 	if not web:
 		headers.append("X-R4-Client: desktop")
@@ -62,7 +62,7 @@ func call_api(op: String, data := {}) -> Dictionary:
 			headers.append("Authorization: Bearer " + session)
 	data.protocol = int(Contract.wire.protocol)
 	data.version = Contract.version
-	var offline := {"offline":true, "error":"Spielserver nicht erreichbar. Prüfe deine Verbindung oder versuche es später erneut."}
+	var offline := {"offline":true, "error":tr("account.offline")}
 	if request(origin + "/api/" + op, headers, HTTPClient.METHOD_POST, JSON.stringify(data)) != OK:
 		return offline
 	var response: Array = await request_completed
@@ -82,18 +82,18 @@ func call_api(op: String, data := {}) -> Dictionary:
 	if answer.has("error"):
 		return offline
 	if answer.get("protocol") != Contract.wire.protocol:
-		return {"error":"Bitte aktualisiere das Spiel.", "http":409}
+		return {"error":tr("account.update"), "http":409}
 	if op in ["logout","delete"]:
 		await clear()
 	elif answer.has("id"):
 		if not answer.id is String or not answer.get("name") is String or not answer.has("world"):
-			return {"error":"Ungültige Serverantwort.","offline":true}
+			return {"error":tr("account.invalid"),"offline":true}
 		if answer.world!=null and (not answer.world is String or not answer.get("world_name") is String):
-			return {"error":"Ungültige Serverantwort.","offline":true}
+			return {"error":tr("account.invalid"),"offline":true}
 		if not web:
 			var token = answer.get("session",session)
 			if not token is String or token.length()!=64 or not token.is_valid_hex_number(false):
-				return {"error":"Ungültige Serverantwort.","offline":true}
+				return {"error":tr("account.invalid"),"offline":true}
 		profile = answer.duplicate()
 		profile.erase("session")
 		if not web and answer.has("session"):

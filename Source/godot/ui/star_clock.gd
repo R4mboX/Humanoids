@@ -44,7 +44,7 @@ func _bar(y: float, width: float, text: String, color: Color, outline: bool) -> 
 		panel.set_border_width_all(2)
 		panel.border_color = GOLD
 	draw_style_box(panel, Rect2(-width * 0.5, y, width, 31))
-	draw_string(font, Vector2(-width * 0.5, y+21), text, HORIZONTAL_ALIGNMENT_CENTER, width, 15, color)
+	draw_string(font, Vector2(-width * 0.5, y+21), text, HORIZONTAL_ALIGNMENT_CENTER, width, Lang.fit(font,text,15,width-12), color)
 
 
 func _weather() -> void:
@@ -123,5 +123,5 @@ func _draw() -> void:
 	_star(m*38, 5, CREAM)
 	draw_circle(Vector2.ZERO, 5.5, INK)
 	draw_circle(Vector2.ZERO, 3.7, GOLD)
-	_bar(55, 166, "Tag %d   ·   %s" % [sky.day, Weather.SEASONS[sky.season]], CREAM, true)
-	_bar(89, 205, "%s   %d °C" % [sky.description(), roundi(sky.temperature)], Color.WHITE, false)
+	_bar(55, 166, tr("star_clock.day").format({"day":int(sky.day),"season":tr(Weather.SEASONS[sky.season])}), CREAM, true)
+	_bar(89, 205, tr("star_clock.weather").format({"weather":sky.description(),"degrees":int(roundi(sky.temperature))}), Color.WHITE, false)

@@ -76,6 +76,7 @@ func setup(nickname: String, named := true) -> void:
 	dress([])
 	if named:
 		label = Label3D.new()
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.text = nickname
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.position.y = 2.16

@@ -411,7 +411,7 @@ func interact(build: bool) -> void:
 		return
 	if Contract.items[game.bag.hand()].get("food",0):
 		if game.food>=100:
-			game.notice("Du bist satt.")
+			game.notice(tr("target.full"))
 			return
 		food_slot = game.bag.selected
 		eating = game._action("eat",{"rev":game.bag.rev,"slot":food_slot,"item":game.bag.hand()})
@@ -425,13 +425,13 @@ func interact(build: bool) -> void:
 		if tool!=0 and not hit.is_empty() and not hit.has("target") and not _eligible():
 			var allowed: Dictionary = Contract.items[hit.block].hits
 			if allowed.is_empty():
-				game.notice("Dieser Block lässt sich nicht abbauen.")
+				game.notice(tr("target.unbreakable"))
 			elif allowed.has(str(Contract.catalog.ids.shovel)):
-				game.notice("Benutze die Schaufel oder die leere Hand.")
+				game.notice(tr("target.dig"))
 			elif allowed.has("0"):
-				game.notice("Benutze die Spitzhacke oder die leere Hand.")
+				game.notice(tr("target.mine"))
 			else:
-				game.notice("Hier brauchst du eine Spitzhacke.")
+				game.notice(tr("target.pick"))
 			return
 		# A deliberate first click can still trigger the empty-hand injury.
 		if hit.is_empty():

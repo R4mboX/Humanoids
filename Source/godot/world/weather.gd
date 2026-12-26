@@ -2,9 +2,9 @@ extends RefCounted
 ## The server owns civil dates and both weather frames. The client only needs
 ## monotonic elapsed time, independent of the workstation's clock and timezone.
 
-const NAMES := ["Automatisch", "Klar", "Leicht bewölkt", "Bedeckt", "Nieselregen", "Regen",
-	"Gewitter", "Schneefall", "Nebel", "Sturm", "Schneesturm"]
-const SEASONS := ["Frühling", "Sommer", "Herbst", "Winter"]
+const NAMES := ["weather.auto", "weather.clear", "weather.partly_cloudy", "weather.overcast", "weather.drizzle", "weather.rain",
+	"weather.thunder", "weather.snow", "weather.fog", "weather.storm", "weather.blizzard"]
+const SEASONS := ["weather.spring", "weather.summer", "weather.autumn", "weather.winter"]
 var region := {}
 var received := 0
 var current := PackedFloat64Array()
@@ -105,4 +105,4 @@ func update(p: Array, now: int, delta: float) -> void:
 
 
 func description() -> String:
-	return "Sonnig" if id == 1 and light > 0.5 else NAMES[id]
+	return tr("weather.sunny") if id == 1 and light > 0.5 else tr(NAMES[id])

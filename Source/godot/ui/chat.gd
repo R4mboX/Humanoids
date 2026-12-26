@@ -27,7 +27,7 @@ func _ready() -> void:
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation",10)
 	panel.add_child(stack)
-	stack.add_child(_text("Weltchat",23,SUN,title))
+	stack.add_child(_text("chat.world",23,SUN,title))
 	log_area.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	log_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	history.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -40,7 +40,7 @@ func _ready() -> void:
 	field.add_theme_stylebox_override("focus",_style(Color.TRANSPARENT,SUN,2))
 	field.custom_minimum_size.y = 48
 	field.max_length = int(Contract.wire.limits.text_chars)
-	field.placeholder_text = "Nachricht an alle …"
+	field.placeholder_text = "chat.placeholder"
 	field.text_changed.connect(_count)
 	stack.add_child(field)
 	counter = _text("",15,PALE,bold)
@@ -58,13 +58,14 @@ func _ready() -> void:
 
 func _count(text: String) -> void:
 	var length := text.to_utf16_buffer().size()/2
-	counter.text = "Enter   Senden      ·      Tab oder Esc   Abbrechen       %d / %d" % [length,field.max_length]
+	counter.text = tr("chat.counter").format({"length":int(length),"limit":int(field.max_length)})
 	counter.modulate = Color("ff8979") if length>field.max_length else Color.WHITE
 
 
 func _line(m: Dictionary) -> Label:
 	var color := SUN if m.system else Color("fff7e2")
 	var row := _text("%s    %s" % [m.from,m.text],17,color,bold if m.system else body)
+	row.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return row
