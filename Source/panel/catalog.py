@@ -12,7 +12,7 @@ def load_catalog(root: Path = Path(__file__).resolve().parents[1] / "contracts")
     # "place" describes ordinary blocks. The game places furniture, torches
     # and plants through separate actions.
     ids = catalog["ids"]
-    fixtures = {ids[key] for key in ("workbench", "mason", "kiln", "campfire", "hearth", "torch")}
+    fixtures = {ids[key] for key in ("workbench", "mason", "carpenter", "kiln", "campfire", "hearth", "torch")}
     seeds = {ids["beech_seed"], ids["spruce_seed"]} | {c["seed"] for c in catalog["crops"]}
     for key, item in items.items():
         if key in seeds:

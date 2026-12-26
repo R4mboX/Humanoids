@@ -14,6 +14,9 @@ const FACES := [
 	preload("res://world/block-26.png"),
 	preload("res://world/block-27.png"),
 	preload("res://world/block-28.png"),
+	preload("res://world/block-29.png"), # Keep IDs aligned even though glass uses its own shader.
+	preload("res://world/block-30.png"),
+	preload("res://world/block-31.png"),
 ]
 var meshes := {}
 var atlas: ImageTexture

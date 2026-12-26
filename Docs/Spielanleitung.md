@@ -48,9 +48,9 @@ Unter **Herstellen** im E-Menü verwendest du nur dein eigenes Inventar. Stelle 
 
 ### Herstellung an Stationen
 
-Für den Steinmetztisch brauchst du an der Werkbank 6 Holz und 3 Felsblöcke. Beide Tische belegen zwei benachbarte Felder. Drehe sie vor dem Platzieren mit R. Öffne sie an einem der beiden Felder mit F oder Rechtsklick und schließe sie mit E.
+Für den Steinmetztisch brauchst du an der Werkbank 6 Holz und 3 Felsblöcke. Für den Schreinertisch brauchst du an der Werkbank 6 Holz und 2 Eisenbarren. Nach 20 Sekunden kannst du die Sägebank aus der Ausgabe nehmen. Werkbank, Steinmetztisch und Schreinertisch belegen jeweils zwei benachbarte Felder mit festem Boden. Drehe sie vor dem Platzieren mit R. Öffne sie an einem der beiden Felder mit F oder Rechtsklick und schließe sie mit E.
 
-Werkbank, Steinmetztisch, Lagerfeuer und Brennofen öffnen ein eigenes Fenster. Wähle links ein Rezept aus der scrollbaren Liste. Stelle mit dem Regler oder mit Minus und Plus die Anzahl der Durchgänge ein. **Herstellen** zeigt die Stückzahl. Drei Baumstämme ergeben zum Beispiel in drei Durchgängen zwölf Holz. Mit E, Esc oder dem Kreuz schließt du das Fenster.
+Werkbank, Steinmetztisch, Schreinertisch, Lagerfeuer und Brennofen öffnen ein eigenes Fenster. Wähle links ein Rezept aus der scrollbaren Liste. Stelle mit dem Regler oder mit Minus und Plus die Anzahl der Durchgänge ein. **Herstellen** zeigt die Stückzahl. Drei Baumstämme ergeben zum Beispiel in drei Durchgängen zwölf Holz. Mit E, Esc oder dem Kreuz schließt du das Fenster.
 
 Jede Station hat 16 gemeinsame Eingabefächer und fünf Ausgabefächer. Klicke in deinem Inventar oder auf ein Fach, um einen Stapel zu übertragen. Rechtsklick bewegt ein Stück. Beim Bestellen zählen zuerst die freien Zutaten in der Eingabe. Fehlende Mengen wandern aus der Ausgabe und dann aus deinem Inventar in die Eingabe. Jeder Durchgang verbraucht seine Zutaten erst beim Start. Entnimmst du Zutaten, behalten frühere Aufträge Vorrang. Nur nicht mehr versorgte Durchgänge entfallen. Bei voller Ausgabe wartet die Station. Leere vor dem Abbau alle Fächer und die Warteschlange.
 
@@ -89,6 +89,12 @@ Halte die linke Maustaste für aufeinanderfolgende Treffer gedrückt. Die Anzeig
 Unter K siehst du deinen Fortschritt pro Welt. Nur der letzte Schlag auf einen natürlichen Block bringt EP. Fels, Lehm und Dolomit geben je 1 EP, Kohleerz 2 EP, Kupfererz 3 EP und Eisenerz 4 EP. Die Stufen 1 bis 3 erreichst du bei insgesamt 20, 60 und 140 EP. Überschüssige EP zählen für die nächste Stufe.
 
 Ab Stufe 2 kannst du an der Werkbank Eisenwerkzeuge aus je 1 Holz und Eisenbarren herstellen. Die Schaufel braucht 1 Barren, Axt und Schwert je 2 und die Spitzhacke 3. Sie treffen bei gleichen Einsatzregeln 25 % häufiger als Steinwerkzeuge. Du kannst sie schon vorher benutzen. Stufe 3 schaltet die Herstellung von Eisenrüstung frei.
+
+### Holzbaublöcke am Schreinertisch
+
+Wähle am Schreinertisch den **Bretterblock** für helle Honigdielen oder den **Balkenblock** für senkrecht gemasertes Kernholz mit sichtbaren Jahresringen an beiden Enden. Jeder Durchgang verbraucht 4 Holz und ergibt nach 5 Sekunden einen Baublock. Du brauchst keinen Brennstoff.
+
+Beide Blöcke lassen sich bis 48 Stück stapeln. Mit der Spitzhacke brauchst du zwei Treffer, mit der leeren Hand drei. Du erhältst den ganzen Baublock zurück.
 
 ### Baublöcke am Steinmetztisch
 

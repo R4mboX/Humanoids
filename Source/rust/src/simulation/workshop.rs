@@ -75,7 +75,7 @@ impl Turn<'_> {
             let id = format!("{}-{side}", b.id);
             let data = (!remove).then(|| {
                 json!({"id":id,"kind":7,"p":[x+0.5,y,z+0.5],
-                "state":{"bench":b.id,"mason":b.mason,"kiln_until":b.kiln.as_ref().map(|_|b.until()),"fire_until":b.fire.as_ref().map(|_|b.until()),"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
+                "state":{"bench":b.id,"icon":b.icon(),"kiln_until":b.kiln.as_ref().map(|_|b.until()),"fire_until":b.fire.as_ref().map(|_|b.until()),"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
             });
             self.world
                 .set_object(address(cell).unwrap().0, &id, data, &mut self.changes);
@@ -129,8 +129,11 @@ impl Player {
         let hand = self.state.hand();
         let kiln = hand == CATALOG.ids["kiln"];
         let mason = hand == CATALOG.ids["mason"];
-        let fire = !mason && !kiln && hand != CATALOG.ids["workbench"];
-        let place = if mason {
+        let carpenter = hand == CATALOG.ids["carpenter"];
+        let fire = !carpenter && !mason && !kiln && hand != CATALOG.ids["workbench"];
+        let place = if carpenter {
+            "Der Schreinertisch braucht zwei freie Felder mit festem Boden."
+        } else if mason {
             "Der Steinmetztisch braucht zwei freie Felder mit festem Boden."
         } else if kiln {
             "Der Brennofen braucht festen Boden."
@@ -142,7 +145,9 @@ impl Player {
         if hit.before[1] != hit.cell[1] + 1 {
             return Err(place);
         }
-        let bench = if mason {
+        let bench = if carpenter {
+            Bench::carpenter(hit.before, turn)
+        } else if mason {
             Bench::mason(hit.before, turn)
         } else if kiln {
             Bench::kiln(hit.before, turn)

@@ -43,7 +43,7 @@
   {% for r in catalog.recipes %}
     <article><h3>{{ r.n }} × {{ catalog['items'][r.out].name }}</h3>
       <p>{% for id,count in r.cost %}{{ count }} × {{ catalog['items'][id].name }}{{ ', ' if not loop.last }}{% endfor %}</p>
-      <small>{% if r.kiln %}Brennofen · 30 s{% endif %}{% if r.hand_ms %}Hand {{ (r.hand_ms/1000)|decimal }} s{% endif %}{% if r.bench_ms %}{% if r.hand_ms %} · {% endif %}{{ 'Steinmetztisch' if r.mason else 'Werkbank' }} {{ (r.bench_ms/1000)|decimal }} s{% endif %}</small>
+      <small>{% if r.kiln %}Brennofen · 30 s{% endif %}{% if r.hand_ms %}Hand {{ (r.hand_ms/1000)|decimal }} s{% endif %}{% if r.bench_ms %}{% if r.hand_ms %} · {% endif %}{{ catalog['items'][r.station].name if r.station else 'Werkbank' }} {{ (r.bench_ms/1000)|decimal }} s{% endif %}</small>
       {% if r.mining %}<small>Bergbau ab Stufe {{ r.mining }}</small>{% endif %}
       {% if r.level %}<small>Holzfällen ab Stufe {{ r.level }}</small>{% endif %}
     </article>

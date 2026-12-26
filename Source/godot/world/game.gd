@@ -271,7 +271,8 @@ func _process(delta: float) -> void:
 			notice(Prefs.label("use")+"    %s × %d aufheben" % [Contract.items[int(stack.id)].name, stack.n])
 			hint_until = Time.get_ticks_msec() + 120
 		elif aim.hit.get("block") == Contract.catalog.ids.workbench:
-			notice(Prefs.label("use")+("    Steinmetztisch öffnen" if terrain.masons.has(aim.hit.cell) else "    Brennofen öffnen" if terrain.kilns.has(aim.hit.cell) else "    Lagerfeuer öffnen" if terrain.fires.has(aim.hit.cell) else "    Werkbank öffnen"))
+			var station_id: int = terrain.station_items.get(aim.hit.cell,85)
+			notice(Prefs.label("use")+"    "+Contract.items[station_id].name+" öffnen")
 			hint_until = Time.get_ticks_msec()+120
 		elif aim.hit.get("part")==-4:
 			var tree: Dictionary = aim.hit.tree
@@ -288,7 +289,7 @@ func _process(delta: float) -> void:
 				label = ["Reisighaufen","Moosstamm","Astgabel"][int(aim.hit.tree.kind)-1]
 			notice(Prefs.label("use")+"    "+label+" aufheben")
 			hint_until = Time.get_ticks_msec()+120
-		elif bag.hand() in [85,113,128]:
+		elif Target.rotatable(bag.hand()):
 			notice(Prefs.label("rotate")+"    "+Contract.items[bag.hand()].name+" drehen")
 			hint_until = Time.get_ticks_msec()+120
 		var pain := aim.hurt_until-Time.get_ticks_msec()
@@ -742,7 +743,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			atlas.open()
 			get_viewport().set_input_as_handled()
 			return
-		if event.is_action_pressed("rotate") and bag.hand() in [85,113,128]:
+		if event.is_action_pressed("rotate") and Target.rotatable(bag.hand()):
 			aim.offset_turn = (aim.offset_turn+1)%4
 			return
 		if (event.is_action_pressed("use") or event.is_action_pressed("craft")) and aim.hit.get("block")==Contract.catalog.ids.workbench:

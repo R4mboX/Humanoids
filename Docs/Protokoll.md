@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Die drei Godot-Clients und der Rust-Server verwenden in 0.6.33 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.6.30. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
+Die drei Godot-Clients und der Rust-Server verwenden in 0.7.46 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.7.46, da ältere Clients die Block-IDs 30 und 31 in Geländedaten nicht auflösen können. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
 
 Der frühere Webclient und sein Node-Server verwendeten Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Version 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein, 0.4.13 Protokoll 9 für die Bewegungsbestätigung und 0.4.17 Protokoll 10 für serverseitige Treffer.
 
@@ -121,6 +121,8 @@ Die Art 8 steht für eine Fackel. Die Normale und die Stützzelle bestimmen ihre
 ### Gemeinsames Stationsfenster ab 0.7.40
 
 Alle Stationen sind Objekte der Art 7. Beide Tischhälften teilen eine Kennung. `use` öffnet die anvisierte Station, ein leeres Ziel beendet die Ansicht. Bei Zugriffsverlust sendet der Server `closed`. Die Antwort `station` enthält `icon`, die örtlichen `recipes`, `input` (16), `output` (5), `jobs` (bis 5) und `fuel` (2, nur bei Feuer oder Ofen nutzbar). Der Client filtert anhand der weltbezogenen Fertigkeiten. Ein leerer Stationsname und Revision 0 bezeichnen die persönliche Herstellung.
+
+Seit 0.7.46 nennt der Objektzustand über `icon` die Gegenstands-ID der Station. Der Schreinertisch verwendet 129. Bei älteren Objekten ohne `icon` erkennt der Client die Station weiterhin an `mason`, `kiln_until` und `fire_until`. Bei Tischrezepten mit positiver `bench_ms` bezeichnet `station` den benötigten Tisch. Fehlt das Feld, gilt die Werkbank.
 
 Alle Änderungen prüfen Spielerrevision `rev`, bei Stationszugriff auch Reichweite und `bench_rev`. `transfer` verschiebt ab Quellfach `slot` in die Eingabe oder zurück (`put`), bei `fuel` in die Brennstofffächer oder zurück. `withdraw` entnimmt aus der Ausgabe. Bei beiden Aktionen bedeutet `single` ein Stück.
 

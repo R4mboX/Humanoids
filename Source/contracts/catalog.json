@@ -60,6 +60,7 @@
     "iron_leggings": 126,
     "iron_boots": 127,
     "mason": 128,
+    "carpenter": 129,
     "copper_block": 22,
     "decorated_copper": 23,
     "iron_block": 24,
@@ -67,7 +68,9 @@
     "sandstone": 26,
     "smooth_stone": 27,
     "brick": 28,
-    "glass": 29
+    "glass": 29,
+    "planks": 30,
+    "beam": 31
   },
   "reserved": [
     [
@@ -75,7 +78,7 @@
       16
     ],
     [
-      30,
+      32,
       79
     ],
     [
@@ -328,6 +331,28 @@
       "block": true,
       "hits": {"84": 2, "111": 2, "122": 2},
       "icon": "item-29.png"
+    },
+    {
+      "id": 30,
+      "name": "Bretterblock",
+      "color": "#d89a50",
+      "stack": 48,
+      "place": true,
+      "info": "Honigdielen · Schreinertisch",
+      "block": true,
+      "hits": {"0": 3, "84": 2, "111": 2, "122": 2},
+      "icon": "item-30.png"
+    },
+    {
+      "id": 31,
+      "name": "Balkenblock",
+      "color": "#b8723c",
+      "stack": 48,
+      "place": true,
+      "info": "Kernholz · Schreinertisch",
+      "block": true,
+      "hits": {"0": 3, "84": 2, "111": 2, "122": 2},
+      "icon": "item-31.png"
     },
     {
       "id": 80,
@@ -843,6 +868,17 @@
       "block": false,
       "hits": {},
       "icon": "item-128.png"
+    },
+    {
+      "id": 129,
+      "name": "Schreinertisch",
+      "color": "#987043",
+      "stack": 8,
+      "place": false,
+      "info": "Sägebank · Werkbank",
+      "block": false,
+      "hits": {},
+      "icon": "item-129.png"
     }
   ],
   "recipes": [
@@ -1277,6 +1313,54 @@
       "mining": 3
     },
     {
+      "code": 129,
+      "out": 129,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          6
+        ],
+        [
+          117,
+          2
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 20000
+    },
+    {
+      "code": 30,
+      "out": 30,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          4
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "station": 129
+    },
+    {
+      "code": 31,
+      "out": 31,
+      "n": 1,
+      "cost": [
+        [
+          80,
+          4
+        ]
+      ],
+      "level": 0,
+      "hand_ms": 0,
+      "bench_ms": 5000,
+      "station": 129
+    },
+    {
       "code": 128,
       "out": 128,
       "n": 1,
@@ -1307,7 +1391,7 @@
       "level": 0,
       "hand_ms": 0,
       "bench_ms": 5000,
-      "mason": true
+      "station": 128
     },
     {
       "code": 23,
@@ -1322,7 +1406,7 @@
       "level": 0,
       "hand_ms": 0,
       "bench_ms": 5000,
-      "mason": true
+      "station": 128
     },
     {
       "code": 24,
@@ -1337,7 +1421,7 @@
       "level": 0,
       "hand_ms": 0,
       "bench_ms": 5000,
-      "mason": true
+      "station": 128
     },
     {
       "code": 25,
@@ -1352,7 +1436,7 @@
       "level": 0,
       "hand_ms": 0,
       "bench_ms": 5000,
-      "mason": true
+      "station": 128
     },
     {
       "code": 26,
@@ -1367,7 +1451,7 @@
       "level": 0,
       "hand_ms": 0,
       "bench_ms": 5000,
-      "mason": true
+      "station": 128
     },
     {
       "code": 27,
@@ -1382,7 +1466,7 @@
       "level": 0,
       "hand_ms": 0,
       "bench_ms": 5000,
-      "mason": true
+      "station": 128
     }
   ],
   "research": [],

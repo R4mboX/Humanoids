@@ -6,6 +6,8 @@ impl Bench {
             "campfire"
         } else if self.kiln.is_some() {
             "kiln"
+        } else if self.carpenter {
+            "carpenter"
         } else if self.mason {
             "mason"
         } else {
@@ -27,7 +29,7 @@ impl Bench {
                     hand_ms: 0,
                     level: 0,
                     mining: 0,
-                    mason: false,
+                    station: None,
                 })
                 .collect()
         } else if self.kiln.is_some() {
@@ -43,14 +45,16 @@ impl Bench {
                     hand_ms: 0,
                     level: r.level,
                     mining: r.mining,
-                    mason: false,
+                    station: None,
                 })
                 .collect()
         } else {
+            let station = self.icon();
+            let default = CATALOG.ids["workbench"];
             CATALOG
                 .recipes
                 .iter()
-                .filter(|r| r.bench_ms > 0 && r.mason == self.mason)
+                .filter(|r| r.bench_ms > 0 && r.station.unwrap_or(default) == station)
                 .cloned()
                 .collect()
         }
@@ -218,7 +222,8 @@ impl Bench {
                     && j.product.valid()
                     && j.cost.iter().all(|&[id, n]| item(id).is_some() && n > 0)
             })
-            && !(self.mason && (self.fire.is_some() || self.kiln.is_some()))
+            && !(self.mason && self.carpenter)
+            && !((self.mason || self.carpenter) && (self.fire.is_some() || self.kiln.is_some()))
             && self.kiln.as_ref().is_none_or(|k| {
                 self.fire.is_none() && (0..=360000).contains(&k.left) && k.left % 30000 == 0
             })

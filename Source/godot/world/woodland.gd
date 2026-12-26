@@ -41,25 +41,9 @@ func setup(parent: Node3D) -> void:
 	var furniture := preload("res://world/models/85.glb").instantiate()
 	var bench: MeshInstance3D = furniture.get_child(0)
 	bench.name = "Bench"
-	var cutter := preload("res://world/models/128.glb").instantiate()
-	var mason := MeshInstance3D.new()
-	mason.name = "Mason"
-	var stone := ArrayMesh.new()
-	for part: MeshInstance3D in cutter.find_children("*","MeshInstance3D",true,false):
-		# Bake each part in table coordinates, including the raised grinding wheel.
-		var pose := part.transform
-		var ancestor := part.get_parent_node_3d()
-		while ancestor and ancestor!=cutter:
-			pose = ancestor.transform*pose
-			ancestor = ancestor.get_parent_node_3d()
-		for surface in part.mesh.get_surface_count():
-			var builder := SurfaceTool.new()
-			builder.append_from(part.mesh,surface,pose)
-			builder.set_material(part.mesh.surface_get_material(surface))
-			builder.commit(stone)
-	mason.mesh = stone
-	cutter.free()
-	for model: MeshInstance3D in models.get_children()+spruces.get_children()+[bench,plant,mason]:
+	var mason := _table(128,preload("res://world/models/128.glb").instantiate())
+	var carpenter := _table(129,preload("res://world/models/129.glb").instantiate())
+	for model: MeshInstance3D in models.get_children()+spruces.get_children()+[bench,plant,mason,carpenter]:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true
@@ -68,7 +52,7 @@ func setup(parent: Node3D) -> void:
 		var node := MultiMeshInstance3D.new()
 		node.name = model.name
 		node.multimesh = batch
-		if model not in [bench,plant,mason]:
+		if model not in [bench,plant,mason,carpenter]:
 			node.material_override = material
 		node.extra_cull_margin = 0.26
 		if model.name.ends_with("Shadow"):
@@ -88,6 +72,28 @@ func setup(parent: Node3D) -> void:
 	furniture.free()
 	plant.free()
 	mason.free()
+	carpenter.free()
+
+
+func _table(id: int, source: Node3D) -> MeshInstance3D:
+	var table := MeshInstance3D.new()
+	table.name = Grove.TABLES[id]
+	var mesh := ArrayMesh.new()
+	for part: MeshInstance3D in source.find_children("*","MeshInstance3D",true,false):
+		# Bake each part in table coordinates, including raised tools.
+		var pose := part.transform
+		var ancestor := part.get_parent_node_3d()
+		while ancestor and ancestor!=source:
+			pose = ancestor.transform*pose
+			ancestor = ancestor.get_parent_node_3d()
+		for surface in part.mesh.get_surface_count():
+			var builder := SurfaceTool.new()
+			builder.append_from(part.mesh,surface,pose)
+			builder.set_material(part.mesh.surface_get_material(surface))
+			builder.commit(mesh)
+	table.mesh = mesh
+	source.free()
+	return table
 
 
 # In the orchard, pick low points among the actual leaf sprays.
@@ -162,7 +168,7 @@ func update(camera: Camera3D, now: int) -> void:
 			var distance := p.distance_to(eye)
 			var name: String = obj.model
 			var radius: float = obj.radius
-			if name in ["Bench","Mason"]:
+			if obj.has("bench"):
 				if benches.has(obj.bench):
 					continue
 				benches[obj.bench] = true
@@ -191,7 +197,7 @@ func update(camera: Camera3D, now: int) -> void:
 			var limit: float = obj.detail*(0.68 if light else 1.0)
 			obj.far = distance>limit+(0.0 if not obj.has("far") else -1.2 if obj.far else 1.2)
 			# Tables stay visible without a dedicated distant mesh. Other props may fade out.
-			if obj.far and (name not in ["Mason","Bench"] or batches.has(name+"Far")):
+			if obj.far and (not obj.has("bench") or batches.has(name+"Far")):
 				name += "Far"
 			if not groups.has(name):
 				groups[name] = []

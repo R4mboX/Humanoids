@@ -81,7 +81,7 @@ func _material(id: int) -> String:
 		4,6: return "sand"
 		5: return "splash"
 		17: return "snow"
-		85: return "wood"
+		30,31,85,129: return "wood"
 		_: return "earth"
 
 

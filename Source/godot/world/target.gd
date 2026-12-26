@@ -2,6 +2,7 @@ extends Node3D
 ## Same grid traversal and player bounds as the simulation. The outline is local,
 ## only contacts confirmed by the simulation advance the cracks.
 
+const Grove = preload("res://world/grove.gd")
 var game
 var hit := {}
 var mining := ""
@@ -254,7 +255,7 @@ func update(show_aim: bool) -> void:
 	var before: Vector3i = hit.before
 	var id: int = game.bag.hand()
 	var valid := false
-	var bench: bool = id in [85,128]
+	var bench := Grove.TABLES.has(id)
 	var camp := id in [99,100,113]
 	var torch := id==101
 	var other := before
@@ -288,7 +289,7 @@ func update(show_aim: bool) -> void:
 			ghost.mesh = game.terrain.kiln_mesh() if id==113 else game.terrain.camp_mesh()
 			ghost.position.y -= 0.5
 		elif bench:
-			ghost.mesh = game.terrain.woodland.batches["Mason" if id==128 else "Bench"].mesh
+			ghost.mesh = game.terrain.woodland.batches[Grove.TABLES[id]].mesh
 			ghost.position.y -= 0.5
 		else:
 			ghost.mesh = Contract.models.mesh(Contract.blocks[id])
@@ -372,8 +373,12 @@ func _support(c: Vector3i) -> bool:
 	return true
 
 
+static func rotatable(id: int) -> bool:
+	return Grove.TABLES.has(id) or id==113
+
+
 func _turn() -> int:
-	var steps := offset_turn if game.bag.hand() in [85,113,128] else 0
+	var steps := offset_turn if rotatable(game.bag.hand()) else 0
 	return posmod(floori(game.eyes.rotation.y/(PI/2)+0.5)+steps,4)
 
 
