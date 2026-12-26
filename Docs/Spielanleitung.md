@@ -188,3 +188,7 @@ Unter **Tab → Account verwalten** kannst du dein Passwort ändern oder dich ab
 **Account löschen** betrifft das angezeigte Konto und alle deine Charaktere auf diesem Server einschließlich Inventar, Karte und Einstellungen. Prüfe Server und Namen, bevor du dein Passwort eingibst und **Account endgültig löschen** wählst. Bis dahin kannst du abbrechen. Gemeinsame Bauwerke und Konten auf anderen Servern bleiben erhalten.
 
 **Spiel beenden** im Startmenü oder im Spiel unter **Tab** schließt das Desktop-Spiel und führt im Browser zur Startseite. Deine gespeicherte Anmeldung bleibt erhalten.
+
+## Bordlabor
+
+Richte im Schiff das Fadenkreuz auf den Bildschirm neben dem Kryopod und drücke **F**. Im Bordlabor siehst du die Forschungskategorien, ihre Voraussetzungen und die Materialkosten. Die ersten Forschungsprojekte folgen später. Bis dahin gelten alle bisherigen Fertigkeiten und Freischaltungen. Mit **E**, **Esc** oder dem Kreuz schließt du das Fenster.

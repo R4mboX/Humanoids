@@ -1,6 +1,7 @@
 extends Node3D
 ## Shared mesh, with separate movable glass and damage effects per ship.
 const HULL = preload("res://world/models/sturmfalke.glb")
+const LAB = preload("res://world/models/bordlabor.glb")
 var door := Node3D.new()
 var smoke := Node3D.new()
 var age := 0.0
@@ -8,11 +9,17 @@ var closed := false
 var door_tween: Tween
 var plaque := Label3D.new()
 var bounds: Array = []
+var terminal: AABB
 var boxes: Array[AABB] = []
 
 
 func _init() -> void:
 	add_child(HULL.instantiate())
+	# The last two port-side tiles, flush with the raised floor panels.
+	var lab := LAB.instantiate() as Node3D
+	lab.position = Vector3(-2, 1.004, 0)
+	lab.rotation.y = PI / 2.0
+	add_child(lab)
 	var signboard := MeshInstance3D.new()
 	signboard.position = Vector3(2.65,2.1,2.91)
 	signboard.mesh = BoxMesh.new()
@@ -89,9 +96,11 @@ func set_closed(value: bool, animate := true) -> void:
 	bounds = Contract.catalog.shapes.ship.duplicate()
 	if closed:
 		bounds.append(Contract.catalog.shapes.pod_door)
+	bounds.append(Contract.catalog.shapes.terminal)
 	boxes.clear()
 	for b in bounds:
 		boxes.append(AABB(position+Vector3(b[0],b[1],b[2]),Vector3(b[3]-b[0],b[4]-b[1],b[5]-b[2])))
+	terminal = boxes.back()
 	if door_tween:
 		door_tween.kill()
 	door.visible = true

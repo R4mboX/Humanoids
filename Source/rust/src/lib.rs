@@ -52,6 +52,14 @@ pub struct Recipe {
 }
 
 #[derive(Deserialize)]
+pub struct Research {
+    pub id: String,
+    pub requires: Vec<String>,
+    pub cost: Vec<[u16; 2]>,
+    pub recipes: Vec<u16>,
+}
+
+#[derive(Deserialize)]
 pub struct WorldSpec {
     pub width: usize,
     pub height: usize,
@@ -114,6 +122,7 @@ pub struct PlayerShape {
 #[derive(Deserialize)]
 pub struct Shapes {
     pub pod_door: [f64; 6],
+    pub terminal: [f64; 6],
     pub ship: Vec<[f64; 6]>,
     pub workbench: [[i32; 2]; 4],
     pub objects: std::collections::HashMap<String, Vec<f64>>,
@@ -173,6 +182,7 @@ pub struct Catalog {
     pub schema: u16,
     pub ids: std::collections::HashMap<String, u16>,
     pub items: Vec<Item>,
+    pub research: Vec<Research>,
     pub recipes: Vec<Recipe>,
     pub smelts: Vec<Smelt>,
     pub world: WorldSpec,

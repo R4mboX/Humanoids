@@ -24,3 +24,42 @@ msgstr "Das Startpaket ist unvollständig oder ungültig."
 
 msgid "launcher.update.restart"
 msgstr "Der Launcher startet nach der Prüfung automatisch neu."
+
+msgid "research.open"
+msgstr "{key}    Bordlabor öffnen"
+
+msgid "research.title"
+msgstr "Forschung"
+
+msgid "research.categories"
+msgstr "Kategorien"
+
+msgid "research.tree"
+msgstr "Forschungsbaum"
+
+msgid "research.details"
+msgstr "Details"
+
+msgid "research.empty"
+msgstr "Noch keine Forschung verfügbar"
+
+msgid "research.wait"
+msgstr "Neue Projekte erscheinen hier, sobald sie im Bordlabor verfügbar sind."
+
+msgid "research.ready"
+msgstr "Verfügbar"
+
+msgid "research.done"
+msgstr "Erforscht"
+
+msgid "research.locked"
+msgstr "Gesperrt"
+
+msgid "research.need"
+msgstr "Offene Voraussetzungen"
+
+msgid "research.materials"
+msgstr "Material · Besitz / Bedarf"
+
+msgid "research.unlock"
+msgstr "Erforschen"

@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Die drei Godot-Clients und der Rust-Server verwenden in 0.7.56 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.7.56. Ältere Clients berechnen die Kollision am versetzten und schmaleren Kryopod noch mit den alten Maßen. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
+Die drei Godot-Clients und der Rust-Server verwenden in 0.7.58 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.7.58. Älteren Clients fehlen die Kollisionsflächen des Bordlabors. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
 
 Der frühere Webclient und sein Node-Server verwendeten Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Version 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein, 0.4.13 Protokoll 9 für die Bewegungsbestätigung und 0.4.17 Protokoll 10 für serverseitige Treffer.
 
@@ -13,7 +13,7 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.7.56","protocols":[11],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.7.58","protocols":[11],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
@@ -191,3 +191,9 @@ Nur Teil null eines `chunk` darf `current` enthalten. Neun Paare aus vorzeichenb
 ## Feuer und Ofen
 
 `ignite` und `extinguish` steuern das Lagerfeuer. `fire.due` ist der nächste Kohlezeitpunkt, `fire.left` die Restzeit bei Pause. Pro Holz entstehen nach 180 Sekunden eine Kohle und unabhängig davon je zehn Sekunden ein bestellter gebratener Fisch. Der Ofen nimmt Holz oder Kohle (180 bzw. 360 Sekunden) und bezahlt bei Start 30 Sekunden aus dem Guthaben. `kiln.left` ist die Restglut danach. Beide Stationen nehmen nur explizite Aufträge an. Die Feuerdarstellung folgt `fire_until` bzw. `kiln_until`.
+
+## Bordlabor
+
+Der Client sendet beim Erforschen die Aktion `research` mit Knoten-ID `id` und Inventarstand `rev`. Der Server prüft den Blick auf die Bildschirmfront, den Charakterzustand, die Voraussetzungen und die Kosten. Die Bestätigung enthält im Inventar `researched` als Liste der erforschten IDs. Ein weiterer Auftrag für dieselbe ID verbraucht kein Material.
+
+Im gemeinsamen Katalog steht unter `research` je Projekt eine stabile `id`, die `category`, die Item-ID `icon`, die Position `row` ab 0 und `column` von 0 bis 2, die Liste `requires` der Vorgänger, bis zu vier Materialpaare `cost` aus Item-ID und Anzahl und die Liste `recipes` der Rezeptcodes. Die Vorgänger liegen in früheren Zeilen derselben Kategorie. Nur zugeordnete Rezepte wechseln von Fertigkeitsstufen zur Forschung. Die Texte heißen `research.category.<Kategorie>`, `research.node.<ID>.title` und `research.node.<ID>.description`.

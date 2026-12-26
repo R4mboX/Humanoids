@@ -128,7 +128,7 @@ func _update(bag) -> Dictionary:
 	rows.clear()
 	var current := {}
 	for r in station.get("recipes",Contract.catalog.recipes):
-		if (station.is_empty() and r.hand_ms<=0) or r.level>bag.level() or r.get("mining",0)>bag.mining_level():
+		if (station.is_empty() and r.hand_ms<=0) or not bag.lab.unlocked(bag,r):
 			continue
 		rows.append(r)
 		if int(r.code)==recipe:

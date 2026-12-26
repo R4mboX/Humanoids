@@ -4,6 +4,7 @@ extends Node3D
 
 const Grove = preload("res://world/grove.gd")
 var game
+var terminal := false
 var hit := {}
 var mining := ""
 var held := false
@@ -134,6 +135,7 @@ func trace(origin: Vector3, direction: Vector3) -> Dictionary:
 
 
 func _nearest(o: Vector3, v: Vector3) -> Dictionary:
+	terminal = false
 	var result := trace(o,v)
 	var best: float = result.get("distance",Contract.catalog.shapes.player.reach)
 	for ship in game.terrain.ships.values():
@@ -142,6 +144,7 @@ func _nearest(o: Vector3, v: Vector3) -> Dictionary:
 		for bounds: AABB in ship.boxes:
 			var contact = bounds.intersects_ray(o,v)
 			if contact!=null and o.distance_to(contact)<best:
+				terminal = bounds==ship.terminal and v.x<0 and is_equal_approx(contact.x,bounds.end.x)
 				best = o.distance_to(contact)
 				result = {}
 	var a := v.x*v.x+v.z*v.z+1e-12
@@ -164,6 +167,7 @@ func _nearest(o: Vector3, v: Vector3) -> Dictionary:
 				var d := maxf(0,maxf((b-q)/a,minf(lo,hi)))
 				if d>=best or d>minf((b+q)/a,maxf(lo,hi)):
 					continue
+				terminal = false
 				best = d
 				var tree: Dictionary = bounds[5]
 				var cell := Vector3i(Vector3(tree.x,tree.y,tree.z).floor())

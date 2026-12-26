@@ -174,7 +174,7 @@ impl Workshops {
     }
 }
 
-fn consume(slots: &mut [Option<Stack>], id: u16, mut left: u16) -> u16 {
+pub(crate) fn consume(slots: &mut [Option<Stack>], id: u16, mut left: u16) -> u16 {
     for slot in slots {
         if left == 0 {
             break;

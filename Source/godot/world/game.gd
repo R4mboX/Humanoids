@@ -315,6 +315,9 @@ func _process(delta: float) -> void:
 			var stack: Dictionary = drops.records[aimed_drop].stack
 			notice(Prefs.label("use")+"    %s × %d aufheben" % [Contract.items[int(stack.id)].name, stack.n])
 			hint_until = Time.get_ticks_msec() + 120
+		elif aim.terminal:
+			notice(tr("research.open").format({"key":Prefs.label("use")}))
+			hint_until = Time.get_ticks_msec()+120
 		elif aim.hit.get("block") == Contract.catalog.ids.workbench:
 			var station_id: int = terrain.station_items.get(aim.hit.cell,85)
 			notice(Prefs.label("use")+"    "+Contract.items[station_id].name+" öffnen")
@@ -809,6 +812,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if event.is_action_pressed("rotate") and Target.rotatable(bag.hand()):
 			aim.offset_turn = (aim.offset_turn+1)%4
+			return
+		if event.is_action_pressed("use") and aim.terminal and aimed_drop.is_empty():
+			_sync_look()
+			aim.cancel()
+			fishing.cancel()
+			bag.toggle()
+			bag.lab_open = true
 			return
 		if (event.is_action_pressed("use") or event.is_action_pressed("craft")) and aim.hit.get("block")==Contract.catalog.ids.workbench:
 			_sync_look()

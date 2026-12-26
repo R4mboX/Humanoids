@@ -231,6 +231,37 @@ impl Player {
         if a["rev"] != self.state.inv_rev {
             return Err("Inventar wurde inzwischen geändert.");
         }
+        if kind == "research" {
+            if !t
+                .world
+                .ships
+                .values()
+                .any(|s| s.sees_terminal(self.body.eye(), self.body.look()))
+            {
+                return Err(RANGE);
+            }
+            let node = CATALOG
+                .research
+                .iter()
+                .find(|r| r.id == a["id"])
+                .filter(|r| {
+                    !self.state.researched.contains(&r.id)
+                        && r.requires
+                            .iter()
+                            .all(|id| self.state.researched.contains(id))
+                })
+                .ok_or("Forschung nicht verfügbar.")?;
+            let mut slots = self.state.slots.clone();
+            for &[id, n] in &node.cost {
+                if crafting::consume(&mut slots, id, n) != 0 {
+                    return Err("Es fehlt Material.");
+                }
+            }
+            self.state.slots = slots;
+            self.state.researched.insert(node.id.clone());
+            self.state.inv_rev += 1;
+            return Ok(());
+        }
         let id = a["station"].as_str().ok_or(RANGE)?;
         let level = self.state.level();
         let mining = CATALOG
@@ -270,7 +301,18 @@ impl Player {
                         .find(|r| r.hand_ms > 0 && r.code == a["recipe"])
                         .cloned()
                 }
-                .filter(|r| r.level <= level && usize::from(r.mining) <= mining)
+                .filter(|r| {
+                    let mut nodes = CATALOG
+                        .research
+                        .iter()
+                        .filter(|n| n.recipes.contains(&r.code))
+                        .peekable();
+                    if nodes.peek().is_some() {
+                        nodes.all(|n| self.state.researched.contains(&n.id))
+                    } else {
+                        r.level <= level && usize::from(r.mining) <= mining
+                    }
+                })
                 .ok_or("Rezept nicht verfügbar.")?;
                 if let Some(b) = station.as_mut() {
                     b.order(&mut self.state.slots, &r, &self.owner, count)?

@@ -34,6 +34,9 @@ var mining_xp := 0
 var fishing_level := 0
 var fishing_xp := 0
 var last_display := 0
+var lab := preload("res://ui/research.gd").new()
+var researched := []
+var lab_open := false
 var opened := false
 var waiting := false
 var station_id := ""
@@ -75,6 +78,7 @@ func receive(m: Dictionary) -> void:
 		return
 	confirmed = int(m.selected)
 	rev = int(m.rev)
+	researched = m.get("researched",[])
 	slots = m.slots
 	xp = int(m.xp)
 	mining_xp = int(m.get("mining_xp",0))
@@ -174,6 +178,7 @@ func close_station() -> void:
 
 
 func toggle() -> void:
+	lab_open = false
 	opened = not opened
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if opened else CanvasItem.TEXTURE_FILTER_NEAREST
 	if not opened:
@@ -304,6 +309,12 @@ func request(kind: String, args: Dictionary) -> void:
 
 
 func handle(event: InputEvent) -> bool:
+	if lab_open:
+		if event.is_action_pressed("inv") or event.is_action_pressed("ui_cancel"):
+			toggle()
+		else:
+			lab.handle(self,event)
+		return true
 	if not workshop.station.is_empty():
 		if event is InputEventKey and event.pressed and not event.echo and (event.is_action_pressed("inv") or event.is_action_pressed("ui_cancel") or event.physical_keycode==KEY_ESCAPE):
 			toggle()
@@ -400,6 +411,9 @@ func _stack(p: Vector2, id: int, n: int) -> void:
 
 func _draw() -> void:
 	if slots.is_empty():
+		return
+	if lab_open:
+		lab.draw(self)
 		return
 	var hot := int(Contract.catalog.inventory.hotbar)
 	if opened:

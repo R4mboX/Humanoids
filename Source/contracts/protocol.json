@@ -1,6 +1,6 @@
 {
   "protocol": 11,
-  "minimum_client": "0.7.56",
+  "minimum_client": "0.7.58",
   "catalog": 1,
   "limits": {
     "client_bytes": 8192,
@@ -61,7 +61,7 @@
     "hurt": "remaining:u32 fresh:bool",
     "result": "uid:id ok:bool reason:string",
     "picked": "id:id player:id p:f64[3]",
-    "inventory": "now:u53 xp:u32 mining_xp:u32 fishing_level:u8 fishing_xp:u32 armor:u8 rev:u53 selected:u8 slots:stack[] gear:stack[] jobs:job[]",
+    "inventory": "researched:string[] now:u53 xp:u32 mining_xp:u32 fishing_level:u8 fishing_xp:u32 armor:u8 rev:u53 selected:u8 slots:stack[] gear:stack[] jobs:job[]",
     "station": "id:id now:u53 closed:bool rev:u53 jobs:job[] output:stack[] fire?:object|null kiln?:object|null input?:stack[] mason?:bool fuel?:stack[] icon?:u16 recipes?:object[]",
     "map": "world:id epoch:u53 tiles:tile[]",
     "weather": "world:id reset:bool region:region",
@@ -69,6 +69,7 @@
     "pong": "seq:u53"
   },
   "actions": {
+    "research": "rev:u53 id:string",
     "build": "rev:u53 cell:cell block:u16 turn:u8",
     "mine": "rev:u53 slot:u8 item:u16 cell:cell block:u16 [target:id part:i8]",
     "collect": "rev:u53 target:id",

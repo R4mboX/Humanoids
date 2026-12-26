@@ -24,6 +24,7 @@ impl Ship {
             .shapes
             .ship
             .iter()
+            .chain([&CATALOG.shapes.terminal])
             .chain(self.closed.then_some(&CATALOG.shapes.pod_door))
     }
 
@@ -51,6 +52,19 @@ impl Ship {
     pub fn reserved(&self, [x, y, z]: Cell) -> bool {
         let [a, b, c] = self.at;
         (a - 5..a + 5).contains(&x) && (b..b + 5).contains(&y) && (c - 5..c + 5).contains(&z)
+    }
+
+    pub fn sees_terminal(&self, origin: Position, v: Position) -> bool {
+        let [x, y, z] = self.at.map(f64::from);
+        let [_, bottom, rear, front, top, end] = CATALOG.shapes.terminal;
+        if v[0] >= -1e-8 {
+            return false;
+        }
+        let d = (x + front - origin[0]) / v[0];
+        (0.001..CATALOG.shapes.player.reach).contains(&d)
+            && (bottom..=top).contains(&(origin[1] - y + d * v[1]))
+            && (rear..=end).contains(&(origin[2] - z + d * v[2]))
+            && !self.blocks_ray(origin, v, d - 0.0001)
     }
 
     pub fn blocks_ray(&self, origin: Position, v: Position, length: f64) -> bool {

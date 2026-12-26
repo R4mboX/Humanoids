@@ -26,6 +26,11 @@ window/size/mode.linux=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://locales/de.po")
+locale/fallback="de"
+
 [input]
 
 forward={
