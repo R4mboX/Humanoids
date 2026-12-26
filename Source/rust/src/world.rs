@@ -2,6 +2,7 @@
 pub mod atlas;
 pub mod flow;
 pub mod grove;
+pub mod ship;
 pub mod stream;
 pub mod target;
 use crate::CATALOG;
@@ -25,6 +26,7 @@ pub struct Chunk {
 }
 
 pub struct World {
+    pub ships: BTreeMap<String, ship::Ship>,
     pub rivers: Option<crate::generator::Generator>,
     pub sea: u8,
     pub name: String,

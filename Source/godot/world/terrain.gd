@@ -10,6 +10,7 @@ var light := preload("res://world/skylight.gd").new()
 var ground := ShaderMaterial.new()
 var blocks := {}
 var cylinders := {}
+var ships := {}
 var parts := {}
 var benches := {}
 var station_items := {}

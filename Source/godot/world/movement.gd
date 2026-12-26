@@ -50,6 +50,15 @@ func _foot(p: Array, feet: float, head: float) -> float:
 	var r: float = shape.radius
 	var low := feet + 0.0001
 	var high := head - 0.0001
+	for ship in world.ships.values():
+		var at: Vector3 = ship.position
+		var x: float = p[0]-at.x
+		var z: float = p[2]-at.z
+		if absf(x)>5+r or absf(z)>5+r or high<=at.y or low>=at.y+5:
+			continue
+		for b in Contract.catalog.shapes.ship:
+			if x+r>b[0] and x-r<b[3] and z+r>b[2] and z-r<b[5] and low<at.y+b[4] and high>at.y+b[1]:
+				top = maxf(top,at.y+b[4])
 	for x in range(floori(p[0] - r), floori(p[0] + r) + 1):
 		for z in range(floori(p[2] - r), floori(p[2] + r) + 1):
 			var key := Vector2i(x >> 4, z >> 4)

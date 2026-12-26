@@ -198,6 +198,9 @@ fn footing(world: &World, p: Position, feet: f64, head: f64) -> f64 {
     let mut top = f64::NEG_INFINITY;
     let r = CATALOG.shapes.player.radius;
     let (low, high) = (feet + 0.0001, head - 0.0001);
+    for ship in world.ships.values() {
+        top = top.max(ship.footing(p[0], p[2], low, high, r));
+    }
     for x in (p[0] - r).floor() as i32..=(p[0] + r).floor() as i32 {
         for z in (p[2] - r).floor() as i32..=(p[2] + r).floor() as i32 {
             if !world

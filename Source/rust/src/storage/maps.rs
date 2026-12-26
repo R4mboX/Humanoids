@@ -314,6 +314,7 @@ impl WorldDb {
 
     pub fn start(self) -> Result<crate::world::World> {
         Ok(crate::world::World {
+            ships: Default::default(),
             rivers: if self.info.generator >= 2 {
                 Some(crate::generator::Generator::from_map(&self.info)?)
             } else {

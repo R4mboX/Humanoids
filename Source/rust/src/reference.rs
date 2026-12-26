@@ -61,6 +61,7 @@ pub fn load(folder: &Path) -> io::Result<(World, BTreeMap<String, Identity>)> {
     }
     Ok((
         World {
+            ships: Default::default(),
             rivers: None,
             sea: 42,
             name: "Referenz".into(),
