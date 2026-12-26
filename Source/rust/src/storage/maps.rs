@@ -122,9 +122,13 @@ pub struct PlayerState {
     #[serde(default)]
     pub mining_xp: u32,
     #[serde(default)]
-    pub fishing_level: u8,
-    #[serde(default)]
-    pub fishing_xp: u32,
+    pub research: Option<crate::research::Project>,
+    #[serde(
+        default,
+        rename = "fishing_level",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub(crate) legacy_fishing_level: Option<u8>,
 }
 
 impl PlayerState {
@@ -152,8 +156,8 @@ impl PlayerState {
             quests: Default::default(),
             researched: Default::default(),
             mining_xp: 0,
-            fishing_level: 0,
-            fishing_xp: 0,
+            legacy_fishing_level: None,
+            research: None,
         }
     }
 }

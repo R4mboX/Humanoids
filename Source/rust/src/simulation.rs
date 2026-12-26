@@ -273,6 +273,7 @@ impl Game {
             checkpoint = old.checkpoint;
             old.peer.send(reject("replaced", "server.replaced"));
         }
+        state.migrate_fishing();
         // Closed pods anchor the occupant, including saves predating a cabin remodel.
         if let Some(ship) = state.ship.as_ref().filter(|s| s.closed) {
             state.p = ship.pod();
@@ -364,6 +365,7 @@ impl Game {
             player.land(world, &occupied, self.tick);
         }
         for p in self.players.values_mut() {
+            p.state.finish_research(now);
             if crate::crafting::complete(
                 &mut p.state.jobs,
                 &mut p.state.slots,

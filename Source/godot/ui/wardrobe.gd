@@ -210,29 +210,18 @@ func _unlock(bag,x: int,y: int,label: String,ids: Array,unlocked: bool) -> void:
 func draw_skills(bag) -> void:
 	var ui = bag.workshop
 	var c := Contract.catalog
-	for x in [340,680]:
-		bag.draw_line(Vector2(x,80),Vector2(x,603),ui.LINE)
-	_skill(bag,22,c.ids.axe,tr("wardrobe.logging"),bag.level(),bag.xp,c.logging_level_one if bag.level()==0 else 0,tr("wardrobe.log_gain"))
+	bag.draw_line(Vector2(510,80),Vector2(510,603),ui.LINE)
+	_skill(bag,107,c.ids.axe,tr("wardrobe.logging"),bag.level(),bag.xp,c.logging_level_one if bag.level()==0 else 0,tr("wardrobe.log_gain"))
 	var armor: Array = c.armor.map(func(a): return int(a.id))
-	_unlock(bag,22,406,tr("wardrobe.wood_armor"),armor.slice(0,4),bag.level()>=1)
-	var levels: Array = c.fishing_xp
-	var level: int = mini(bag.fishing_level,levels.size())
-	_skill(bag,362,c.ids.rod,tr("wardrobe.fishing"),level,bag.fishing_xp,levels[level] if level<levels.size() else 0,tr("wardrobe.fish_gain"))
-	bag._text(Vector2(362,406),tr("wardrobe.range"),16,GOLD)
-	for i in c.fishing_height.size():
-		var p := Vector2(362+i*60,421)
-		var h := float(c.fishing_height[i])*118
-		bag._box(p,Vector2(55,122),ui.WELL,4,GOLD,1 if i==level else 0)
-		bag._box(p+Vector2(12,48-h/2),Vector2(31,h),ui.GREEN if i<=level else Color("526d73"),3)
-		bag._text(p+Vector2(0,109),str(i),15,GOLD if i==level else MUTED,55,HORIZONTAL_ALIGNMENT_CENTER)
-	level = bag.mining_level()
-	levels = c.mining_xp
+	_unlock(bag,107,406,tr("wardrobe.wood_armor"),armor.slice(0,4),bag.level()>=1)
+	var level: int = bag.mining_level()
+	var levels: Array = c.mining_xp
 	var base := int(levels[level-1]) if level>0 else 0
 	var last := level>=levels.size()
-	_skill(bag,702,111,tr("wardrobe.mining"),level,bag.mining_xp if last else bag.mining_xp-base,0 if last else int(levels[level])-base,tr("wardrobe.mining_gain"))
+	_skill(bag,617,111,tr("wardrobe.mining"),level,bag.mining_xp if last else bag.mining_xp-base,0 if last else int(levels[level])-base,tr("wardrobe.mining_gain"))
 	var tools: Array = []
 	for r in c.recipes:
 		if r.get("mining",0)==2:
 			tools.append(int(r.out))
-	_unlock(bag,702,406,tr("wardrobe.tools"),tools,level>=2)
-	_unlock(bag,702,506,tr("wardrobe.armor"),armor.slice(4),level>=3)
+	_unlock(bag,617,406,tr("wardrobe.tools"),tools,level>=2)
+	_unlock(bag,617,506,tr("wardrobe.armor"),armor.slice(4),level>=3)

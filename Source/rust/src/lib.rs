@@ -4,6 +4,7 @@ pub mod crafting;
 pub mod items;
 pub mod movement;
 pub mod protocol;
+pub mod research;
 
 use serde::Deserialize;
 use std::sync::LazyLock;
@@ -68,6 +69,9 @@ pub enum QuestTarget {
 
 #[derive(Deserialize)]
 pub struct Research {
+    pub duration_ms: u32,
+    pub level: u8,
+    pub fishing_height: Option<f64>,
     pub id: String,
     pub requires: Vec<String>,
     pub cost: Vec<[u16; 2]>,
@@ -187,9 +191,8 @@ pub struct Catalog {
     pub crops: Vec<Crop>,
     pub armor: Vec<ArmorPiece>,
     pub logging_level_one: u32,
-    pub fishing_xp: [u32; 4],
     pub mining_xp: [u32; 3],
-    pub fishing_height: [f64; 5],
+    pub fishing_height: f64,
     pub seed_chance: std::collections::HashMap<String, f64>,
     pub inventory: Inventory,
     pub motion: Motion,

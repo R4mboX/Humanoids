@@ -28,6 +28,36 @@ msgstr "Der Launcher startet nach der Prüfung automatisch neu."
 msgid "research.open"
 msgstr "{key}    Bordlabor öffnen"
 
+msgid "research.category.fishing"
+msgstr "Angeln"
+
+msgid "research.node.steady_hand.title"
+msgstr "Ruhige Hand"
+
+msgid "research.node.steady_hand.description"
+msgstr "Vergrößert den Fangbereich beim Angel-Spiel."
+
+msgid "research.stage"
+msgstr "{name} · Stufe {level}"
+
+msgid "research.level"
+msgstr "Erreicht · Stufe {level} von {max}"
+
+msgid "research.range"
+msgstr "Fangbereich · {height} %"
+
+msgid "research.duration"
+msgstr "Dauer · {minutes} Min."
+
+msgid "research.remaining"
+msgstr "Restzeit · {time}"
+
+msgid "research.running"
+msgstr "In Arbeit"
+
+msgid "server.research_busy"
+msgstr "Eine Forschung läuft bereits."
+
 msgid "research.title"
 msgstr "Forschung"
 
@@ -1262,15 +1292,6 @@ msgstr "1 EP pro Stammabschnitt"
 
 msgid "wardrobe.wood_armor"
 msgstr "Stufe 1 · Holzrüstung"
-
-msgid "wardrobe.fishing"
-msgstr "Angeln"
-
-msgid "wardrobe.fish_gain"
-msgstr "1 EP pro gefangenem Fisch"
-
-msgid "wardrobe.range"
-msgstr "Fangbereich pro Stufe"
 
 msgid "wardrobe.mining"
 msgstr "Bergbau"

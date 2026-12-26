@@ -220,7 +220,7 @@ fn queue(jobs: &mut Vec<Job>, r: &Recipe, owner: &str, n: u16, hand: bool) -> Ac
     if stackable
         && let Some(j) = jobs
             .iter_mut()
-            .find(|j| j.recipe == r.code && j.owner == owner)
+            .find(|j| j.recipe == r.code && j.owner == owner && j.cost == r.cost)
     {
         j.count += count;
         if hand {

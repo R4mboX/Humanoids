@@ -62,7 +62,7 @@ Deine Aufträge für dasselbe stapelbare Ergebnis teilen sich einen Platz. Du ka
 | Ergebnis | Zutaten | Im Rucksack | An der Werkbank |
 | --- | --- | --- | --- |
 | Fackel | 1 Holz und 1 Kohle | 3 Sekunden | – |
-| Lagerfeuer | 4 Holz | 10 Sekunden | – |
+| Lagerfeuer | 8 Holz | 10 Sekunden | – |
 | Werkbank | 20 Holz | 20 Sekunden | – |
 | 4 Holz | 1 Baumstamm | – | 5 Sekunden |
 | Schnur | 5 Flachs | – | 5 Sekunden |
@@ -153,7 +153,7 @@ Bei einem erfolgreichen Fang ziehst du einen **Lachs** oder eine **Forelle** aus
 
 Während deine Figur den Fisch einholt, sind Linksklick und Wechsel der Schnellleiste gesperrt. Danach kannst du mit einem neuen Klick wieder auswerfen.
 
-Jeder Fang bringt **1 EP in Angeln**. Für Stufe 1 bis 4 brauchst du der Reihe nach 10, 20, 40 und 80 EP. Bei jedem Aufstieg beginnt der Zähler wieder bei 0. Der grüne Fangbereich wächst von 24 % der Bahn auf 28 %, 32 %, 36 % und schließlich 40 %. Unter **K** siehst du die Fertigkeiten und deinen Fortschritt.
+Der Fangbereich beginnt bei 24 % der Bahn. Mit der Forschung **Ruhige Hand** im Bordlabor vergrößerst du ihn in fünf Stufen. Für Fänge gibt es keine EP mehr. Bereits erreichte Angelstufen werden bei der Anmeldung in der jeweiligen Welt als abgeschlossene Forschungsstufen übernommen.
 
 ### Nahrung
 
@@ -195,4 +195,14 @@ Unter **Tab → Account verwalten** kannst du dein Passwort ändern oder dich ab
 
 ## Bordlabor
 
-Richte im Schiff das Fadenkreuz auf den Bildschirm neben dem Kryopod und drücke **F**. Im Bordlabor siehst du die Forschungskategorien, ihre Voraussetzungen und die Materialkosten. Die ersten Forschungsprojekte folgen später. Bis dahin gelten alle bisherigen Fertigkeiten und Freischaltungen. Mit **E**, **Esc** oder dem Kreuz schließt du das Fenster.
+Richte im Schiff das Fadenkreuz auf den Bildschirm neben dem Kryopod und drücke **F**. Im Bordlabor siehst du die Forschungskategorien, ihre Voraussetzungen und die Materialkosten. Mit **E**, **Esc** oder dem Kreuz schließt du das Fenster.
+
+Wähle unter **Angeln** die nächste Stufe von **Ruhige Hand**. Nimm die gebratenen Fische aus der Ausgabe des Lagerfeuers mit. Beim Start zieht das Bordlabor die Kosten einmal aus deinem Inventar ab. Du kannst das Schiff verlassen oder dich abmelden. Sobald die Zeit um ist, gilt der größere Fangbereich beim nächsten Angelspiel.
+
+| Stufe | Gebratene Fische | Dauer | Fangbereich |
+| --- | ---: | ---: | ---: |
+| 1 | 5 | 1 Minute | 28 % |
+| 2 | 10 | 2 Minuten | 32 % |
+| 3 | 15 | 4 Minuten | 36 % |
+| 4 | 20 | 8 Minuten | 40 % |
+| 5 | 25 | 15 Minuten | 44 % |

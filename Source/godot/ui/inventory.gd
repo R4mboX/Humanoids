@@ -31,8 +31,7 @@ var skills := false
 var wardrobe = preload("res://ui/wardrobe.gd").new()
 var xp := 0
 var mining_xp := 0
-var fishing_level := 0
-var fishing_xp := 0
+var research := {}
 var last_display := 0
 var journal := preload("res://ui/journal.gd").new()
 var quests := {}
@@ -86,8 +85,9 @@ func receive(m: Dictionary) -> void:
 	slots = m.slots
 	xp = int(m.xp)
 	mining_xp = int(m.get("mining_xp",0))
-	fishing_level = int(m.get("fishing_level",0))
-	fishing_xp = int(m.get("fishing_xp",0))
+	if not research.is_empty() and research.id in researched and lab.selected==research.id:
+		lab.selected = ""
+	research = m.research if m.get("research")!=null else {}
 	gear = m.gear
 	armor = int(m.armor)
 	if opened and wardrobe.viewport:
@@ -150,7 +150,7 @@ func level() -> int:
 func _process(_delta: float) -> void:
 	if opened and crafting:
 		workshop.tick(self)
-	if opened and crafting and Time.get_ticks_msec()-last_display>=150:
+	if opened and (crafting or (lab_open and not research.is_empty())) and Time.get_ticks_msec()-last_display>=150:
 		last_display = Time.get_ticks_msec()
 		queue_redraw()
 

@@ -886,7 +886,13 @@
     {"id":"rod","recipe":105,"goal":1},
     {"id":"grill","output":108,"goal":5}
   ],
-  "research": [],
+  "research": [
+    {"id":"steady_hand_1","category":"fishing","key":"steady_hand","name":"Ruhige Hand 1","icon":105,"level":1,"row":0,"column":1,"requires":[],"cost":[[108,5]],"duration_ms":60000,"fishing_height":0.28,"recipes":[]},
+    {"id":"steady_hand_2","category":"fishing","key":"steady_hand","name":"Ruhige Hand 2","icon":105,"level":2,"row":1,"column":1,"requires":["steady_hand_1"],"cost":[[108,10]],"duration_ms":120000,"fishing_height":0.32,"recipes":[]},
+    {"id":"steady_hand_3","category":"fishing","key":"steady_hand","name":"Ruhige Hand 3","icon":105,"level":3,"row":2,"column":1,"requires":["steady_hand_2"],"cost":[[108,15]],"duration_ms":240000,"fishing_height":0.36,"recipes":[]},
+    {"id":"steady_hand_4","category":"fishing","key":"steady_hand","name":"Ruhige Hand 4","icon":105,"level":4,"row":3,"column":1,"requires":["steady_hand_3"],"cost":[[108,20]],"duration_ms":480000,"fishing_height":0.4,"recipes":[]},
+    {"id":"steady_hand_5","category":"fishing","key":"steady_hand","name":"Ruhige Hand 5","icon":105,"level":5,"row":4,"column":1,"requires":["steady_hand_4"],"cost":[[108,25]],"duration_ms":900000,"fishing_height":0.44,"recipes":[]}
+  ],
   "recipes": [
     {
       "code": 80,
@@ -1036,7 +1042,7 @@
       "cost": [
         [
           80,
-          4
+          8
         ]
       ],
       "hand_ms": 10000,
@@ -1476,19 +1482,7 @@
     }
   ],
   "logging_level_one": 20,
-  "fishing_xp": [
-    10,
-    20,
-    40,
-    80
-  ],
-  "fishing_height": [
-    0.24,
-    0.28,
-    0.32,
-    0.36,
-    0.4
-  ],
+  "fishing_height": 0.24,
   "armor": [
     {
       "id": 88,

@@ -246,27 +246,8 @@ impl Player {
             {
                 return Err(RANGE);
             }
-            let node = CATALOG
-                .research
-                .iter()
-                .find(|r| r.id == a["id"])
-                .filter(|r| {
-                    !self.state.researched.contains(&r.id)
-                        && r.requires
-                            .iter()
-                            .all(|id| self.state.researched.contains(id))
-                })
-                .ok_or("server.research")?;
-            let mut slots = self.state.slots.clone();
-            for &[id, n] in &node.cost {
-                if crafting::consume(&mut slots, id, n) != 0 {
-                    return Err("server.material");
-                }
-            }
-            self.state.slots = slots;
-            self.state.researched.insert(node.id.clone());
-            self.state.inv_rev += 1;
-            return Ok(());
+            let id = a["id"].as_str().ok_or("server.research")?;
+            return self.state.start_research(id, t.now);
         }
         let id = a["station"].as_str().ok_or(RANGE)?;
         let level = self.state.level();

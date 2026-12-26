@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Die drei Godot-Clients und der Rust-Server verwenden in 0.7.67 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.7.67. Ältere Clients verwenden noch das alte Astangelrezept. Das Inventar liefert unter `quests` die erreichten Mengen nach Quest-ID. Die erste noch nicht abgeschlossene Quest im Katalog ist aktiv. Fehlende Einträge zählen als null. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
+Die drei Godot-Clients und der Rust-Server verwenden in 0.7.69 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.7.69. Ältere Clients verwenden noch das alte Lagerfeuerrezept und Angel-EP. Das Inventar liefert unter `quests` die erreichten Mengen nach Quest-ID. Die erste noch nicht abgeschlossene Quest im Katalog ist aktiv. Fehlende Einträge zählen als null. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
 
 Der frühere Webclient und sein Node-Server verwendeten Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Version 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein, 0.4.13 Protokoll 9 für die Bewegungsbestätigung und 0.4.17 Protokoll 10 für serverseitige Treffer.
 
@@ -13,7 +13,7 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.7.67","protocols":[11],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.7.69","protocols":[11],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
@@ -47,7 +47,7 @@ Während des Ladens wartet der Webclient selbst bis zu 60 Sekunden auf eine Serv
 
 Bei Erfolg enthält `catch.haul` dieselben Animationsdaten wie `player.haul`. Der eigene Client hält sie bis `at + rod_pull_ms` in visueller Serverzeit und unterdrückt währenddessen Linksklicks und Schnellleistenwechsel. Der Fang ist bereits verbucht.
 
-Beim Auswurf gibt `player.line.thrown` den Abflug des Schwimmers in Serverzeit an. Er liegt in der Mitte der 1.020 ms langen Wurfbewegung. Die Flugbahn endet bei `line.end` zum Zeitpunkt `line.landed`. Nach einem erfolgreichen Fang enthält `player.haul` für eine Sekunde den Startzeitpunkt `at`, die letzte Schwimmerposition `start`, die Fischart `item` und bei vollem Rucksack die Kennung `drop_id` des abgelegten Fisches. Dieses Feld dient nur der Darstellung. Der Server vergibt Fisch und EP einmal beim Ende des Fangspiels. Nur während `line.fight` ist die Bewegung gesperrt.
+Beim Auswurf gibt `player.line.thrown` den Abflug des Schwimmers in Serverzeit an. Er liegt in der Mitte der 1.020 ms langen Wurfbewegung. Die Flugbahn endet bei `line.end` zum Zeitpunkt `line.landed`. Nach einem erfolgreichen Fang enthält `player.haul` für eine Sekunde den Startzeitpunkt `at`, die letzte Schwimmerposition `start`, die Fischart `item` und bei vollem Rucksack die Kennung `drop_id` des abgelegten Fisches. Dieses Feld dient nur der Darstellung. Der Server vergibt den Fisch einmal beim Ende des Fangspiels. Nur während `line.fight` ist die Bewegung gesperrt.
 
 Nur der noch ungesendete vollständige `frame` darf durch einen neueren ersetzt werden. Die größte bestätigte Eingabesequenz bleibt erhalten. Alle übrigen Nachrichten werden geordnet übertragen. Bei erneuter Vorgangskennung wird dasselbe Ergebnis zurückgegeben, ohne die Wirkung zu wiederholen. Bislang gibt es nur WebSocket. Eine mögliche spätere UDP-Übertragung kann veraltete Bewegungsstände anhand von Tick und Sequenz erkennen. Inventar und Aktionen behalten den geordneten Kanal.
 
@@ -132,7 +132,7 @@ Alle Änderungen prüfen Spielerrevision `rev`, bei Stationszugriff auch Reichwe
 
 ### Fertigkeiten und Ausrüstung
 
-`inventory` enthält `xp` für Holzfällen, `fishing_level` für die Angelstufe, `fishing_xp` für die Angelpunkte seit dem letzten Aufstieg, die vier `gear`-Plätze in Katalogreihenfolge und die vom Server berechnete Summe `armor`. Die Aktion `equip` benötigt den Ausrüstungsplatz `slot`, den Inventarplatz `place` und `remove` für die Richtung. `equip_all` verwendet nur die Richtung und die übliche Inventarrevision. Andere Spieler erhalten die sichtbaren Teile über `gear` im Bewegungsbild.
+`inventory` enthält `xp` für Holzfällen, `mining_xp` für Bergbau, die vier `gear`-Plätze in Katalogreihenfolge und die vom Server berechnete Summe `armor`. Die Aktion `equip` benötigt den Ausrüstungsplatz `slot`, den Inventarplatz `place` und `remove` für die Richtung. `equip_all` verwendet nur die Richtung und die übliche Inventarrevision. Andere Spieler erhalten die sichtbaren Teile über `gear` im Bewegungsbild.
 
 ### Ernte und Essen
 
@@ -194,9 +194,9 @@ Nur Teil null eines `chunk` darf `current` enthalten. Neun Paare aus vorzeichenb
 
 ## Bordlabor
 
-Der Client sendet beim Erforschen die Aktion `research` mit Knoten-ID `id` und Inventarstand `rev`. Der Server prüft den Blick auf die Bildschirmfront, den Charakterzustand, die Voraussetzungen und die Kosten. Die Bestätigung enthält im Inventar `researched` als Liste der erforschten IDs. Ein weiterer Auftrag für dieselbe ID verbraucht kein Material.
+Der Client sendet beim Erforschen die Aktion `research` mit Knoten-ID `id` und Inventarstand `rev`. Der Server prüft den Blick auf die Bildschirmfront, den Charakterzustand, die Voraussetzungen und die Kosten. Im Inventar steht unter `research` entweder `null` oder das laufende Projekt mit `id` und dem absoluten Endzeitpunkt `end_ms` in Millisekunden. Der Server zieht die Kosten beim Start ab und speichert das Projekt. Erst nach Ablauf ergänzt er die Liste `researched` und sendet die neue Inventarrevision. Für die Anzeige der Restzeit dient `now` als Zeitreferenz. Ein weiterer Auftrag für dieselbe ID verbraucht kein Material.
 
-Im gemeinsamen Katalog steht unter `research` je Projekt eine stabile `id`, die `category`, die Item-ID `icon`, die Position `row` ab 0 und `column` von 0 bis 2, die Liste `requires` der Vorgänger, bis zu vier Materialpaare `cost` aus Item-ID und Anzahl und die Liste `recipes` der Rezeptcodes. Die Vorgänger liegen in früheren Zeilen derselben Kategorie. Nur zugeordnete Rezepte wechseln von Fertigkeitsstufen zur Forschung. Die Texte heißen `research.category.<Kategorie>`, `research.node.<ID>.title` und `research.node.<ID>.description`.
+Im gemeinsamen Katalog steht unter `research` je Projekt eine stabile `id`, die `category`, die Item-ID `icon`, die Position `row` ab 0 und `column` von 0 bis 2, die Liste `requires` der Vorgänger, bis zu vier Materialpaare `cost` aus Item-ID und Anzahl und die Liste `recipes` der Rezeptcodes. Die Vorgänger liegen in früheren Zeilen derselben Kategorie. Nur zugeordnete Rezepte wechseln von Fertigkeitsstufen zur Forschung. Die Stufe `level` benötigt `duration_ms` Millisekunden. Der höchste erforschte Wert `fishing_height` bestimmt die Höhe im nächsten Fangspiel. Gleichnamige Stufen teilen sich über `key` die Sprachkennung anstelle der ID. Die Texte heißen `research.category.<Kategorie>`, `research.node.<ID>.title` und `research.node.<ID>.description`.
 
 ## Übersetzbare Meldungen ab 0.7.63
 

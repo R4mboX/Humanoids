@@ -148,11 +148,11 @@ struct Fight {
 }
 
 impl Fight {
-    fn new(level: u8) -> Self {
+    fn new(height: f64) -> Self {
         Self {
             fish: 0.36,
             bar: 0.36,
-            height: CATALOG.fishing_height[usize::from(level).min(CATALOG.fishing_xp.len())],
+            height,
             progress: 0.36,
             pressed: false,
             velocity: 0.,
@@ -196,18 +196,6 @@ impl Fishing {
     }
 }
 
-impl PlayerState {
-    pub(super) fn record_fish(&mut self) {
-        self.fishing_xp = self.fishing_xp.saturating_add(1);
-        if let Some(&goal) = CATALOG.fishing_xp.get(usize::from(self.fishing_level))
-            && self.fishing_xp >= goal
-        {
-            self.fishing_level += 1;
-            self.fishing_xp = 0;
-        }
-    }
-}
-
 impl Player {
     fn rod_ready(&self, now: i64) -> bool {
         self.state.hand() == CATALOG.ids["rod"]
@@ -241,7 +229,7 @@ impl Player {
                     && (i64::from(ms) - 50..=i64::from(ms) + 500).contains(&(t.now - bite))
                     && t.world.get(c.cell) == Some(CATALOG.ids["water"])
                 {
-                    c.fight = Some(Fight::new(self.state.fishing_level));
+                    c.fight = Some(Fight::new(self.state.fishing_height()));
                     c.bite = 0;
                 }
             }
@@ -317,7 +305,6 @@ impl Player {
                         item,
                         drop_id,
                     });
-                    self.state.record_fish();
                     self.state.inv_rev += 1;
                 }
                 self.peer

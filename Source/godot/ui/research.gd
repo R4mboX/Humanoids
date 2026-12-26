@@ -27,7 +27,7 @@ func handle(bag,event: InputEvent) -> void:
 		return
 	var p: Vector2 = bag.workshop.local(bag)
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-		scroll = clampi(scroll+(-1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1),0,maxi(0,last_row-3))
+		scroll = clampi(scroll+(-1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1),0,maxi(0,last_row-4))
 	if event.button_index!=MOUSE_BUTTON_LEFT:
 		return
 	if W.CLOSE.has_point(p):
@@ -49,7 +49,16 @@ func _missing(bag,node) -> Array:
 
 
 func _title(id: String) -> String:
-	return tr("research.node."+id+".title")
+	for node in Contract.catalog.research:
+		if node.id==id:
+			var title := tr("research.node."+node.get("key",id)+".title")
+			return tr("research.stage").format({"name":title,"level":int(node.level)}) if node.has("level") else title
+	return id
+
+
+func remaining(bag) -> String:
+	var seconds := maxi(0,ceili((int(bag.research.end_ms)-Time.get_ticks_msec()-bag.workshop.clock_delta)/1000.0))
+	return tr("research.remaining").format({"time":"%02d:%02d"%[floori(seconds/60.0),seconds%60]})
 
 
 func draw(bag) -> void:
@@ -83,57 +92,80 @@ func draw(bag) -> void:
 		bag._text(r.position+Vector2(9,21),tr("research.category."+key),15,W.WHITE,157)
 		bag._text(r.position+Vector2(9,40),"%d / %d"%[done,groups[key].size()],13,W.GREEN)
 	var positions := {}
-	var active: Dictionary = groups[category][0]
+	var active: Dictionary = groups[category].back()
+	var single: bool = groups[category].all(func(n): return n.column==1)
+	var width := 338 if single else 150
 	last_row = 0
 	for node in groups[category]:
 		last_row = maxi(last_row,int(node.row))
-		if selected==node.id:
+		if selected==node.id or (selected.is_empty() and node.id not in bag.researched and node.row<active.row):
 			active = node
-		if node.row>=scroll and node.row<scroll+4:
-			positions[node.id] = Vector2(231+162*node.column,150+109*(node.row-scroll))
+		if node.row>=scroll and node.row<scroll+5:
+			positions[node.id] = Vector2(468-width*0.5+162*(node.column-1),148+87*(node.row-scroll))
 	selected = active.id
 	for node in groups[category]:
 		if node.id not in positions:
 			continue
 		var p: Vector2 = positions[node.id]
 		for parent in node.requires:
-			var start: Vector2 = positions[parent]+Vector2(75,77) if parent in positions else p+Vector2(75,-16)
-			var end := p+Vector2(75,0)
-			bag.draw_polyline(PackedVector2Array([start,Vector2(start.x,end.y-16),end-Vector2(0,16),end]),W.GREEN if parent in bag.researched else W.LINE,2)
+			var start: Vector2 = positions[parent]+Vector2(width/2.0,66) if parent in positions else p+Vector2(width/2.0,-11)
+			var end := p+Vector2(width/2.0,0)
+			bag.draw_polyline(PackedVector2Array([start,Vector2(start.x,end.y-11),end-Vector2(0,11),end]),W.GREEN if parent in bag.researched else W.LINE,2)
 	for node in groups[category]:
 		if node.id not in positions:
 			continue
 		var p: Vector2 = positions[node.id]
-		var r := Rect2(p,Vector2(150,77))
+		var r := Rect2(p,Vector2(width,66))
 		buttons[node.id] = r
 		var done: bool = node.id in bag.researched
 		var locked := not _missing(bag,node).is_empty()
+		var running: bool = node.id==bag.research.get("id")
 		var tint := W.GREEN if done else W.DIM if locked else W.GOLD
+		var status := "◆  "+tr("research.done") if done else "×  "+tr("research.locked") if locked else "+  "+tr("research.ready")
+		if running:
+			status = remaining(bag)
 		bag._box(p,r.size,W.ACTIVE if selected==node.id else W.BG,6,tint,2 if selected==node.id else 1)
-		bag.workshop.icon(bag,int(node.icon),Rect2(p+Vector2(6,7),Vector2(35,35)))
-		bag._text(p+Vector2(42,30),_title(node.id),14,W.WHITE,104)
-		bag._text(p+Vector2(11,63),"◆  "+tr("research.done") if done else "×  "+tr("research.locked") if locked else "+  "+tr("research.ready"),13,tint,134)
+		bag.workshop.icon(bag,int(node.icon),Rect2(p+Vector2(5,6),Vector2(54,54)))
+		bag._text(p+Vector2(62,26),_title(node.id),16,W.WHITE,width-72)
+		bag._text(p+Vector2(62,49),status,13,tint,width-72)
+		if single and node.has("fishing_height"):
+			bag._text(p+Vector2(width-81,39),"%d %%"%roundi(100*node.fishing_height),19,tint,62,HORIZONTAL_ALIGNMENT_RIGHT)
 	_details(bag,active)
 
 
 func _details(bag,node) -> void:
+	var key: String = node.get("key",node.id)
+	var stages: Array = Contract.catalog.research.filter(func(n): return n.get("key",n.id)==key)
+	var level := stages.filter(func(n): return n.id in bag.researched).size()
+	var running: bool = selected==bag.research.get("id")
+	var done: bool = selected in bag.researched
 	bag.workshop.icon(bag,int(node.icon),Rect2(745,142,58,58))
-	bag._text(Vector2(812,177),_title(node.id),17,W.WHITE,180)
-	bag.draw_multiline_string(bag.font,Vector2(749,223),tr("research.node."+node.id+".description"),HORIZONTAL_ALIGNMENT_LEFT,245,14,4,W.DIM)
+	bag._text(Vector2(812,164),_title(node.id),16,W.WHITE,180)
+	bag._text(Vector2(812,188),tr("research.level").format({"level":level,"max":stages.size()}),13,W.GREEN,180)
+	bag.draw_multiline_string(bag.font,Vector2(749,223),tr("research.node."+key+".description"),HORIZONTAL_ALIGNMENT_LEFT,245,14,3,W.DIM)
+	if node.has("fishing_height"):
+		bag._text(Vector2(749,287),tr("research.range").format({"height":roundi(node.fishing_height*100)}),15,W.WHITE,245)
+	bag._text(Vector2(749,312),tr("research.duration").format({"minutes":int(node.duration_ms/60000.0)}),15,W.WHITE,245)
 	var missing := _missing(bag,node)
 	if not missing.is_empty():
-		bag._text(Vector2(749,305),tr("research.need"),14,W.GOLD,245)
-		bag.draw_multiline_string(bag.font,Vector2(749,327),", ".join(missing.map(_title)),HORIZONTAL_ALIGNMENT_LEFT,245,14,2,W.RED)
-	bag._text(Vector2(749,374),tr("research.materials"),14,W.GOLD,245)
-	var y := 380
-	enabled = missing.is_empty() and selected not in bag.researched and not bag.waiting
-	for cost in node.cost:
-		var id := int(cost[0])
-		var have: int = bag.workshop._count(bag.slots,id)
-		enabled = enabled and have>=cost[1]
-		bag.workshop.icon(bag,id,Rect2(749,y,31,31))
-		bag._text(Vector2(783,y+21),Contract.items[id].name,13,W.WHITE,134)
-		bag._text(Vector2(919,y+21),"%d / %d"%[have,cost[1]],14,W.GREEN if have>=cost[1] else W.RED,72,HORIZONTAL_ALIGNMENT_RIGHT)
-		y+=31
-	bag._text(Vector2(749,526),bag.message,13,W.RED,245)
-	bag.workshop.button(bag,SUBMIT,tr("research.done") if selected in bag.researched else tr("research.unlock"),enabled)
+		bag._text(Vector2(749,340),tr("research.need"),14,W.GOLD,245)
+		bag._text(Vector2(749,361),", ".join(missing.map(_title)),14,W.RED,245)
+	if running:
+		bag._text(Vector2(749,377),remaining(bag),18,W.GOLD,245)
+		var left: float = int(bag.research.end_ms)-Time.get_ticks_msec()-bag.workshop.clock_delta
+		bag.journal._bar(bag,Vector2(749,402),239,8,clampf(1-left/node.duration_ms,0,1))
+	enabled = missing.is_empty() and not done and bag.research.is_empty() and not bag.waiting
+	if not running and not done:
+		bag._text(Vector2(749,391),tr("research.materials"),14,W.GOLD,245)
+		var y := 396
+		for cost in node.cost:
+			var id := int(cost[0])
+			var have: int = bag.workshop._count(bag.slots,id)
+			enabled = enabled and have>=cost[1]
+			bag.workshop.icon(bag,id,Rect2(749,y,31,31))
+			bag._text(Vector2(783,y+21),Contract.items[id].name,13,W.WHITE,134)
+			bag._text(Vector2(919,y+21),"%d / %d"%[have,cost[1]],14,W.GREEN if have>=cost[1] else W.RED,72,HORIZONTAL_ALIGNMENT_RIGHT)
+			y+=30
+	bag._text(Vector2(749,529),bag.message,13,W.RED,245)
+	var label := tr("research.done") if done else tr("research.running") if running else tr("research.unlock")
+	bag.workshop.button(bag,SUBMIT,label,enabled)
