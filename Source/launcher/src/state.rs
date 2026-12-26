@@ -17,19 +17,7 @@ pub const GAME: &str = "Humanoids.exe";
 #[cfg(not(windows))]
 pub const GAME: &str = "Humanoids.x86_64";
 
-// Keep the previous game playable until its replacement has started.
-pub(crate) fn installed_files(version: Version) -> [&'static str; 3] {
-    if version < "0.5.15".parse().unwrap() {
-        let game = if cfg!(windows) {
-            "R4Craft.exe"
-        } else {
-            "R4Craft.x86_64"
-        };
-        [game, "R4Craft.pck", "R4Vault.exe"]
-    } else {
-        [GAME, "Humanoids.pck", "HumanoidsVault.exe"]
-    }
-}
+pub(crate) const GAME_FILES: [&str; 3] = [GAME, "Humanoids.pck", "HumanoidsVault.exe"];
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct Game {
@@ -54,7 +42,7 @@ impl Game {
         );
         #[cfg(not(feature = "rehearsal"))]
         ensure!(meta["trial"] == false, crate::tr("launcher.trial"));
-        let [binary, data, _helper] = installed_files(game.version);
+        let [binary, data, _helper] = GAME_FILES;
         for name in [binary, data, "Lizenzen.txt", "Start.txt"] {
             ensure!(
                 folder.join(name).symlink_metadata()?.is_file(),
@@ -100,7 +88,7 @@ pub struct State {
     pub failed: Option<Version>,
     pub server: Option<Server>,
     #[serde(rename = "seen")]
-    pub legacy_seen: Option<Seen>,
+    pub previous_floor: Option<Seen>,
     #[serde(rename = "humanoids_seen")]
     pub seen: Option<Seen>,
 }
@@ -219,7 +207,7 @@ impl Home {
         let folder = self.folder(game.version);
         ensure!(Game::read(&folder)? == *game, crate::tr("launcher.state"));
         let log = File::create(self.root.join("diagnose/spiel.log"))?;
-        let mut cmd = Command::new(folder.join(installed_files(game.version)[0]));
+        let mut cmd = Command::new(folder.join(GAME));
         cmd.current_dir(folder)
             .stdin(Stdio::null())
             .stderr(log.try_clone()?)

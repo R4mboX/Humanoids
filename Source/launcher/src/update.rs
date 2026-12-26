@@ -2,7 +2,7 @@
 //! itself is never treated as a successful installation.
 use crate::{
     manifest::Version,
-    state::{Game, Home, State, installed_files},
+    state::{GAME, GAME_FILES, Game, Home, State},
 };
 use anyhow::{Result, ensure};
 use std::{
@@ -11,7 +11,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-fn busy(folder: &Path, version: Version) -> bool {
+fn busy(folder: &Path) -> bool {
     // Never truncate or modify a file. Linux refuses a writable handle to
     // a running executable (ETXTBSY). Windows also enforces sharing modes.
     let mut options = File::options();
@@ -22,7 +22,7 @@ fn busy(folder: &Path, version: Version) -> bool {
         options.share_mode(0);
     }
     options
-        .open(folder.join(installed_files(version)[0]))
+        .open(folder.join(GAME))
         .is_err_and(|e| e.kind() != ErrorKind::NotFound)
 }
 
@@ -34,8 +34,8 @@ impl Home {
         for dir in fs::read_dir(self.root.join("versions"))? {
             let dir = dir?;
             if dir.file_type()?.is_dir()
-                && let Ok(version) = dir.file_name().to_string_lossy().parse::<Version>()
-                && busy(&dir.path(), version)
+                && dir.file_name().to_string_lossy().parse::<Version>().is_ok()
+                && busy(&dir.path())
             {
                 return Ok(true);
             }
@@ -196,11 +196,12 @@ impl Home {
             if !entry.file_type()?.is_dir()
                 || keep.iter().flatten().any(|g| g.version == v)
                 || !dir.join(".managed").is_file()
-                || busy(&dir, v)
+                || !dir.join(GAME).is_file()
+                || busy(&dir)
             {
                 continue;
             }
-            let [binary, data, helper] = installed_files(v);
+            let [binary, data, helper] = GAME_FILES;
             for file in [
                 binary,
                 helper,

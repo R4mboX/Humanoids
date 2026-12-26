@@ -3,7 +3,6 @@ import argparse
 import hashlib
 from http.client import HTTPSConnection
 from manifest import approved, STABLE, public_names
-import legacy
 import json
 from pathlib import Path
 from urllib.parse import quote
@@ -125,11 +124,6 @@ def check_public(folder, notes):
     doc = json.loads((folder / STABLE).read_bytes())
     base = f"https://github.com/{REPO}/releases/latest/download/"
     urls = {a["url"].rsplit("/", 1)[1]: a["url"] for a in doc["assets"]}
-    old = legacy.aliases(doc)
-    urls.update({a["url"].rsplit("/", 1)[1]: a["url"] for a in old["assets"]})
-    for suffix in [".json", ".sig"]:
-        name = Path(legacy.STABLE).with_suffix(suffix).name
-        urls[name] = f"{legacy.BASE}/latest/download/{name}"
     # No release credentials on GitHub redirects or the public download host.
     opener = build_opener(HTTPSOnly())
     for path in files:

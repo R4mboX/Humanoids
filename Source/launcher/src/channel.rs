@@ -74,8 +74,8 @@ impl Offer {
             state.active.as_ref().map(|g| g.version),
             state.seen.as_ref(),
         )?;
-        // The signed legacy and current URLs differ, even at the same version.
-        if let Some(old) = &state.legacy_seen {
+        // Keep the saved version and time floor even across a channel change.
+        if let Some(old) = &state.previous_floor {
             ensure!(
                 seen.version >= old.version && seen.issued >= old.issued,
                 crate::tr("launcher.stale")

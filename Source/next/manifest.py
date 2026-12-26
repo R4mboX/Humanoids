@@ -8,8 +8,6 @@ import subprocess
 import time
 import tomllib
 
-import legacy
-
 from desktop import REPO, SOURCE, check, sha
 
 ANCHOR = Path(os.environ.get("HUMANOIDS_RELEASE_PUBLIC_KEY", SOURCE / "launcher/update-key.pub")).resolve()
@@ -50,10 +48,6 @@ def sign(document, key, anchor=ANCHOR):
         with path.open("xb") as file:
             file.write(signature)
     verify(document, anchor)
-    if document.name == STABLE:
-        # Derive the second document only from the verified canonical channel.
-        old = legacy.materialize(document.parent, json.loads(document.read_bytes()))
-        sign(old[-2], key, anchor)
 
 
 # Keep schema 1 readable by launchers that reject unknown JSON fields.
@@ -101,14 +95,13 @@ def prepare(folder, notes, channel, anchor=ANCHOR):
     else:
         with doc.open("xb") as f:
             f.write(raw)
-    if channel == "stable":
-        legacy.materialize(folder, json.loads(raw), create=True)
     return doc
 
 
 def public_names(plan):
-    return ({a["file"] for a in plan["assets"]} | {STABLE, Path(STABLE).with_suffix(".sig").name}
-            | legacy.names(plan))
+    names = {a["file"] for a in plan["assets"]}
+    check(len(names) == len(plan["assets"]) == 4, "Vier Humanoids-Archive erwartet")
+    return names | {STABLE, Path(STABLE).with_suffix(".sig").name}
 
 
 def approved(folder, notes, *, rehearsal=None):
@@ -126,9 +119,7 @@ def approved(folder, notes, *, rehearsal=None):
         if channel == "stable":
             files.extend(folder / a["url"].rsplit("/", 1)[1] for a in message["assets"])
             files.extend([path, path.with_suffix(".sig")])
-            old = legacy.materialize(folder, message)
-            verify(old[-2], anchor)
-            files.extend(old)
+    check({f.name for f in files} == public_names(plan), "Abweichender Dateisatz")
     return files
 
 
@@ -149,6 +140,4 @@ if __name__ == "__main__":
         sign(file, args.key)
     else:
         verify(file)
-        if args.channel == "stable":
-            verify(args.folder / legacy.STABLE)
     print(file.name, sha(file))

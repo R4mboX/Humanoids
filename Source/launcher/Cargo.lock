@@ -619,7 +619,7 @@ dependencies = [
 
 [[package]]
 name = "humanoids-launcher"
-version = "1.3.0"
+version = "1.3.1"
 dependencies = [
  "anyhow",
  "ed25519-dalek",
