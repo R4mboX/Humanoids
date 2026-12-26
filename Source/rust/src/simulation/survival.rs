@@ -82,7 +82,7 @@ impl Player {
             .filter(|s| {
                 s.closed && Some(*s) == self.state.ship.as_ref() && self.state.death.is_empty()
             })
-            .ok_or("Du bist in keinem geschlossenen Kryopod.")?;
+            .ok_or("server.closed_pod")?;
         let pod = ship.pod();
         if self
             .body
@@ -91,7 +91,7 @@ impl Player {
             .zip(pod)
             .any(|(a, b)| (a - b).abs() > 0.01)
         {
-            return Err("Du bist nicht im Kryopod.");
+            return Err("server.outside_pod");
         }
         let cabin =
             (0..4).flat_map(|x| [1.5, 0.5, 2.5, -0.5, -1.5].map(|z| [f64::from(x) - 1.5, 1., z]));
@@ -99,7 +99,7 @@ impl Player {
             .chain([[4.5, 0., 1.5], [4.5, 0., 2.5]])
             .map(|offset| ship.point(offset))
             .find(|&p| vacant(t, p))
-            .ok_or("Ausstieg belegt. Versuche es gleich noch einmal.")?;
+            .ok_or("server.exit")?;
         t.positions.retain(|q| *q != self.body.p);
         t.positions.push(p);
         self.set_pod(t, false, p, false);
@@ -110,10 +110,7 @@ impl Player {
         if self.state.death.is_empty() {
             if !self.in_pod() && !vacant(t, self.body.p) {
                 let Some(p) = safe(t) else {
-                    self.peer.send(reject(
-                        "spawn",
-                        "Kein freier Startplatz. Bitte später erneut versuchen.",
-                    ));
+                    self.peer.send(reject("spawn", "server.spawn"));
                     return;
                 };
                 self.body.p = p;
@@ -161,7 +158,7 @@ impl Player {
             if let Some(q) = prior {
                 t.positions.push(q);
             }
-            return Err("Kryopod belegt. Versuche es gleich noch einmal.");
+            return Err("server.pod_busy");
         }
         t.positions.push(p);
         if reset {
@@ -172,6 +169,7 @@ impl Player {
             self.state.food = 100;
             self.state.food_ms = 0;
             self.state.death.clear();
+            self.state.death_at = None;
             self.state.pain_until = 0;
         }
         self.state.ship = Some(ship);
@@ -245,13 +243,14 @@ impl Player {
         if self.state.hp == 0 {
             let [x, y, z] = self.body.p.map(|n| n.floor() as i32);
             self.fishing = Default::default();
-            self.state.death = format!("{cause}  ·  {x} / {y} / {z}");
+            self.state.death = cause.into();
+            self.state.death_at = Some([x, y, z]);
             self.cancel("");
             self.bench = None;
             self.stop_motion();
         }
         self.replies
-            .push(json!({"t":"damage","amount":amount,"cause":cause}));
+            .push(json!({"t":"damage","amount":amount,"cause":crate::protocol::legacy(cause),"message_id":cause,"params":{"amount":amount}}));
     }
 
     /// Only live simulation ticks count. Persist fractions of the 15 second interval.
@@ -298,8 +297,17 @@ impl Player {
         }
         let values = (s.hp, s.air, s.food, s.death.clone());
         if self.survival.last.as_ref() != Some(&values) {
+            let (id, params, death) = if let Some([x, y, z]) = s.death_at {
+                (
+                    "server.death",
+                    json!({"cause_id":s.death,"x":x,"y":y,"z":z}),
+                    format!("{}  ·  {x} / {y} / {z}", crate::protocol::legacy(&s.death)),
+                )
+            } else {
+                ("", json!({}), s.death.clone())
+            };
             self.peer
-                .send(json!({"t":"vitals","protection":(self.survival.protected_until-now).max(0),"hp":s.hp,"air":s.air,"food":s.food,"death":s.death}));
+                .send(json!({"t":"vitals","protection":(self.survival.protected_until-now).max(0),"hp":s.hp,"air":s.air,"food":s.food,"death":death,"message_id":id,"params":params}));
             self.survival.last = Some(values);
         }
     }

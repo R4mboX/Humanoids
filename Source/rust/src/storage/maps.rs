@@ -102,6 +102,8 @@ pub struct PlayerState {
     pub food_ms: u64,
     pub death: String,
     #[serde(default)]
+    pub death_at: Option<[i32; 3]>,
+    #[serde(default)]
     pub pain_until: i64,
     #[serde(default)]
     pub selected: u8,
@@ -138,6 +140,7 @@ impl PlayerState {
             food: 100,
             food_ms: 0,
             death: String::new(),
+            death_at: None,
             pain_until: 0,
             selected: 0,
             inv_rev: 1,

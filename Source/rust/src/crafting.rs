@@ -217,14 +217,14 @@ fn queue(jobs: &mut Vec<Job>, r: &Recipe, owner: &str, n: u16, hand: bool) -> Ac
     }
     let places = if stackable { 1 } else { usize::from(n) };
     if jobs.len() + places > CATALOG.inventory.jobs {
-        return Err("Zu wenig freie Auftragsplätze.");
+        return Err("server.queue_full");
     }
     for _ in 0..places {
         jobs.push(Job::new(r, owner, if stackable { count } else { 1 }, hand));
     }
     Ok(())
 }
-const MISSING: &str = "Es fehlen Zutaten.";
+const MISSING: &str = "server.ingredients";
 pub fn hand(
     jobs: &mut Vec<Job>,
     slots: &mut Slots,
@@ -258,11 +258,11 @@ pub fn cancel(
     let i = jobs
         .iter()
         .position(|j| j.id == target && (j.owner == owner || j.owner.is_empty()))
-        .ok_or("Das ist kein eigener Auftrag.")?;
+        .ok_or("server.job_owner")?;
     let j = &mut jobs[i];
     let keep = u32::from(j.blocked || j.end_ms > 0 && j.end_ms <= now);
     if j.count == keep {
-        return Err("Das Produkt ist bereits fertig.");
+        return Err("server.job_finished");
     }
     let n = if all { j.count - keep } else { 1 };
     let refund = (j.paid - keep).min(n);

@@ -222,20 +222,18 @@ impl Player {
         now: i64,
     ) -> Result<(), &'static str> {
         if a["rev"] != self.state.inv_rev {
-            return Err("Inventar wurde inzwischen geändert.");
+            return Err("server.inventory_changed");
         }
         let number = |key: &str| {
             a[key]
                 .as_u64()
                 .and_then(|n| u16::try_from(n).ok())
-                .ok_or("Ungültige Menge oder Platznummer.")
+                .ok_or("server.slot")
         };
         let index = |k: &str| number(k).map(usize::from);
         let ok = match kind {
             "equip" | "equip_all" => {
-                let remove = a["remove"]
-                    .as_bool()
-                    .ok_or("Ungültige Ausrüstungsaktion.")?;
+                let remove = a["remove"].as_bool().ok_or("server.gear")?;
                 if kind == "equip_all" {
                     self.state.equip_all(remove)
                 } else {
@@ -245,7 +243,7 @@ impl Player {
             "select" => {
                 let slot = number("slot")?;
                 if slot > u16::from(CATALOG.inventory.empty_hand) {
-                    return Err("Ungültiger Schnellplatz.");
+                    return Err("server.belt");
                 }
                 self.state.selected = slot as u8;
                 true
@@ -266,18 +264,18 @@ impl Player {
                         clear(world, [x + dx * k, y + 0.4, z + dz * k])
                     })
                 {
-                    return Err("Kein Platz zum Ablegen.");
+                    return Err("server.drop_space");
                 }
                 let stack = self
                     .state
                     .take(slot, number("count")?)
-                    .ok_or("Der Platz ist leer.")?;
+                    .ok_or("server.empty_slot")?;
                 world.spawn_drop(drops, p, stack, now);
                 self.pickup_after = now + 1500;
                 true
             }
             "pickup" => {
-                let target = a["target"].as_str().ok_or("Kein Gegenstand ausgewählt.")?;
+                let target = a["target"].as_str().ok_or("server.no_item")?;
                 let aimed = drops
                     .iter()
                     .filter(|(_, d)| d.available(now) && self.known.contains_key(&center(d.p)))
@@ -285,17 +283,17 @@ impl Player {
                     .filter(|(_, _, d)| d.visible(&self.body, world))
                     .min_by(|a, b| a.0.total_cmp(&b.0));
                 if !aimed.is_some_and(|(_, id, _)| id == target) {
-                    return Err("Gegenstand nicht erreichbar.");
+                    return Err("server.item_range");
                 }
                 if !self.collect(world, drops, target) {
-                    return Err("Inventar voll.");
+                    return Err("server.inventory_full");
                 }
                 true
             }
-            _ => return Err("Unbekannte Aktion."),
+            _ => return Err("server.action"),
         };
         if !ok {
-            return Err("Kein passender Platz im Inventar.");
+            return Err("server.no_space");
         }
         self.state.inv_rev += 1;
         Ok(())

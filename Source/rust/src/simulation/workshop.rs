@@ -8,8 +8,8 @@ use crate::{
         target::{Hit, touches},
     },
 };
-const RANGE: &str = "Die Station ist außer Reichweite.";
-const PLACE: &str = "Die Werkbank benötigt zwei freie Plätze mit festem Boden.";
+const RANGE: &str = "server.range";
+const PLACE: &str = "server.bench_space";
 
 impl World {
     fn record_bench(&mut self, id: &str) {
@@ -90,10 +90,10 @@ impl Turn<'_> {
         if let Some(f) = &b.fire
             && (f.due > 0 || f.left != 0)
         {
-            return Err("Lass das angebrochene Holz zuerst vollständig abbrennen.");
+            return Err("server.burning");
         }
         if !b.empty() {
-            return Err("Leere zuerst die Station und warte laufende Vorgänge ab.");
+            return Err("server.empty_station");
         }
         if b.footprint().iter().any(|&c| self.world.get(c).is_none()) {
             return Err(RANGE);
@@ -132,13 +132,13 @@ impl Player {
         let carpenter = hand == CATALOG.ids["carpenter"];
         let fire = !carpenter && !mason && !kiln && hand != CATALOG.ids["workbench"];
         let place = if carpenter {
-            "Der Schreinertisch braucht zwei freie Felder mit festem Boden."
+            "server.carpenter_space"
         } else if mason {
-            "Der Steinmetztisch braucht zwei freie Felder mit festem Boden."
+            "server.mason_space"
         } else if kiln {
-            "Der Brennofen braucht festen Boden."
+            "server.kiln_space"
         } else if fire {
-            "Das Lagerfeuer braucht freien Platz auf festem Boden."
+            "server.campfire_space"
         } else {
             PLACE
         };
@@ -229,7 +229,7 @@ impl Player {
             return Ok(());
         }
         if a["rev"] != self.state.inv_rev {
-            return Err("Inventar wurde inzwischen geändert.");
+            return Err("server.inventory_changed");
         }
         if kind == "research" {
             if !t
@@ -250,11 +250,11 @@ impl Player {
                             .iter()
                             .all(|id| self.state.researched.contains(id))
                 })
-                .ok_or("Forschung nicht verfügbar.")?;
+                .ok_or("server.research")?;
             let mut slots = self.state.slots.clone();
             for &[id, n] in &node.cost {
                 if crafting::consume(&mut slots, id, n) != 0 {
-                    return Err("Es fehlt Material.");
+                    return Err("server.material");
                 }
             }
             self.state.slots = slots;
@@ -276,7 +276,7 @@ impl Player {
             }
             let b = t.world.workshops.all.get_mut(id).ok_or(RANGE)?;
             if a["bench_rev"] != b.rev {
-                return Err("Die Station wurde inzwischen benutzt.");
+                return Err("server.station_changed");
             }
             Some(b)
         };
@@ -290,7 +290,7 @@ impl Player {
                         .as_u64()
                         .and_then(|n| u16::try_from(n).ok())
                         .filter(|n| *n > 0)
-                        .ok_or("Ungültige Menge.")?
+                        .ok_or("server.quantity")?
                 };
                 let r = if let Some(b) = station.as_ref() {
                     b.recipes().into_iter().find(|r| r.code == a["recipe"])
@@ -313,7 +313,7 @@ impl Player {
                         r.level <= level && usize::from(r.mining) <= mining
                     }
                 })
-                .ok_or("Rezept nicht verfügbar.")?;
+                .ok_or("server.recipe")?;
                 if let Some(b) = station.as_mut() {
                     b.order(&mut self.state.slots, &r, &self.owner, count)?
                 } else {
@@ -328,7 +328,7 @@ impl Player {
                 }
             }
             "cancel_job" => {
-                let target = a["target"].as_str().ok_or("Kein Auftrag ausgewählt.")?;
+                let target = a["target"].as_str().ok_or("server.job_missing")?;
                 let (jobs, input) = if let Some(b) = station.as_mut() {
                     (&mut b.jobs, Some(b.input.as_mut_slice()))
                 } else {
@@ -353,7 +353,7 @@ impl Player {
                 a,
                 kind == "withdraw",
             )?,
-            _ => return Err("Unbekannte Aktion."),
+            _ => return Err("server.action"),
         }
         self.state.inv_rev += 1;
         if let Some(b) = station {

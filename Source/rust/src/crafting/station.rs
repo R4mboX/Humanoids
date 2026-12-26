@@ -1,5 +1,5 @@
 use super::*;
-const FULL: &str = "Eingabe voll. Platz für die Rückgabe freihalten.";
+const FULL: &str = "server.input_full";
 impl Bench {
     pub fn icon(&self) -> u16 {
         CATALOG.ids[if self.fire.is_some() {
@@ -121,7 +121,7 @@ impl Bench {
         Ok(())
     }
     pub fn transfer(&mut self, slots: &mut Slots, a: &serde_json::Value, output: bool) -> Action {
-        let i = a["slot"].as_u64().ok_or("Ungültiges Fach.")? as usize;
+        let i = a["slot"].as_u64().ok_or("server.compartment")? as usize;
         let put = !output && a["put"] == true;
         let fuel = a["fuel"] == true;
         let src: &Slots = if put {
@@ -133,12 +133,16 @@ impl Bench {
         } else {
             &self.input
         };
-        let mut s = src.get(i).copied().flatten().ok_or("Das Fach ist leer.")?;
+        let mut s = src
+            .get(i)
+            .copied()
+            .flatten()
+            .ok_or("server.empty_compartment")?;
         if a["single"] == true {
             s.n = 1;
         }
         if fuel && !self.accepts(s.id) {
-            return Err("Ungeeigneter Brennstoff.");
+            return Err("server.fuel");
         }
         if put {
             let mut next = if fuel {
@@ -147,7 +151,7 @@ impl Bench {
                 self.input.clone()
             };
             if deposit(&mut next, s) > 0 {
-                return Err("Kein Platz in der Station.");
+                return Err("server.station_full");
             }
             if fuel {
                 self.fuel.copy_from_slice(&next)
@@ -161,7 +165,7 @@ impl Bench {
         } else {
             let mut bag = slots.to_vec();
             if crate::items::crafted(&mut bag, s) > 0 {
-                return Err("Inventar voll.");
+                return Err("server.inventory_full");
             }
             slots.copy_from_slice(&bag);
             let from: &mut Slots = if output {

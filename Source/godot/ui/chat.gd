@@ -15,6 +15,7 @@ func _ready() -> void:
 	super()
 	layer = 9
 	game = get_parent()
+	Lang.changed.connect(_translate_history)
 	var margin := _style(Color("171a32f5"),Color("626486"),2)
 	margin.set_content_margin_all(18)
 	panel.add_theme_stylebox_override("panel",margin)
@@ -62,9 +63,26 @@ func _count(text: String) -> void:
 	counter.modulate = Color("ff8979") if length>field.max_length else Color.WHITE
 
 
+func _translate_history() -> void:
+	for parent in [live,history]:
+		for row in parent.get_children():
+			if row.has_meta("packet"):
+				row.text = _content(row.get_meta("packet"))
+	_count(field.text)
+
+
+func _content(m: Dictionary) -> String:
+	if not m.system:
+		return "%s    %s" % [m.from,m.text]
+	var sender: String = tr(m.sender_id) if m.get("sender_id") in ["server.world","server.staff","server.sender"] else m.from
+	return "%s    %s" % [sender,Lang.server(m,"text")]
+
+
 func _line(m: Dictionary) -> Label:
 	var color := SUN if m.system else Color("fff7e2")
-	var row := _text("%s    %s" % [m.from,m.text],17,color,bold if m.system else body)
+	var row := _text(_content(m),17,color,bold if m.system else body)
+	if m.system:
+		row.set_meta("packet",m)
 	row.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE

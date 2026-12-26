@@ -74,6 +74,10 @@ func call_api(op: String, data := {}) -> Dictionary:
 	var answer: Dictionary = parsed.data
 	if response[1] != 200:
 		answer.http = response[1]
+		if answer.has("message_id"):
+			answer.error = Lang.server(answer,"error")
+			if answer.get("params") is Dictionary:
+				answer.wait = answer.params.get("wait_ms",answer.get("wait",0))
 		if not answer.get("error") is String or typeof(answer.get("wait",0)) not in [TYPE_INT, TYPE_FLOAT]:
 			return offline
 		if answer.http == 401:

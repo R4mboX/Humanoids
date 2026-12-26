@@ -392,7 +392,7 @@ func _motion(input: Dictionary, now: float, reset := false) -> void:
 func _message(m: Dictionary) -> void:
 	if m.t == "reject":
 		failure_code = m.code
-		connection.close(m.reason)
+		connection.close(Lang.server(m,"reason"))
 		return
 	if m.t == "welcome":
 		if not world.is_empty() or not Contract.compatible(m):
@@ -449,7 +449,7 @@ func _message(m: Dictionary) -> void:
 					chat.end(false,false)
 				if atlas.visible:
 					atlas.close()
-				dialog.death(m.death)
+				dialog.death(Lang.server(m,"death"))
 		"picked":
 			var own: bool = m.get("player",player_id)==player_id
 			if own:
@@ -463,9 +463,9 @@ func _message(m: Dictionary) -> void:
 			else:
 				notice(tr("game.escaped"))
 		"damage":
-			var key := "riss" if m.cause=="Sturz" and m.amount>0 else "tss"
+			var key := "riss" if (m.get("message_id")=="server.fall" or (not m.has("message_id") and m.cause=="Sturz")) and m.amount>0 else "tss"
 			sound.emit_at(key,eyes.position-eyes.global_basis.z,0.42)
-			$Hud.meters.hurt(m.cause,int(m.amount))
+			$Hud.meters.hurt(Lang.server(m,"cause"),int(m.amount))
 		"weather":
 			if m.world == world:
 				weather.accept(m, Time.get_ticks_msec())
@@ -511,6 +511,7 @@ func _message(m: Dictionary) -> void:
 			pending.erase(m.uid)
 			if request=="mine" and m.uid!=aim.mining:
 				return
+			m.reason = Lang.server(m,"reason")
 			dialog.result(m)
 			aim.receive(m)
 			if request=="inventory":

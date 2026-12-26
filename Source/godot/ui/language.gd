@@ -64,3 +64,20 @@ func fit(font: Font,text: String,px: int,width: float) -> int:
 	if actual<=width:
 		return px
 	return maxi(9,floori(px*width/actual))
+
+
+func server(packet: Dictionary,field: String) -> String:
+	var id = packet.get("message_id","")
+	var legacy = packet.get(field,"")
+	if not id is String or id.is_empty():
+		return legacy if legacy is String else tr("server.unknown")
+	if not id.begins_with("server."):
+		return tr("server.unknown")
+	var params: Dictionary = packet.params.duplicate() if packet.get("params") is Dictionary else {}
+	if id=="server.death":
+		var cause: String = str(params.get("cause_id",""))
+		params.cause = tr(cause) if cause in ["server.fall","server.drown"] else tr("server.unknown")
+	if params.has("item_id"):
+		params.item = Contract.items.get(int(params.item_id),{}).get("name","?")
+	var value := tr_n(id,id+".other",int(params.count)) if params.has("count") else tr(id)
+	return tr("server.unknown") if value==id else value.format(params)

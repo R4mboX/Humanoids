@@ -71,7 +71,7 @@ impl Game {
             Command::Kick(_) => {
                 p.peer.send(reject(
                     "kick",
-                    "Die Spielleitung hat die Verbindung getrennt.",
+                    "server.kick",
                 ));
                 p.peer.input.close();
                 p.kicked = true;
@@ -79,7 +79,7 @@ impl Game {
             }
             Command::Message(_, text) => p
                 .peer
-                .send(json!({"t":"chat","from":"Spielleitung","text":text,"system":true})),
+                .send(json!({"t":"chat","from":"Spielleitung","sender_id":"server.staff","text":text,"system":true})),
             Command::Recall(_) => {
                 if !p.ready {
                     return Err("Die Figur lädt noch.");

@@ -15,14 +15,14 @@ fn message(from: &str, text: &str, system: bool) -> Value {
 }
 
 pub(super) fn presence(name: &str, joined: bool) -> Value {
-    message(
-        "Welt",
-        &format!(
-            "{name} hat die Welt {}.",
-            if joined { "betreten" } else { "verlassen" }
-        ),
-        true,
-    )
+    let id = if joined {
+        "server.joined"
+    } else {
+        "server.left"
+    };
+    json!({"t":"chat","from":crate::protocol::legacy("server.world"),"sender_id":"server.world",
+        "text":crate::protocol::legacy(id).replace("{name}",name),"system":true,
+        "message_id":id,"params":{"name":name}})
 }
 
 impl Chat {
@@ -61,11 +61,8 @@ impl Chat {
         }
         if self.times.len() >= 4 {
             if t.now >= self.warning_until {
-                self.push(message(
-                    "Server",
-                    "Bitte warte einen Moment vor der nächsten Nachricht.",
-                    true,
-                ));
+                self.push(json!({"t":"chat","system":true,"from":"Server","sender_id":"server.sender",
+                    "text":crate::protocol::legacy("server.chat_wait"),"message_id":"server.chat_wait","params":{}}));
                 self.warning_until = t.now + 1000;
             }
             return;

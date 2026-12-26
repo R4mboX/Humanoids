@@ -229,7 +229,7 @@ async fn upgrade(State(host): State<Host>, headers: HeaderMap, ws: WebSocketUpgr
                 reason = play(&mut ws, &host,account) => reason,
             };
             if reason=="revoked" {
-                write(&mut ws,reject("replaced","Die Sitzung wurde beendet. Bitte erneut anmelden.")).await;
+                write(&mut ws,reject("replaced","server.session_end")).await;
             }
             let code = match reason {
                 "shutdown" => 1001,
@@ -282,7 +282,7 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
         );
     }
     let Some(Client::Join(offer)) = decode(&text) else {
-        write(ws, reject("join", "Ungültiger Beitritt.")).await;
+        write(ws, reject("join", "server.join")).await;
         return "join";
     };
     if let Err(why) = WIRE.negotiate(&offer) {
@@ -301,7 +301,7 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
         })
         .await;
         let Ok(Ok(state)) = entry else {
-            write(ws, reject("storage", "Spielstand nicht verfügbar.")).await;
+            write(ws, reject("storage", "server.storage")).await;
             return "storage";
         };
         account.state = Some(state);
@@ -325,7 +325,7 @@ async fn play(ws: &mut WebSocket, host: &Host, mut account: Identity) -> &'stati
         })
         .is_err()
     {
-        write(ws, reject("busy", "Der Server ist ausgelastet.")).await;
+        write(ws, reject("busy", "server.busy")).await;
         return "backpressure";
     }
     // A cold WebGL draw can block both input and the browser game's heartbeat.

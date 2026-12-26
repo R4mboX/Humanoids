@@ -69,7 +69,7 @@ impl Game {
             if maintenance {
                 player
                     .peer
-                    .send(reject("maintenance", "Der Server ist in Wartung."));
+                    .send(reject("maintenance", "server.maintenance"));
             }
             if player.peer.stalled {
                 stats.overflow.fetch_add(1, Relaxed);

@@ -86,9 +86,9 @@ impl Bench {
         true
     }
     pub fn light(&mut self, on: bool, now: i64) -> Action {
-        let f = self.fire.as_mut().ok_or("Kein Lagerfeuer.")?;
+        let f = self.fire.as_mut().ok_or("server.no_fire")?;
         if on && f.left == 0 && self.fuel.iter().all(Option::is_none) {
-            return Err("Lege Holz nach.");
+            return Err("server.add_wood");
         }
         if !on && f.due > 0 {
             f.left = (f.due - now).max(1);

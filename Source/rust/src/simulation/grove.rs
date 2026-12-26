@@ -9,7 +9,7 @@ use crate::{
     },
 };
 use uuid::Uuid;
-const GONE: &str = "Dieses Objekt ist nicht mehr da.";
+const GONE: &str = "server.gone";
 
 pub(super) fn random() -> f64 {
     f64::from(getrandom::u32().expect("Zufallsquelle")) / 4294967296.
@@ -18,13 +18,13 @@ pub(super) fn random() -> f64 {
 impl Player {
     pub(super) fn collect_object(&mut self, t: &mut Turn, a: &Value) -> Result<(), &'static str> {
         if self.state.inv_rev != a["rev"] {
-            return Err("Inventar wurde inzwischen geändert.");
+            return Err("server.inventory_changed");
         }
         let obj = self
             .aimed(t.world)
             .and_then(|h| h.object)
             .filter(|o| matches!(o.part, -6 | -2) && a["target"] == o.id)
-            .ok_or("Kein Sammelobjekt in Reichweite.")?;
+            .ok_or("server.collect_range")?;
         let stack = if obj.part == -6 {
             Stack {
                 id: CATALOG.ids["torch"],
@@ -46,7 +46,7 @@ impl Player {
             }
         };
         if !self.state.give(stack) {
-            return Err("Inventar voll.");
+            return Err("server.inventory_full");
         }
         t.world.set_object(obj.key, &obj.id, None, &mut t.changes);
         self.state.inv_rev += 1;
@@ -55,13 +55,13 @@ impl Player {
 
     pub(super) fn harvest(&mut self, t: &mut Turn, a: &Value) -> Result<(), &'static str> {
         if self.state.inv_rev != a["rev"] {
-            return Err("Inventar wurde inzwischen geändert.");
+            return Err("server.inventory_changed");
         }
         let target = self
             .aimed(t.world)
             .and_then(|h| h.object)
             .filter(|o| o.part == -4 && o.id == a["target"])
-            .ok_or("Keine Pflanze in Reichweite.")?;
+            .ok_or("server.plant_range")?;
         let mut obj = t.world.object(&target).ok_or(GONE)?.clone();
         let crop = CATALOG
             .crops
@@ -70,7 +70,7 @@ impl Player {
             .ok_or(GONE)?;
         let state = &mut obj["state"];
         if state["ripeAt"].as_i64().unwrap_or(0) > t.now {
-            return Err("Noch nicht reif.");
+            return Err("server.ripe");
         }
         let flax = crop.fruit == CATALOG.ids["flax"];
         let seed = flax && random() < CATALOG.seed_chance["flax"];
@@ -79,7 +79,7 @@ impl Player {
             id: crop.fruit,
             n: crop.count,
         }) {
-            return Err("Kein Platz für die Ernte.");
+            return Err("server.harvest_space");
         }
         if let Some(slots) = original
             && !self.state.give(Stack {
@@ -88,7 +88,7 @@ impl Player {
             })
         {
             self.state.slots = slots;
-            return Err("Kein Platz für Flachs und Samen.");
+            return Err("server.flax_space");
         }
         let remaining = if flax {
             None
@@ -108,20 +108,20 @@ impl Player {
         if ![CATALOG.ids["grass"], CATALOG.ids["soil"]].contains(&hit.block)
             || hit.cell != [x, y - 1, z]
         {
-            return Err("Pflanze auf der freien Oberseite eines Erd- oder Grasblocks.");
+            return Err("server.soil");
         }
         let p = [f64::from(x) + 0.5, f64::from(y), f64::from(z) + 0.5];
         let key = stream::center(p);
         let spawn = t.world.spawn;
         let tree = kind == 0;
         if tree && (p[0] - spawn[0]).hypot(p[2] - spawn[2]) < 3. {
-            return Err("Zu nah am Einstieg.");
+            return Err("server.spawn_range");
         }
         if (0..if tree { 15 } else { 1 }).any(|h| t.world.get([x, y + h, z]) != Some(0))
             || t.positions.iter().any(|&v| touches(v, hit.before))
             || t.world.occupied(hit.before)
         {
-            return Err("Kein Platz zum Wachsen.");
+            return Err("server.grow_space");
         }
         for i in key[0] - 1..=key[0] + 1 {
             for j in key[1] - 1..=key[1] + 1 {
@@ -131,7 +131,7 @@ impl Player {
                 for object in &chunk.objects {
                     let [a, _, c] = grove::pos(object);
                     if (a - p[0]).hypot(c - p[2]) < if tree { 3. } else { 1. } {
-                        return Err("Hier wächst schon etwas.");
+                        return Err("server.occupied_plant");
                     }
                 }
             }
@@ -173,19 +173,19 @@ impl Player {
             .and_then(|i| i.tool_base)
             .unwrap_or(tool);
         match o.part {
-            -6 | -2 => Err("Zum Aufheben die Benutzen-Taste drücken."),
+            -6 | -2 => Err("server.collect"),
             -4 if tool == CATALOG.ids["sword"] => Ok(CATALOG.cut_hits["shrub"]),
-            -4 => Err("Zum Entfernen brauchst du ein Schwert."),
-            -1 if grove::stage(s) < 2 => Err("Der Baum wächst noch."),
+            -4 => Err("server.sword"),
+            -1 if grove::stage(s) < 2 => Err("server.growing"),
             _ if tool != CATALOG.ids["axe"] => {
                 if tool == 0 {
                     self.injure(t.now)
                 }
-                Err("Für den Stamm brauchst du eine Axt.")
+                Err("server.axe")
             }
             -1 => Ok(CATALOG.cut_hits["tree"]),
             -3 => Ok(CATALOG.cut_hits["stump"]),
-            _ if t.now - s["fallen"].as_i64().unwrap_or(0) < 1550 => Err("Der Stamm fällt noch."),
+            _ if t.now - s["fallen"].as_i64().unwrap_or(0) < 1550 => Err("server.falling"),
             _ => Ok(CATALOG.cut_hits["segment"]),
         }
     }
@@ -215,8 +215,7 @@ impl Player {
                 keep = false;
             }
             -1 => {
-                let (angle, slope) =
-                    fall(t, &obj, self.body.p).ok_or("Der Baum hat keinen Platz zum Fallen.")?;
+                let (angle, slope) = fall(t, &obj, self.body.p).ok_or("server.fall_space")?;
                 let s = &mut obj["state"];
                 s["fallen"] = json!(t.now);
                 s["stump"] = json!(true);

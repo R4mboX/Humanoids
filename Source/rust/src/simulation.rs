@@ -76,7 +76,12 @@ pub struct Peer {
 }
 
 impl Peer {
-    pub fn send(&mut self, message: Value) {
+    pub fn send(&mut self, mut message: Value) {
+        if message["t"] == "result"
+            && let Some(id) = message["message_id"].as_str()
+        {
+            message["reason"] = crate::protocol::legacy(id).into();
+        }
         if self.stalled {
             return;
         }
@@ -238,11 +243,11 @@ impl Game {
 
     fn join(&mut self, mut peer: Peer) {
         let Some(world) = &self.world else {
-            peer.send(reject("no_world", "Keine Spielwelt eingerichtet."));
+            peer.send(reject("no_world", "server.no_world"));
             return;
         };
         let Some(identity) = peer.account.take() else {
-            peer.send(reject("login", "Bitte erneut anmelden."));
+            peer.send(reject("login", "server.login"));
             return;
         };
         let id = identity.id;
@@ -266,8 +271,7 @@ impl Game {
             old.snapshot();
             state = old.state;
             checkpoint = old.checkpoint;
-            old.peer
-                .send(reject("replaced", "An einem anderen Gerät angemeldet."));
+            old.peer.send(reject("replaced", "server.replaced"));
         }
         // Closed pods anchor the occupant, including saves predating a cabin remodel.
         if let Some(ship) = state.ship.as_ref().filter(|s| s.closed) {
@@ -330,7 +334,7 @@ impl Game {
                 break;
             };
             if maintenance {
-                peer.send(reject("maintenance", "Der Server ist in Wartung."));
+                peer.send(reject("maintenance", "server.maintenance"));
             } else {
                 self.join(peer);
             }
@@ -411,7 +415,11 @@ impl Game {
                     .step(&mut player.body, t.world, CATALOG.timing.step_ms as f64)
             };
             if player.landing > 13.7 {
-                player.damage(t.now, ((player.landing - 13.) * 4.).round() as u8, "Sturz");
+                player.damage(
+                    t.now,
+                    ((player.landing - 13.) * 4.).round() as u8,
+                    "server.fall",
+                );
             }
             if self.tick.is_multiple_of(CATALOG.motion.air_steps) {
                 let delta = if player.body.underwater(t.world) {
@@ -421,7 +429,7 @@ impl Game {
                 };
                 player.state.air = (player.state.air + delta).clamp(0., 100.);
                 if player.state.air <= 0. {
-                    player.damage(t.now, 7, "Keine Luft");
+                    player.damage(t.now, 7, "server.drown");
                 }
             }
             if player.state.death.is_empty() {

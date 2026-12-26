@@ -83,7 +83,7 @@ impl Reply {
 pub struct Denied(pub u16, pub &'static str, pub i64);
 impl std::fmt::Display for Denied {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.1)
+        f.write_str(crate::protocol::legacy(self.1))
     }
 }
 impl std::error::Error for Denied {}
@@ -118,7 +118,7 @@ fn blocked(db: &Connection, ip: &str, now: i64) -> Result<i64> {
         .optional()?
         .unwrap_or((0, 0));
     if until > now {
-        bail!(Denied(429, "Zugang vorübergehend gesperrt.", until - now))
+        bail!(Denied(429, "server.throttled", until - now))
     }
     if until != 0 {
         db.execute("DELETE FROM attempts WHERE ip=?", [ip])?;
@@ -197,7 +197,7 @@ impl Auth {
             .entry((ip.to_owned(), kind))
             .or_insert((now + 60_000, 0));
         if *n >= max {
-            bail!(Denied(429, "Zu viele Anfragen. Kurz warten.", *until - now))
+            bail!(Denied(429, "server.rate_limit", *until - now))
         }
         *n += 1;
         Ok(())
@@ -210,11 +210,7 @@ impl Auth {
                 .as_deref()
                 .is_some_and(|v| !WIRE.accepts_version(v))
         {
-            bail!(Denied(
-                409,
-                "Bitte Spiel aktualisieren oder im Browser neu laden.",
-                0
-            ))
+            bail!(Denied(409, "server.update", 0))
         }
         self.limit(&visitor.ip, "api", 100)?;
         let sid = visitor.key(&visitor.session);
@@ -234,14 +230,9 @@ impl Auth {
             }
             "settings" => {
                 let store = self.store()?;
-                let user =
-                    lookup(&store.server, &sid)?.ok_or(Denied(401, "Bitte erneut anmelden.", 0))?;
+                let user = lookup(&store.server, &sid)?.ok_or(Denied(401, "server.login", 0))?;
                 if !settings::valid(&data.settings) {
-                    bail!(Denied(
-                        400,
-                        "Ungültige Einstellungen oder doppelte Belegung.",
-                        0
-                    ))
+                    bail!(Denied(400, "server.settings", 0))
                 }
                 store.server.execute(
                     "INSERT INTO profiles(player,data) VALUES(?,?) ON CONFLICT(player) DO UPDATE SET data=excluded.data",
@@ -264,37 +255,33 @@ impl Auth {
                 });
             }
             "register" | "login" | "password" | "reset" | "delete" => {}
-            _ => bail!(Denied(404, "Unbekannte API-Anfrage.", 0)),
+            _ => bail!(Denied(404, "server.unknown_api", 0)),
         }
         let pw = data
             .password
             .as_deref()
             .filter(|s| valid_len(s, 0))
-            .ok_or(Denied(400, "Ungültige Eingabe.", 0))?;
+            .ok_or(Denied(400, "server.input", 0))?;
         self.limit(&visitor.ip, "account", 18)?;
         if op == "delete" {
-            let who = current.ok_or(Denied(401, "Bitte neu anmelden.", 0))?;
+            let who = current.ok_or(Denied(401, "server.login_again", 0))?;
             if !data.confirm_delete || data.name != who.name {
-                bail!(Denied(400, "Kontolöschung nicht bestätigt.", 0))
+                bail!(Denied(400, "server.delete_confirm", 0))
             }
             return self.delete(&sid, who, pw);
         }
         if op != "login" && !valid_len(pw, 4) {
-            bail!(Denied(
-                400,
-                "Mindestens 4 Zeichen für das Passwort wählen.",
-                0
-            ))
+            bail!(Denied(400, "server.password_length", 0))
         }
         if op == "password" {
             let old = data
                 .old
                 .as_deref()
                 .filter(|s| valid_len(s, 0))
-                .ok_or(Denied(400, "Ungültige Eingabe.", 0))?;
+                .ok_or(Denied(400, "server.input", 0))?;
             return self.change(
                 &sid,
-                current.ok_or(Denied(401, "Bitte neu anmelden.", 0))?,
+                current.ok_or(Denied(401, "server.login_again", 0))?,
                 old,
                 pw,
             );
@@ -315,7 +302,7 @@ impl Auth {
             |r| r.get(0),
         )?;
         if !password::verify(&hash, password) {
-            bail!(Denied(400, "Das Passwort stimmt nicht.", 0))
+            bail!(Denied(400, "server.password", 0))
         }
         let mut store = self.store()?;
         let tx = store.server.transaction()?;
@@ -325,7 +312,7 @@ impl Auth {
                 params![who.id, hash],
             )? != 1
         {
-            bail!(Denied(401, "Bitte neu anmelden.", 0))
+            bail!(Denied(401, "server.login_again", 0))
         }
         // Profiles, sessions and reset codes cascade. World files have separate transactions.
         tx.execute("INSERT INTO meta(k,v) VALUES('erase:' || ?1,?1)", [&who.id])?;
@@ -347,7 +334,7 @@ impl Auth {
             |r| r.get(0),
         )?;
         if !password::verify(&prev, old) {
-            bail!(Denied(400, "Bisheriges Passwort stimmt nicht.", 0))
+            bail!(Denied(400, "server.previous_password", 0))
         }
         let fresh = password::hash(new)?;
         let mut store = self.store()?;
@@ -358,7 +345,7 @@ impl Auth {
                 params![fresh, who.id, prev],
             )? != 1
         {
-            bail!(Denied(401, "Bitte neu anmelden.", 0));
+            bail!(Denied(401, "server.login_again", 0));
         }
         tx.execute("DELETE FROM resets WHERE player=?", [&who.id])?;
         player_event(&tx, &who.name, "Kennwort geändert")?;
@@ -379,18 +366,14 @@ impl Auth {
                     .bytes()
                     .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))
             {
-                bail!(Denied(
-                    400,
-                    "3–24 Zeichen aus A–Z, 0–9, _ oder - verwenden.",
-                    0
-                ))
+                bail!(Denied(400, "server.username", 0))
             }
             store
                 .server
                 .query_row("SELECT hash FROM users WHERE name=?", [&name], |r| r.get(0))
                 .optional()?
         };
-        let invalid = || Denied(403, "Anmeldedaten stimmen nicht.", 0);
+        let invalid = || Denied(403, "server.credentials", 0);
         let fresh = if op == "login" {
             let verified = match &existing {
                 Some(hash) => password::verify(hash, pw),
@@ -429,7 +412,7 @@ impl Auth {
                 params![Uuid::new_v4().to_string(), name, fresh, now],
             )? == 0
         {
-            bail!(Denied(400, "Dieser Name ist bereits vergeben.", 0))
+            bail!(Denied(400, "server.name_taken", 0))
         }
         let (who, expected): (Identity, String) = tx
             .query_row(
@@ -458,7 +441,7 @@ impl Auth {
                 params![who.id, digest(code), now],
             )? != 1
             {
-                bail!(Denied(400, "Rücksetzcode ungültig.", 0))
+                bail!(Denied(400, "server.reset_code", 0))
             }
             tx.execute("UPDATE users SET hash=? WHERE id=?", params![fresh, who.id])?;
         }
@@ -466,7 +449,7 @@ impl Auth {
             .prepare("SELECT 1 FROM bans WHERE player=? AND until>?")?
             .exists(params![who.id, now])?
         {
-            bail!(Denied(403, "Dein Konto ist momentan gesperrt.", 0))
+            bail!(Denied(403, "server.banned", 0))
         }
         let previous: Option<String> = tx
             .query_row(

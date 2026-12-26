@@ -18,9 +18,9 @@ pub(super) enum Respawn {
 impl Respawn {
     pub(super) fn validate(self, state: &PlayerState) -> Result<(), &'static str> {
         match self {
-            Self::Death if state.death.is_empty() => Err("Du lebst noch."),
+            Self::Death if state.death.is_empty() => Err("server.alive"),
             Self::Reset { rev } if !state.death.is_empty() || state.inv_rev != rev => {
-                Err("Zurücksetzen abgebrochen. Prüfe deinen Rucksack.")
+                Err("server.reset")
             }
             _ => Ok(()),
         }
@@ -48,9 +48,7 @@ impl Player {
         world: &World,
         players: &[Position],
     ) -> Result<Option<Ship>, &'static str> {
-        let keys = self
-            .landing_area(world)
-            .ok_or("Kein freier Landeplatz gefunden. Bitte versuche es später erneut.")?;
+        let keys = self.landing_area(world).ok_or("server.landing")?;
         if !keys.iter().all(|key| world.chunks.contains_key(key)) {
             return Ok(None);
         }

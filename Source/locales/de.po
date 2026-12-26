@@ -1579,3 +1579,390 @@ msgid "workshop.runs"
 msgid_plural "workshop.runs.other"
 msgstr[0] "{count} Durchgang → {items} Stück"
 msgstr[1] "{count} Durchgänge → {items} Stück"
+
+msgid "server.session_end"
+msgstr "Die Sitzung wurde beendet. Bitte erneut anmelden."
+
+msgid "server.join"
+msgstr "Ungültiger Beitritt."
+
+msgid "server.storage"
+msgstr "Spielstand nicht verfügbar."
+
+msgid "server.busy"
+msgstr "Der Server ist ausgelastet."
+
+msgid "server.queue_full"
+msgstr "Zu wenig freie Auftragsplätze."
+
+msgid "server.ingredients"
+msgstr "Es fehlen Zutaten."
+
+msgid "server.job_owner"
+msgstr "Das ist kein eigener Auftrag."
+
+msgid "server.job_finished"
+msgstr "Das Produkt ist bereits fertig."
+
+msgid "server.update_web"
+msgstr "Spielversion passt nicht zum Server. Bitte die Seite neu laden."
+
+msgid "server.update_launcher"
+msgstr "Spielversion passt nicht zum Server. Bitte im Launcher nach Updates suchen."
+
+msgid "server.no_world"
+msgstr "Keine Spielwelt eingerichtet."
+
+msgid "server.login"
+msgstr "Bitte erneut anmelden."
+
+msgid "server.replaced"
+msgstr "An einem anderen Gerät angemeldet."
+
+msgid "server.maintenance"
+msgstr "Der Server ist in Wartung."
+
+msgid "server.fall"
+msgstr "Sturz"
+
+msgid "server.drown"
+msgstr "Keine Luft"
+
+msgid "server.throttled"
+msgstr "Zugang vorübergehend gesperrt."
+
+msgid "server.rate_limit"
+msgstr "Zu viele Anfragen. Kurz warten."
+
+msgid "server.update"
+msgstr "Bitte Spiel aktualisieren oder im Browser neu laden."
+
+msgid "server.settings"
+msgstr "Ungültige Einstellungen oder doppelte Belegung."
+
+msgid "server.unknown_api"
+msgstr "Unbekannte API-Anfrage."
+
+msgid "server.input"
+msgstr "Ungültige Eingabe."
+
+msgid "server.login_again"
+msgstr "Bitte neu anmelden."
+
+msgid "server.delete_confirm"
+msgstr "Kontolöschung nicht bestätigt."
+
+msgid "server.password_length"
+msgstr "Mindestens 4 Zeichen für das Passwort wählen."
+
+msgid "server.password"
+msgstr "Das Passwort stimmt nicht."
+
+msgid "server.previous_password"
+msgstr "Bisheriges Passwort stimmt nicht."
+
+msgid "server.credentials"
+msgstr "Anmeldedaten stimmen nicht."
+
+msgid "server.name_taken"
+msgstr "Dieser Name ist bereits vergeben."
+
+msgid "server.reset_code"
+msgstr "Rücksetzcode ungültig."
+
+msgid "server.banned"
+msgstr "Dein Konto ist momentan gesperrt."
+
+msgid "server.range"
+msgstr "Die Station ist außer Reichweite."
+
+msgid "server.bench_space"
+msgstr "Die Werkbank benötigt zwei freie Plätze mit festem Boden."
+
+msgid "server.burning"
+msgstr "Lass das angebrochene Holz zuerst vollständig abbrennen."
+
+msgid "server.empty_station"
+msgstr "Leere zuerst die Station und warte laufende Vorgänge ab."
+
+msgid "server.carpenter_space"
+msgstr "Der Schreinertisch braucht zwei freie Felder mit festem Boden."
+
+msgid "server.mason_space"
+msgstr "Der Steinmetztisch braucht zwei freie Felder mit festem Boden."
+
+msgid "server.kiln_space"
+msgstr "Der Brennofen braucht festen Boden."
+
+msgid "server.campfire_space"
+msgstr "Das Lagerfeuer braucht freien Platz auf festem Boden."
+
+msgid "server.inventory_changed"
+msgstr "Inventar wurde inzwischen geändert."
+
+msgid "server.research"
+msgstr "Forschung nicht verfügbar."
+
+msgid "server.material"
+msgstr "Es fehlt Material."
+
+msgid "server.station_changed"
+msgstr "Die Station wurde inzwischen benutzt."
+
+msgid "server.quantity"
+msgstr "Ungültige Menge."
+
+msgid "server.recipe"
+msgstr "Rezept nicht verfügbar."
+
+msgid "server.job_missing"
+msgstr "Kein Auftrag ausgewählt."
+
+msgid "server.action"
+msgstr "Unbekannte Aktion."
+
+msgid "server.gone"
+msgstr "Dieses Objekt ist nicht mehr da."
+
+msgid "server.collect_range"
+msgstr "Kein Sammelobjekt in Reichweite."
+
+msgid "server.inventory_full"
+msgstr "Inventar voll."
+
+msgid "server.plant_range"
+msgstr "Keine Pflanze in Reichweite."
+
+msgid "server.ripe"
+msgstr "Noch nicht reif."
+
+msgid "server.harvest_space"
+msgstr "Kein Platz für die Ernte."
+
+msgid "server.flax_space"
+msgstr "Kein Platz für Flachs und Samen."
+
+msgid "server.soil"
+msgstr "Pflanze auf der freien Oberseite eines Erd- oder Grasblocks."
+
+msgid "server.spawn_range"
+msgstr "Zu nah am Einstieg."
+
+msgid "server.grow_space"
+msgstr "Kein Platz zum Wachsen."
+
+msgid "server.occupied_plant"
+msgstr "Hier wächst schon etwas."
+
+msgid "server.collect"
+msgstr "Zum Aufheben die Benutzen-Taste drücken."
+
+msgid "server.sword"
+msgstr "Zum Entfernen brauchst du ein Schwert."
+
+msgid "server.growing"
+msgstr "Der Baum wächst noch."
+
+msgid "server.axe"
+msgstr "Für den Stamm brauchst du eine Axt."
+
+msgid "server.falling"
+msgstr "Der Stamm fällt noch."
+
+msgid "server.fall_space"
+msgstr "Der Baum hat keinen Platz zum Fallen."
+
+msgid "server.alive"
+msgstr "Du lebst noch."
+
+msgid "server.reset"
+msgstr "Zurücksetzen abgebrochen. Prüfe deinen Rucksack."
+
+msgid "server.landing"
+msgstr "Kein freier Landeplatz gefunden. Bitte versuche es später erneut."
+
+msgid "server.chat_wait"
+msgstr "Bitte warte einen Moment vor der nächsten Nachricht."
+
+msgid "server.kick"
+msgstr "Die Spielleitung hat die Verbindung getrennt."
+
+msgid "server.slot"
+msgstr "Ungültige Menge oder Platznummer."
+
+msgid "server.gear"
+msgstr "Ungültige Ausrüstungsaktion."
+
+msgid "server.belt"
+msgstr "Ungültiger Schnellplatz."
+
+msgid "server.drop_space"
+msgstr "Kein Platz zum Ablegen."
+
+msgid "server.empty_slot"
+msgstr "Der Platz ist leer."
+
+msgid "server.no_item"
+msgstr "Kein Gegenstand ausgewählt."
+
+msgid "server.item_range"
+msgstr "Gegenstand nicht erreichbar."
+
+msgid "server.no_space"
+msgstr "Kein passender Platz im Inventar."
+
+msgid "server.loading"
+msgstr "Dein Schiff wird bereits geladen."
+
+msgid "server.pod"
+msgstr "Öffne zuerst deinen Kryopod."
+
+msgid "server.fishing"
+msgstr "Beende zuerst das Angeln."
+
+msgid "server.respawn"
+msgstr "Steige zuerst wieder ein."
+
+msgid "server.injured"
+msgstr "Deine Hand schmerzt noch."
+
+msgid "server.bite"
+msgstr "Der Bissen wurde abgebrochen."
+
+msgid "server.full"
+msgstr "Du bist satt."
+
+msgid "server.food"
+msgstr "Wähle etwas Essbares."
+
+msgid "server.mining"
+msgstr "Der Abbau läuft bereits."
+
+msgid "server.target"
+msgstr "Kein gültiges Ziel."
+
+msgid "server.changed"
+msgstr "Ziel hat sich geändert."
+
+msgid "server.orientation"
+msgstr "Ungültige Ausrichtung."
+
+msgid "server.rotated"
+msgstr "Ausrichtung hat sich geändert."
+
+msgid "server.occupied"
+msgstr "Der Platz ist belegt."
+
+msgid "server.block"
+msgstr "Unbekannter Block."
+
+msgid "server.bedrock"
+msgstr "Grundgestein ist unzerstörbar."
+
+msgid "server.shovel"
+msgstr "Benutze die Schaufel oder die leere Hand."
+
+msgid "server.pick_or_hands"
+msgstr "Benutze die Spitzhacke oder die leere Hand."
+
+msgid "server.pick"
+msgstr "Hier brauchst du eine Spitzhacke."
+
+msgid "server.torch_space"
+msgstr "Kein Platz für die Fackel."
+
+msgid "server.face"
+msgstr "Wähle die Oberseite oder eine freie Blockseite."
+
+msgid "server.building"
+msgstr "Wähle einen Baublock."
+
+msgid "server.player"
+msgstr "Hier steht jemand."
+
+msgid "server.space_changed"
+msgstr "Platz hat sich geändert."
+
+msgid "server.empty"
+msgstr "Der Vorrat ist leer."
+
+msgid "server.remove_torch"
+msgstr "Nimm zuerst die Fackel ab."
+
+msgid "server.occupied_block"
+msgstr "Der Block ist belegt."
+
+msgid "server.closed_pod"
+msgstr "Du bist in keinem geschlossenen Kryopod."
+
+msgid "server.outside_pod"
+msgstr "Du bist nicht im Kryopod."
+
+msgid "server.exit"
+msgstr "Ausstieg belegt. Versuche es gleich noch einmal."
+
+msgid "server.spawn"
+msgstr "Kein freier Startplatz. Bitte später erneut versuchen."
+
+msgid "server.pod_busy"
+msgstr "Kryopod belegt. Versuche es gleich noch einmal."
+
+msgid "server.origin"
+msgstr "Unzulässige Herkunft."
+
+msgid "server.address"
+msgstr "Unbekannte Adresse."
+
+msgid "server.incomplete"
+msgstr "Unvollständige Anfrage."
+
+msgid "server.overloaded"
+msgstr "Server ausgelastet. Bitte erneut versuchen."
+
+msgid "server.account"
+msgstr "Kontodienst nicht verfügbar."
+
+msgid "server.input_full"
+msgstr "Eingabe voll. Platz für die Rückgabe freihalten."
+
+msgid "server.compartment"
+msgstr "Ungültiges Fach."
+
+msgid "server.empty_compartment"
+msgstr "Das Fach ist leer."
+
+msgid "server.fuel"
+msgstr "Ungeeigneter Brennstoff."
+
+msgid "server.station_full"
+msgstr "Kein Platz in der Station."
+
+msgid "server.no_fire"
+msgstr "Kein Lagerfeuer."
+
+msgid "server.add_wood"
+msgstr "Lege Holz nach."
+
+msgid "server.username"
+msgstr "3–24 Zeichen aus A–Z, 0–9, _ oder - verwenden."
+
+msgid "server.world"
+msgstr "Welt"
+
+msgid "server.sender"
+msgstr "Server"
+
+msgid "server.staff"
+msgstr "Spielleitung"
+
+msgid "server.joined"
+msgstr "{name} hat die Welt betreten."
+
+msgid "server.left"
+msgstr "{name} hat die Welt verlassen."
+
+msgid "server.death"
+msgstr "{cause}  ·  {x} / {y} / {z}"
+
+msgid "server.unknown"
+msgstr "Der Server hat eine unbekannte Meldung gesendet."

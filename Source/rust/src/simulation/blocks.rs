@@ -71,7 +71,7 @@ impl Task {
 
 impl Player {
     pub(super) fn result(&mut self, uid: String, outcome: Result<(), &str>) {
-        let reply = json!({"t":"result","uid":uid,"ok":outcome.is_ok(),"reason":outcome.err().unwrap_or("")});
+        let reply = json!({"t":"result","uid":uid,"ok":outcome.is_ok(),"message_id":outcome.err().unwrap_or(""),"params":{}});
         self.replies.push(reply.clone());
         self.state.results.push_back((uid, reply));
         if self.state.results.len() > 64 {
@@ -95,7 +95,7 @@ impl Player {
         }
         if let Some((id, _)) = &self.pending_respawn {
             if id != &uid {
-                self.result(uid, Err("Dein Schiff wird bereits geladen."));
+                self.result(uid, Err("server.loading"));
             }
             return;
         }
@@ -103,7 +103,7 @@ impl Player {
             let outcome = if kind == "open_pod" {
                 self.open_pod(t)
             } else {
-                Err("Öffne zuerst deinen Kryopod.")
+                Err("server.pod")
             };
             self.result(uid, outcome);
             return;
@@ -112,7 +112,7 @@ impl Player {
             if kind == "select" {
                 self.fishing = Default::default();
             } else {
-                self.result(uid, Err("Beende zuerst das Angeln."));
+                self.result(uid, Err("server.fishing"));
                 return;
             }
         }
@@ -130,7 +130,7 @@ impl Player {
                 })
             }
             "reset" => {
-                self.result(uid, Err("Zurücksetzen abgebrochen. Prüfe deinen Rucksack."));
+                self.result(uid, Err("server.reset"));
                 return;
             }
             "respawn" => Some(landing::Respawn::Death),
@@ -141,14 +141,14 @@ impl Player {
             return;
         }
         let outcome = if !self.state.death.is_empty() {
-            Err("Steige zuerst wieder ein.")
+            Err("server.respawn")
         } else if self.state.pain_until > t.now
             && matches!(
                 kind,
                 "build" | "mine" | "pickup" | "drop" | "eat" | "collect" | "harvest"
             )
         {
-            Err("Deine Hand schmerzt noch.")
+            Err("server.injured")
         } else if matches!(
             kind,
             "research"
@@ -204,14 +204,12 @@ impl Player {
             || self.state.selected != a["slot"]
             || tool != a["item"]
         {
-            return Err("Der Bissen wurde abgebrochen.");
+            return Err("server.bite");
         }
         if self.state.food >= 100 {
-            return Err("Du bist satt.");
+            return Err("server.full");
         }
-        let food = item(tool)
-            .and_then(|i| i.food)
-            .ok_or("Wähle etwas Essbares.")?;
+        let food = item(tool).and_then(|i| i.food).ok_or("server.food")?;
         self.begin(t.now, uid, Work::Eat(food), 0);
         Ok(())
     }
@@ -249,7 +247,7 @@ impl Player {
         a: &Value,
     ) -> Result<(), &'static str> {
         if self.task.is_some() {
-            return Err("Der Abbau läuft bereits.");
+            return Err("server.mining");
         }
         if kind == "mine" {
             // Pickups and XP also bump the revision. Only a change of hand
@@ -265,10 +263,9 @@ impl Player {
                 return Err("");
             }
         } else if a["rev"] != self.state.inv_rev {
-            return Err("Inventar wurde inzwischen geändert.");
+            return Err("server.inventory_changed");
         }
-        let cell: Cell =
-            serde_json::from_value(a["cell"].clone()).map_err(|_| "Kein gültiges Ziel.")?;
+        let cell: Cell = serde_json::from_value(a["cell"].clone()).map_err(|_| "server.target")?;
         let Some(hit) = self.aimed(t.world).filter(|h| {
             h.cell == cell
                 && h.block == a["block"]
@@ -290,17 +287,13 @@ impl Player {
             }
             // The same silent cancellation as an in-progress swing losing
             // its target. A held button retries with a fresh, validated ray.
-            return Err(if retarget {
-                ""
-            } else {
-                "Ziel hat sich geändert."
-            });
+            return Err(if retarget { "" } else { "server.changed" });
         };
         if kind == "build" {
             let turn = a["turn"]
                 .as_u64()
                 .filter(|n| *n < 4)
-                .ok_or("Ungültige Ausrichtung.")?;
+                .ok_or("server.orientation")?;
             if [
                 CATALOG.ids["workbench"],
                 CATALOG.ids["campfire"],
@@ -315,10 +308,10 @@ impl Player {
                 return self.place_bench(t, hit, turn as usize);
             }
             if turn != self.body.turn() {
-                return Err("Ausrichtung hat sich geändert.");
+                return Err("server.rotated");
             }
             if hit.object.is_some() {
-                return Err("Der Platz ist belegt.");
+                return Err("server.occupied");
             }
             if self.state.hand() == CATALOG.ids["torch"] {
                 return self.place_torch(t, hit);
@@ -336,20 +329,20 @@ impl Player {
         let required = if let Some(obj) = &hit.object {
             self.cutting_hits(t, obj, tool)?
         } else {
-            let hits = &item(hit.block).ok_or("Unbekannter Block.")?.hits;
+            let hits = &item(hit.block).ok_or("server.block")?.hits;
             if hits.is_empty() || hit.cell[1] < 1 {
-                return Err("Grundgestein ist unzerstörbar.");
+                return Err("server.bedrock");
             }
             let Some(&required) = hits.get(&tool) else {
                 if tool == 0 {
                     self.injure(t.now);
                 }
                 return Err(if hits.contains_key(&CATALOG.ids["shovel"]) {
-                    "Benutze die Schaufel oder die leere Hand."
+                    "server.shovel"
                 } else if hits.contains_key(&0) {
-                    "Benutze die Spitzhacke oder die leere Hand."
+                    "server.pick_or_hands"
                 } else {
-                    "Hier brauchst du eine Spitzhacke."
+                    "server.pick"
                 });
             };
             required
@@ -368,7 +361,7 @@ impl Player {
     fn place_torch(&mut self, t: &mut Turn, hit: Hit) -> Result<(), &'static str> {
         let c = hit.before;
         let normal: Cell = std::array::from_fn(|i| c[i] - hit.cell[i]);
-        let key = address(c).ok_or("Kein Platz für die Fackel.")?.0;
+        let key = address(c).ok_or("server.torch_space")?.0;
         if normal[1] < 0
             || c == hit.cell
             || hit.block == CATALOG.ids["workbench"]
@@ -376,7 +369,7 @@ impl Player {
             || t.world.get(c) != Some(0)
             || t.world.occupied(c)
         {
-            return Err("Wähle die Oberseite oder eine freie Blockseite.");
+            return Err("server.face");
         }
         let [x, y, z] = c.map(f64::from);
         let id = uuid::Uuid::new_v4().to_string();
@@ -395,7 +388,7 @@ impl Player {
     fn place(&mut self, t: &mut Turn, hit: Hit) -> Result<(), &'static str> {
         let id = self.state.hand();
         if !item(id).is_some_and(|i| i.block && i.place) {
-            return Err("Wähle einen Baublock.");
+            return Err("server.building");
         }
         let c = hit.before;
         let [x, y, z] = c;
@@ -409,13 +402,13 @@ impl Player {
             || t.world.occupied(c)
             || t.world.get([x, y - 1, z]) == Some(CATALOG.ids["workbench"])
         {
-            return Err("Der Platz ist belegt.");
+            return Err("server.occupied");
         }
         if t.positions.iter().any(|&p| touches(p, c)) {
-            return Err("Hier steht jemand.");
+            return Err("server.player");
         }
         if !t.world.change(c, id, &mut t.changes) {
-            return Err("Platz hat sich geändert.");
+            return Err("server.space_changed");
         }
         let under = [x, y - 1, z];
         if t.world.get(under) == Some(CATALOG.ids["grass"]) {
@@ -454,7 +447,7 @@ impl Player {
         let hit = match m.work {
             Work::Eat(points) => {
                 if self.state.take(m.slot.into(), 1).is_none() {
-                    self.result(m.uid, Err("Der Vorrat ist leer."));
+                    self.result(m.uid, Err("server.empty"));
                     return;
                 }
                 self.state.food = (self.state.food + points).min(100);
@@ -489,7 +482,7 @@ impl Player {
                     .iter()
                     .any(|o| o["kind"] == 8 && o["state"]["support"] == json!(hit.cell))
             {
-                self.result(m.uid, Err("Nimm zuerst die Fackel ab."));
+                self.result(m.uid, Err("server.remove_torch"));
                 return;
             }
         }
@@ -503,7 +496,7 @@ impl Player {
             || t.world.occupied([x, y + 1, z])
             || !t.world.change(hit.cell, 0, &mut t.changes)
         {
-            self.result(m.uid, Err("Der Block ist belegt."));
+            self.result(m.uid, Err("server.occupied_block"));
             return;
         }
         if natural {

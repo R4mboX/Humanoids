@@ -197,3 +197,17 @@ Nur Teil null eines `chunk` darf `current` enthalten. Neun Paare aus vorzeichenb
 Der Client sendet beim Erforschen die Aktion `research` mit Knoten-ID `id` und Inventarstand `rev`. Der Server prüft den Blick auf die Bildschirmfront, den Charakterzustand, die Voraussetzungen und die Kosten. Die Bestätigung enthält im Inventar `researched` als Liste der erforschten IDs. Ein weiterer Auftrag für dieselbe ID verbraucht kein Material.
 
 Im gemeinsamen Katalog steht unter `research` je Projekt eine stabile `id`, die `category`, die Item-ID `icon`, die Position `row` ab 0 und `column` von 0 bis 2, die Liste `requires` der Vorgänger, bis zu vier Materialpaare `cost` aus Item-ID und Anzahl und die Liste `recipes` der Rezeptcodes. Die Vorgänger liegen in früheren Zeilen derselben Kategorie. Nur zugeordnete Rezepte wechseln von Fertigkeitsstufen zur Forschung. Die Texte heißen `research.category.<Kategorie>`, `research.node.<ID>.title` und `research.node.<ID>.description`.
+
+## Übersetzbare Meldungen ab 0.7.63
+
+Protokoll 11 bleibt gültig. HTTP-Fehler, `reject`, `result`, `damage`, `vitals` und Systemchat dürfen zusätzlich `message_id` und ein Objekt `params` enthalten. Die vollständige Liste der IDs steht unter `server.*` im [Sprachkatalog](../Source/locales/de.po). Die bisherigen HTTP-Statuscodes und `reject.code` bleiben für die Ablaufsteuerung maßgeblich. Eine leere ID steht für eine leere Meldung oder einen alten Text.
+
+| Ereignis | Kennungen und Parameter |
+| --- | --- |
+| Konto | z. B. `server.credentials`, `server.name_taken`, `server.rate_limit`. `wait_ms` enthält Millisekunden. |
+| Beitritt | z. B. `server.update_web`, `server.update_launcher`, `server.maintenance`, `server.kick`. |
+| Aktionen | z. B. `server.pod`, `server.ingredients`, `server.inventory_full`. `uid` und `ok` bestimmen das Ergebnis. Gegenstände und Mengen bleiben Zahlen in `inventory`, `station` und `catch`. |
+| Schaden und Tod | `server.fall` oder `server.drown` mit `amount`. Bei Tod sendet `server.death` die Felder `cause_id`, `x`, `y`, `z`. |
+| Chat | `server.joined` und `server.left` mit `name`, außerdem `server.chat_wait`. `sender_id` übersetzt die Absender Welt, Server und Spielleitung. Text von Spielern und Mitteilungen der Spielleitung bleiben im Original. |
+
+Für bisherige Clients bleiben `error`, `wait`, `reason`, `cause`, `death`, `from` und `text` verfügbar. Der Client zeigt bei fehlender Kennung den alten Text und bei unbekannter Kennung eine lokale Ersatzmeldung. Bei neuen Spielständen werden Todesursache und Koordinaten getrennt gespeichert. Bestehende Todesmeldungen sind bis zum Wiedereinstieg weiterhin lesbar.

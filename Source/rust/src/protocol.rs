@@ -88,8 +88,8 @@ impl Protocol {
             return Ok(self.protocol);
         }
         Err(match offer.platform {
-            Platform::Web => "Spielversion passt nicht zum Server. Bitte die Seite neu laden.",
-            _ => "Spielversion passt nicht zum Server. Bitte im Launcher nach Updates suchen.",
+            Platform::Web => "server.update_web",
+            _ => "server.update_launcher",
         })
     }
 }
@@ -218,8 +218,29 @@ impl Client {
     }
 }
 
+/// Wire 11 still has readers which display German fallback fields directly.
+/// Game logic and saved action results use only the stable identifier.
+pub fn legacy(id: &str) -> &str {
+    static MESSAGES: LazyLock<std::collections::HashMap<String, String>> = LazyLock::new(|| {
+        include_str!("../../locales/de.po")
+            .split("\n\n")
+            .filter_map(|entry| {
+                let (id, value) = entry.strip_prefix("msgid ")?.split_once("\nmsgstr ")?;
+                if !id.starts_with("\"server.") {
+                    return None;
+                }
+                Some((
+                    serde_json::from_str(id).ok()?,
+                    serde_json::from_str(value.trim()).ok()?,
+                ))
+            })
+            .collect()
+    });
+    MESSAGES.get(id).map_or(id, String::as_str)
+}
+
 pub fn reject(code: &str, reason: &str) -> serde_json::Value {
-    serde_json::json!({"t":"reject","code":code,"reason":reason,
+    serde_json::json!({"t":"reject","code":code,"reason":legacy(reason),"message_id":reason,"params":{},
         "minimum":WIRE.minimum_client,"protocol":WIRE.protocol})
 }
 
