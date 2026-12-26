@@ -95,8 +95,7 @@ impl Player {
         }
         let cabin =
             (0..4).flat_map(|x| [1.5, 0.5, 2.5, -0.5, -1.5].map(|z| [f64::from(x) - 1.5, 1., z]));
-        let p = std::iter::once([-1.5, 1., 1.675])
-            .chain(cabin)
+        let p = cabin
             .chain([[4.5, 0., 1.5], [4.5, 0., 2.5]])
             .map(|offset| ship.point(offset))
             .find(|&p| vacant(t, p))
@@ -145,13 +144,18 @@ impl Player {
         };
         // A newly selected site was just checked and has no hull in the world yet.
         // Do not close the glass onto another character in the doorway.
-        let [x, y, z] = ship.point([-2.01, 1., 1.675]);
+        let [x0, y0, z0, x1, y1, z1] = CATALOG.shapes.pod_door;
+        let [left, floor, rear] = ship.point([x0, y0, z0]);
+        let [right, top, front] = ship.point([x1, y1, z1]);
         let shape = &CATALOG.shapes.player;
         if (self.state.ship.is_some() && !vacant(t, p))
-            || t.positions.iter().any(|q| {
-                (q[0] - x).abs() < shape.radius + 0.04
-                    && (q[2] - z).abs() < shape.radius + 0.6
-                    && (q[1] - y).abs() < shape.height
+            || t.positions.iter().any(|&[x, y, z]| {
+                x + shape.radius > left
+                    && x - shape.radius < right
+                    && z + shape.radius > rear
+                    && z - shape.radius < front
+                    && y + shape.height > floor
+                    && y < top
             })
         {
             if let Some(q) = prior {

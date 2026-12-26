@@ -5,6 +5,7 @@ var door := Node3D.new()
 var smoke := Node3D.new()
 var age := 0.0
 var closed := false
+var door_tween: Tween
 var plaque := Label3D.new()
 var bounds: Array = []
 var boxes: Array[AABB] = []
@@ -28,16 +29,19 @@ func _init() -> void:
 	plaque.outline_size = 4
 	plaque.modulate = Color("fff4d9")
 	add_child(door)
-	door.position = Vector3(-2.01,3.12,1.675)
+	var frame: Array = Contract.catalog.shapes.pod_door
+	var height: float = frame[4]-frame[1]
+	var width: float = frame[5]-frame[2]
+	door.position = Vector3((frame[0]+frame[3])*0.5,frame[4],(frame[2]+frame[5])*0.5)
 	var glass := StandardMaterial3D.new()
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.albedo_color = Color(0.35,0.93,1.0,0.22)
 	glass.roughness = 0.15
-	_piece(Vector3(0,-1.06,0),Vector3(0.04,2.12,1.19),glass)
+	_piece(Vector3(0,-height*0.5,0),Vector3(0.04,height-0.24,width),glass)
 	var strip := StandardMaterial3D.new()
 	strip.albedo_color = Color("3c6675")
-	for y in [-0.06,-2.06]:
-		_piece(Vector3(0,y,0),Vector3(0.11,0.12,1.20),strip)
+	for y in [-0.06,-height+0.06]:
+		_piece(Vector3(0,y,0),Vector3(frame[3]-frame[0],0.12,width),strip)
 	add_child(smoke)
 	smoke.position = Vector3(3.1,3.35,-1.41)
 	var puff := BoxMesh.new()
@@ -88,10 +92,15 @@ func set_closed(value: bool, animate := true) -> void:
 	boxes.clear()
 	for b in bounds:
 		boxes.append(AABB(position+Vector3(b[0],b[1],b[2]),Vector3(b[3]-b[0],b[4]-b[1],b[5]-b[2])))
+	if door_tween:
+		door_tween.kill()
 	door.visible = true
 	var height := 1.0 if closed else 0.001
 	if animate and Prefs.values.motion:
-		create_tween().tween_property(door,"scale:y",height,0.35)
+		door_tween = create_tween()
+		door_tween.tween_property(door,"scale:y",height,0.35)
+		if not closed:
+			door_tween.tween_callback(door.hide)
 	else:
 		door.scale.y = height
 		door.visible = closed

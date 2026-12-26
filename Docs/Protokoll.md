@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Die drei Godot-Clients und der Rust-Server verwenden in 0.7.54 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.7.53, da der Einstieg ins Spiel die Interaktion mit dem Kryopod voraussetzt. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
+Die drei Godot-Clients und der Rust-Server verwenden in 0.7.56 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.7.56. Ältere Clients berechnen die Kollision am versetzten und schmaleren Kryopod noch mit den alten Maßen. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
 
 Der frühere Webclient und sein Node-Server verwendeten Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Version 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein, 0.4.13 Protokoll 9 für die Bewegungsbestätigung und 0.4.17 Protokoll 10 für serverseitige Treffer.
 
@@ -13,7 +13,7 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.7.54","protocols":[11],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.7.56","protocols":[11],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
@@ -148,7 +148,7 @@ Seit 0.5.43 löst ein einzelner Klick mit ausgewählter Nahrung genau eine Aktio
 
 Beim ersten Beitritt in einer Welt sucht der Server vor `welcome` einen Landeplatz. `ships` enthält die Schiffe der Umgebung nach Konto-ID. Das Feld `pod` in `welcome` und `teleport` bezeichnet den eigenen geschlossenen Kryopod. Bis zum Ausstieg unterbindet der Server Bewegung und Weltaktionen. `open_pod` hat keine Argumente. Der Server prüft Eigentümer und Position, sucht einen freien Ausstieg und speichert Türzustand und Spielerposition gemeinsam. Bei belegtem Ausstieg kann der Client die Aktion mit einer neuen ID wiederholen.
 
-Bei `respawn` und beim bestätigten `reset` lädt der Server die Umgebung des eigenen Schiffs und platziert die Figur erneut im geschlossenen Kryopod. Bestandsfiguren ohne Schiff erhalten dabei ihren Landeplatz. Vor einem Reset prüft der Server die Inventarrevision auch während der Landeplatzsuche. Erst wenn der Kryopod frei ist, setzt er die Figur und ihre Karte zurück. Bei einem Fehler bleiben Figur und Karte erhalten. Ein normaler Verbindungsaufbau erhält die letzte sichere Position einschließlich eines ausstehenden Ausstiegs.
+Bei `respawn` und beim bestätigten `reset` lädt der Server die Umgebung des eigenen Schiffs und platziert die Figur erneut im geschlossenen Kryopod. Bestandsfiguren ohne Schiff erhalten dabei ihren Landeplatz. Vor einem Reset prüft der Server die Inventarrevision auch während der Landeplatzsuche. Erst wenn der Kryopod frei ist, setzt er die Figur und ihre Karte zurück. Bei einem Fehler bleiben Figur und Karte erhalten. Ein normaler Verbindungsaufbau erhält die letzte sichere Position. Bei einem ausstehenden Ausstieg richtet der Server die Figur vor `welcome` an der aktuellen Mitte des geschlossenen Kryopods aus. Der Landeplatz bleibt dabei unverändert.
 
 Erst nach Speicherung meldet der Server den neuen Zustand mit `teleport`. Bewegungsfolgen bis einschließlich `seq` sind erledigt. Die Darstellung verwirft die bisherige Vorhersage und ältere Bewegungsbilder. Nur bei `reset=true` wird die Erkundung verworfen.
 

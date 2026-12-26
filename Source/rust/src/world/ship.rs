@@ -15,7 +15,8 @@ pub struct Ship {
 
 impl Ship {
     pub fn pod(&self) -> Position {
-        self.point([-2.6, 1., 1.675])
+        let [_, floor, rear, _, _, front] = CATALOG.shapes.pod_door;
+        self.point([-2.6, floor, (rear + front) / 2.])
     }
 
     fn bounds(&self) -> impl Iterator<Item = &[f64; 6]> {

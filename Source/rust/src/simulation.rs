@@ -269,6 +269,10 @@ impl Game {
             old.peer
                 .send(reject("replaced", "An einem anderen Gerät angemeldet."));
         }
+        // Closed pods anchor the occupant, including saves predating a cabin remodel.
+        if let Some(ship) = state.ship.as_ref().filter(|s| s.closed) {
+            state.p = ship.pod();
+        }
         let p = state.p;
         if !state.needs_ship {
             peer.send(landing::welcome(world, &id, p, self.tick));
