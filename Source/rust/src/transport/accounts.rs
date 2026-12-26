@@ -79,6 +79,13 @@ pub fn error(reason: &Denied) -> Response {
 }
 
 fn reply(host: &Host, native: bool, mut answer: Reply) -> Response {
+    if let Some(serde_json::Value::String(id)) = answer
+        .info
+        .as_object_mut()
+        .and_then(|o| o.remove("removed_owner"))
+    {
+        host.stats.erased.lock().unwrap().push(id);
+    }
     let mut headers = HeaderMap::new();
     headers.insert(
         header::CACHE_CONTROL,

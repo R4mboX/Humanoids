@@ -369,6 +369,9 @@ func _message(m: Dictionary) -> void:
 	if world.is_empty():
 		return
 	match m.t:
+		"ships":
+			if m.world==world:
+				terrain.update_ships(m.ships)
 		"chunk", "objects", "object", "block", "forget":
 			_landscape(m)
 		"chat":

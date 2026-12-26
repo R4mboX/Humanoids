@@ -5,11 +5,27 @@ var door := Node3D.new()
 var smoke := Node3D.new()
 var age := 0.0
 var closed := false
+var plaque := Label3D.new()
 var boxes: Array[AABB] = []
 
 
 func _init() -> void:
 	add_child(HULL.instantiate())
+	var signboard := MeshInstance3D.new()
+	signboard.position = Vector3(2.65,2.1,2.91)
+	signboard.mesh = BoxMesh.new()
+	signboard.mesh.size = Vector3(0.085,0.35,0.94)
+	var backing := StandardMaterial3D.new()
+	backing.albedo_color = Color("14233a")
+	signboard.material_override = backing
+	add_child(signboard)
+	signboard.add_child(plaque)
+	plaque.position.x = 0.049
+	plaque.rotation.y = PI/2.0
+	plaque.font = preload("res://ui/art/manrope.ttf")
+	plaque.font_size = 56
+	plaque.outline_size = 4
+	plaque.modulate = Color("fff4d9")
 	add_child(door)
 	door.position = Vector3(-2.01,3.12,1.675)
 	var glass := StandardMaterial3D.new()
@@ -59,7 +75,7 @@ func _piece(at: Vector3, size: Vector3, material: Material) -> void:
 
 func setup(data: Dictionary) -> void:
 	position = Vector3(data.at[0],data.at[1],data.at[2])
-	smoke.visible = data.damaged
+	update_status(data)
 	set_closed(data.closed,false)
 	boxes.clear()
 	for b in Contract.catalog.shapes.ship:
@@ -75,3 +91,13 @@ func set_closed(value: bool, animate := true) -> void:
 	else:
 		door.scale.y = height
 		door.visible = closed
+
+
+func update_status(data: Dictionary) -> void:
+	smoke.visible = data.damaged
+	if closed!=data.closed:
+		set_closed(data.closed)
+	if plaque.text!=data.name:
+		plaque.text = data.name
+		var width := plaque.font.get_string_size(plaque.text,HORIZONTAL_ALIGNMENT_LEFT,-1,plaque.font_size).x
+		plaque.pixel_size = minf(0.0038,0.86/maxf(1.0,width))

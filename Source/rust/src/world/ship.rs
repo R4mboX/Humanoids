@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Ship {
     pub at: Cell,
+    pub name: String,
+    pub yaw: u8,
     pub damaged: bool,
     pub engines: bool,
     pub closed: bool,
@@ -29,5 +31,35 @@ impl Ship {
             }
         }
         top
+    }
+}
+
+impl Ship {
+    pub fn reserved(&self, [x, y, z]: Cell) -> bool {
+        let [a, b, c] = self.at;
+        (a - 5..a + 5).contains(&x) && (b..b + 5).contains(&y) && (c - 5..c + 5).contains(&z)
+    }
+
+    pub fn blocks_ray(&self, origin: Position, v: Position, length: f64) -> bool {
+        let o: Position = std::array::from_fn(|i| origin[i] - f64::from(self.at[i]));
+        if o[0].abs() > length + 5. || o[2].abs() > length + 5. {
+            return false;
+        }
+        CATALOG.shapes.ship.iter().any(|bounds| {
+            let (mut lo, mut hi) = (0f64, length);
+            for i in 0..3 {
+                if v[i].abs() < 1e-10 {
+                    if o[i] < bounds[i] || o[i] > bounds[i + 3] {
+                        return false;
+                    }
+                } else {
+                    let a = (bounds[i] - o[i]) / v[i];
+                    let b = (bounds[i + 3] - o[i]) / v[i];
+                    lo = lo.max(a.min(b));
+                    hi = hi.min(a.max(b));
+                }
+            }
+            lo < hi
+        })
     }
 }

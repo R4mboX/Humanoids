@@ -413,3 +413,18 @@ func camp_mesh() -> Mesh:
 		_camp_mesh = instance.get_child(0).mesh
 		instance.free()
 	return _camp_mesh
+
+
+func update_ships(snapshot: Dictionary) -> void:
+	for owner in ships.keys():
+		if not snapshot.has(owner):
+			ships[owner].queue_free()
+			ships.erase(owner)
+	for owner in snapshot:
+		if not ships.has(owner):
+			var ship := preload("res://world/ship.gd").new()
+			ships[owner] = ship
+			add_child(ship)
+			ship.setup(snapshot[owner])
+		else:
+			ships[owner].update_status(snapshot[owner])

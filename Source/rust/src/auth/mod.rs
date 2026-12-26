@@ -335,7 +335,7 @@ impl Auth {
             eprintln!("Offene Charakterlöschung beim nächsten Start nachholen: {err}");
         }
         Ok(Reply {
-            info: json!({"deleted":true}),
+            info: json!({"deleted":true,"removed_owner":who.id}),
             session: Some(String::new()),
         })
     }

@@ -136,6 +136,14 @@ func trace(origin: Vector3, direction: Vector3) -> Dictionary:
 func _nearest(o: Vector3, v: Vector3) -> Dictionary:
 	var result := trace(o,v)
 	var best: float = result.get("distance",Contract.catalog.shapes.player.reach)
+	for ship in game.terrain.ships.values():
+		if ship.position.distance_squared_to(o)>196:
+			continue
+		for bounds: AABB in ship.boxes:
+			var contact = bounds.intersects_ray(o,v)
+			if contact!=null and o.distance_to(contact)<best:
+				best = o.distance_to(contact)
+				result = {}
 	var a := v.x*v.x+v.z*v.z+1e-12
 	var dy := v.y if v.y!=0 else 1e-12
 	var middle := Vector2i(floori(o.x/16),floori(o.z/16))
@@ -203,6 +211,9 @@ func _mark_object(stage: int) -> void:
 
 
 func _clear(c: Vector3i) -> bool:
+	for ship in game.terrain.ships.values():
+		if AABB(ship.position-Vector3(5,0,5),Vector3(10,5,10)).has_point(Vector3(c)+Vector3.ONE*0.5):
+			return false
 	if game.block(c+Vector3i.DOWN)==Contract.catalog.ids.workbench or c.y <= 0 or c.y >= Contract.catalog.world.height-1 or game.block(c) not in [0,Contract.catalog.ids.water]:
 		return false
 	var shape: Dictionary = Contract.catalog.shapes.player

@@ -5,6 +5,7 @@ pub mod control;
 mod fishing;
 mod grove;
 mod items;
+mod landing;
 mod social;
 mod survival;
 mod workshop;
@@ -34,6 +35,7 @@ use tokio::sync::{mpsc, watch};
 
 #[derive(Default)]
 pub struct Stats {
+    pub erased: std::sync::Mutex<Vec<String>>,
     pub world_name: Option<String>,
     pub world: Option<String>,
     pub maintenance: AtomicBool,
@@ -98,6 +100,8 @@ pub struct Identity {
 struct Player {
     peer: Peer,
     owner: String,
+    landing_zone: usize,
+    sent_ships: BTreeMap<String, crate::world::ship::Ship>,
     bench: Option<(String, u64)>,
     name: String,
     body: Body,
@@ -262,14 +266,15 @@ impl Game {
                 .send(reject("replaced", "An einem anderen Gerät angemeldet."));
         }
         let p = state.p;
-        peer.send(
-            json!({"t":"welcome","sea":world.sea,"now":now_ms(),"initial_chunks":crate::world::stream::FIRST,"world":world.id,"self":id,"p":p,"tick":self.tick,
-            "version":VERSION,"protocol":WIRE.protocol,"catalog":WIRE.catalog}),
-        );
+        if !state.needs_ship {
+            peer.send(landing::welcome(world, &id, p, self.tick));
+        }
         self.players.insert(
             id.clone(),
             Player {
                 owner: id,
+                landing_zone: 0,
+                sent_ships: Default::default(),
                 bench: None,
                 peer,
                 name: identity.name,
@@ -327,8 +332,22 @@ impl Game {
                 .store(stats.save_request.load(Relaxed), Relaxed);
             return;
         };
+        for id in stats.erased.lock().unwrap().drain(..) {
+            world.ships.remove(&id);
+            self.recent.remove(&id);
+            self.players.remove(&id);
+        }
         let now = now_ms();
         let production = world.production(now);
+        let occupied: Vec<_> = self
+            .players
+            .values()
+            .filter(|p| !p.state.needs_ship && p.state.death.is_empty())
+            .map(|p| p.body.p)
+            .collect();
+        for player in self.players.values_mut().filter(|p| p.state.needs_ship) {
+            player.land(world, &occupied, self.tick);
+        }
         for p in self.players.values_mut() {
             if crate::crafting::complete(
                 &mut p.state.jobs,
@@ -427,6 +446,7 @@ impl Game {
         let confirm = production
             || self.players.values().any(|p| {
                 !p.replies.is_empty()
+                    || p.state.ship != p.checkpoint.ship
                     || p.state.inv_rev != p.checkpoint.inv_rev
                     || p.state.death != p.checkpoint.death
                     || p.survival.teleport.is_some()

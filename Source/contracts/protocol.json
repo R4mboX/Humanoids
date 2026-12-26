@@ -1,6 +1,6 @@
 {
   "protocol": 11,
-  "minimum_client": "0.7.46",
+  "minimum_client": "0.7.52",
   "catalog": 1,
   "limits": {
     "client_bytes": 8192,
@@ -44,6 +44,7 @@
     "ping": "seq:u53"
   },
   "server": {
+    "ships": "world:id ships:{owner:{at:cell,name:string,yaw:u8,damaged:bool,engines:bool,closed:bool}}",
     "welcome": "version:semver protocol:u16 catalog:u16 world:id self:id tick:u53 p:xyz initial_chunks:u16 now:u53 sea:u8",
     "reject": "code:string reason:string minimum:semver protocol:u16",
     "frame": "now:u53 tick:u53 seq:u53 discarded:u53 players:player[] drops:drop[] markers:marker[]",

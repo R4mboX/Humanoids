@@ -84,6 +84,14 @@ impl Game {
         let limit = (CACHE_LIMIT - FIRST) / self.players.len().max(1);
         let mut demand = BTreeMap::new();
         for player in self.players.values_mut() {
+            if player.state.needs_ship {
+                if let Some(keys) = player.landing_area(world) {
+                    for key in keys {
+                        demand.insert(key, (-2, 0));
+                    }
+                }
+                continue;
+            }
             let center = stream::center(player.body.p);
             let r = if player.ready { player.radius } else { 1 };
             let sector = (player.body.yaw * 8.).round() as i32;
@@ -122,7 +130,10 @@ impl Game {
         }
         stats.chunks.store(world.chunks.len() as u64, Relaxed);
         for player in self.players.values_mut() {
-            player.send_part(world, stats);
+            if !player.state.needs_ship {
+                player.send_ships(world);
+                player.send_part(world, stats);
+            }
         }
     }
 }

@@ -7,7 +7,11 @@ fn vacant(t: &Turn, p: Position) -> bool {
     let cell_x = x.floor() as i32;
     let cell_z = z.floor() as i32;
     let ground = t.world.get([cell_x, (y - 0.05).floor() as i32, cell_z]);
-    ground.is_some_and(|id| id != 0 && id != CATALOG.ids["water"])
+    (t.world
+        .ships
+        .values()
+        .any(|s| (s.footing(x, z, y - 0.04, y, shape.radius) - y).abs() < 0.001)
+        || ground.is_some_and(|id| id != 0 && id != CATALOG.ids["water"]))
         && y + shape.height < CATALOG.world.height as f64
         && t.world
             .get([cell_x, (y + shape.eye).floor() as i32, cell_z])
@@ -109,7 +113,9 @@ impl Player {
         t.positions.push(p);
         if reset {
             let rev = self.state.inv_rev + 1;
+            let ship = self.state.ship.take();
             self.state = PlayerState::fresh(p);
+            self.state.ship = ship;
             self.state.inv_rev = rev;
             if let Some(stream) = &mut t.world.stream {
                 self.atlas.reset();

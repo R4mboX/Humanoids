@@ -86,6 +86,10 @@ pub struct Stack {
 
 #[derive(Clone, PartialEq, Deserialize, Serialize)]
 pub struct PlayerState {
+    #[serde(default)]
+    pub needs_ship: bool,
+    #[serde(default)]
+    pub ship: Option<crate::world::ship::Ship>,
     pub p: Position,
     #[serde(default)]
     pub yaw: f64,
@@ -121,6 +125,8 @@ impl PlayerState {
     pub fn fresh(spawn: Position) -> Self {
         Self {
             p: spawn,
+            needs_ship: false,
+            ship: None,
             yaw: 0.,
             pitch: -0.18,
             hp: 100,
@@ -169,7 +175,8 @@ impl WorldDb {
         let state = if let Some(saved) = saved {
             serde_json::from_str(&saved)?
         } else {
-            let fresh = PlayerState::fresh(self.info.spawn);
+            let mut fresh = PlayerState::fresh(self.info.spawn);
+            fresh.needs_ship = true;
             tx.execute(
                 "INSERT INTO players VALUES(?1,?2)",
                 params![player, serde_json::to_string(&fresh)?],
@@ -312,9 +319,23 @@ impl WorldDb {
         self.overlay(key, generator.chunk(key))
     }
 
+    fn load_ships(&self) -> Result<std::collections::BTreeMap<String, crate::world::ship::Ship>> {
+        // A ship shares its owner's world save, including deletion and backup.
+        let mut ships = std::collections::BTreeMap::new();
+        let mut query=self.db.prepare("SELECT id,json_extract(state,'$.ship') FROM players WHERE json_type(state,'$.ship')='object'")?;
+        let mut rows = query.query([])?;
+        while let Some(row) = rows.next()? {
+            ships.insert(
+                row.get(0)?,
+                serde_json::from_str(&row.get::<_, String>(1)?)?,
+            );
+        }
+        Ok(ships)
+    }
+
     pub fn start(self) -> Result<crate::world::World> {
         Ok(crate::world::World {
-            ships: Default::default(),
+            ships: self.load_ships()?,
             rivers: if self.info.generator >= 2 {
                 Some(crate::generator::Generator::from_map(&self.info)?)
             } else {
