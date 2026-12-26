@@ -112,11 +112,11 @@ impl Bench {
         let mut at = 0;
         while let Some(t) = copy.event() {
             at = t;
-            copy.advance(t);
+            copy.advance(t, &mut |_, _| {});
         }
         at
     }
-    pub fn advance(&mut self, now: i64) -> bool {
+    pub fn advance(&mut self, now: i64, delivered: &mut impl FnMut(&str, u16)) -> bool {
         let mut changed = false;
         while let Some(at) = self.event().filter(|&t| t <= now) {
             changed = true;
@@ -137,17 +137,18 @@ impl Bench {
                 j.left = 0;
                 j.blocked = true;
             }
-            self.resume(at);
+            self.resume(at, delivered);
         }
         changed
     }
-    pub fn resume(&mut self, at: i64) {
+    pub fn resume(&mut self, at: i64, delivered: &mut impl FnMut(&str, u16)) {
         if self
             .jobs
             .first()
             .is_some_and(|j| j.blocked && fits(&self.output, j.product))
         {
             deposit(&mut self.output, self.jobs[0].product);
+            delivered(&self.jobs[0].owner, self.jobs[0].recipe);
             if self.jobs[0].finish() {
                 self.jobs.remove(0);
             }

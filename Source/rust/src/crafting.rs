@@ -296,6 +296,20 @@ pub fn cancel(
     }
     Ok(excess)
 }
+// Only the first unfinished quest can advance. Call after a successful deposit.
+pub fn credit(progress: &mut BTreeMap<String, u32>, recipe: u16) -> bool {
+    if let Some(q) = CATALOG
+        .quests
+        .iter()
+        .find(|q| progress.get(&q.id).copied().unwrap_or(0) < q.goal)
+        && q.recipe == recipe
+    {
+        *progress.entry(q.id.clone()).or_default() += 1;
+        return true;
+    }
+    false
+}
+
 pub fn complete(
     jobs: &mut Vec<Job>,
     slots: &mut Slots,
@@ -313,15 +327,8 @@ pub fn complete(
             break;
         }
         slots.copy_from_slice(&next);
-        // Credit only the first unfinished quest, after delivery succeeds.
-        if j.owner == owner
-            && let Some(q) = CATALOG
-                .quests
-                .iter()
-                .find(|q| progress.get(&q.id).copied().unwrap_or(0) < q.goal)
-            && q.recipe == j.recipe
-        {
-            *progress.entry(q.id.clone()).or_default() += 1;
+        if j.owner == owner {
+            credit(progress, j.recipe);
         }
         let at = if j.blocked { now } else { j.end_ms };
         if j.finish() {

@@ -881,7 +881,10 @@
       "icon": "item-129.png"
     }
   ],
-  "quests": [{"id":"workbench","recipe":85,"goal":1}],
+  "quests": [
+    {"id":"workbench","recipe":85,"goal":1},
+    {"id":"rod","recipe":105,"goal":1}
+  ],
   "research": [],
   "recipes": [
     {
@@ -1077,11 +1080,11 @@
       "cost": [
         [
           80,
-          1
+          8
         ],
         [
           104,
-          1
+          2
         ]
       ],
       "level": 0,

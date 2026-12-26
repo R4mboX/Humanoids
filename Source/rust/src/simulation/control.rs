@@ -85,6 +85,7 @@ impl Game {
                     return Err("Die Figur lädt noch.");
                 }
                 let t = Turn {
+                    deliveries: Vec::new(),
                     world: self.world.as_mut().ok_or("Keine Welt.")?,
                     drops: &mut self.drops,
                     now: now_ms(),

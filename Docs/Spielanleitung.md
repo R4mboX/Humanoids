@@ -13,6 +13,8 @@ Beim Beitritt zeigt das Spiel, welche Bilder, Klänge und Landschaftsabschnitte 
 5. Deine erste Quest lautet „Stelle eine Werkbank her.“ Sammle 20 Holz. Im Questbuch unter **E** siehst du den Fortschritt und kommst direkt zum Rezept. Öffne mit **C** den Tab „Herstellen“ und wähle die Werkbank. Nach 20 Sekunden findest du sie im Inventar.
 6. Lege die Bank in die erste Reihe, wähle sie aus und ziele auf zwei freie, ebene Blockoberseiten. Drehe sie mit **R** und stelle sie mit Rechtsklick auf. An der Bank öffnest du mit **F**, **C** oder Rechtsklick die gemeinsamen Aufträge.
 
+Nach der Werkbank lautet die zweite Quest „Stelle eine Astangel her.“ Das Questbuch zeigt die benötigten Mengen für Holz und Schnur. Die Quest zählt, sobald die Angel aus deinem Auftrag im Ausgabefach der Werkbank liegt. Abgeschlossene Quests lassen sich im Questbuch erneut lesen.
+
 ## Steuerung
 
 | Eingabe | Aktion |
@@ -64,7 +66,7 @@ Deine Aufträge für dasselbe stapelbare Ergebnis teilen sich einen Platz. Du ka
 | Werkbank | 20 Holz | 20 Sekunden | – |
 | 4 Holz | 1 Baumstamm | – | 5 Sekunden |
 | Schnur | 5 Flachs | – | 5 Sekunden |
-| Astangel | 1 Holz und 1 Schnur | – | 5 Sekunden |
+| Astangel | 8 Holz und 2 Schnur | – | 5 Sekunden |
 | Axt, Schaufel oder Schwert | je 2 Holz | 10 Sekunden | 5 Sekunden |
 | Spitzhacke | 3 Holz | 10 Sekunden | 5 Sekunden |
 | Holzhelm oder Holzstiefel ab Holzfällen Stufe 1 | je 2 Holz | – | 5 Sekunden |
@@ -137,7 +139,7 @@ Stelle eine Fackel aus einem Holz und einer Kohle her. Ziehe die frisch hergeste
 
 In Lichttal und anderen Welten ab Generator 9 wächst **Flachs** in Gruppen auf Gras. Ziele auf eine reife Pflanze und drücke **F**. Du erhältst einen Flachs und mit 50 % Wahrscheinlichkeit zusätzlich einen Flachssamen. Bei der Ernte entfernst du die ganze Pflanze. Für die nächste Ernte säst du neu aus. Setze einen Flachssamen mit Rechtsklick auf freie Erde oder einen Grasblock. Auch die gerade abgeerntete Stelle ist sofort wieder frei. Nach einer Stunde ist der Flachs erntereif.
 
-An der Werkbank kannst du **5 Flachs in 5 Sekunden zu 1 Schnur** verarbeiten. Bei langen Rezeptlisten blätterst du mit dem Mausrad oder den Pfeilen neben „Rezepte“. Aus **1 Holz und 1 Schnur** entsteht an der Werkbank in 5 Sekunden eine Astangel.
+An der Werkbank kannst du **5 Flachs in 5 Sekunden zu 1 Schnur** verarbeiten. Bei langen Rezeptlisten blätterst du mit dem Mausrad oder den Pfeilen neben „Rezepte“. Aus **8 Holz und 2 Schnur** entsteht an der Werkbank in 5 Sekunden eine Astangel.
 
 ### Angeln
 

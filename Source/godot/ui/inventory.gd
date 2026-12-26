@@ -218,6 +218,8 @@ func _tab(index: int) -> void:
 	crafting = index==1
 	skills = index==2
 	book = index==3
+	if book:
+		journal.selected = ""
 	wardrobe.dragging = false
 	wardrobe.piece_drag = -1
 	_cancel()

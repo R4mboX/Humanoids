@@ -82,6 +82,15 @@ msgstr "Zum Rezept"
 msgid "quest.workbench.title"
 msgstr "Stelle eine Werkbank her."
 
+msgid "quest.workbench.description"
+msgstr "Die Werkbank kannst du mit {wood} Holz im Rucksack herstellen."
+
+msgid "quest.rod.title"
+msgstr "Stelle eine Astangel her."
+
+msgid "quest.rod.description"
+msgstr "Die Astangel kannst du mit {wood} Holz und {cord} Schnur an der Werkbank herstellen."
+
 msgid "quest.workbench.tip"
 msgid_plural "quest.workbench.tip.other"
 msgstr[0] "Dir fehlt noch {count} Holz. Hebe Totholz mit {key} auf."

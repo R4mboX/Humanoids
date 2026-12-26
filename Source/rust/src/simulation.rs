@@ -351,7 +351,9 @@ impl Game {
             self.players.remove(&id);
         }
         let now = now_ms();
-        let production = world.production(now);
+        let mut deliveries = Vec::new();
+        let production = world.production(now, &mut deliveries);
+        Self::credit_stations(world, &mut self.players, &mut self.recent, &mut deliveries);
         let occupied: Vec<_> = self
             .players
             .values()
@@ -379,6 +381,7 @@ impl Game {
             drops: &mut self.drops,
             changes: Vec::new(),
             messages: Vec::new(),
+            deliveries,
             positions: self
                 .players
                 .values()
@@ -459,6 +462,12 @@ impl Game {
                 p.nearby(t.world, t.drops, now)
             }
         }
+        Self::credit_stations(
+            t.world,
+            &mut self.players,
+            &mut self.recent,
+            &mut t.deliveries,
+        );
         let messages = t.messages;
         let changes = t.changes;
         for (at, change) in changes {

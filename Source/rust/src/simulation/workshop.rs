@@ -20,10 +20,12 @@ impl World {
         }
     }
 
-    pub(super) fn production(&mut self, now: i64) -> bool {
+    pub(super) fn production(&mut self, now: i64, deliveries: &mut Vec<(String, u16)>) -> bool {
         let mut changed = false;
         for (id, b) in &mut self.workshops.all {
-            if b.advance(now) {
+            if b.advance(now, &mut |owner, recipe| {
+                deliveries.push((owner.to_owned(), recipe))
+            }) {
                 b.rev += 1;
                 if let Some(stream) = &mut self.stream {
                     stream.dirty.benches.insert(id.clone(), Some(b.clone()));
@@ -357,7 +359,9 @@ impl Player {
         }
         self.state.inv_rev += 1;
         if let Some(b) = station {
-            b.resume(t.now);
+            b.resume(t.now, &mut |owner, recipe| {
+                t.deliveries.push((owner.to_owned(), recipe))
+            });
             b.rev += 1;
             if b.kiln.is_some() || b.fire.is_some() {
                 let copy = b.clone();
@@ -371,5 +375,30 @@ impl Player {
             t.world.spawn_drop(t.drops, [x, y + 0.5, z], stack, t.now);
         }
         Ok(())
+    }
+}
+
+impl Game {
+    // A withdrawal can unblock someone else's order, even after they left.
+    pub(super) fn credit_stations(
+        world: &mut World,
+        players: &mut BTreeMap<String, Player>,
+        recent: &mut BTreeMap<String, (u64, PlayerState)>,
+        deliveries: &mut Vec<(String, u16)>,
+    ) {
+        for (owner, recipe) in deliveries.drain(..) {
+            if let Some(player) = players.get_mut(&owner) {
+                if crafting::credit(&mut player.state.quests, recipe) {
+                    player.state.inv_rev += 1;
+                }
+            } else if let Some(stream) = &mut world.stream {
+                if let Some((_, state)) = recent.get_mut(&owner)
+                    && crafting::credit(&mut state.quests, recipe)
+                {
+                    state.inv_rev += 1;
+                }
+                stream.dirty.deliveries.push((owner, recipe));
+            }
+        }
     }
 }
