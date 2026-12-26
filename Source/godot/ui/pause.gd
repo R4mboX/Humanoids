@@ -1,6 +1,7 @@
 extends "res://ui/widgets.gd"
 ## Multiplayer continues behind the menu. The server alone can replace a character.
 
+signal quit_requested
 signal manage(operation: String, data: Dictionary)
 var server := ""
 var game
@@ -71,11 +72,12 @@ func pause_game() -> void:
 	_page("pause",game.profile.get("world_name","Humanoids"))
 	_note("Die Welt läuft weiter.")
 	_add("Weiterspielen",close,true).grab_focus()
-	_add("Einstellungen",game.options_requested.emit.bind(0))
 	_add("Steuerung",game.options_requested.emit.bind(1))
+	_add("Einstellungen",game.options_requested.emit.bind(0))
 	_add("Account verwalten",_account)
+	_add("Charakter zurücksetzen",confirm_reset)
 	_add("Zur Serverliste",game.leave.emit)
-	_add("Charakter zurücksetzen …",confirm_reset)
+	_add("Spiel beenden",quit_requested.emit)
 
 
 func _account() -> void:

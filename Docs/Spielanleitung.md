@@ -156,7 +156,7 @@ Ernte mit **F** fünf Brombeeren oder zwei Walderdbeeren an einer reifen Pflanze
 
 Oben links zeigt das Herz dein Leben und der Apfel deine Nahrung. Beide Werte beginnen bei 100. Im Spiel kostet dich jede Viertelminute einen Nahrungspunkt. Bei leerem Balken wirst du langsamer und die Heilung pausiert. Mit Nahrung und ausreichend Luft erholst du dich nach der Schutzzeit um einen Lebenspunkt alle zehn Sekunden. Unter Wasser zeigt ein eigener Balken den Luftvorrat. Meide tiefe Stürze und tauche rechtzeitig auf.
 
-Nach dem Tod bleiben deine Gegenstände und deine Karte erhalten. Bestätige den Wiedereinstieg am Startplatz. **Tab → Charakter zurücksetzen …** hat weitreichendere Folgen. Erst nach der Bestätigung gehen dein Inventar, Ausrüstung, persönliche Aufträge, Erfahrung und Erkundung in dieser Welt verloren. Konto, Einstellungen und gemeinsame Welt bleiben erhalten.
+Nach dem Tod bleiben deine Gegenstände und deine Karte erhalten. Bestätige den Wiedereinstieg am Startplatz. **Tab → Charakter zurücksetzen** hat weitreichendere Folgen. Erst nach der Bestätigung gehen dein Inventar, Ausrüstung, persönliche Aufträge, Erfahrung und Erkundung in dieser Welt verloren. Konto, Einstellungen und gemeinsame Welt bleiben erhalten.
 
 ## Gemeinsam unterwegs
 
@@ -180,4 +180,4 @@ Unter **Tab → Account verwalten** kannst du dein Passwort ändern oder dich ab
 
 **Account löschen** betrifft das angezeigte Konto und alle deine Charaktere auf diesem Server einschließlich Inventar, Karte und Einstellungen. Prüfe Server und Namen, bevor du dein Passwort eingibst und **Account endgültig löschen** wählst. Bis dahin kannst du abbrechen. Gemeinsame Bauwerke und Konten auf anderen Servern bleiben erhalten.
 
-**Spiel beenden** schließt das Desktop-Spiel und führt im Browser zur Startseite. Deine gespeicherte Anmeldung bleibt erhalten.
+**Spiel beenden** im Startmenü oder im Spiel unter **Tab** schließt das Desktop-Spiel und führt im Browser zur Startseite. Deine gespeicherte Anmeldung bleibt erhalten.

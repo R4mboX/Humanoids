@@ -269,6 +269,7 @@ func _return_to_list() -> void:
 
 
 func _quit_game() -> void:
+	_disconnect_game()
 	if account.web:
 		JavaScriptBridge.get_interface("location").assign("/")
 		return
@@ -337,6 +338,7 @@ func _join() -> void:
 	game.options_requested.connect(options.open)
 	game.dialog.server = account.origin.trim_prefix("https://")
 	game.dialog.manage.connect(_manage)
+	game.dialog.quit_requested.connect(_quit_game, CONNECT_DEFERRED)
 	game.leave.connect(_leave, CONNECT_DEFERRED)
 	game.progress.connect(func(text: String):
 		if page == "joining":
@@ -368,13 +370,17 @@ func _manage(op: String, data: Dictionary) -> void:
 		_leave()
 
 
-func _leave() -> void:
+func _disconnect_game() -> void:
 	if game:
 		game.ended.disconnect(_ended)
 		game.pointer.release()
 		game.connection.close()
 		game.queue_free()
 		game = null
+
+
+func _leave() -> void:
+	_disconnect_game()
 	_return_to_list()
 
 
