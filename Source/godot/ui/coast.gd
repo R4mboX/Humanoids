@@ -70,9 +70,9 @@ func _shore() -> void:
 
 func _resize() -> void:
 	var window := Vector2(get_window().size)
-	if window.y<=0:
+	if window.x<=0 or window.y<=0:
 		return
-	size = Vector2i(window*minf(1,1280.0/window.x)*Prefs.values.resolution*0.01)
+	size = Vector2i((window*Prefs.values.resolution*0.01).round()).max(Vector2i.ONE)
 	terrain.apply_settings()
 	terrain.build(100000)
 	_draw_coast()

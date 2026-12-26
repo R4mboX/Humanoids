@@ -285,3 +285,7 @@ Der Effekt „Riss“ für bestätigten Fallschaden in `Source/godot/audio/riss.
 ### Erzgruppen ab Generator 11
 
 Das 10er-Raster der Kohle bestimmt auch die Startpunkte der Metallerze. Freie Rasterzellen können je nach Höhe Kupfer- oder Eisenerz enthalten. Außerhalb der Reichweite der bisherigen Kohlevorkommen wachsen Gruppen von 3 bis 8 Blöcken über gemeinsame Flächen. Beide Seiten der Chunkgrenze berechnen die Gruppe vor dem Zuschneiden.
+
+## Zielauflösung ab 0.7.47
+
+Für Browser, Windows und Linux Vorschauen und Bildvergleiche bei 1920 × 1080 mit 100 % 3D-Auflösung und normaler Menügröße aufnehmen. Die Referenzfläche in Godot beträgt 1920 × 1080. Bei Standardgröße entsprechen 1,5 Bildpunkte einer logischen UI-Einheit. Dadurch behalten HUD, Menüs und Zeiger ihre Proportionen. Die 3D-Auflösung wird davon unabhängig auf die tatsächliche Ausgabefläche angewendet, auch für den Küstenhintergrund. Zusätzlich kleinere Fenster und abweichende Seitenverhältnisse prüfen.

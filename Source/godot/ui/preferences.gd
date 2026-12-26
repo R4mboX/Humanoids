@@ -19,7 +19,10 @@ var values := {}
 var rules: Dictionary
 var codes := SPECIAL.duplicate()
 var web := OS.has_feature("web")
-var size := Vector2i(1280,720)
+# The Full HD reference uses 1.5 output pixels per UI unit at default scale.
+const REFERENCE := Vector2i(1920,1080)
+const UI_DENSITY := 1.5
+var size := REFERENCE
 var timer: Timer
 var modal := false
 var fullscreen := false
@@ -145,7 +148,8 @@ func radius() -> int:
 func apply() -> void:
 	var win := get_window()
 	# Keep inventory and workshop reachable on 4:3 and wide monitors alike.
-	win.content_scale_size = Vector2i(maxi(1056,roundi(1280/values.scale)),maxi(650,roundi(720/values.scale)))
+	win.content_scale_size = REFERENCE
+	win.content_scale_factor = minf(UI_DENSITY*values.scale,REFERENCE.y/650.0)
 	win.scaling_3d_scale = values.resolution*0.01
 	for channel in ["volume","effects","ambient","music"]:
 		var bus := 0 if channel=="volume" else AudioServer.get_bus_index(channel)
