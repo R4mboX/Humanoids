@@ -17,14 +17,21 @@ pub enum Finished {
 }
 const LIMIT: u64 = 384 * 1024 * 1024;
 
-fn unpack(dir: &Path, archive: &Path) -> Result<()> {
+fn unpack(dir: &Path, archive: &Path, starter: bool) -> Result<()> {
     let mut remaining = LIMIT;
     let mut entry = |name: &str, len: u64, file: &mut dyn Read| -> Result<()> {
         ensure!(
-            matches!(
-                name,
-                GAME | "build.json" | "Lizenzen.txt" | "Start.txt" | "Humanoids.pck"
-            ) || cfg!(windows) && name == "HumanoidsVault.exe",
+            if starter {
+                matches!(
+                    name,
+                    crate::starter::EXE | "Start.txt" | "Launcher-Lizenzen.txt"
+                )
+            } else {
+                matches!(
+                    name,
+                    GAME | "build.json" | "Lizenzen.txt" | "Start.txt" | "Humanoids.pck"
+                ) || cfg!(windows) && name == "HumanoidsVault.exe"
+            },
             "Unerwartete Datei im Paket"
         );
         ensure!(len > 0 && len <= remaining, "Unzulässige Paketgröße");
@@ -35,7 +42,7 @@ fn unpack(dir: &Path, archive: &Path) -> Result<()> {
         );
         remaining -= len;
         #[cfg(unix)]
-        if name == GAME {
+        if name == GAME || name == crate::starter::EXE {
             use std::os::unix::fs::PermissionsExt;
             output.set_permissions(fs::Permissions::from_mode(0o755))?;
         }
@@ -45,7 +52,10 @@ fn unpack(dir: &Path, archive: &Path) -> Result<()> {
     #[cfg(windows)]
     {
         let mut zip = zip::ZipArchive::new(File::open(archive)?)?;
-        ensure!(zip.len() == 6, "Unvollständiges Windows-Paket");
+        ensure!(
+            zip.len() == if starter { 3 } else { 6 },
+            "Unvollständiges Windows-Paket"
+        );
         for i in 0..zip.len() {
             let mut item = zip.by_index(i)?;
             ensure!(item.is_file() && !item.is_symlink(), "Unzulässige Datei");
@@ -129,7 +139,8 @@ pub fn install(
         fs::remove_dir_all(&staging)?;
     }
     fs::create_dir(&staging)?;
-    let needed = if cached { 0 } else { asset.size } + if starter { 0 } else { LIMIT };
+    let needed =
+        if cached { 0 } else { asset.size } + if starter { 64 * 1024 * 1024 } else { LIMIT };
     ensure!(
         fs2::available_space(&staging)? > needed + 8 * 1024 * 1024,
         "Zu wenig freier Speicherplatz"
@@ -143,11 +154,22 @@ pub fn install(
     progress(asset.size, asset.size);
     ensure!(!cancel.load(Ordering::Relaxed), "Installation abgebrochen");
     if starter {
-        return Ok(Finished::Starter(home.releases.clone()));
+        let dir = home.root.join("state/starter");
+        if dir.try_exists()? {
+            fs::remove_dir_all(&dir)?;
+        }
+        fs::create_dir(&dir)?;
+        unpack(&dir, &archive, true).context(crate::tr("launcher.update.invalid"))?;
+        ensure!(
+            crate::starter::FILES.iter().all(|f| dir.join(f).is_file()),
+            crate::tr("launcher.update.invalid")
+        );
+        ensure!(!cancel.load(Ordering::Relaxed), "Installation abgebrochen");
+        return Ok(Finished::Starter(dir));
     }
     let dir = staging.join("new");
     fs::create_dir(&dir)?;
-    unpack(&dir, &archive).context("Spielpaket konnte nicht entpackt werden")?;
+    unpack(&dir, &archive, false).context("Spielpaket konnte nicht entpackt werden")?;
     let game = Game::read(&dir)?;
     ensure!(
         game.version == info.version

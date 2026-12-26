@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "launcher.update.title"
+msgstr "Launcher aktualisieren"
+
+msgid "launcher.update.failed"
+msgstr "Launcher-Update fehlgeschlagen. Bitte erneut versuchen."
+
+msgid "launcher.update.permission"
+msgstr "Bitte prüfe die Schreibrechte im Launcher-Ordner."
+
+msgid "launcher.update.busy"
+msgstr "Das Launcher-Update läuft bereits."
+
+msgid "launcher.update.progress"
+msgstr "Lade neuen Launcher … {percent} %"
+
+msgid "launcher.update.invalid"
+msgstr "Das Startpaket ist unvollständig oder ungültig."
+
+msgid "launcher.update.restart"
+msgstr "Der Launcher startet nach der Prüfung automatisch neu."

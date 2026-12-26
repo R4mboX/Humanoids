@@ -63,7 +63,7 @@ def build(folder, notes, rehearsal=None):
             start = (f"Humanoids · Launcher {LAUNCHER} · {platform} x86_64\n\n{instruction}\n"
                      "Bitte einen eigenen beschreibbaren Ordner wählen. Installieren lädt das Spiel aus dem Internet.\n"
                      "Releases enthält die geprüften Downloads, Game das installierte Spiel. Beide liegen neben dem Launcher.\n"
-                     "Den Launcher für Updates im selben Ordner öffnen. Verknüpfung anlegen erstellt eine Desktop-Verknüpfung.\n")
+                     "Bis Launcher 1.2.1 dieses Paket einmal von Hand entpacken. Ab 1.3.0 aktualisiert sich der Launcher hier automatisch.\nVerknüpfung anlegen erstellt eine Desktop-Verknüpfung.\n")
             files = {exe: binary.read_bytes(), "Start.txt": start.encode(), "Launcher-Lizenzen.txt": notices}
             suffix = "zip" if win else "tar.gz"
             path = Path(temp) / f"Humanoids-Start-{version}-{platform}-x86_64.{suffix}"

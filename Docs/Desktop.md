@@ -100,7 +100,13 @@ Die Installation akzeptiert ausschließlich die festen Namen und regulären Date
 
 Der Client bestätigt den ersten gezeichneten Titelbildschirm vor der Serveranfrage. Beim nächsten Öffnen prüft der Launcher die Bestätigung. Fehlt sie nach einem Startversuch und ist das Spiel beendet, wird die vorige funktionierende Version wieder ausgewählt. Dieselbe fehlgeschlagene Version wird nicht erneut angeboten. Ein älterer Stand unterhalb der Mindestversion bleibt gesperrt. Die erste Installation ohne Vorgänger kann erneut gestartet werden. Bei einem Fehler hilft `Game/diagnose/spiel.log`. Das Aufräumen erfasst höchstens drei überholte, vom Launcher markierte Spielstände pro Öffnen und lässt unbekannte Dateien und die Einstellungen bestehen.
 
-Bei **Neuer Launcher** wird das geprüfte Startpaket in `Releases/` abgelegt. Den Launcher schließen und das neue Startpaket neben den vorhandenen Ordnern `Game/` und `Releases/` entpacken. Die Versionen im Spielordner bleiben erhalten. Bei einem Wechsel von Launcher 1.1 oder älter das Spiel einmal im neuen Ordner installieren. Die ältere Installation bleibt unberührt.
+Bis einschließlich Launcher 1.2.1 gilt der einmalige Übergang. Bei **Neuer Launcher** wird das geprüfte Startpaket in `Releases/` abgelegt. Den Launcher schließen und das neue Startpaket neben den vorhandenen Ordnern `Game/` und `Releases/` entpacken. Die Versionen im Spielordner bleiben erhalten. Bei einem Wechsel von Launcher 1.1 oder älter das Spiel einmal im neuen Ordner installieren. Die ältere Installation bleibt unberührt.
+
+### Automatisches Launcher-Update ab 1.3.0
+
+Den ursprünglichen Dateinamen des Launchers beibehalten. Bei jedem Start prüft er das signierte Angebot. Die letzte Zeile der signierten Hinweise enthält `Humanoids-Launcher: 1.3.0` mit der jeweils angebotenen Version. Das Datenformat bleibt auch für ältere Launcher lesbar. Die Mindestversion `min_launcher` ist unabhängig von der angebotenen Version. Nur ein höherer Launcher-Stand löst den Download des Startpakets für das eigene System aus. Ohne Versionszeile gilt die Mindestversion.
+
+Nach der Prüfung von Größe und Prüfsumme entpackt der Launcher das Paket unter `Game/state/starter/`. Der vorbereitete Launcher übernimmt den Austausch als Hilfsprozess. Er wartet auf die Freigabe der alten Instanz, sichert die bisherigen drei Dateien und startet die neue Fassung am ursprünglichen Ort. Bei einem fehlgeschlagenen Neustart stellt er den vorherigen Stand wieder her und bietet einen manuellen Wiederholungsversuch an. Das laufende Spiel, installierte Versionen, Downloads und Verknüpfungen bleiben erhalten.
 
 ## Gemeinsamer Veröffentlichungsentwurf
 

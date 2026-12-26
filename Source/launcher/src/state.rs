@@ -184,6 +184,7 @@ impl Home {
             .open(root.join("state/launcher.lock"))?;
         lock.try_lock()
             .context("Der Humanoids-Launcher ist bereits geöffnet.")?;
+        crate::starter::check_gate(&root.join("state"))?;
         let home = Self {
             root,
             releases,

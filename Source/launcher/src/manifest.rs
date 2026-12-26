@@ -185,7 +185,23 @@ impl Manifest {
                 "Ältere oder veränderte Versionsdaten abgewiesen"
             );
         }
+        m.launcher()?;
         Ok((m, seen))
+    }
+
+    /// Signed trailer keeps the document compatible with 1.2.x.
+    pub fn launcher(&self) -> Result<Version> {
+        let Some(raw) = self
+            .notes
+            .lines()
+            .last()
+            .and_then(|s| s.strip_prefix("Humanoids-Launcher: "))
+        else {
+            return Ok(self.min_launcher);
+        };
+        let version = raw.parse()?;
+        ensure!(version >= self.min_launcher, "Ungültige Versionsnummer");
+        Ok(version)
     }
 
     pub fn asset(&self, kind: &str) -> Result<&Asset> {

@@ -9,10 +9,11 @@ use humanoids_launcher::{
     channel::{self, Offer},
     install::{self, Finished},
     manifest::{Seen, Version},
+    starter,
     state::{Home, Server, State},
+    tr,
 };
 use std::{
-    process::Command,
     sync::{
         Arc,
         atomic::{AtomicBool, AtomicUsize, Ordering},
@@ -39,6 +40,8 @@ struct Launcher {
     offer: Option<Offer>,
     version: Version,
     checking: bool,
+    closing: bool,
+    auto: bool,
     probing: bool,
     online: bool,
     network: String,
@@ -49,6 +52,9 @@ struct Launcher {
 impl Launcher {
     fn new(sender: mpsc::Sender<Event>) -> Result<Self> {
         let (home, mut state) = Home::open()?;
+        let restored = std::env::args_os()
+            .nth(1)
+            .is_some_and(|s| s == starter::RESTORE);
         home.register()?;
         let message = home.recover(&mut state)?;
         Ok(Self {
@@ -57,7 +63,13 @@ impl Launcher {
             offer: None,
             version: VERSION.parse()?,
             network: String::new(),
-            message,
+            message: if restored {
+                tr("launcher.update.failed").into()
+            } else {
+                message
+            },
+            closing: false,
+            auto: !restored,
             checking: false,
             probing: false,
             online: false,
@@ -86,7 +98,12 @@ impl Launcher {
                     Ok((offer, seen)) => {
                         self.state.seen = Some(seen);
                         self.home.save(&self.state)?;
+                        let update = offer.info.launcher()? > self.version;
                         self.offer = Some(offer);
+                        if update && self.auto {
+                            self.auto = false;
+                            self.run(Action::Install)?;
+                        }
                         self.network.clear();
                     }
                     Err(e) => {
@@ -111,15 +128,8 @@ impl Launcher {
                         self.message = self.home.stage(&mut self.state, game)?;
                     }
                     Finished::Starter(folder) => {
-                        self.message = "Startpaket in Releases/ gespeichert.".to_owned();
-                        Command::new(if cfg!(windows) {
-                            "explorer.exe"
-                        } else {
-                            "xdg-open"
-                        })
-                        .arg(folder)
-                        .spawn()
-                        .context("Startpaket im Ordner Releases öffnen")?;
+                        starter::handoff(&folder, self.offer.as_ref().unwrap().info.launcher()?)?;
+                        self.closing = true;
                     }
                 }
             }
@@ -155,12 +165,15 @@ impl Launcher {
             },
             ..Default::default()
         };
+        let upgrade = offer.is_some_and(|m| m.launcher().is_ok_and(|ver| ver > self.version));
         if let Some(t) = &self.transfer {
             let pct = t.percent.load(Ordering::Relaxed);
             v.status = if t.cancel.load(Ordering::Relaxed) {
                 "Wird abgebrochen …".to_owned()
             } else if pct == 100 {
                 "Prüfe und entpacke das Paket …".to_owned()
+            } else if upgrade {
+                tr("launcher.update.progress").replace("{percent}", &pct.to_string())
             } else {
                 format!("Lade Paket … {pct} %")
             };
@@ -171,9 +184,10 @@ impl Launcher {
         }
         let playable = active.is_some_and(|g| self.state.compatible(g));
         if let Some(m) = offer {
-            if m.min_launcher > self.version {
-                v.buttons.push((Action::Install, "Neuer Launcher"));
-                v.detail = "Neuen Launcher herunterladen und hier entpacken.".into();
+            if upgrade {
+                v.buttons
+                    .push((Action::Install, tr("launcher.update.title")));
+                v.detail = tr("launcher.update.restart").into();
             } else if Some(m.version) == self.state.failed {
                 v.detail = "Fehlstart. Bitte auf eine neuere Version warten.".into();
             } else if self
@@ -266,7 +280,7 @@ impl Launcher {
             }
             Action::Install => {
                 let offer = self.offer.clone().context("Paket fehlt")?;
-                let starter = offer.info.min_launcher > self.version;
+                let starter = offer.info.launcher()? > self.version;
                 let tx = self.sender.clone();
                 let home = self.home.clone();
                 let t = Transfer::default();
@@ -285,6 +299,9 @@ impl Launcher {
     }
 }
 fn main() -> Result<()> {
+    if starter::applying() {
+        return starter::apply();
+    }
     let mut display = Display::new()?;
     let (tx, rx) = mpsc::channel();
     let mut app = match Launcher::new(tx) {
@@ -300,12 +317,22 @@ fn main() -> Result<()> {
             }
         },
     };
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|s| s == starter::UPDATED)
+    {
+        display.tick(app.view())?;
+        std::fs::File::create_new(app.home.root.join("state/starter/started"))?;
+    }
     app.check();
     loop {
         for event in rx.try_iter() {
             if let Err(e) = app.receive(event) {
                 app.message = e.to_string();
             }
+        }
+        if app.closing {
+            return Ok(());
         }
         if let Some(action) = display.tick(app.view())? {
             match app.run(action) {

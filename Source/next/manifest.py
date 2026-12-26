@@ -56,9 +56,11 @@ def sign(document, key, anchor=ANCHOR):
         sign(old[-2], key, anchor)
 
 
-# The 1.2.1 desktop icon does not change the installation format.
-def payload(plan, folder, notes, channel, issued, minimum="1.2.0"):
-    check(len(notes.encode()) <= 8000 and notes.strip(), "Versionshinweise fehlen oder sind zu lang")
+# Keep schema 1 readable by launchers that reject unknown JSON fields.
+def payload(plan, folder, notes, channel, issued, minimum="1.3.0"):
+    check(notes.strip(), "Versionshinweise fehlen")
+    notes += f"\n\nHumanoids-Launcher: {LAUNCHER}"
+    check(len(notes.encode()) <= 8000, "Versionshinweise fehlen oder sind zu lang")
     check(channel in ("stable", "bundle"), "Unbekannter Kanal")
     check(re.fullmatch(r"[a-f0-9]{40}", plan["commit"]) and plan["tag"] == "v" + plan["version"]
           and plan["arch"] == "x86_64", "Ungültiger Paketstand")
