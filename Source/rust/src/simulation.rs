@@ -101,7 +101,7 @@ struct Player {
     peer: Peer,
     owner: String,
     landing_zone: usize,
-    pending_respawn: Option<String>,
+    pending_respawn: Option<(String, landing::Respawn)>,
     sent_ships: BTreeMap<String, crate::world::ship::Ship>,
     bench: Option<(String, u64)>,
     name: String,

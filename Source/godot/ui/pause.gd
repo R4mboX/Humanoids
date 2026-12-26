@@ -162,6 +162,7 @@ func account_result(message: String) -> void:
 func confirm_reset() -> void:
 	_page("reset","Charakter zurücksetzen?")
 	_note("Dein Inventar, deine Ausrüstung, deine persönlichen Aufträge, deine Erfahrung und deine Karte in dieser Welt gehen dauerhaft verloren.")
+	_note("Du erwachst im Kryopod deines Schiffs. Falls du noch kein Schiff hast, erhältst du eines.")
 	_note("Die Welt, dein Konto und deine Einstellungen bleiben erhalten.",SUN)
 	_add("Abbrechen",pause_game,true).grab_focus()
 	_add("Charakter dauerhaft zurücksetzen",_send.bind("reset"))

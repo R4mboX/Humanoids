@@ -9,6 +9,24 @@ pub(super) fn welcome(world: &World, id: &str, p: Position, tick: u64) -> Value 
         "protocol":WIRE.protocol,"catalog":WIRE.catalog})
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum Respawn {
+    Death,
+    Reset { rev: u64 },
+}
+
+impl Respawn {
+    pub(super) fn validate(self, state: &PlayerState) -> Result<(), &'static str> {
+        match self {
+            Self::Death if state.death.is_empty() => Err("Du lebst noch."),
+            Self::Reset { rev } if !state.death.is_empty() || state.inv_rev != rev => {
+                Err("Zurücksetzen abgebrochen. Prüfe deinen Rucksack.")
+            }
+            _ => Ok(()),
+        }
+    }
+}
+
 impl Player {
     pub(super) fn landing_area(&self, world: &World) -> Option<Vec<Key>> {
         if let Some(ship) = &self.state.ship {
@@ -23,7 +41,7 @@ impl Player {
         Some(stream::around(at, 1, 0., stream::FIRST))
     }
 
-    // A previous character can need a first landing after death. Use the same
+    // A previous character can need a first landing after death or reset. Use the same
     // search as for new arrivals and reserve the site only on the simulation thread.
     fn prepare_ship(
         &mut self,
@@ -73,15 +91,20 @@ impl Player {
     }
 
     pub(super) fn try_respawn(&mut self, t: &mut Turn) {
-        let Some(uid) = self.pending_respawn.take() else {
+        let Some((uid, reason)) = self.pending_respawn.take() else {
             return;
         };
-        let outcome = match self.prepare_ship(t.world, &t.positions) {
+        // Loading a distant ship can span many ticks. A changed inventory
+        // invalidates the reset confirmation before any progress is cleared.
+        let outcome = match reason
+            .validate(&self.state)
+            .and_then(|_| self.prepare_ship(t.world, &t.positions))
+        {
             Ok(None) => {
-                self.pending_respawn = Some(uid);
+                self.pending_respawn = Some((uid, reason));
                 return;
             }
-            Ok(Some(ship)) => self.respawn(t, ship),
+            Ok(Some(ship)) => self.respawn(t, ship, reason),
             Err(reason) => Err(reason),
         };
         self.landing_zone = 0;

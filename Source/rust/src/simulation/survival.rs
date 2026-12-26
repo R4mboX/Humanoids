@@ -64,11 +64,11 @@ impl Player {
         self.state.ship.as_ref().is_some_and(|s| s.closed)
     }
 
-    fn set_pod(&mut self, t: &mut Turn, closed: bool, p: Position) {
+    fn set_pod(&mut self, t: &mut Turn, closed: bool, p: Position, reset: bool) {
         let ship = self.state.ship.as_mut().expect("assigned ship");
         ship.closed = closed;
         t.world.ships.insert(self.owner.clone(), ship.clone());
-        self.relocate(p, false, t.now);
+        self.relocate(p, reset, t.now);
         self.body.yaw = -std::f64::consts::FRAC_PI_2;
         self.clock.keys.yaw = self.body.yaw;
         self.snapshot();
@@ -103,7 +103,7 @@ impl Player {
             .ok_or("Ausstieg belegt. Versuche es gleich noch einmal.")?;
         t.positions.retain(|q| *q != self.body.p);
         t.positions.push(p);
-        self.set_pod(t, false, p);
+        self.set_pod(t, false, p, false);
         Ok(())
     }
 
@@ -130,11 +130,19 @@ impl Player {
         &mut self,
         t: &mut Turn,
         ship: crate::world::ship::Ship,
+        reason: landing::Respawn,
     ) -> Result<(), &'static str> {
-        if self.state.death.is_empty() {
-            return Err("Du lebst noch.");
-        }
         let p = ship.pod();
+        let reset = matches!(reason, landing::Respawn::Reset { .. });
+        // A live player can reset from inside their own pod or its doorway.
+        let prior = if reset {
+            t.positions
+                .iter()
+                .position(|q| *q == self.body.p)
+                .map(|i| t.positions.swap_remove(i))
+        } else {
+            None
+        };
         // A newly selected site was just checked and has no hull in the world yet.
         // Do not close the glass onto another character in the doorway.
         let [x, y, z] = ship.point([-2.01, 1., 1.675]);
@@ -146,53 +154,39 @@ impl Player {
                     && (q[1] - y).abs() < shape.height
             })
         {
+            if let Some(q) = prior {
+                t.positions.push(q);
+            }
             return Err("Kryopod belegt. Versuche es gleich noch einmal.");
         }
         t.positions.push(p);
+        if reset {
+            self.reset_character(t, p);
+        } else {
+            self.state.hp = 100;
+            self.state.air = 100.;
+            self.state.food = 100;
+            self.state.food_ms = 0;
+            self.state.death.clear();
+            self.state.pain_until = 0;
+        }
         self.state.ship = Some(ship);
-        self.state.hp = 100;
-        self.state.air = 100.;
-        self.state.food = 100;
-        self.state.food_ms = 0;
-        self.state.death.clear();
-        self.state.pain_until = 0;
-        self.set_pod(t, true, p);
+        self.set_pod(t, true, p, reset);
         Ok(())
     }
 
-    pub(super) fn reset_character(&mut self, t: &mut Turn, a: &Value) -> Result<(), &'static str> {
-        if !self.state.death.is_empty() || a["confirmed"] != true || a["rev"] != self.state.inv_rev
-        {
-            return Err("Zurücksetzen abgebrochen. Prüfe deinen Rucksack.");
-        }
-        // Exclude the current live body from the occupancy test.
-        let prior = t
-            .positions
-            .iter()
-            .position(|q| *q == self.body.p)
-            .map(|i| t.positions.swap_remove(i));
-        let Some(p) = safe(t) else {
-            if let Some(q) = prior {
-                t.positions.push(q)
-            }
-            return Err("Kein freier Startplatz. Bitte später erneut versuchen.");
-        };
-        t.positions.push(p);
+    fn reset_character(&mut self, t: &mut Turn, p: Position) {
         let rev = self.state.inv_rev + 1;
-        let ship = self.state.ship.take();
         self.state = PlayerState::fresh(p);
-        self.state.ship = ship;
         self.state.inv_rev = rev;
+        self.atlas.reset();
         if let Some(stream) = &mut t.world.stream {
-            self.atlas.reset();
             stream
                 .dirty
                 .exploration
                 .retain(|(owner, _), _| owner != &self.owner);
             stream.dirty.clear_map.insert(self.owner.clone());
         }
-        self.relocate(p, true, t.now);
-        Ok(())
     }
 
     pub(super) fn recall(&mut self, t: &Turn) -> Result<(), &'static str> {

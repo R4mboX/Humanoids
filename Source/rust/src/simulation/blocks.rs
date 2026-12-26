@@ -93,23 +93,19 @@ impl Player {
         if self.task.as_ref().is_some_and(|m| m.uid == uid) {
             return;
         }
-        if kind == "open_pod" || self.in_pod() {
+        if let Some((id, _)) = &self.pending_respawn {
+            if id != &uid {
+                self.result(uid, Err("Dein Schiff wird bereits geladen."));
+            }
+            return;
+        }
+        if kind == "open_pod" || (self.in_pod() && kind != "reset") {
             let outcome = if kind == "open_pod" {
                 self.open_pod(t)
             } else {
                 Err("Öffne zuerst deinen Kryopod.")
             };
             self.result(uid, outcome);
-            return;
-        }
-        if kind == "respawn" && !self.state.death.is_empty() {
-            if let Some(id) = &self.pending_respawn {
-                if id != &uid {
-                    self.result(uid, Err("Dein Schiff wird bereits geladen."));
-                }
-            } else {
-                self.pending_respawn = Some(uid);
-            }
             return;
         }
         if self.fishing.locked() {
@@ -127,11 +123,24 @@ impl Player {
             self.result(uid, Ok(()));
             return;
         }
-        let outcome = if kind == "reset" {
-            self.reset_character(t, a)
-        } else if kind == "respawn" {
-            Err("Du lebst noch.")
-        } else if !self.state.death.is_empty() {
+        let reason = match kind {
+            "reset" if a["confirmed"] == true && a["rev"] == self.state.inv_rev => {
+                Some(landing::Respawn::Reset {
+                    rev: self.state.inv_rev,
+                })
+            }
+            "reset" => {
+                self.result(uid, Err("Zurücksetzen abgebrochen. Prüfe deinen Rucksack."));
+                return;
+            }
+            "respawn" => Some(landing::Respawn::Death),
+            _ => None,
+        };
+        if let Some(reason) = reason {
+            self.pending_respawn = Some((uid, reason));
+            return;
+        }
+        let outcome = if !self.state.death.is_empty() {
             Err("Steige zuerst wieder ein.")
         } else if self.state.pain_until > t.now
             && matches!(

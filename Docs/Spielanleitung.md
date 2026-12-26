@@ -159,9 +159,11 @@ Oben links zeigt das Herz dein Leben und der Apfel deine Nahrung. Beide Werte be
 
 Nach dem Tod behältst du deine Gegenstände, deine Karte und deine Erfahrung. Wähle **Wieder einsteigen**, um im Kryopod deines Schiffs zu erwachen. Nach dem Öffnen bist du zwölf Sekunden geschützt. Wenn du vorher die Verbindung verlierst, kannst du den Kryopod beim nächsten Login öffnen.
 
-Bestehende Charaktere ohne Schiff bleiben beim Anmelden an ihrer letzten sicheren Position. Beim ersten Wiedereinstieg nach einem Tod sucht der Server auch für sie einen Landeplatz.
+Bestehende Charaktere ohne Schiff bleiben beim Anmelden an ihrer letzten sicheren Position. Beim nächsten Wiedereinstieg nach einem Tod oder beim Zurücksetzen des Charakters sucht der Server auch für sie einen Landeplatz.
 
-**Tab → Charakter zurücksetzen** hat weitreichendere Folgen. Erst nach der Bestätigung gehen dein Inventar, Ausrüstung, persönliche Aufträge, Erfahrung und Erkundung in dieser Welt verloren. Konto, Einstellungen und gemeinsame Welt bleiben erhalten.
+Mit **Tab → Charakter zurücksetzen** beginnst du im geschlossenen Kryopod deines Schiffs von vorn. Dein Schiff bleibt an seinem bisherigen Landeplatz. Öffne den Kryopod mit **F** oder deiner Taste für „Benutzen“.
+
+Beim bestätigten Zurücksetzen verlierst du dauerhaft dein Inventar, deine Ausrüstung, persönliche Aufträge, Erfahrung und Erkundung in dieser Welt. Konto, Einstellungen und gemeinsame Welt bleiben erhalten. Ist der Kryopod belegt oder findet der Server keinen Landeplatz, bleibt auch dein Fortschritt erhalten. Versuche es dann später erneut.
 
 ## Gemeinsam unterwegs
 
