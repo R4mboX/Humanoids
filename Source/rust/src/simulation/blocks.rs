@@ -160,6 +160,7 @@ impl Player {
                 | "ignite"
                 | "extinguish"
                 | "transfer"
+                | "station_move"
         ) {
             self.workshop(t, kind, a)
         } else if kind == "eat" {

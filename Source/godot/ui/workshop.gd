@@ -32,6 +32,7 @@ var chosen := ""
 var holding := ""
 var started := 0
 var dragging := ""
+var held := {}
 var offset := 0.0
 var rows := []
 var maximum := 0
@@ -48,6 +49,7 @@ func reset() -> void:
 
 
 func release() -> void:
+	held = {}
 	holding = ""
 	dragging = ""
 
@@ -217,8 +219,75 @@ func tick(bag,up:=false) -> void:
 		bag.request("cancel_job",args)
 
 
+func _at(bag,p: Vector2) -> Dictionary:
+	for area in ["bag","input","output","fuel"]:
+		if area=="fuel" and not _fuel():
+			continue
+		var slots: Array = bag.slots if area=="bag" else station[area]
+		for i in slots.size():
+			var r := _cell(i) if area=="bag" else _slot(area,i)
+			if r.has_point(p):
+				return {"area":area,"index":i,"stack":slots[i],"rect":r}
+	return {}
+
+
+func _fuel_item(id: int) -> bool:
+	return _fuel() and (id==80 or (station.kiln!=null and id==98))
+
+
+func _quick(bag,src: Dictionary,single: bool) -> void:
+	var args := _args()
+	args.merge({"slot":src.index,"single":single})
+	if src.area=="output":
+		bag.request("withdraw",args)
+	else:
+		var put: bool = src.area=="bag"
+		args.merge({"put":put,"fuel":_fuel_item(src.stack.id) if put else src.area=="fuel"})
+		bag.request("transfer",args)
+
+
+func _valid(dst: Dictionary) -> bool:
+	if dst.is_empty() or dst.rect==held.rect:
+		return false
+	if dst.area=="output" and held.area!="output":
+		return false
+	if dst.area=="fuel" and not _fuel_item(held.stack.id):
+		return false
+	if dst.stack==null:
+		return true
+	if dst.stack.id==held.stack.id:
+		return dst.stack.n<Contract.items[int(dst.stack.id)].stack
+	if held.area=="output" and dst.area!="output":
+		return false
+	return held.area!="fuel" or _fuel_item(dst.stack.id)
+
+
+func _drop(bag,p: Vector2) -> void:
+	var dst := _at(bag,p)
+	if held.rev==bag.rev and held.bench_rev==station.rev:
+		if dragging!="stack" and held.rect.has_point(p):
+			_quick(bag,held,false)
+		elif _valid(dst):
+			var args := _args()
+			args.merge({"from":held.area,"slot":held.index,"to":dst.area,"target_slot":dst.index})
+			bag.request("station_move",args)
+	release()
+	bag.queue_redraw()
+
+
 func handle(bag,event: InputEvent) -> void:
 	var p := local(bag)
+	if not held.is_empty():
+		if held.rev!=bag.rev or held.bench_rev!=station.rev:
+			release()
+			bag.queue_redraw()
+			return
+		if p.distance_to(held.point)>4:
+			dragging = "stack"
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:
+			_drop(bag,p)
+		bag.queue_redraw()
+		return
 	if event is InputEventMouseMotion:
 		_drag(p)
 		tick(bag)
@@ -254,23 +323,16 @@ func handle(bag,event: InputEvent) -> void:
 				holding = chosen
 			return
 	if not station.is_empty():
-		for kind in ["input","output","fuel"]:
-			if kind=="fuel" and not _fuel():
-				continue
-			for i in station[kind].size():
-				if _slot(kind,i).has_point(p) and station[kind][i]!=null:
-					args.merge({"slot":i,"single":right})
-					if kind!="output":
-						args.merge({"put":false,"fuel":kind=="fuel"})
-					bag.request("withdraw" if kind=="output" else "transfer",args)
-					return
-		for i in bag.slots.size():
-			if _cell(i).has_point(p) and bag.slots[i]!=null:
-				var id := int(bag.slots[i].id)
-				var fuel := _fuel() and (id==80 or (station.kiln!=null and id==98))
-				args.merge({"slot":i,"single":right,"put":true,"fuel":fuel})
-				bag.request("transfer",args)
-				return
+		var src := _at(bag,p)
+		if not src.is_empty() and src.stack!=null and not bag.waiting:
+			if right:
+				_quick(bag,src,true)
+			else:
+				held = src
+				held.point = p
+				held.rev = bag.rev
+				held.bench_rev = station.rev
+			return
 		if station.fire!=null and LIGHT.has_point(p) and not right:
 			bag.request("extinguish" if station.fire.enabled else "ignite",args)
 			return
@@ -506,3 +568,9 @@ func draw(bag) -> void:
 	_details(bag,current)
 	_inventory(bag,p)
 	_orders(bag,p)
+	if dragging=="stack" and not held.is_empty():
+		bag.draw_rect(held.rect,Color("141225aa"))
+		var dst := _at(bag,p)
+		if not dst.is_empty() and dst.rect!=held.rect:
+			bag.draw_rect(dst.rect,GREEN if _valid(dst) else RED,false,2)
+		icon(bag,held.stack.id,Rect2(p-Vector2(24,24),Vector2(48,48)),held.stack.n)

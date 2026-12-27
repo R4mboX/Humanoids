@@ -78,6 +78,8 @@ func _ready() -> void:
 func receive(m: Dictionary) -> void:
 	if m.rev < rev or m.slots.size() != Contract.catalog.inventory.slots:
 		return
+	if not workshop.held.is_empty() and m.rev!=rev:
+		workshop.release()
 	confirmed = int(m.selected)
 	rev = int(m.rev)
 	quests = m.get("quests",{})
@@ -167,6 +169,8 @@ func station(m: Dictionary) -> void:
 		return
 	workshop.clock_delta = int(m.now)-Time.get_ticks_msec()
 	var fresh: bool = workshop.station.get("id","") != m.id
+	if not workshop.held.is_empty() and m.rev!=workshop.held.bench_rev:
+		workshop.release()
 	workshop.station = m
 	if fresh:
 		workshop.reset()

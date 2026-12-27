@@ -120,6 +120,84 @@ impl Bench {
         slots.copy_from_slice(&bag);
         Ok(())
     }
+    fn compartment<'a>(
+        &'a mut self,
+        slots: &'a mut Slots,
+        area: &str,
+        index: usize,
+    ) -> Result<&'a mut Option<Stack>, &'static str> {
+        let cells: &mut Slots = match area {
+            "bag" => slots,
+            "input" => &mut self.input,
+            "output" => &mut self.output,
+            "fuel" if self.fire.is_some() || self.kiln.is_some() => &mut self.fuel,
+            _ => return Err("server.compartment"),
+        };
+        cells.get_mut(index).ok_or("server.compartment")
+    }
+
+    pub fn relocate(&mut self, slots: &mut Slots, a: &serde_json::Value) -> Action {
+        let invalid = "server.compartment";
+        let from = a["from"].as_str().ok_or(invalid)?;
+        let to = a["to"].as_str().ok_or(invalid)?;
+        let index = |key: &str| {
+            a[key]
+                .as_u64()
+                .and_then(|i| usize::try_from(i).ok())
+                .ok_or(invalid)
+        };
+        let (i, j) = (index("slot")?, index("target_slot")?);
+        if (from == to && i == j) || (to == "output" && from != "output") {
+            return Err(invalid);
+        }
+        let src = self
+            .compartment(slots, from, i)?
+            .ok_or("server.empty_compartment")?;
+        let dst = *self.compartment(slots, to, j)?;
+        if to == "fuel" && !self.accepts(src.id) {
+            return Err("server.fuel");
+        }
+        let (left, placed) = match dst {
+            Some(mut stack) if stack.id == src.id => {
+                let cap = item(src.id).ok_or(invalid)?.stack;
+                let moved = src.n.min(cap.saturating_sub(stack.n));
+                if moved == 0 {
+                    return Err(invalid);
+                }
+                stack.n += moved;
+                (
+                    (src.n > moved).then_some(Stack {
+                        n: src.n - moved,
+                        ..src
+                    }),
+                    stack,
+                )
+            }
+            Some(stack) if from == "fuel" && !self.accepts(stack.id) => return Err("server.fuel"),
+            Some(_) if from == "output" && to != "output" => return Err(invalid),
+            _ => (dst, src),
+        };
+        // Validate the final layout before committing either side of the transfer.
+        if from == "input" || to == "input" {
+            let mut input = self.input.clone();
+            if from == "input" {
+                input[i] = left;
+            }
+            if to == "input" {
+                input[j] = Some(placed);
+            }
+            if !self.can_refund(&input) {
+                return Err(FULL);
+            }
+        }
+        *self.compartment(slots, from, i)? = left;
+        *self.compartment(slots, to, j)? = Some(placed);
+        if from == "input" || to == "input" {
+            self.reconcile();
+        }
+        Ok(())
+    }
+
     pub fn transfer(&mut self, slots: &mut Slots, a: &serde_json::Value, output: bool) -> Action {
         let i = a["slot"].as_u64().ok_or("server.compartment")? as usize;
         let put = !output && a["put"] == true;

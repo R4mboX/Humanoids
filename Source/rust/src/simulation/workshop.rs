@@ -335,6 +335,10 @@ impl Player {
                 .as_mut()
                 .ok_or(RANGE)?
                 .light(kind == "ignite", t.now)?,
+            "station_move" => station
+                .as_mut()
+                .ok_or(RANGE)?
+                .relocate(&mut self.state.slots, a)?,
             "withdraw" | "transfer" => station.as_mut().ok_or(RANGE)?.transfer(
                 &mut self.state.slots,
                 a,
