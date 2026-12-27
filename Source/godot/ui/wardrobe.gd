@@ -3,8 +3,8 @@ extends RefCounted
 const Figure = preload("res://world/figure.gd")
 const GOLD := Color("ffcb80")
 const MUTED := Color("cdc7dc")
-const FRAME := Rect2(18,131,250,381)
-const GEAR := Vector2(78,78)
+const FRAME := Rect2(18,108,250,353)
+const GEAR := Vector2(74,74)
 var piece_drag := -1
 var viewport: SubViewport
 var figure: Figure
@@ -51,7 +51,7 @@ func refresh(bag) -> void:
 
 
 func _slot(i: int) -> Vector2:
-	return Vector2(279,131+i*101)
+	return Vector2(282,108+i*93)
 
 
 func _piece(slot: int,id: int):
@@ -86,7 +86,7 @@ func _place(bag,i: int,destination:=-1) -> void:
 
 
 func _all(i: int) -> Rect2:
-	return Rect2(18+174*i,548,165,42)
+	return Rect2(18+174*i,491,165,33)
 
 
 func handle(bag,event: InputEvent) -> bool:
@@ -149,58 +149,62 @@ func draw(bag) -> void:
 		refresh(bag)
 	var ui = bag.workshop
 	var mouse: Vector2 = bag.local_mouse()
-	bag.draw_line(Vector2(376,80),Vector2(376,603),ui.LINE)
-	bag._text(Vector2(18,114),tr("wardrobe.title"),19)
+	bag.draw_line(Vector2(376,60),Vector2(376,539),ui.LINE)
+	bag._text(Vector2(18,92),tr("wardrobe.title"),16)
 	var max_points := _maximum()
-	var shield := PackedVector2Array([Vector2(285,97),Vector2(293,100),Vector2(293,109),Vector2(285,115),Vector2(277,109),Vector2(277,100),Vector2(285,97)])
+	var shield := PackedVector2Array([Vector2(285,75),Vector2(293,78),Vector2(293,87),Vector2(285,93),Vector2(277,87),Vector2(277,78),Vector2(285,75)])
 	bag.draw_polyline(shield,GOLD,1.5,true)
-	bag.draw_line(Vector2(285,101),Vector2(285,111),GOLD,1.5,true)
-	bag._text(Vector2(244,114),"%d / %d"%[bag.armor,max_points],16,GOLD,113,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag.draw_line(Vector2(285,79),Vector2(285,89),GOLD,1.5,true)
+	bag._text(Vector2(244,92),"%d / %d"%[bag.armor,max_points],14,GOLD,113,HORIZONTAL_ALIGNMENT_RIGHT)
 	bag._box(FRAME.position,FRAME.size,ui.WELL,7,ui.LINE,1)
-	bag.draw_circle(FRAME.get_center(),110,Color("483a4b"),true,-1,true)
-	var shadow := Transform2D(0,Vector2(143,486)).scaled_local(Vector2(1.0,0.12))
+	for i in 12:
+		bag.draw_circle(FRAME.get_center(),123-i*4,Color("ffab6e09"),true,-1,true)
+	for dot in [Vector2(61,189),Vector2(217,377),Vector2(238,229),Vector2(64,345)]:
+		bag.draw_line(dot-Vector2(2,0),dot+Vector2(2,0),GOLD,1)
+		bag.draw_line(dot-Vector2(0,3),dot+Vector2(0,3),GOLD,1)
+	var shadow := Transform2D(0,Vector2(143,432)).scaled_local(Vector2(1.0,0.12))
 	bag.draw_set_transform_matrix(Transform2D(0,ui.origin(bag)).scaled_local(Vector2.ONE*ui.zoom(bag))*shadow)
 	bag.draw_circle(Vector2.ZERO,87,Color("100f2280"))
 	bag.draw_set_transform(ui.origin(bag),0,Vector2.ONE*ui.zoom(bag))
 	bag.draw_texture_rect(viewport.get_texture(),FRAME,false)
-	bag._text(Vector2(31,493),"↻",24,MUTED)
+	bag._text(Vector2(31,448),"↻",24,MUTED)
 	for i in 4:
 		var p := _slot(i)
 		var equipped: bool = bag.gear[i]!=null
 		var piece: Dictionary = _piece(i,bag.gear[i].id) if equipped else Contract.catalog.armor[i]
 		var active := Rect2(p,GEAR).has_point(mouse)
 		bag._box(p,GEAR,ui.ACTIVE if active else ui.WELL,6,GOLD if equipped or active else ui.LINE,1)
-		bag.draw_texture_rect(Contract.icon(int(piece.id)),Rect2(p+Vector2(8,8),Vector2(62,62)),false,Color.WHITE if equipped else Color("ffffff50"))
+		bag.draw_texture_rect(Contract.icon(int(piece.id)),Rect2(p+Vector2(11,11),Vector2(52,52)),false,Color.WHITE if equipped else Color("ffffff50"))
 		if equipped:
-			bag._box(p+Vector2(50,59),Vector2(26,18),ui.WELL,3)
-			bag._text(p+Vector2(53,73),"+%d"%piece.points,13,GOLD)
+			bag._box(p+Vector2(46,55),Vector2(26,18),ui.WELL,3)
+			bag._text(p+Vector2(49,69),"+%d"%piece.points,13,GOLD)
 	var pitch := 343.0/max_points
 	for i in max_points:
-		bag._box(Vector2(18+pitch*i,526),Vector2(pitch-4,6),GOLD if i<bag.armor else ui.LINE,2)
+		bag._box(Vector2(18+pitch*i,474),Vector2(pitch-4,6),GOLD if i<bag.armor else ui.LINE,2)
 	for i in 2:
 		ui.button(bag,_all(i),tr("wardrobe.equip") if i==0 else tr("wardrobe.remove"),i==0)
 
 
 func _skill(bag,x: int,id: int,title: String,level: int,xp: int,goal: int,source: String) -> void:
 	var ui = bag.workshop
-	ui.icon(bag,id,Rect2(x+108,101,82,82))
-	bag._text(Vector2(x,223),title,21,ui.WHITE,296,HORIZONTAL_ALIGNMENT_CENTER)
-	bag._text(Vector2(x,266),tr("wardrobe.level").format({"level":int(level)}),16,GOLD)
+	ui.icon(bag,id,Rect2(x+113,81,72,72))
+	bag._text(Vector2(x,188),title,21,ui.WHITE,296,HORIZONTAL_ALIGNMENT_CENTER)
+	bag._text(Vector2(x,222),tr("wardrobe.level").format({"level":int(level)}),16,GOLD)
 	var points := tr("wardrobe.points").format({"xp":int(xp),"goal":int(goal)}) if goal else tr("wardrobe.xp").format({"xp":xp})
-	bag._text(Vector2(x+90,266),points,16,MUTED,206,HORIZONTAL_ALIGNMENT_RIGHT)
-	bag._box(Vector2(x,282),Vector2(296,8),ui.LINE,3)
+	bag._text(Vector2(x+90,222),points,16,MUTED,206,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._box(Vector2(x,238),Vector2(296,8),ui.LINE,3)
 	var ratio := minf(1,xp/float(goal)) if goal else 1.0
 	if ratio>0:
-		bag._box(Vector2(x,282),Vector2(296*ratio,8),GOLD,3)
+		bag._box(Vector2(x,238),Vector2(296*ratio,8),GOLD,3)
 	var next := tr("wardrobe.next").format({"xp":int(goal-xp),"level":int(level+1)}) if goal else tr("wardrobe.max")
-	bag._text(Vector2(x,317),next,15,MUTED)
-	bag.draw_line(Vector2(x,339),Vector2(x+296,339),ui.LINE)
-	bag._text(Vector2(x,370),source,15,ui.WHITE)
+	bag._text(Vector2(x,273),next,15,MUTED,296)
+	bag.draw_line(Vector2(x,295),Vector2(x+296,295),ui.LINE)
+	bag._text(Vector2(x,326),source,15,ui.WHITE,296)
 
 
 func _unlock(bag,x: int,y: int,label: String,ids: Array,unlocked: bool) -> void:
 	var ui = bag.workshop
-	bag._text(Vector2(x,y),label,16,ui.GREEN if unlocked else GOLD)
+	bag._text(Vector2(x,y),label,16,ui.GREEN if unlocked else GOLD,296)
 	for i in ids.size():
 		var p := Vector2(x+i*64,y+12)
 		bag._box(p,Vector2(58,58),ui.WELL,4)
@@ -210,10 +214,10 @@ func _unlock(bag,x: int,y: int,label: String,ids: Array,unlocked: bool) -> void:
 func draw_skills(bag) -> void:
 	var ui = bag.workshop
 	var c := Contract.catalog
-	bag.draw_line(Vector2(510,80),Vector2(510,603),ui.LINE)
+	bag.draw_line(Vector2(510,60),Vector2(510,539),ui.LINE)
 	_skill(bag,107,c.ids.axe,tr("wardrobe.logging"),bag.level(),bag.xp,c.logging_level_one if bag.level()==0 else 0,tr("wardrobe.log_gain"))
 	var armor: Array = c.armor.map(func(a): return int(a.id))
-	_unlock(bag,107,406,tr("wardrobe.wood_armor"),armor.slice(0,4),bag.level()>=1)
+	_unlock(bag,107,360,tr("wardrobe.wood_armor"),armor.slice(0,4),bag.level()>=1)
 	var level: int = bag.mining_level()
 	var levels: Array = c.mining_xp
 	var base := int(levels[level-1]) if level>0 else 0
@@ -223,5 +227,5 @@ func draw_skills(bag) -> void:
 	for r in c.recipes:
 		if r.get("mining",0)==2:
 			tools.append(int(r.out))
-	_unlock(bag,617,406,tr("wardrobe.tools"),tools,level>=2)
-	_unlock(bag,617,506,tr("wardrobe.armor"),armor.slice(4),level>=3)
+	_unlock(bag,617,360,tr("wardrobe.tools"),tools,level>=2)
+	_unlock(bag,617,450,tr("wardrobe.armor"),armor.slice(4),level>=3)

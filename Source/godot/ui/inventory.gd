@@ -49,7 +49,7 @@ var drag := false
 var pointer: Node
 var message := ""
 var boxes := {}
-const SLOT := Vector2(62,62)
+const SLOT := Vector2(61,58)
 const EDGE := Color("48445e")
 const TABS := ["inv","craft","skills"]
 const LABELS := ["inventory.bag","inventory.craft","inventory.skills"]
@@ -71,7 +71,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	font.base_font = preload("res://ui/art/manrope.ttf")
-	font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"):700}
+	font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"):640}
 	resized.connect(queue_redraw)
 
 
@@ -249,7 +249,7 @@ func _tabs(event: InputEvent) -> bool:
 			return true
 	if opened and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		var p := local_mouse()
-		if workshop.CLOSE.has_point(p):
+		if workshop.BAG_CLOSE.has_point(p):
 			toggle()
 			return true
 		for i in 4:
@@ -260,7 +260,7 @@ func _tabs(event: InputEvent) -> bool:
 
 
 func _tab_rect(i: int) -> Rect2:
-	return Rect2([1,184,378,603][i],1,[183,194,225,199][i],78)
+	return Rect2([1,169,353,556][i],1,[168,184,203,176][i],58)
 
 
 func _frame() -> void:
@@ -275,16 +275,16 @@ func _frame() -> void:
 		if i==3:
 			journal.tab(self,r,active)
 			continue
-		workshop.icon(self,[125,85,122][i],Rect2(r.position+Vector2(12,18),Vector2(43,43)))
+		workshop.icon(self,[125,85,122][i],Rect2(r.position+Vector2(16,12),Vector2(34,34)))
 		var key := Prefs.label(TABS[i])
 		var w := clampf(font.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+11,23,68)
-		var k := Vector2(r.end.x-w-14,28)
-		_text(r.position+Vector2(59,46),tr(LABELS[i]),18 if w<35 else 14,tint,int(k.x-r.position.x-62))
-		_box(k,Vector2(w,23),workshop.WELL,3,Color("766b83"),1)
-		_text(k+Vector2(0,16),key,13,tint,int(w),HORIZONTAL_ALIGNMENT_CENTER)
+		var k := Vector2(r.end.x-w-18,20)
+		_text(r.position+Vector2(56,35),tr(LABELS[i]),16 if w<35 else 13,tint,int(k.x-r.position.x-62))
+		_box(k,Vector2(w,19),workshop.WELL,3,Color("766b83"),1)
+		_text(k+Vector2(0,14),key,12,tint,int(w),HORIZONTAL_ALIGNMENT_CENTER)
 		if active:
-			draw_line(Vector2(r.position.x,78),Vector2(r.end.x,78),GOLD,3)
-			var m := Vector2(r.get_center().x,78)
+			draw_line(Vector2(r.position.x,59),Vector2(r.end.x,59),GOLD,2)
+			var m := Vector2(r.get_center().x,59)
 			draw_colored_polygon(PackedVector2Array([m+Vector2.UP*6,m+Vector2.RIGHT*6,m+Vector2.LEFT*6]),GOLD)
 
 
@@ -293,8 +293,8 @@ func _pos(i: int) -> Vector2:
 	if not opened:
 		return Vector2(floorf(size.x * 0.5 - (n+1)*32) + i*PITCH, size.y-78)
 	if i<n:
-		return Vector2(396+i*67.5,131)
-	return Vector2(396+(i%n)*67.5,246+floori(float(i-n)/n)*66)
+		return Vector2(396+i*67.5,106)
+	return Vector2(396+(i%n)*67.5,209+floori(float(i-n)/n)*64)
 
 
 func _hit() -> int:
@@ -363,7 +363,7 @@ func handle(event: InputEvent) -> bool:
 			_choose(posmod(selected+step, int(Contract.catalog.inventory.hotbar)+1))
 			return true
 		return false
-	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and Rect2(889,88,120,40).has_point(local_mouse()):
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and Rect2(889,65,120,36).has_point(local_mouse()):
 		_choose(int(Contract.catalog.inventory.empty_hand))
 		return true
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
@@ -465,13 +465,13 @@ func _draw() -> void:
 
 func _draw_bag(hot: int) -> void:
 	var p := local_mouse()
-	_text(Vector2(396,114),tr("inventory.belt"),19)
-	var hands := selected==hot or Rect2(889,88,120,40).has_point(p)
-	_box(Vector2(894,98),Vector2(19,19),workshop.WELL,3,GOLD if hands else EDGE,1)
-	_text(Vector2(899,113),"0",13,GOLD if hands else MUTED)
-	_text(Vector2(919,113),tr("inventory.hands"),14,GOLD if hands else MUTED)
-	_text(Vector2(396,229),tr("inventory.backpack"),19)
-	_text(Vector2(896,227),"%d / %d"%[slots.size()-hot-slots.slice(hot).count(null),slots.size()-hot],15,MUTED,104,HORIZONTAL_ALIGNMENT_RIGHT)
+	_text(Vector2(396,92),tr("inventory.belt"),16)
+	var hands := selected==hot or Rect2(889,65,120,36).has_point(p)
+	_box(Vector2(894,76),Vector2(19,19),workshop.WELL,3,GOLD if hands else EDGE,1)
+	_text(Vector2(899,90),"0",13,GOLD if hands else MUTED)
+	_text(Vector2(919,90),tr("inventory.hands"),14,GOLD if hands else MUTED)
+	_text(Vector2(396,194),tr("inventory.backpack"),16)
+	_text(Vector2(896,194),"%d / %d"%[slots.size()-hot-slots.slice(hot).count(null),slots.size()-hot],13,MUTED,104,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in slots.size():
 		var r := Rect2(_pos(i),SLOT)
 		var active := (i==selected and i<hot) or i==carrying
@@ -479,10 +479,10 @@ func _draw_bag(hot: int) -> void:
 		if slots[i]!=null:
 			var n := int(slots[i].n)-(amount if i==carrying else 0)
 			if n>0:
-				workshop.icon(self,slots[i].id,r.grow(-3),n)
+				workshop.icon(self,slots[i].id,Rect2(r.position+Vector2(7,6),Vector2(47,47)),n)
 		if i<hot:
 			_text(r.position+Vector2(5,14),str(i+1),11,WHITE)
-	draw_line(Vector2(396,526),Vector2(1000,526),EDGE)
+	draw_line(Vector2(396,473),Vector2(1000,473),EDGE)
 	var focus := carrying if carrying>=0 else hover
 	if focus<0 or slots[focus]==null:
 		focus = selected if selected<hot else -1
@@ -492,11 +492,11 @@ func _draw_bag(hot: int) -> void:
 			stack = gear[i]
 	if stack!=null:
 		var item: Dictionary = Contract.items[int(stack.id)]
-		workshop.icon(self,stack.id,Rect2(396,535,58,58))
-		_text(Vector2(458,558),item.name,17,GOLD,540)
-		_text(Vector2(458,582),message if message else item.info.format({"key":Prefs.label("rotate")}),14,WHITE,540)
+		workshop.icon(self,stack.id,Rect2(396,481,48,48))
+		_text(Vector2(452,498),item.name,15,GOLD,540)
+		_text(Vector2(452,520),message if message else item.info.format({"key":Prefs.label("rotate")}),13,WHITE,540)
 	else:
-		_text(Vector2(396,568),message if message else tr("inventory.hands") if selected==hot else tr("inventory.select"),16,MUTED,590)
+		_text(Vector2(396,510),message if message else tr("inventory.hands") if selected==hot else tr("inventory.select"),16,MUTED,590)
 	if carrying>=0:
 		workshop.icon(self,slots[carrying].id,Rect2(p-Vector2(25,25),Vector2(50,50)),amount)
 	elif wardrobe.piece_drag>=0 and gear[wardrobe.piece_drag]!=null:

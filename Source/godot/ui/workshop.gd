@@ -11,8 +11,12 @@ const RED := Color("ff9986")
 const ACTIVE := Color("514045")
 const SKY := preload("res://ui/art/abendrot.svg")
 const PANEL := Vector2(1020,604)
+const BAG_PANEL := Vector2(1020,540)
+const BAG_CLOSE := Rect2(977,15,29,29)
 const CLOSE := Rect2(970,22,34,34)
-const LIST := Rect2(15,120,222,465)
+var list_rect: Rect2:
+	get:
+		return Rect2(15,96,222,430) if station.is_empty() else Rect2(15,120,222,465)
 const LESS := Rect2(316,236,30,30)
 const MORE := Rect2(558,236,30,30)
 const BAR := Rect2(357,236,191,30)
@@ -48,12 +52,18 @@ func release() -> void:
 	dragging = ""
 
 
+func _panel(bag) -> Vector2:
+	return BAG_PANEL if station.is_empty() and not bag.lab_open else PANEL
+
+
 func zoom(bag) -> float:
+	if _panel(bag)==BAG_PANEL:
+		return minf(1.173,minf((bag.size.x-12)/BAG_PANEL.x,(bag.size.y-12)/BAG_PANEL.y))
 	return minf((bag.size.x-12)/PANEL.x,(bag.size.y-12)/PANEL.y)
 
 
 func origin(bag) -> Vector2:
-	return ((bag.size-PANEL*zoom(bag))*0.5).floor()
+	return ((bag.size-_panel(bag)*zoom(bag))*0.5).floor()
 
 
 func local(bag) -> Vector2:
@@ -74,7 +84,7 @@ func _fuel() -> bool:
 
 func _area() -> Vector2:
 	if station.is_empty():
-		return Vector2(255,386)
+		return Vector2(255,374)
 	return Vector2(673,436 if _fuel() else 382)
 
 
@@ -174,14 +184,18 @@ func _update(bag) -> Dictionary:
 	return current
 
 
+func _pitch() -> float:
+	return 43.0 if station.is_empty() else 46.0
+
+
 func _thumb() -> Rect2:
-	var h := LIST.size.y*10/maxi(rows.size(),10)
-	return Rect2(224,LIST.position.y+(LIST.size.y-h)*scroll/maxi(1,rows.size()-10),12,h)
+	var h := list_rect.size.y*10/maxi(rows.size(),10)
+	return Rect2(224,list_rect.position.y+(list_rect.size.y-h)*scroll/maxi(1,rows.size()-10),12,h)
 
 
 func _drag(p: Vector2) -> void:
 	if dragging=="scroll" and rows.size()>10:
-		scroll = roundi(clampf((p.y-LIST.position.y-offset)/(LIST.size.y-_thumb().size.y),0,1)*(rows.size()-10))
+		scroll = roundi(clampf((p.y-list_rect.position.y-offset)/(list_rect.size.y-_thumb().size.y),0,1)*(rows.size()-10))
 	elif dragging=="amount":
 		quantity = 1+roundi(clampf((p.x-BAR.position.x)/BAR.size.x,0,1)*maxi(0,maximum-1))
 
@@ -222,7 +236,7 @@ func handle(bag,event: InputEvent) -> void:
 	bag.queue_redraw()
 	var current := _update(bag)
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-		if LIST.has_point(p):
+		if list_rect.has_point(p):
 			scroll = clampi(scroll+(1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1),0,maxi(0,rows.size()-10))
 		return
 	if not right and event.button_index!=MOUSE_BUTTON_LEFT:
@@ -263,8 +277,8 @@ func handle(bag,event: InputEvent) -> void:
 	if right or current.is_empty():
 		return
 	bag.message = ""
-	if LIST.has_point(p):
-		var idx := scroll+floori((p.y-LIST.position.y)/46.0)
+	if list_rect.has_point(p):
+		var idx := scroll+floori((p.y-list_rect.position.y)/_pitch())
 		if p.x>=222 and rows.size()>10:
 			dragging = "scroll"
 			offset = p.y-_thumb().position.y if _thumb().has_point(p) else _thumb().size.y/2
@@ -293,6 +307,13 @@ func button(bag,r: Rect2,label: String,accent:=false) -> void:
 func frame(bag) -> void:
 	bag.draw_rect(Rect2(Vector2.ZERO,bag.size),Color("0f0b20b0"))
 	bag.draw_set_transform(origin(bag),0,Vector2.ONE*zoom(bag))
+	if _panel(bag)==BAG_PANEL:
+		bag._box(Vector2.ZERO,BAG_PANEL,BG,9,LINE,1)
+		bag.draw_texture_rect(SKY,Rect2(1,1,1018,58),false)
+		bag.draw_rect(Rect2(1,1,731,58),Color("241d3999"))
+		bag.draw_line(Vector2(1,59),Vector2(1019,59),Color("a08068"))
+		button(bag,BAG_CLOSE,"×")
+		return
 	bag._box(Vector2.ZERO,PANEL,BG,10,LINE,2)
 	bag.draw_texture_rect(SKY,Rect2(1,1,1018,78),false)
 	bag.draw_line(Vector2(1,79),Vector2(1019,79),Color("a08068"))
@@ -464,22 +485,23 @@ func draw(bag) -> void:
 		icon(bag,station.icon,Rect2(19,12,56,56))
 		bag._text(Vector2(84,50),Contract.items[int(station.icon)].name,28,WHITE)
 		_storage(bag,p)
+	var compact := station.is_empty()
 	for x in [240,648 if station.is_empty() else 657]:
-		bag.draw_line(Vector2(x,80),Vector2(x,603),LINE)
-	bag._text(Vector2(16,109),tr("workshop.recipes"),17,WHITE)
-	bag._text(Vector2(185,109),str(rows.size()),15,DIM,44,HORIZONTAL_ALIGNMENT_RIGHT)
+		bag.draw_line(Vector2(x,60 if compact else 80),Vector2(x,_panel(bag).y-1),LINE)
+	bag._text(Vector2(16,87 if compact else 109),tr("workshop.recipes"),17,WHITE)
+	bag._text(Vector2(185,87 if compact else 109),str(rows.size()),15,DIM,44,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in mini(10,rows.size()-scroll):
 		var r: Dictionary = rows[i+scroll]
-		var pos := Vector2(16,123+i*46)
+		var pos := Vector2(16,list_rect.position.y+1+i*_pitch())
 		var active: bool = recipe==r.code
-		var over := Rect2(pos,Vector2(201,42)).has_point(p)
-		bag._box(pos,Vector2(201,42),ACTIVE if active or over else Color("2f2c46"),5,GOLD if active else LINE,1 if active else 0)
+		var over := Rect2(pos,Vector2(201,39 if compact else 42)).has_point(p)
+		bag._box(pos,Vector2(201,39 if compact else 42),ACTIVE if active or over else Color("2f2c46"),5,GOLD if active else LINE,1 if active else 0)
 		if active:
-			bag._box(pos,Vector2(4,42),GOLD,2)
+			bag._box(pos,Vector2(4,39 if compact else 42),GOLD,2)
 		icon(bag,r.code if station.get("fire")!=null else r.out,Rect2(pos+Vector2(5,2),Vector2(38,38)))
 		bag._text(pos+Vector2(45,26),_name(r),14 if _name(r).length()<20 else 12,GOLD if active else WHITE,155)
 	if rows.size()>10:
-		bag._box(Vector2(227,120),Vector2(5,465),WELL,2)
+		bag._box(Vector2(227,list_rect.position.y),Vector2(5,list_rect.size.y),WELL,2)
 		bag._box(_thumb().position+Vector2(3,0),_thumb().size-Vector2(6,0),GOLD,3)
 	_details(bag,current)
 	_inventory(bag,p)

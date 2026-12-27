@@ -1,16 +1,16 @@
 extends RefCounted
 const W = preload("res://ui/workshop.gd")
 const BOOK = preload("res://ui/art/journal.svg")
-const LINK := Rect2(790,517,192,52)
+const LINK := Rect2(790,474,192,46)
 var recipe := -1
 
 
 func tab(bag,r: Rect2,active: bool) -> void:
-	var tint := W.BG if active else W.DIM
+	var tint := W.GOLD if active else W.WHITE
 	if active:
-		bag._box(r.position+Vector2(4,14),r.size-Vector2(8,28),W.GOLD,7)
-	bag.draw_texture_rect(BOOK,Rect2(r.position+Vector2(19,24),Vector2(30,30)),false,tint)
-	bag._text(r.position+Vector2(59,46),tr("quest.book"),18,tint,127)
+		bag.draw_line(Vector2(r.position.x,59),Vector2(r.end.x,59),W.GOLD,2)
+	bag.draw_texture_rect(BOOK,Rect2(r.position+Vector2(19,14),Vector2(30,30)),false,tint)
+	bag._text(r.position+Vector2(56,35),tr("quest.book"),16,tint,127)
 
 
 var selected := ""
@@ -153,8 +153,8 @@ func draw(bag) -> void:
 				chosen = q
 	if chosen.is_empty() and not done.is_empty():
 		chosen = done.back()
-	bag._box(Vector2(1,80),Vector2(297,521),W.BG,5,W.LINE,1)
-	bag.draw_texture_rect(W.SKY,Rect2(2,493,294,106),false)
+	bag._box(Vector2(1,60),Vector2(297,478),W.BG,5,W.LINE,1)
+	bag.draw_texture_rect(W.SKY,Rect2(2,458,294,79),false)
 	bag._text(Vector2(27,139),tr("quest.book"),28,W.WHITE,251)
 	bag._text(Vector2(28,186),tr("quest.current").to_upper(),14,W.DIM)
 	if not current.is_empty():
@@ -165,11 +165,11 @@ func draw(bag) -> void:
 		bag._text(Vector2(104,250),active.item,18,W.GOLD,165)
 	else:
 		bag._text(Vector2(28,246),tr("quest.complete"),18,W.GREEN,240)
-	bag._text(Vector2(28,326),tr("quest.done"),16,W.DIM,207)
-	bag._text(Vector2(235,326),str(done.size()),16,W.GOLD,35,HORIZONTAL_ALIGNMENT_RIGHT)
+	bag._text(Vector2(28,302),tr("quest.done"),16,W.DIM,207)
+	bag._text(Vector2(235,302),str(done.size()),16,W.GOLD,35,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in done.size():
 		var id: String = done[i].id
-		var rect := Rect2(20,339+i*37,256,35)
+		var rect := Rect2(20,314+i*35,256,35)
 		entries[id] = rect
 		if chosen.id==id:
 			bag._box(rect.position,rect.size,W.WELL,5,W.GREEN,1)
@@ -178,26 +178,26 @@ func draw(bag) -> void:
 		return
 	var data := _data(bag,chosen)
 	var finished: bool = data.count>=data.goal
-	bag.draw_texture_rect(W.SKY,Rect2(298,80,720,186),false)
-	bag.draw_rect(Rect2(298,80,720,186),Color("18162c88"))
-	bag._text(Vector2(337,128),"◇   "+tr("quest.done" if finished else "quest.active").to_upper(),16,W.GOLD,400)
-	bag.draw_multiline_string(bag.font,Vector2(337,176),data.title,HORIZONTAL_ALIGNMENT_LEFT,425,27,3,W.WHITE)
-	bag.workshop.icon(bag,data.icon,Rect2(792,88,166,166))
-	bag.draw_multiline_string(bag.font,Vector2(337,305),data.description,HORIZONTAL_ALIGNMENT_LEFT,642,18,3,W.WHITE)
+	bag.draw_texture_rect(W.SKY,Rect2(298,60,720,166),false)
+	bag.draw_rect(Rect2(298,60,720,166),Color("18162c88"))
+	bag._text(Vector2(337,103),"◇   "+tr("quest.done" if finished else "quest.active").to_upper(),16,W.GOLD,400)
+	bag.draw_multiline_string(bag.font,Vector2(337,143),data.title,HORIZONTAL_ALIGNMENT_LEFT,425,24,3,W.WHITE)
+	bag.workshop.icon(bag,data.icon,Rect2(800,67,148,148))
+	bag.draw_multiline_string(bag.font,Vector2(337,258),data.description,HORIZONTAL_ALIGNMENT_LEFT,642,16,3,W.WHITE)
 	if not finished:
 		if data.has("progress"):
-			bag._text(Vector2(337,407),data.progress,18,W.GOLD,628)
-			_bar(bag,Vector2(337,430),645,9,data.ratio)
+			bag._text(Vector2(337,360),data.progress,18,W.GOLD,628)
+			_bar(bag,Vector2(337,383),645,9,data.ratio)
 		for i in data.materials.size():
 			var part: Dictionary = data.materials[i]
-			var y: int = 389+i*55+(26 if chosen.has("research") else 0)
+			var y: int = 340+i*55+(26 if chosen.has("research") else 0)
 			bag.workshop.icon(bag,part.id,Rect2(331,y-25,48,48))
 			bag._text(Vector2(393,y),tr("quest.inventory").format(part),17,W.WHITE,400)
 			bag._text(Vector2(804,y),"%d / %d"%[part.have,part.need],17,W.GOLD,178,HORIZONTAL_ALIGNMENT_RIGHT)
 			_bar(bag,Vector2(393,y+15),589,7,part.ratio)
-		bag.draw_multiline_string(bag.font,Vector2(337,450),data.tip,HORIZONTAL_ALIGNMENT_LEFT,642,16,2,W.DIM)
-	bag.draw_line(Vector2(336,487),Vector2(982,487),W.LINE)
-	bag._text(Vector2(337,549),"◇   "+tr("quest.goal").format(data),18,W.GREEN if finished else W.WHITE,438)
+		bag.draw_multiline_string(bag.font,Vector2(337,403),data.tip,HORIZONTAL_ALIGNMENT_LEFT,642,14,2,W.DIM)
+	bag.draw_line(Vector2(336,443),Vector2(982,443),W.LINE)
+	bag._text(Vector2(337,503),"◇   "+tr("quest.goal").format(data),18,W.GREEN if finished else W.WHITE,438)
 	if not finished and data.recipe.get("hand_ms",0)>0 and bag.lab.unlocked(bag,data.recipe):
 		recipe = int(data.recipe.code)
 		bag.workshop.button(bag,LINK,tr("quest.recipe"),true)
