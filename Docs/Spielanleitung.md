@@ -69,8 +69,10 @@ Deine Aufträge für dasselbe stapelbare Ergebnis teilen sich einen Platz. Du ka
 | 4 Holz | 1 Baumstamm | – | 5 Sekunden |
 | Schnur | 5 Flachs | – | 5 Sekunden |
 | Astangel | 8 Holz und 2 Schnur | – | 5 Sekunden |
-| Axt, Schaufel oder Schwert | je 2 Holz | 10 Sekunden | 5 Sekunden |
-| Spitzhacke | 3 Holz | 10 Sekunden | 5 Sekunden |
+| Holzaxt | 8 Holz | 10 Sekunden | 5 Sekunden |
+| Holzschaufel | 5 Holz | 10 Sekunden | 5 Sekunden |
+| Holzschwert | 7 Holz | 10 Sekunden | 5 Sekunden |
+| Holzspitzhacke | 10 Holz | 10 Sekunden | 5 Sekunden |
 | Holzhelm oder Holzstiefel ab Holzfällen Stufe 1 | je 2 Holz | – | 5 Sekunden |
 | Holzbeinschienen ab Holzfällen Stufe 1 | 3 Holz | – | 5 Sekunden |
 | Holzrüstung für die Brust ab Holzfällen Stufe 1 | 4 Holz | – | 5 Sekunden |
