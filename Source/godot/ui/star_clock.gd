@@ -7,6 +7,9 @@ const INK := Color("20213d")
 const CREAM := Color("fff3cf")
 const ORIGIN := Vector2(108, 72)
 var sky: Weather
+var home := Vector2.INF
+var north := Vector2.UP
+var ship := Vector2.ZERO
 var font := FontVariation.new()
 var last := ""
 
@@ -15,12 +18,25 @@ func _ready() -> void:
 	font.base_font = preload("res://ui/art/space-grotesk.ttf")
 	font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"):700}
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	size = Vector2(216, 207)
+	size = Vector2(216, 220)
 	position += Vector2(-226, 11)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func show_sky(value: Weather) -> void:
+func set_home(p) -> void:
+	home = Vector2(p[0],p[2]) if p!=null else Vector2.INF
+
+
+func show_sky(value: Weather,yaw:=0.0,eye:=Vector3.ZERO) -> void:
+	var direction := home-Vector2(eye.x,eye.z)
+	var bearing := Vector2.ZERO
+	if direction.is_finite() and direction.length_squared()>0.0625:
+		bearing = direction.normalized().rotated(yaw)
+	var pole := Vector2.UP.rotated(yaw)
+	if north!=pole or ship!=bearing:
+		north = pole
+		ship = bearing
+		queue_redraw()
 	sky = value
 	var key := "%d,%d,%d,%d,%d,%d" % [floori(value.hour * 3600), value.day, value.season, value.id,
 		roundi(value.temperature), roundi(value.cloud * 20)]
@@ -107,10 +123,7 @@ func _draw() -> void:
 	_weather()
 	for i in 60:
 		var v := Vector2.UP.rotated(i * TAU / 60)
-		if i % 15 == 0:
-			_star(v * 51, 5.5, CREAM)
-			_star(v * 62, 7.5, GOLD)
-		elif i % 5 == 0:
+		if i % 5 == 0:
 			draw_line(v*48, v*54, CREAM, 2.1, true)
 		else:
 			draw_circle(v*53, 0.9, CREAM)
@@ -123,5 +136,23 @@ func _draw() -> void:
 	_star(m*38, 5, CREAM)
 	draw_circle(Vector2.ZERO, 5.5, INK)
 	draw_circle(Vector2.ZERO, 3.7, GOLD)
-	_bar(55, 166, tr("star_clock.day").format({"day":int(sky.day),"season":tr(Weather.SEASONS[sky.season])}), CREAM, true)
-	_bar(89, 205, tr("star_clock.weather").format({"weather":sky.description(),"degrees":int(roundi(sky.temperature))}), Color.WHITE, false)
+	_compass()
+	_bar(76, 166, tr("star_clock.day").format({"day":int(sky.day),"season":tr(Weather.SEASONS[sky.season])}), CREAM, true)
+	_bar(110, 205, tr("star_clock.weather").format({"weather":sky.description(),"degrees":int(roundi(sky.temperature))}), Color.WHITE, false)
+
+
+func _compass() -> void:
+	var n := north*61.0
+	draw_circle(n,10,INK,true,-1,true)
+	draw_string(font,n+Vector2(-10,5),tr("atlas.north"),HORIZONTAL_ALIGNMENT_CENTER,20,14,GOLD)
+	if ship==Vector2.ZERO:
+		return
+	var p := ship*(40.0 if ship.distance_to(north)<0.35 else 61.0)
+	draw_circle(p,9,INK,true,-1,true)
+	var hull := PackedVector2Array([Vector2(0,-7),Vector2(2,-4),Vector2(3,0),
+		Vector2(7,4),Vector2(7,6),Vector2(2,4),Vector2(0,6),Vector2(-2,4),
+		Vector2(-7,6),Vector2(-7,4),Vector2(-3,0),Vector2(-2,-4)])
+	for i in hull.size():
+		hull[i] += p
+	draw_colored_polygon(hull,CREAM)
+	draw_circle(p+Vector2.UP,1.8,Color("4793ac"))

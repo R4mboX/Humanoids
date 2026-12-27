@@ -293,6 +293,7 @@ impl Player {
         if let Some(reset) = self.survival.teleport.take() {
             self.peer
                 .send(json!({"t":"teleport","world":world.id,"body":self.body,
+                "home":s.ship.as_ref().map(|ship| ship.pod()),
                 "pod":self.in_pod(),"seq":self.clock.confirmed,"tick":tick,"reset":reset,"epoch":self.atlas.epoch}));
         }
         let values = (s.hp, s.air, s.food, s.death.clone());

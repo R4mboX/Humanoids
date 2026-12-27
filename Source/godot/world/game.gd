@@ -237,6 +237,11 @@ func _disconnected(reason: String) -> void:
 	ended.emit(failure_code, reason)
 
 
+func _spawn_state(m: Dictionary) -> void:
+	$Hud.clock.set_home(m.get("home"))
+	_pod_state(m.get("pod",false))
+
+
 func _pod_state(closed: bool) -> void:
 	exit_elapsed = 1.0
 	in_pod = closed
@@ -352,7 +357,7 @@ func _process(delta: float) -> void:
 		status.visible = not bag.opened and not chat.writing and not atlas.visible and not dialog.visible and Time.get_ticks_msec() < hint_until
 		if not weather.region.is_empty():
 			weather.update(body.p, Time.get_ticks_msec(), delta)
-			$Hud.clock.show_sky(weather)
+			$Hud.clock.show_sky(weather,eyes.rotation.y,eyes.position)
 			$Hud.clock.show()
 			flash = precipitation.update(terrain,weather,eyes,Time.get_ticks_msec())
 			daylight.paint(terrain,weather,flash)
@@ -409,7 +414,7 @@ func _message(m: Dictionary) -> void:
 		world = m.world
 		terrain.server_ms = int(m.now)
 		player_id = m.self
-		_pod_state(m.get("pod",false))
+		_spawn_state(m)
 		bag.owner_id = player_id
 		bag.nickname = profile.get("name",player_id)
 		initial = int(m.get("initial_chunks", 1))
@@ -475,7 +480,7 @@ func _message(m: Dictionary) -> void:
 		"teleport":
 			if playing and m.world == world:
 				var leaving: bool = in_pod and not m.get("pod",false)
-				_pod_state(m.get("pod",false))
+				_spawn_state(m)
 				if leaving and Prefs.values.motion and eyes.position.distance_to(_eye(m.body.p))<1.3:
 					exit_from = eyes.position
 					exit_elapsed = 0.0

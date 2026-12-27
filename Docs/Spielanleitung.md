@@ -41,6 +41,8 @@ Nach der Werkbank lautet die zweite Quest „Stelle eine Astangel her.“ Das Qu
 
 ## Inventar, Ausrüstung und Herstellung
 
+Der Uhrenrand oben rechts dient als Kompass. Oben liegt deine Blickrichtung. Das N zeigt nach Norden und das kleine Raumschiff zu deinem Kryopod.
+
 Mit **E** öffnest du das Inventar. Mit **E** schließt du auch Werkbank, Lagerfeuer, Karte, Pause und Einstellungen. Ungespeicherte Einstellungen werden verworfen. Aufträge und Feuer laufen weiter. Oben im Inventar wechselst du per Klick, Pfeiltaste oder Direktzugriff zwischen Inventar, Herstellen, Fertigkeiten und Questbuch. Deine aktuelle Quest siehst du auch neben den Lebensbalken. Erst die fertige, selbst hergestellte Werkbank zählt. Bei Abbruch erhältst du das Holz zurück. **Esc** oder das Kreuz oben rechts bringt dich zurück ins Spiel. Aufträge laufen beim Tabwechsel weiter. Das Inventar hat 45 Plätze. Die erste Reihe entspricht **1–9**. Mit **0** oder einem Klick auf „Freie Hände“ legst du den gehaltenen Gegenstand aus der Hand. Verschiebe Stapel mit der Maus. Rechtsklick teilt einen Stapel oder legt aus dem angehobenen Stapel ein Stück ab. Umschalt-Klick verschiebt zwischen Schnellleiste und Rucksack. Einen abgelegten Gegenstand kannst du wieder aufsammeln. Gleichartige Blockfunde bilden am Boden bis zu zwei Blöcke weit gemeinsame Stapel. Beim Vorbeigehen oder mit **F** nimmst du so viel auf, wie in den Rucksack passt. Der Rest bleibt liegen. Lose Stapel verschwinden zehn Minuten nach dem jüngsten Fund.
 
 Unter den Lebensanzeigen erscheinen aufgenommene Mengen und fertige Produkte für jeweils drei Sekunden. An Stationen zählt die Fertigstellung für den Auftraggeber.

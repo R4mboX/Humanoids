@@ -4,6 +4,7 @@ use crate::world::{Position, address, grove, ship::Ship, stream};
 
 pub(super) fn welcome(world: &World, id: &str, p: Position, tick: u64) -> Value {
     json!({"t":"welcome","sea":world.sea,"now":now_ms(),"initial_chunks":stream::FIRST,
+        "home":world.ships.get(id).map(|ship| ship.pod()),
         "pod":world.ships.get(id).is_some_and(|ship| ship.closed),
         "world":world.id,"self":id,"p":p,"tick":tick,"version":VERSION,
         "protocol":WIRE.protocol,"catalog":WIRE.catalog})
