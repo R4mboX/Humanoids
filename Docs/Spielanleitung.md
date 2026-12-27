@@ -45,7 +45,7 @@ Mit **E** öffnest du das Inventar. Mit **E** schließt du auch Werkbank, Lagerf
 
 Unter den Lebensanzeigen erscheinen aufgenommene Mengen und fertige Produkte für jeweils drei Sekunden. An Stationen zählt die Fertigstellung für den Auftraggeber.
 
-Fundstücke und Ernte landen im Rucksack. Aufgesammelte und mit **F** abgenommene Fackeln füllen zuerst Fackelstapel in der Schnellleiste auf, dann freie Schnellplätze von 1 bis 9 und zuletzt den Rucksack. Deine Auswahl bleibt gleich. Nur frisch hergestellte Werkzeuge und Waffen kommen automatisch auf den ersten freien Schnellplatz oder bei voller Leiste in den Rucksack. Das gilt auch beim Entnehmen aus der Werkbank.
+Nahrung und eingesammelte oder abgenommene Fackeln füllen zuerst passende Stapel in der Schnellleiste auf, dann freie Schnellplätze von 1 bis 9 und zuletzt den Rucksack. Das gilt auch für geangelte Fische und abgeholte Speisen. Deine Auswahl bleibt gleich. Andere Fundstücke landen im Rucksack. Frisch hergestellte Werkzeuge und Waffen kommen automatisch auf den ersten freien Schnellplatz oder bei voller Leiste in den Rucksack. Das gilt auch beim Entnehmen aus der Werkbank.
 
 Im Herstellungsmenü siehst du nur Rezepte, die du an diesem Ort und mit deinen Fertigkeiten in der aktuellen Welt herstellen kannst. Fehlende Zutaten werden angezeigt. Unter **K** siehst du kommende Freischaltungen. Der Rucksack und jede Station haben je fünf Auftragsplätze. Fortschritt und Ausgabe bleiben beim Schließen erhalten.
 

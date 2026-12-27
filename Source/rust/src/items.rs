@@ -43,8 +43,26 @@ pub fn deposit(slots: &mut [Option<Stack>], mut stack: Stack) -> u16 {
     stack.n
 }
 
-/// Only newly made tools may enter the hotbar automatically.
+fn food(id: u16) -> bool {
+    item(id).is_some_and(|i| i.food.unwrap_or_default() > 0)
+}
+
+fn belt_first(id: u16) -> bool {
+    id == CATALOG.ids["torch"] || food(id)
+}
+
+fn receive(slots: &mut [Option<Stack>], mut stack: Stack) -> u16 {
+    let (belt, bag) = slots.split_at_mut(CATALOG.inventory.hotbar);
+    if belt_first(stack.id) {
+        stack.n = deposit(belt, stack);
+    }
+    deposit(bag, stack)
+}
+
 pub fn crafted(slots: &mut [Option<Stack>], stack: Stack) -> u16 {
+    if food(stack.id) {
+        return receive(slots, stack);
+    }
     let (quick, bag) = slots.split_at_mut(CATALOG.inventory.hotbar);
     if stack.n == 1
         && item(stack.id).is_some_and(|i| i.crafted_hotbar)
@@ -105,7 +123,7 @@ impl PlayerState {
             return false;
         };
         let mut missing = stack.n;
-        let start = if stack.id == CATALOG.ids["torch"] {
+        let start = if belt_first(stack.id) {
             0
         } else {
             CATALOG.inventory.hotbar
@@ -132,13 +150,8 @@ impl PlayerState {
         self.pickup(stack) == 0
     }
 
-    /// Loose and mounted torches prefer the belt, even over matching bag stacks.
-    pub fn pickup(&mut self, mut stack: Stack) -> u16 {
-        let (belt, bag) = self.slots.split_at_mut(CATALOG.inventory.hotbar);
-        if stack.id == CATALOG.ids["torch"] {
-            stack.n = deposit(belt, stack);
-        }
-        deposit(bag, stack)
+    pub fn pickup(&mut self, stack: Stack) -> u16 {
+        receive(&mut self.slots, stack)
     }
 }
 
