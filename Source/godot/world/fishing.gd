@@ -8,6 +8,7 @@ var slot := -1
 var rigs := {}
 var line: Dictionary = {}
 var pending := 0
+var float_position := Vector3.INF
 var bite := 0
 var signal_at := 0
 var struck := false
@@ -72,7 +73,7 @@ func consumes(event: InputEvent) -> bool:
 	if not hauling():
 		return false
 	if event is InputEventMouseButton:
-		return event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]
+		return event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]
 	return event is InputEventKey and event.physical_keycode>=KEY_0 and event.physical_keycode<=KEY_9
 
 
@@ -90,6 +91,7 @@ func finish(caught := false, haul = null) -> void:
 		pull_end = int(own_haul.get("at",game.terrain.visual_time()))+int(Contract.catalog.timing.rod_pull_ms)
 	else:
 		slot = -1
+	float_position = Vector3.INF
 	line.clear()
 	bite = 0
 
@@ -107,6 +109,23 @@ func cancel() -> void:
 	finish()
 
 
+func reel() -> void:
+	if hauling():
+		return
+	if line.is_empty() or bite>0 or locked() or not float_position.is_finite():
+		cancel()
+		return
+	_send("reel")
+	game.hands.stop_cast()
+	pulling = true
+	var now: int = game.terrain.visual_time()
+	own_haul = {"empty":true,"at":now,"from":float_position}
+	pull_end = now+int(Contract.catalog.timing.rod_pull_ms)
+	line.clear()
+	float_position = Vector3.INF
+	pending = 0
+
+
 func enabled() -> bool:
 	return game.bag.hand()==Contract.catalog.ids.rod and not game.bag.injured and game.focused and not game.bag.opened and not game.dialog.visible and not game.chat.writing and not game.atlas.visible
 
@@ -121,7 +140,7 @@ func press() -> void:
 			game.connection.send({"t":"fish","op":"hook","ms":elapsed,"bite":bite})
 		return
 	if not line.is_empty() or pending:
-		cancel()
+		reel()
 		return
 	if held_since<0:
 		slot = game.bag.selected
@@ -194,6 +213,8 @@ func _draw_line(id: String, tip: Vector3, cast: Dictionary, now: int) -> void:
 		var dip: bool = bite>0 and Time.get_ticks_msec()-signal_at<=1000 if id==game.player_id else cast.get("bite",0)>0
 		if dip:
 			pos.y -= 0.28
+	if id==game.player_id:
+		float_position = pos
 	_wire(_rig(id),tip,pos,0.52)
 
 
@@ -211,6 +232,14 @@ func _wire(wire: MeshInstance3D, tip: Vector3, pos: Vector3, slack: float) -> vo
 
 func _draw_haul(id: String, wrist, haul: Dictionary, t: float) -> void:
 	var wire := _rig(id)
+	if haul.get("empty",false):
+		var tip := _tip(id,wrist)
+		var start: Vector3 = haul.from
+		var progress := smoothstep(0.0,1.0,t)
+		var height := clampf(start.distance_to(tip)*0.1,0.22,1.35)
+		var bob := start.lerp(tip,progress)+Vector3.UP*height*sin(PI*progress)
+		_wire(wire,tip,bob,0.52*(1.0-progress))
+		return
 	if wire.get_child_count()==1:
 		wire.add_child(wrist.MODELS[int(haul.item)].instantiate())
 	var fish := wire.get_child(1) as Node3D
@@ -299,7 +328,7 @@ func _draw_rigs() -> void:
 			_draw_line(id,_tip(id,wrist),cast,now)
 		elif haul!=null and (not own or pulling) and Prefs.values.motion:
 			var t: float = float(now-haul.at)/Contract.catalog.timing.rod_pull_ms
-			if t<1 and (haul.drop_id==null or game.drops.sprites.has(haul.drop_id)):
+			if t<1 and (haul.get("empty",false) or haul.drop_id==null or game.drops.sprites.has(haul.drop_id)):
 				active[id] = true
 				_draw_haul(id,wrist,haul,maxf(0,t))
 		if wrist.extend_line(active.has(id)) and own:

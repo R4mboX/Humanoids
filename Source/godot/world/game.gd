@@ -727,7 +727,7 @@ func interact(build: bool) -> void:
 	_sync_look()
 	if bag.hand()==Contract.catalog.ids.rod:
 		if build:
-			fishing.cancel()
+			fishing.reel()
 		else:
 			fishing.press()
 		return

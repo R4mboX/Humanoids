@@ -151,7 +151,7 @@ An der Werkbank kannst du **5 Flachs in 5 Sekunden zu 1 Schnur** verarbeiten. Be
 
 ### Angeln
 
-Mit der Astangel schlägst du bei einem kurzen Linksklick zu. Halte die linke Maustaste mindestens eine halbe Sekunde und lasse sie zum Auswerfen los. Der Balken über der Schnellleiste füllt und leert sich abwechselnd in je 2,5 Sekunden. Lass für einen weiten Wurf bei vollem Balken los. Beim Loslassen holst du mit der aufrecht gehaltenen Angel aus. Die Wurfbewegung dauert etwa eine Sekunde. Ein Rechtsklick holt die Schnur ein.
+Mit der Astangel schlägst du bei einem kurzen Linksklick zu. Halte die linke Maustaste mindestens eine halbe Sekunde und lasse sie zum Auswerfen los. Der Balken über der Schnellleiste füllt und leert sich abwechselnd in je 2,5 Sekunden. Lass für einen weiten Wurf bei vollem Balken los. Beim Loslassen holst du mit der aufrecht gehaltenen Angel aus. Die Wurfbewegung dauert etwa eine Sekunde. Ohne Anbiss holst du die Schnur mit Links- oder Rechtsklick ein. Dabei fliegt der Schwimmer zur Rutenspitze zurück.
 
 Beobachte den Schwimmer im Wasser. Taucht er mit einem Platschen und Wasserspritzern ab, drücke innerhalb einer Sekunde die linke Maustaste. Verpasst du den Biss, warte auf den nächsten. Während des Fangspiels bleibst du stehen. Halte die Taste, um den grünen Bereich anzuheben, und lasse sie zum Sinken los. Solange sich Fisch und grüner Bereich überlappen, füllt sich die seitliche Anzeige. Bei voller Anzeige gelingt der Fang, bei leerer entkommt der Fisch. Rechtsklick bricht ab.
 
