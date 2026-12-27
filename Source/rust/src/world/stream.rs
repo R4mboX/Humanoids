@@ -156,6 +156,7 @@ impl Stream {
     pub fn update(
         &mut self,
         chunks: &mut BTreeMap<Key, Chunk>,
+        ships: &BTreeMap<String, super::ship::Ship>,
         tick: u64,
         wanted: &BTreeSet<Key>,
         order: &[Key],
@@ -177,7 +178,7 @@ impl Stream {
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => anyhow::bail!("Geländedienst ausgefallen"),
             };
-            let (at, serial, chunk) = item;
+            let (at, serial, mut chunk) = item;
             self.outstanding -= 1;
             if self.requested.get(&at) != Some(&serial) {
                 continue;
@@ -194,6 +195,40 @@ impl Stream {
                 };
                 chunks.remove(&old);
                 self.last_used.remove(&old);
+            }
+            // Wild grain is additive on existing maps. Never cover player
+            // structures, modified columns, cultivated crops or a landing pad.
+            if chunk.objects.iter().any(|o| o["kind"] == 10) {
+                let wild = |obj: &serde_json::Value| {
+                    obj["kind"] == 10 && obj["id"].as_str().is_some_and(|id| id.starts_with('g'))
+                };
+                let cell =
+                    |obj: &serde_json::Value| super::grove::pos(obj).map(|p| p.floor() as i32);
+                let occupied: BTreeSet<_> = chunk
+                    .objects
+                    .iter()
+                    .filter(|o| !wild(o))
+                    .map(cell)
+                    .collect();
+                let before = chunk.objects.len();
+                chunk.objects.retain(|o| {
+                    if !wild(o) {
+                        return true;
+                    }
+                    let pos = cell(o);
+                    let Some((_, i)) = super::address(pos) else {
+                        return false;
+                    };
+                    !occupied.contains(&pos)
+                        && !ships.values().any(|ship| ship.reserved(pos))
+                        && !chunk.edited.contains(&i)
+                        && !chunk.edited.contains(&(i - 256))
+                        && chunk.blocks[i] == 0
+                        && chunk.blocks[i - 256] == crate::CATALOG.ids["grass"]
+                });
+                if before != chunk.objects.len() {
+                    chunk.rebuild_obstacles();
+                }
             }
             chunks.insert(at, chunk);
             self.last_used.insert(at, tick);

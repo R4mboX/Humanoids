@@ -2313,3 +2313,33 @@ msgstr "Verfügbar"
 
 msgid "meters.gained"
 msgstr "+{count} {item}"
+
+msgid "item.mill"
+msgstr "Mahlstein"
+
+msgid "item.mill.info"
+msgstr "Handmühle · Werkbank"
+
+msgid "item.einkorn"
+msgstr "Einkorn"
+
+msgid "item.einkorn.info"
+msgstr "Vier Einkorn ergeben am Mahlstein ein Mehl."
+
+msgid "item.einkorn_seed"
+msgstr "Einkornsamen"
+
+msgid "item.einkorn_seed.info"
+msgstr "Auf Erde oder Grasblöcken einpflanzen"
+
+msgid "item.flour"
+msgstr "Mehl"
+
+msgid "item.flour.info"
+msgstr "Fein gemahlenes Einkorn"
+
+msgid "server.mill_space"
+msgstr "Der Mahlstein braucht einen freien Platz mit festem Boden."
+
+msgid "server.crop_space"
+msgstr "Kein Platz für Ernte und Samen."

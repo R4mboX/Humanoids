@@ -277,7 +277,9 @@ func update(show_aim: bool) -> void:
 	ghost.visible = (Contract.items[id].place or bench or camp or torch) and before != hit.cell and hit.block!=Contract.catalog.ids.workbench
 	if ghost.visible:
 		valid = _clear(before)
-		if bench:
+		if id==130:
+			valid = valid and before.y==hit.cell.y+1 and _support(before)
+		elif bench:
 			var offset: Array = Contract.catalog.shapes.workbench[_turn()]
 			other += Vector3i(offset[0],0,offset[1])
 			valid = valid and before.y==hit.cell.y+1 and _support(before) and _support(other) and _clear(other)
@@ -304,7 +306,7 @@ func update(show_aim: bool) -> void:
 			ghost.mesh = game.terrain.kiln_mesh() if id==113 else game.terrain.camp_mesh()
 			ghost.position.y -= 0.5
 		elif bench:
-			ghost.mesh = game.terrain.woodland.batches[Grove.TABLES[id]].mesh
+			ghost.mesh = game.terrain.mill_mesh() if id==130 else game.terrain.woodland.batches[Grove.TABLES[id]].mesh
 			ghost.position.y -= 0.5
 		else:
 			ghost.mesh = Contract.models.mesh(Contract.blocks[id])

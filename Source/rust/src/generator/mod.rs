@@ -275,7 +275,7 @@ impl Generator {
 
     // A site belongs to a patch only if both ends of a horizontal edge
     // are free. Evaluate the same edge from either chunk, including at x/z=0.
-    fn flax(self, x: i32, z: i32, col: Column) -> bool {
+    fn patch(self, x: i32, z: i32, col: Column, field: u64) -> bool {
         let eligible = |c: Column, x, z| {
             c.material == 3
                 && c.object.is_none()
@@ -287,7 +287,7 @@ impl Generator {
         if !eligible(col, x, z) {
             return false;
         }
-        let center = |a, b| self.random(a, b, 58) < 0.0025;
+        let center = |a, b| self.random(a, b, field) < 0.0025;
         let here = center(x, z);
         [(1, 0), (-1, 0), (0, 1), (0, -1)]
             .into_iter()
@@ -298,6 +298,9 @@ impl Generator {
                 }
                 let other = self.site_column(a, b);
                 eligible(other, a, b) && other.top.abs_diff(col.top) <= 1
+                    // Flax owns both ends of its edges. A grain patch cannot borrow
+                    // a flax neighbour or it could leave a single isolated stalk.
+                    && (field == 58 || !self.patch(a,b,other,58))
             })
     }
 
@@ -312,7 +315,8 @@ impl Generator {
             self.fill_column(x, z, col, &mut blocks[local..]);
             if let Some(kind) = self
                 .thin_deadwood(x, z, col.object)
-                .or_else(|| (self.version >= 9 && self.flax(x, z, col)).then_some(9))
+                .or_else(|| (self.version >= 9 && self.patch(x, z, col, 58)).then_some(9))
+                .or_else(|| (self.version >= 13 && self.patch(x, z, col, 202)).then_some(10))
             {
                 let pos = [x as f64 + 0.5, f64::from(col.top) + 1., z as f64 + 0.5];
                 let mut state = json!({"form":(self.random(x,z,27)*6.) as u8,

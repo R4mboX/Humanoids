@@ -6,6 +6,8 @@ impl Bench {
             "campfire"
         } else if self.kiln.is_some() {
             "kiln"
+        } else if self.mill {
+            "mill"
         } else if self.carpenter {
             "carpenter"
         } else if self.mason {
@@ -304,8 +306,17 @@ impl Bench {
                     && j.product.valid()
                     && j.cost.iter().all(|&[id, n]| item(id).is_some() && n > 0)
             })
-            && !(self.mason && self.carpenter)
-            && !((self.mason || self.carpenter) && (self.fire.is_some() || self.kiln.is_some()))
+            && [
+                self.mason,
+                self.carpenter,
+                self.mill,
+                self.fire.is_some(),
+                self.kiln.is_some(),
+            ]
+            .into_iter()
+            .filter(|v| *v)
+            .count()
+                <= 1
             && self.kiln.as_ref().is_none_or(|k| {
                 self.fire.is_none() && (0..=360000).contains(&k.left) && k.left % 30000 == 0
             })

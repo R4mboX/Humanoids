@@ -80,7 +80,7 @@ func emit_at(key: String, where: Vector3, level: float, ambient := false, elapse
 
 func _material(id: int) -> String:
 	match id:
-		1,8,18: return "stone"
+		1,8,18,130: return "stone"
 		3: return "grass"
 		4,6: return "sand"
 		5: return "splash"

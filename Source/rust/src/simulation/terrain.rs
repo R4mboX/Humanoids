@@ -122,7 +122,7 @@ impl Game {
                 .filter(|at| !world.chunks.contains_key(at))
                 .collect();
             order.sort_by_key(|key| demand[key]);
-            match worker.update(&mut world.chunks, self.tick, &wanted, &order) {
+            match worker.update(&mut world.chunks, &world.ships, self.tick, &wanted, &order) {
                 Ok(n) => stats.jobs.store(n as u64, Relaxed),
                 Err(err) => {
                     stats.fail(err);

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Compact batches per root chunk. A log crossing a boundary stays in its original batch.
 
-const TABLES := {85:"Bench", 128:"Mason", 129:"Carpenter"}
+const TABLES := {85:"Bench", 128:"Mason", 129:"Carpenter", 130:"Mill"}
 const WOOD := Color("75432a")
 const IMPACT := 1.45
 const SETTLED := 1.55
@@ -149,8 +149,8 @@ func _crop(t: Dictionary) -> void:
 			change = mini(ripe,now+duration/24)
 		if next_stage==0 or change<next_stage:
 			next_stage = change
-	if t.kind==9:
-		_model("Flax",1.3,INF)
+	if t.kind in [9,10]:
+		_model("Flax" if t.kind==9 else "Einkorn",1.3,INF)
 		return
 	_model(name,1.4,8.0)
 	if now>=ripe:
@@ -172,10 +172,10 @@ func _floor_item(t: Dictionary) -> void:
 	match int(t.kind):
 		1,2,3:
 			_model("Wood%d"%int(t.kind),1.2,10.0)
-		4,5,9:
+		4,5,9,10:
 			_crop(t)
 		7:
-			if t.get("fire_until")!=null or t.get("kiln_until")!=null:
+			if t.get("fire_until")!=null or t.get("kiln_until")!=null or station_id(t)==130:
 				return
 			# Both server halves point to the same centre. Either chunk
 			# can be the first to stream in when the table straddles a seam.

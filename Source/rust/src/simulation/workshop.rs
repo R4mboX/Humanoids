@@ -81,7 +81,7 @@ impl Turn<'_> {
             let id = format!("{}-{side}", b.id);
             let data = (!remove).then(|| {
                 json!({"id":id,"kind":7,"p":[x+0.5,y,z+0.5],
-                "state":{"bench":b.id,"icon":b.icon(),"kiln_until":b.kiln.as_ref().map(|_|b.until()),"fire_until":b.fire.as_ref().map(|_|b.until()),"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
+                "state":{"bench":b.id,"mill_until":b.mill.then(||b.until()),"icon":b.icon(),"kiln_until":b.kiln.as_ref().map(|_|b.until()),"fire_until":b.fire.as_ref().map(|_|b.until()),"side":side,"turn":b.turn,"size":1,"angle":0,"form":0}})
             });
             self.world
                 .set_object(address(cell).unwrap().0, &id, data, &mut self.changes);
@@ -136,8 +136,11 @@ impl Player {
         let kiln = hand == CATALOG.ids["kiln"];
         let mason = hand == CATALOG.ids["mason"];
         let carpenter = hand == CATALOG.ids["carpenter"];
-        let fire = !carpenter && !mason && !kiln && hand != CATALOG.ids["workbench"];
-        let place = if carpenter {
+        let mill = hand == CATALOG.ids["mill"];
+        let fire = !mill && !carpenter && !mason && !kiln && hand != CATALOG.ids["workbench"];
+        let place = if mill {
+            "server.mill_space"
+        } else if carpenter {
             "server.carpenter_space"
         } else if mason {
             "server.mason_space"
@@ -151,7 +154,9 @@ impl Player {
         if hit.before[1] != hit.cell[1] + 1 {
             return Err(place);
         }
-        let bench = if carpenter {
+        let bench = if mill {
+            Bench::mill(hit.before, turn)
+        } else if carpenter {
             Bench::carpenter(hit.before, turn)
         } else if mason {
             Bench::mason(hit.before, turn)
@@ -352,7 +357,7 @@ impl Player {
                 t.deliveries.push((owner.to_owned(), delivery))
             });
             b.rev += 1;
-            if b.kiln.is_some() || b.fire.is_some() {
+            if b.mill || b.kiln.is_some() || b.fire.is_some() {
                 let copy = b.clone();
                 t.halves(&copy, false)
             } else {

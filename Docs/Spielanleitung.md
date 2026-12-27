@@ -57,7 +57,7 @@ Unter **Herstellen** im E-Menü verwendest du nur dein eigenes Inventar. Stelle 
 
 Für den Steinmetztisch brauchst du an der Werkbank 6 Holz und 3 Felsblöcke. Für den Schreinertisch brauchst du an der Werkbank 6 Holz und 2 Eisenbarren. Nach 20 Sekunden kannst du die Sägebank aus der Ausgabe nehmen. Werkbank, Steinmetztisch und Schreinertisch belegen jeweils zwei benachbarte Felder mit festem Boden. Drehe sie vor dem Platzieren mit R. Öffne sie an einem der beiden Felder mit F oder Rechtsklick und schließe sie mit E.
 
-Werkbank, Steinmetztisch, Schreinertisch, Lagerfeuer und Brennofen öffnen ein eigenes Fenster. Wähle links ein Rezept aus der scrollbaren Liste. Stelle mit dem Regler oder mit Minus und Plus die Anzahl der Durchgänge ein. **Herstellen** zeigt die Stückzahl. Drei Baumstämme ergeben zum Beispiel in drei Durchgängen zwölf Holz. Mit E, Esc oder dem Kreuz schließt du das Fenster.
+Werkbank, Steinmetztisch, Schreinertisch, Mahlstein, Lagerfeuer und Brennofen öffnen ein eigenes Fenster. Wähle links ein Rezept aus der scrollbaren Liste. Stelle mit dem Regler oder mit Minus und Plus die Anzahl der Durchgänge ein. **Herstellen** zeigt die Stückzahl. Drei Baumstämme ergeben zum Beispiel in drei Durchgängen zwölf Holz. Mit E, Esc oder dem Kreuz schließt du das Fenster.
 
 Jede Station hat 16 gemeinsame Eingabefächer und fünf Ausgabefächer. Klicke in deinem Inventar oder auf ein Fach, um einen Stapel zu übertragen. Rechtsklick bewegt ein Stück. Ziehe einen Stapel mit gedrückter linker Maustaste auf ein bestimmtes Fach. Gleiche Gegenstände stapeln sich bis zur Grenze. Andere tauschen die Plätze, wenn beide Fächer passen. Aus der Ausgabe kannst du entnehmen oder dort umsortieren. Beim Bestellen zählen zuerst die freien Zutaten in der Eingabe. Fehlende Mengen wandern aus der Ausgabe und dann aus deinem Inventar in die Eingabe. Jeder Durchgang verbraucht seine Zutaten erst beim Start. Entnimmst du Zutaten, behalten frühere Aufträge Vorrang. Nur nicht mehr versorgte Durchgänge entfallen. Bei voller Ausgabe wartet die Station. Leere vor dem Abbau alle Fächer und die Warteschlange.
 
@@ -69,6 +69,7 @@ Deine Aufträge für dasselbe stapelbare Ergebnis teilen sich einen Platz. Du ka
 | Lagerfeuer | 8 Holz | 10 Sekunden | – |
 | Werkbank | 20 Holz | 20 Sekunden | – |
 | 4 Holz | 1 Baumstamm | – | 5 Sekunden |
+| Mahlstein | 6 Fels und 4 Holz | – | 20 Sekunden |
 | Schnur | 5 Flachs | – | 5 Sekunden |
 | Astangel | 8 Holz und 2 Schnur | – | 5 Sekunden |
 | Holzaxt | 8 Holz | 10 Sekunden | 5 Sekunden |
@@ -148,6 +149,12 @@ Stelle eine Fackel aus einem Holz und einer Kohle her. Ziehe die frisch hergeste
 In Lichttal und anderen Welten ab Generator 9 wächst **Flachs** in Gruppen auf Gras. Ziele auf eine reife Pflanze und drücke **F**. Du erhältst einen Flachs und mit 50 % Wahrscheinlichkeit zusätzlich einen Flachssamen. Bei der Ernte entfernst du die ganze Pflanze. Für die nächste Ernte säst du neu aus. Setze einen Flachssamen mit Rechtsklick auf freie Erde oder einen Grasblock. Auch die gerade abgeerntete Stelle ist sofort wieder frei. Nach einer Stunde ist der Flachs erntereif.
 
 An der Werkbank kannst du **5 Flachs in 5 Sekunden zu 1 Schnur** verarbeiten. Bei langen Rezeptlisten blätterst du mit dem Mausrad oder den Pfeilen neben „Rezepte“. Aus **8 Holz und 2 Schnur** entsteht an der Werkbank in 5 Sekunden eine Astangel.
+
+### Einkorn und Mehl
+
+In Lichttal und weiteren Welten ab Generator 13 findest du **Einkorn** in Gruppen auf Gras. Mit **F** erntest du eine Goldähre. Du erhältst ein Einkorn und mit 50 % Wahrscheinlichkeit zusätzlich einen Einkornsamen. Die Pflanze verschwindet. Säe die Samen auf Erde oder Gras aus. Nach einer Stunde kannst du wieder ernten.
+
+An der Werkbank stellst du den **Mahlstein** aus 6 Fels und 4 Holz her. Die Handmühle belegt einen Block und braucht keinen Brennstoff. Lege für jedes Mehl vier Einkorn ein. Ein Durchgang dauert fünf Sekunden.
 
 ### Angeln
 

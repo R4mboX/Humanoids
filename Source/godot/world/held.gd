@@ -6,6 +6,7 @@ const ROD_TIP := Vector3(0.83586,1.62983,0.00963)
 const RIG := ["Schnur","Schwimmer","Haken"]
 const Grove = preload("res://world/grove.gd")
 const MODELS := {
+	130:preload("res://world/models/130.glb"),
 	129:preload("res://world/models/129.glb"),
 	128:preload("res://world/models/128.glb"),
 	123:preload("res://world/models/123.glb"),
@@ -119,7 +120,7 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 			prop.position = Vector3(-0.09,0.12,0)
 			prop.rotation = Vector3(-0.36,-0.36,0.31)
 			prop.scale = Vector3.ONE*(0.68 if id==106 else 1.0)
-		elif id in [99,100,113,116,117]:
+		elif id in [99,100,113,116,117,130]:
 			prop.scale = Vector3.ONE*0.34
 			prop.position.y = 0.09
 			prop.rotation.y = -0.46
@@ -148,13 +149,13 @@ func _make_prop(id: int, hold: Dictionary) -> void:
 				var mid := Vector3((i-1)*0.089 if id==80 else 0,0.08+log_size*0.5,0)
 				_box(mid,Vector3(log_size,log_size,0.36),color)
 				_box(mid+Vector3.BACK*0.18,Vector3(log_size*0.81,log_size*0.81,0.006),Color("efb16b"))
-		82,94,95,97,103:
+		82,94,95,97,103,132:
 			for i in range(-1,2):
 				_box(Vector3(0.058*i,0.095,0.018*i),Vector3(0.053,0.046,0.073),Color("bc7c3f"))
 			_box(Vector3(0,0.155,0),Vector3(0.023,0.097,0.023),Color("769948"))
 			for i in [-1,1]:
 				_box(Vector3(0.042*i,0.184,0),Vector3(0.084,0.031,0.07),Color("94b54e")).rotation.z = i*0.47
-		88,89,90,91,98,102,104,108:
+		88,89,90,91,98,102,104,108,131,133:
 			var sprite := Sprite3D.new()
 			sprite.texture = Contract.icon(id)
 			sprite.pixel_size = 0.29/sprite.texture.get_width()

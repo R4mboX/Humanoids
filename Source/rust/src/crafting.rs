@@ -96,6 +96,8 @@ pub struct Bench {
     #[serde(default)]
     pub carpenter: bool,
     #[serde(default)]
+    pub mill: bool,
+    #[serde(default)]
     pub kiln: Option<Kiln>,
     #[serde(default)]
     pub input: Vec<Option<Stack>>,
@@ -124,6 +126,7 @@ impl Bench {
             kiln: None,
             mason: false,
             carpenter: false,
+            mill: false,
             fuel: [None; 2],
             input: vec![None; 16],
             base,
@@ -142,6 +145,11 @@ impl Bench {
         b.carpenter = true;
         b
     }
+    pub fn mill(base: Cell, turn: usize) -> Self {
+        let mut b = Self::new(base, turn);
+        b.mill = true;
+        b
+    }
     pub fn campfire(base: Cell, fresh: bool) -> Self {
         let mut b = Self::new(base, 0);
         if fresh {
@@ -158,7 +166,7 @@ impl Bench {
         b
     }
     pub fn footprint(&self) -> Vec<Cell> {
-        if self.fire.is_some() || self.kiln.is_some() {
+        if self.mill || self.fire.is_some() || self.kiln.is_some() {
             return vec![self.base];
         }
         let [x, y, z] = self.base;

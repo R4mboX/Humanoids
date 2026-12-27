@@ -70,8 +70,8 @@ impl Player {
         if state["ripeAt"].as_i64().unwrap_or(0) > t.now {
             return Err("server.ripe");
         }
-        let flax = crop.fruit == CATALOG.ids["flax"];
-        let seed = flax && random() < CATALOG.seed_chance["flax"];
+        let annual = crop.fruit == CATALOG.ids["flax"] || crop.fruit == CATALOG.ids["einkorn"];
+        let seed = annual && random() < CATALOG.seed_chance["flax"];
         let original = seed.then(|| self.state.slots.clone());
         if !self.state.give(Stack {
             id: crop.fruit,
@@ -86,13 +86,13 @@ impl Player {
             })
         {
             self.state.slots = slots;
-            return Err("server.flax_space");
+            return Err("server.crop_space");
         }
         self.peer.gained(crop.fruit, crop.count);
         if seed {
             self.peer.gained(crop.seed, 1);
         }
-        let remaining = if flax {
+        let remaining = if annual {
             None
         } else {
             state.as_object_mut().unwrap().remove("planted");

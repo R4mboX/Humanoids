@@ -29,6 +29,9 @@ func setup(parent: Node3D) -> void:
 	material.set_shader_parameter("needles",preload("res://world/woods/needles.png"))
 	var spruces := preload("res://world/woods/spruce.glb").instantiate()
 	var models := preload("res://world/woods/grove.glb").instantiate()
+	var grain := preload("res://world/woods/einkorn.glb").instantiate()
+	var einkorn: MeshInstance3D = grain.find_children("*","MeshInstance3D",true,false)[0]
+	einkorn.name = "Einkorn"
 	var flax := preload("res://world/woods/flax.glb").instantiate()
 	var plant := MeshInstance3D.new()
 	plant.name = "Flax"
@@ -43,7 +46,7 @@ func setup(parent: Node3D) -> void:
 	bench.name = "Bench"
 	var mason := _table(128,preload("res://world/models/128.glb").instantiate())
 	var carpenter := _table(129,preload("res://world/models/129.glb").instantiate())
-	for model: MeshInstance3D in models.get_children()+spruces.get_children()+[bench,plant,mason,carpenter]:
+	for model: MeshInstance3D in models.get_children()+spruces.get_children()+[bench,plant,einkorn,mason,carpenter]:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true
@@ -52,7 +55,7 @@ func setup(parent: Node3D) -> void:
 		var node := MultiMeshInstance3D.new()
 		node.name = model.name
 		node.multimesh = batch
-		if model not in [bench,plant,mason,carpenter]:
+		if model not in [bench,plant,einkorn,mason,carpenter]:
 			node.material_override = material
 		node.extra_cull_margin = 0.26
 		if model.name.ends_with("Shadow"):
@@ -71,6 +74,7 @@ func setup(parent: Node3D) -> void:
 	spruces.free()
 	furniture.free()
 	plant.free()
+	grain.free()
 	mason.free()
 	carpenter.free()
 
@@ -182,7 +186,7 @@ func update(camera: Camera3D, now: int) -> void:
 				p += 6.0*obj.transform.basis.y
 			if distance>reach+radius:
 				continue
-			if name=="Flax" and distance>(20.0 if light else 32.0):
+			if name in ["Flax","Einkorn"] and distance>(20.0 if light else 32.0):
 				continue
 			# Leave room for near shadows and movement between culling passes.
 			var margin := radius+1.5+distance*0.09

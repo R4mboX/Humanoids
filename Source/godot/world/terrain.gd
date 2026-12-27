@@ -16,6 +16,9 @@ var benches := {}
 var station_items := {}
 var fires := {}
 var kilns := {}
+var mills := {}
+const MILL := preload("res://world/models/130.glb")
+var _mill_mesh: Mesh
 const KILN := preload("res://world/models/113.glb")
 const HOT := preload("res://world/models/kiln-hot.glb")
 var _kiln_mesh: Mesh
@@ -334,6 +337,9 @@ func _furniture(at: Vector2i, list: Array) -> void:
 			var cell := Vector3i(Vector3(t.x,t.y,t.z).floor())
 			benches.erase(cell)
 			station_items.erase(cell)
+			if mills.has(cell):
+				mills[cell].model.queue_free()
+				mills.erase(cell)
 			if kilns.has(cell):
 				kilns[cell].model.queue_free()
 				kilns.erase(cell)
@@ -352,7 +358,13 @@ func _furniture(at: Vector2i, list: Array) -> void:
 			var cell := Vector3i(pos.floor())
 			benches[cell] = t.bench
 			station_items[cell] = Grove.station_id(t)
-			if t.get("kiln_until")!=null:
+			if Grove.station_id(t)==130:
+				var model := MILL.instantiate()
+				add_child(model)
+				model.position = pos
+				model.rotation.y = t.turn*PI/2
+				mills[cell] = {"model":model,"stone":model.find_child("Laeufer",true,false),"until":int(t.mill_until)}
+			elif t.get("kiln_until")!=null:
 				var model := Node3D.new()
 				add_child(model)
 				model.position = pos
@@ -368,9 +380,13 @@ func _furniture(at: Vector2i, list: Array) -> void:
 
 
 func _process(_delta: float) -> void:
-	if fires.is_empty() and kilns.is_empty():
+	if fires.is_empty() and kilns.is_empty() and mills.is_empty():
 		return
 	var now := visual_time()
+	if Prefs.values.motion:
+		for mill in mills.values():
+			if mill.until>now:
+				mill.stone.rotate_y(_delta*1.6)
 	for k in kilns.values():
 		k.model.get_child(0).visible = k.until<=now
 		k.model.get_child(1).visible = k.until>now
@@ -398,6 +414,14 @@ func apply_settings() -> void:
 
 
 var _camp_mesh: Mesh
+
+func mill_mesh() -> Mesh:
+	if not _mill_mesh:
+		var table := woodland._table(130,MILL.instantiate())
+		_mill_mesh = table.mesh
+		table.free()
+	return _mill_mesh
+
 
 func kiln_mesh() -> Mesh:
 	if not _kiln_mesh:
