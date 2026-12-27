@@ -1,6 +1,7 @@
 extends Node3D
 ## The server sends the clipped trajectory. Both views use the same flight clock.
 var meter := preload("res://ui/fishing_meter.gd").new()
+var power := ProgressBar.new()
 var game
 var held_since := -1
 var slot := -1
@@ -19,11 +20,28 @@ var hidden_drops := []
 func _ready() -> void:
 	game = get_parent()
 	game.get_node("Hud").add_child(meter)
+	game.get_node("Hud").add_child(power)
+	power.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	power.offset_left = -137
+	power.offset_right = 137
+	power.offset_top = -119
+	power.offset_bottom = -103
+	power.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	power.show_percentage = false
+	power.max_value = 2500
+	for key in ["background","fill"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("201e35ed") if key=="background" else Color("ffcd82")
+		style.set_corner_radius_all(7)
+		power.add_theme_stylebox_override(key,style)
+	power.hide()
 
 
 func _exit_tree() -> void:
 	if is_instance_valid(meter):
 		meter.queue_free()
+	if is_instance_valid(power):
+		power.queue_free()
 
 
 func locked() -> bool:
@@ -60,6 +78,7 @@ func consumes(event: InputEvent) -> bool:
 
 func finish(caught := false, haul = null) -> void:
 	meter.hide()
+	power.hide()
 	pulling = caught and slot>=0
 	own_haul = {}
 	if pulling:
@@ -109,13 +128,21 @@ func press() -> void:
 		_send("hold")
 
 
+# The server receives the equivalent charge in its 500..3000 ms range.
+static func charge_ms(elapsed: int) -> int:
+	if elapsed<500:
+		return elapsed
+	return 3000-absi((elapsed-500)%5000-2500)
+
+
 func release() -> void:
 	if held_since<0:
 		return
 	if not enabled() or game.bag.selected!=slot:
 		cancel()
 		return
-	var ms := clampi(Time.get_ticks_msec()-held_since,0,3000)
+	var ms := charge_ms(Time.get_ticks_msec()-held_since)
+	power.hide()
 	held_since = -1
 	game._sync_look()
 	game.hands.stroke("cast" if ms>=500 else "swing")
@@ -212,9 +239,9 @@ func update() -> void:
 		cancel()
 	if pending and now>pending:
 		pending = 0
-	if held_since>=0 and now-held_since>=500:
-		game.notice(tr("fishing.distance").format({"percent":int(clampi(roundi(20+(now-held_since-500)*0.032),20,100))}))
-		game.hint_until = now+100
+	power.visible = held_since>=0 and now-held_since>=500
+	if power.visible:
+		power.value = charge_ms(now-held_since)-500
 	var player: Dictionary = game.players[game.player_id]
 	var cast = player.get("line")
 	game.hands.rod_lift = 0.0

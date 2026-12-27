@@ -1397,9 +1397,6 @@ msgstr "Dein Inventar"
 msgid "workshop.recipes"
 msgstr "Rezepte"
 
-msgid "fishing.distance"
-msgstr "Wurfweite   {percent} %"
-
 msgid "fishing.reel"
 msgstr "Halten ↑   ·   Loslassen ↓   ·   Rechtsklick zum Abbrechen"
 
