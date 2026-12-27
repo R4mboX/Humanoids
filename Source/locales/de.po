@@ -2313,3 +2313,6 @@ msgstr "Installiert"
 
 msgid "launcher.latest"
 msgstr "Verfügbar"
+
+msgid "meters.gained"
+msgstr "+{count} {item}"

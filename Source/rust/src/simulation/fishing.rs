@@ -299,6 +299,9 @@ impl Player {
                     let drop_id = (!self.state.give(fish))
                         .then(|| t.world.spawn_drop(t.drops, self.body.p, fish, t.now));
                     dropped = drop_id.is_some();
+                    if !dropped {
+                        self.peer.gained(item, 1);
+                    }
                     self.fishing.haul = Some(Haul {
                         at: t.now,
                         start,

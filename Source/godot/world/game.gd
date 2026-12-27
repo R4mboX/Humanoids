@@ -191,6 +191,7 @@ func begin(url: String, session := "", trust: X509Certificate = null) -> void:
 	$Hud.clock.hide()
 	dialog.hide()
 	$Hud.meters.hide()
+	$Hud.meters.gains.clear()
 	body.clear()
 	ready_sent = false
 	playing = false
@@ -456,6 +457,8 @@ func _message(m: Dictionary) -> void:
 				sound.emit_at("plopp",Vector3(m.p[0],m.p[1],m.p[2]),0.48)
 			if m.has("id"):
 				drops.pick(m.id,eyes if own else figures.get(m.player),own)
+		"gained":
+			$Hud.meters.gained(int(m.item),int(m.count))
 		"catch":
 			fishing.finish(m.caught,m.get("haul"))
 			if m.caught:

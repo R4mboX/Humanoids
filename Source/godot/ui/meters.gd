@@ -14,6 +14,9 @@ var until := 0
 var damage_until := 0
 var damage := ""
 var left := 0
+const FADE_MS := 420
+const VISIBLE_MS := 3000
+var gains: Array[Dictionary] = []
 var research_second := -1
 
 
@@ -46,8 +49,17 @@ func hurt(cause: String, amount: int) -> void:
 	queue_redraw()
 
 
+func gained(id: int,count: int) -> void:
+	gains.append({"id":id,"count":count,"start":-1})
+	queue_redraw()
+
+
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
+	if not gains.is_empty():
+		while not gains.is_empty() and gains[0].start>=0 and now-gains[0].start>=VISIBLE_MS+FADE_MS:
+			gains.pop_front()
+		queue_redraw()
 	var seconds := maxi(0, ceili((until-now)/1000.0))
 	if bag and not bag.research.is_empty() and research_second!=floori(now/1000.0):
 		research_second = floori(now/1000.0)
@@ -85,3 +97,19 @@ func _draw() -> void:
 		var text := damage if damage else tr("meters.protection").format({"seconds":int(left)})
 		draw_string(font,Vector2(6,y+18),text,HORIZONTAL_ALIGNMENT_CENTER,173,14,
 				Color("ff9889") if damage else Color("98ebc0"))
+	var top := STEP*(3 if air<100 else 2)
+	if not damage.is_empty() or left>0:
+		top += STEP
+	var now := Time.get_ticks_msec()
+	var offset := float(top)
+	for gain in gains:
+		if gain.start<0:
+			if offset+STEP>get_viewport_rect().size.y-position.y-90:
+				break
+			gain.start = now
+		var opacity := 1.0-smoothstep(VISIBLE_MS,VISIBLE_MS+FADE_MS,now-int(gain.start))
+		var label := tr("meters.gained").format({"count":gain.count,"item":Contract.items[gain.id].name})
+		draw_set_transform(Vector2(0,offset),0,Vector2(1,opacity))
+		draw_rect(Rect2(0,0,185,26),Color("151627")*Color(1,1,1,0.78*opacity))
+		draw_string(font,Vector2(12,18),label,HORIZONTAL_ALIGNMENT_LEFT,162,Lang.fit(font,label,15,162),Color(1,0.94,0.78,opacity))
+		offset += 31.0*opacity

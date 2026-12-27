@@ -76,6 +76,10 @@ pub struct Peer {
 }
 
 impl Peer {
+    fn gained(&mut self, item: u16, count: u16) {
+        self.send(json!({"t":"gained","item":item,"count":count}));
+    }
+
     pub fn send(&mut self, mut message: Value) {
         if message["t"] == "result"
             && let Some(id) = message["message_id"].as_str()
@@ -373,7 +377,10 @@ impl Game {
                 now,
                 crate::items::crafted,
                 &p.owner,
-                &mut p.state.quests,
+                |delivery| {
+                    crate::crafting::credit(&mut p.state.quests, delivery);
+                    p.peer.gained(delivery.output, delivery.count);
+                },
             ) {
                 p.state.sync_research_quests();
                 p.state.inv_rev += 1

@@ -374,6 +374,7 @@ impl Game {
         for (owner, delivery) in deliveries.drain(..) {
             if let Some(player) = players.get_mut(&owner) {
                 player.state.credit_delivery(delivery);
+                player.peer.gained(delivery.output, delivery.count);
             } else if let Some(stream) = &mut world.stream {
                 if let Some((_, state)) = recent.get_mut(&owner) {
                     state.credit_delivery(delivery);

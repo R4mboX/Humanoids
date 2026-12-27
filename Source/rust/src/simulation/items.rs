@@ -177,6 +177,7 @@ impl Player {
         if left == d.stack.n {
             return false;
         }
+        self.peer.gained(d.stack.id, d.stack.n - left);
         self.replies
             .push(json!({"t":"picked","id":id,"player":self.owner,"p":d.p}));
         drops.remove(id);

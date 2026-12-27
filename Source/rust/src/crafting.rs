@@ -46,6 +46,7 @@ pub struct Job {
 pub struct Delivery {
     pub recipe: u16,
     pub output: u16,
+    pub count: u16,
 }
 
 impl Job {
@@ -53,6 +54,7 @@ impl Job {
         Delivery {
             recipe: self.recipe,
             output: self.product.id,
+            count: self.product.n,
         }
     }
 
@@ -333,7 +335,7 @@ pub fn complete(
     now: i64,
     store: fn(&mut Slots, Stack) -> u16,
     owner: &str,
-    progress: &mut std::collections::BTreeMap<String, u32>,
+    mut delivered: impl FnMut(Delivery),
 ) -> bool {
     let mut changed = false;
     while let Some(j) = jobs.first_mut().filter(|j| j.end_ms <= now) {
@@ -345,7 +347,7 @@ pub fn complete(
         }
         slots.copy_from_slice(&next);
         if j.owner == owner {
-            credit(progress, j.delivery());
+            delivered(j.delivery());
         }
         let at = if j.blocked { now } else { j.end_ms };
         if j.finish() {

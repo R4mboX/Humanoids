@@ -48,6 +48,7 @@ impl Player {
         if !self.state.give(stack) {
             return Err("server.inventory_full");
         }
+        self.peer.gained(stack.id, stack.n);
         t.world.set_object(obj.key, &obj.id, None, &mut t.changes);
         self.state.inv_rev += 1;
         Ok(())
@@ -89,6 +90,10 @@ impl Player {
         {
             self.state.slots = slots;
             return Err("server.flax_space");
+        }
+        self.peer.gained(crop.fruit, crop.count);
+        if seed {
+            self.peer.gained(crop.seed, 1);
         }
         let remaining = if flax {
             None
