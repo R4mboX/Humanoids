@@ -2,7 +2,7 @@
 
 ## Gültigkeit
 
-Die drei Godot-Clients und der Rust-Server verwenden in 0.7.70 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.7.70. Ab dieser Version kennen alle Clients die vierte Quest. Das Inventar liefert unter `quests` die erreichten Mengen nach Quest-ID. Die erste noch nicht abgeschlossene Quest im Katalog ist aktiv. Fehlende Einträge zählen als null. Jedes Ziel verweist auf ein Rezept (`recipe`), ein hergestelltes Produkt (`output`) oder eine abgeschlossene Forschungsstufe (`research`). Der Server wertet die erfolgreiche Ausgabe für den Auftraggeber aus. Bereits abgeschlossene Forschungsstufen zählen, sobald das Ziel aktiv wird. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
+Die drei Godot-Clients und der Rust-Server verwenden in 0.7.82 Protokoll 11 und Katalogschema 1. Die Mindestversion des Clients ist 0.7.82. Das Inventar liefert unter `quests` die erreichten Mengen nach Quest-ID. Die erste noch nicht abgeschlossene Quest im Katalog ist aktiv. Fehlende Einträge zählen als null. Jedes Ziel verweist auf ein Rezept (`recipe`), ein hergestelltes Produkt (`output`) oder eine abgeschlossene Forschungsstufe (`research`). Der Server wertet die erfolgreiche Ausgabe für den Auftraggeber aus. Bereits abgeschlossene Forschungsstufen zählen, sobald das Ziel aktiv wird. Den laufenden Stand liefert die [Kompatibilitätsabfrage](https://humanoids.r4server.eu/api/compatibility). Der Server entscheidet über Regeln, Zeit, Kollision, Gegenstände und Speicherstand.
 
 Der frühere Webclient und sein Node-Server verwendeten Protokoll 6. Für Godot und Rust begann mit 0.4.3 Protokoll 7. Version 0.4.12 führte Protokoll 8 für weltgebundene Geländeteile ein, 0.4.13 Protokoll 9 für die Bewegungsbestätigung und 0.4.17 Protokoll 10 für serverseitige Treffer.
 
@@ -13,7 +13,7 @@ Verbindliche Dateien sind [catalog.json](../Source/contracts/catalog.json) und [
 Eine Verbindung zu `/play` führt genau einen Spieler in genau eine Welt. Öffentlich läuft sie als WSS über denselben Host wie die HTTPS-API. Der Socket transportiert JSON-Text in UTF-8. Die erste Nachricht ist ein Angebot des Clients. Die Plattform lautet `web`, `linux` oder `windows`.
 
 ~~~json
-{"t":"join","version":"0.7.70","protocols":[11],"catalog":1,"platform":"web"}
+{"t":"join","version":"0.7.82","protocols":[11],"catalog":1,"platform":"web"}
 ~~~
 
 Der Server prüft vor der Aufnahme die Version als numerisches Tripel ohne Vorzeichen oder führende Nullen. Die Anwendung muss mindestens den Stand `minimum_client` erreichen, die Protokollliste muss die aktuelle Nummer enthalten und das Katalogschema muss übereinstimmen. Eine höhere Spielversion ist bei erfüllten Bedingungen zulässig. Inkompatible Änderungen erhöhen die Protokollnummer. Die Anmeldeprüfung ist davon unabhängig.
@@ -38,7 +38,7 @@ Während des Ladens wartet der Webclient selbst bis zu 60 Sekunden auf eine Serv
 | Client → Server | fish | Angel aufladen, auswerfen, einholen, auf einen Biss reagieren oder den Fangbereich steuern |
 | Server → Client | catch | Ausgang des Fangspiels, Fischart und Ablage bei vollem Rucksack |
 | Client → Server | swing | Kurze Handbewegung ohne Treffer anzeigen |
-| Server → Client | result, progress, picked, inventory, station | Ergebnis und Fortschritt einer Aktion, Aufnahme eines Stapels, Plätze und Aufträge |
+| Server → Client | result, progress, picked, gained, inventory, station | Ergebnis und Fortschritt einer Aktion, Aufnahme eines Stapels, Plätze und Aufträge |
 | Server → Client | hurt, vitals, damage, chat | Handverletzung, Überlebenswerte, erlittener Schaden und Nachrichten |
 | Server → Client | chunk, block, objects, object, forget | Grundstand, Blockänderungen, Objektgruppen, Einzelobjekte und Freigabe. Bei Lücke im Revisionsverlauf mit sync neu anfordern. |
 | Client → Server | map, ping | Kartenausschnitt anfordern, Laufzeitmessung beginnen |
@@ -47,7 +47,7 @@ Während des Ladens wartet der Webclient selbst bis zu 60 Sekunden auf eine Serv
 
 Bei Erfolg enthält `catch.haul` dieselben Animationsdaten wie `player.haul`. Der eigene Client hält sie bis `at + rod_pull_ms` in visueller Serverzeit und unterdrückt währenddessen Linksklicks und Schnellleistenwechsel. Der Fang ist bereits verbucht.
 
-Beim Auswurf gibt `player.line.thrown` den Abflug des Schwimmers in Serverzeit an. Er liegt in der Mitte der 1.020 ms langen Wurfbewegung. Die Flugbahn endet bei `line.end` zum Zeitpunkt `line.landed`. Nach einem erfolgreichen Fang enthält `player.haul` für eine Sekunde den Startzeitpunkt `at`, die letzte Schwimmerposition `start`, die Fischart `item` und bei vollem Rucksack die Kennung `drop_id` des abgelegten Fisches. Dieses Feld dient nur der Darstellung. Der Server vergibt den Fisch einmal beim Ende des Fangspiels. Nur während `line.fight` ist die Bewegung gesperrt.
+Die lokale Wurfanzeige pendelt zwischen leer und voll. Beim Loslassen übermittelt der Client die dem Füllstand entsprechende Dauer. Beim Auswurf gibt `player.line.thrown` den Abflug des Schwimmers in Serverzeit an. Er liegt in der Mitte der 1.020 ms langen Wurfbewegung. Die Flugbahn endet bei `line.end` zum Zeitpunkt `line.landed`. Nach einem erfolgreichen Fang enthält `player.haul` für eine Sekunde den Startzeitpunkt `at`, die letzte Schwimmerposition `start`, die Fischart `item` und bei vollem Rucksack die Kennung `drop_id` des abgelegten Fisches. Dieses Feld dient nur der Darstellung. Der Server vergibt den Fisch einmal beim Ende des Fangspiels. Nur während `line.fight` ist die Bewegung gesperrt.
 
 Nur der noch ungesendete vollständige `frame` darf durch einen neueren ersetzt werden. Die größte bestätigte Eingabesequenz bleibt erhalten. Alle übrigen Nachrichten werden geordnet übertragen. Bei erneuter Vorgangskennung wird dasselbe Ergebnis zurückgegeben, ohne die Wirkung zu wiederholen. Bislang gibt es nur WebSocket. Eine mögliche spätere UDP-Übertragung kann veraltete Bewegungsstände anhand von Tick und Sequenz erkennen. Inventar und Aktionen behalten den geordneten Kanal.
 
@@ -112,7 +112,7 @@ Der Chunk am Wurzelpunkt besitzt das ganze Objekt einschließlich aller überste
 
 Beim Fällen enthält die Baumänderung die bisherige Ausrichtung in `standingAngle`, die Fallrichtung in `angle`, die Hangsteigung in `slope` und die Serverzeit in Millisekunden in `fallen`. Der Stamm setzt nach etwa 1,45 Sekunden auf. Nach 1,55 Sekunden gibt der Server die fünf Abschnitte zum Zerlegen frei.
 
-Bei einem Objekttreffer enthält `mine` die Ursprungskachel in `cell`, Block 0, die Kennung `target` und die Nummer `part`. −1 bezeichnet den stehenden Baum, −2 Totholz, −3 den Stumpf, −4 eine Beerenpflanze oder Flachs und −6 eine Fackel. Die frühere Nummer −5 entfällt. Liegende Stämme tragen die Abschnittsnummern 0 bis 4. Totholz und Fackeln werden ausschließlich über `collect` mit `target` und `rev` aufgenommen. Der Server prüft den nächsten sichtbaren Treffer in Reichweite und entfernt das Objekt nur, wenn der gesamte Ertrag ins Inventar passt. Reisighaufen liefern 1–2, Moosstämme 3–5 und Astgabeln 2–3 Holz. Eine aufgehobene Fackel bleibt als Gegenstand erhalten. Die Hand darf belegt sein.
+Bei einem Objekttreffer enthält `mine` die Ursprungskachel in `cell`, Block 0, die Kennung `target` und die Nummer `part`. −1 bezeichnet den stehenden Baum, −2 Totholz, −3 den Stumpf, −4 eine Beerenpflanze, Flachs oder Einkorn und −6 eine Fackel. Die frühere Nummer −5 entfällt. Liegende Stämme tragen die Abschnittsnummern 0 bis 4. Totholz und Fackeln werden ausschließlich über `collect` mit `target` und `rev` aufgenommen. Der Server prüft den nächsten sichtbaren Treffer in Reichweite und entfernt das Objekt nur, wenn der gesamte Ertrag ins Inventar passt. Reisighaufen liefern 1–2, Moosstämme 3–5 und Astgabeln 2–3 Holz. Eine aufgehobene Fackel bleibt als Gegenstand erhalten. Die Hand darf belegt sein.
 
 Die Art 8 steht für eine Fackel. Die Normale und die Stützzelle bestimmen ihre Ausrichtung. Wie Totholz lässt sie sich über `collect` einsammeln.
 
@@ -122,9 +122,9 @@ Die Art 8 steht für eine Fackel. Die Normale und die Stützzelle bestimmen ihre
 
 Alle Stationen sind Objekte der Art 7. Beide Tischhälften teilen eine Kennung. `use` öffnet die anvisierte Station, ein leeres Ziel beendet die Ansicht. Bei Zugriffsverlust sendet der Server `closed`. Die Antwort `station` enthält `icon`, die örtlichen `recipes`, `input` (16), `output` (5), `jobs` (bis 5) und `fuel` (2, nur bei Feuer oder Ofen nutzbar). Der Client filtert anhand der weltbezogenen Fertigkeiten. Ein leerer Stationsname und Revision 0 bezeichnen die persönliche Herstellung.
 
-Seit 0.7.46 nennt der Objektzustand über `icon` die Gegenstands-ID der Station. Der Schreinertisch verwendet 129. Bei älteren Objekten ohne `icon` erkennt der Client die Station weiterhin an `mason`, `kiln_until` und `fire_until`. Bei Tischrezepten mit positiver `bench_ms` bezeichnet `station` den benötigten Tisch. Fehlt das Feld, gilt die Werkbank.
+Seit 0.7.46 nennt der Objektzustand über `icon` die Gegenstands-ID der Station. Der Schreinertisch verwendet 129, der Mahlstein 130. Beim Mahlstein steuert `mill_until` die Drehung des Läufers. Bei älteren Objekten ohne `icon` erkennt der Client die Station weiterhin an `mason`, `kiln_until` und `fire_until`. Bei Tischrezepten mit positiver `bench_ms` bezeichnet `station` den benötigten Tisch. Fehlt das Feld, gilt die Werkbank.
 
-Alle Änderungen prüfen Spielerrevision `rev`, bei Stationszugriff auch Reichweite und `bench_rev`. `transfer` verschiebt ab Quellfach `slot` in die Eingabe oder zurück (`put`), bei `fuel` in die Brennstofffächer oder zurück. `withdraw` entnimmt aus der Ausgabe. Bei beiden Aktionen bedeutet `single` ein Stück.
+Alle Änderungen prüfen Spielerrevision `rev`, bei Stationszugriff auch Reichweite und `bench_rev`. `transfer` verschiebt ab Quellfach `slot` in die Eingabe oder zurück (`put`), bei `fuel` in die Brennstofffächer oder zurück. `withdraw` entnimmt aus der Ausgabe. Bei beiden Aktionen bedeutet `single` ein Stück. Für gezieltes Verschieben sendet der Client `station_move` mit `from`, `slot`, `to` und `target_slot`. Der Server prüft beide Fächer vor dem Verschieben, Stapeln oder Tauschen.
 
 `craft` prüft Rezept, Ort, Stufen und `count` (positive Anzahl Durchgänge, Standard 1). Die Buchung erfolgt atomar. Die Station ergänzt freie Eingabebestände erst aus der Ausgabe und dann aus dem Spielerinventar. Die Warteschlange reserviert die Mengen in Reihenfolge. Eine Entnahme kürzt nur ungedeckte Durchgänge. Stapelbare Ergebnisse teilen je Besitzer und Rezept einen Platz. `paid` zählt bereits bezahlte Durchgänge, bei neuen Stationsaufträgen höchstens einen. Persönliche Aufträge werden beim Einreihen bezahlt. `cancel_job` nennt die Auftrags-ID in `target` und bricht einen Durchgang oder bei `all` den Rest ab. Der laufende Durchgang hat Rückgabeplatz. Bei übergroßen Altaufträgen oder persönlichen Aufträgen kann Überlauf in den Rucksack oder als Gegenstand in die Welt gehen.
 
@@ -136,9 +136,9 @@ Alle Änderungen prüfen Spielerrevision `rev`, bei Stationszugriff auch Reichwe
 
 ### Ernte und Essen
 
-`welcome` und `frame` enthalten die reale Serverzeit `now` in Millisekunden. Bei Beerenpflanzen und Flachs geben `state.planted` und `state.ripeAt` die Zeitpunkte für Aussaat und Reife an. Eine fehlende Reifezeit bedeutet erntereif. `harvest` übergibt Ziel und Inventarrevision. Die vollständige Ernte muss in den Rucksack passen. Das schließt einen eventuell ausgewürfelten Flachssamen ein. Bei Platzmangel bleiben Inventar und Pflanze unverändert.
+`welcome` und `frame` enthalten die reale Serverzeit `now` in Millisekunden. Bei Beerenpflanzen, Flachs und Einkorn geben `state.planted` und `state.ripeAt` die Zeitpunkte für Aussaat und Reife an. Eine fehlende Reifezeit bedeutet erntereif. `harvest` übergibt Ziel und Inventarrevision. Die vollständige Ernte muss in den Rucksack passen. Das schließt einen eventuell ausgewürfelten Flachssamen ein. Bei Platzmangel bleiben Inventar und Pflanze unverändert.
 
-Nach erfolgreicher Ernte verschiebt der Server bei Brombeeren und Walderdbeeren `state.ripeAt` um eine Stunde ab dem Erntezeitpunkt. Bei wildem und selbst gesätem Flachs (Art 9) sendet er stattdessen die Entfernung über `object`. Erst eine neue Aussaat legt ein neues Objekt an.
+Nach erfolgreicher Ernte verschiebt der Server bei Brombeeren und Walderdbeeren `state.ripeAt` um eine Stunde ab dem Erntezeitpunkt. Bei wildem und selbst gesätem Flachs (Art 9) und Einkorn (Art 10) sendet er stattdessen die Entfernung über `object`. Erst eine neue Aussaat legt ein neues Objekt an.
 
 Seit 0.5.43 löst ein einzelner Klick mit ausgewählter Nahrung genau eine Aktion `eat` aus. Platz, Gegenstand und Inventarrevision müssen stimmen. Der Server sendet die Dauer von 500 ms in `progress`. Der Client zeigt beim Essen keinen Fortschrittsbalken. Nach dem bestätigten `result` ist für den nächsten Bissen ein neuer Klick nötig. Der Server meldet `vitals` bei Änderungen an Leben, Atem, Nahrung oder Todesort. `body.starving` bestimmt den Tempofaktor der Simulation und der Vorhersage.
 
@@ -146,7 +146,7 @@ Seit 0.5.43 löst ein einzelner Klick mit ausgewählter Nahrung genau eine Aktio
 
 `vitals.protection` enthält die verbleibende Zeit in Millisekunden. `damage` nennt Ursache und Schaden. Das Feld `dead` im Bewegungsbild blendet verstorbene Figuren für andere aus. Während des Todes wartet der Server auf `respawn`. Bei lebenden Figuren benötigt `reset` die aktuelle Inventarrevision und eine ausdrückliche Bestätigung.
 
-Beim ersten Beitritt in einer Welt sucht der Server vor `welcome` einen Landeplatz. `ships` enthält die Schiffe der Umgebung nach Konto-ID. Das Feld `pod` in `welcome` und `teleport` bezeichnet den eigenen geschlossenen Kryopod. Bis zum Ausstieg unterbindet der Server Bewegung und Weltaktionen. `open_pod` hat keine Argumente. Der Server prüft Eigentümer und Position, sucht einen freien Ausstieg und speichert Türzustand und Spielerposition gemeinsam. Bei belegtem Ausstieg kann der Client die Aktion mit einer neuen ID wiederholen.
+Beim ersten Beitritt in einer Welt sucht der Server vor `welcome` einen Landeplatz. `ships` enthält die Schiffe der Umgebung nach Konto-ID. In `welcome` und `teleport` gibt `home` die Position des eigenen Kryopods für den Kompass an, auch außerhalb der Sichtweite. Ohne Schiff ist der Wert null. Das Feld `pod` in `welcome` und `teleport` bezeichnet den eigenen geschlossenen Kryopod. Bis zum Ausstieg unterbindet der Server Bewegung und Weltaktionen. `open_pod` hat keine Argumente. Der Server prüft Eigentümer und Position, sucht einen freien Ausstieg und speichert Türzustand und Spielerposition gemeinsam. Bei belegtem Ausstieg kann der Client die Aktion mit einer neuen ID wiederholen.
 
 Bei `respawn` und beim bestätigten `reset` lädt der Server die Umgebung des eigenen Schiffs und platziert die Figur erneut im geschlossenen Kryopod. Bestandsfiguren ohne Schiff erhalten dabei ihren Landeplatz. Vor einem Reset prüft der Server die Inventarrevision auch während der Landeplatzsuche. Erst wenn der Kryopod frei ist, setzt er die Figur und ihre Karte zurück. Bei einem Fehler bleiben Figur und Karte erhalten. Ein normaler Verbindungsaufbau erhält die letzte sichere Position. Bei einem ausstehenden Ausstieg richtet der Server die Figur vor `welcome` an der aktuellen Mitte des geschlossenen Kryopods aus. Der Landeplatz bleibt dabei unverändert.
 
@@ -181,6 +181,8 @@ Die Begrüßung enthält zusätzlich `sea` als ganzzahlige Meereshöhe des Gener
 Nur Teil null eines `chunk` darf `current` enthalten. Neun Paare aus vorzeichenbehafteten ganzen Zahlen geben die X- und Z-Komponente in Hundertsteln an. Die Punkte liegen zeilenweise bei 0, 8 und 16 Blöcken relativ zum Chunkanfang. X läuft zuerst. Ohne das Feld gilt überall null. Das Feld steuert ausschließlich die Darstellung. Die serverseitige Ausbreitung von Wasser bleibt getrennt.
 
 `weather.region.paused` hält die Wolken- und Niederschlagsbewegung an und verhindert neue Gewitterereignisse. `horizon` enthält acht Proben aus Regenmenge und Ladung in 415 Blöcken Entfernung. Die erste liegt in Richtung +X, die dritte in Richtung +Z.
+
+`gained` liefert Gegenstands-ID `item` und Menge `count` für die persönliche Anzeige nach Aufnahme, Ernte oder Fertigstellung eines Auftrags. Die Nachricht verändert das Inventar nicht.
 
 `picked` meldet die Stapelkennung `id`, die sammelnde Figur `player` und die letzte Position `p` an den Empfänger und bei freier Sendekapazität an nahe Beobachter. Der kurze Flug betrifft nur sichtbare lose Stapel. Eine manuelle oder automatische Aufnahme erzeugt das Geräusch erst nach dem Speichern. Ein konkurrierender fehlgeschlagener Versuch oder das bloße Umordnen des Inventars bleibt stumm.
 
