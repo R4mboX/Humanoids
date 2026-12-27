@@ -34,15 +34,12 @@ impl Player {
             let kind = t.world.object(&obj).ok_or(GONE)?["kind"]
                 .as_u64()
                 .ok_or(GONE)?;
-            let (base, range) = match kind {
-                1 => (1, 2.),
-                2 => (3, 3.),
-                3 => (2, 2.),
-                _ => return Err(GONE),
-            };
+            if !(1..=3).contains(&kind) {
+                return Err(GONE);
+            }
             Stack {
                 id: CATALOG.ids["wood"],
-                n: base + (random() * range) as u16,
+                n: 1 + (random() * 3.) as u16,
             }
         };
         if !self.state.give(stack) {
