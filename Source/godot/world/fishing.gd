@@ -86,6 +86,7 @@ func finish(caught := false, haul = null) -> void:
 		pending = 0
 		if haul!=null:
 			own_haul = haul
+			_splash(haul.start)
 		pull_end = int(own_haul.get("at",game.terrain.visual_time()))+int(Contract.catalog.timing.rod_pull_ms)
 	else:
 		slot = -1
@@ -260,7 +261,7 @@ func update() -> void:
 		if bite:
 			signal_at = now
 			struck = false
-			game.sound.emit_at("splash",game.eyes.position-game.eyes.global_basis.z,0.42)
+			_splash(line.end)
 	if bite and not struck and now-signal_at<=1000:
 		game.notice(tr("fishing.bite"))
 		game.hint_until = signal_at+1000
@@ -308,3 +309,36 @@ func _draw_rigs() -> void:
 			rigs[id].hide()
 			rigs[id].queue_free()
 			rigs.erase(id)
+
+
+func _splash(point: Array) -> void:
+	var surface := Vector3(point[0],point[1],point[2])
+	game.sound.emit_at("bobber",surface,0.68)
+	if not Prefs.values.motion:
+		return
+	var spray := CPUParticles3D.new()
+	var drop := BoxMesh.new()
+	drop.size = Vector3(0.048,0.082,0.048)
+	var tint := StandardMaterial3D.new()
+	tint.albedo_color = Color("a3eaff")
+	tint.emission_enabled = true
+	tint.emission = Color("386373")
+	drop.material = tint
+	spray.mesh = drop
+	spray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spray.emitting = false
+	spray.one_shot = true
+	spray.amount = 22
+	spray.explosiveness = 0.91
+	spray.lifetime = 0.62
+	spray.direction = Vector3.UP
+	spray.spread = 42
+	spray.initial_velocity_min = 1.7
+	spray.initial_velocity_max = 3.25
+	spray.gravity = Vector3.DOWN*11.5
+	spray.scale_amount_min = 0.45
+	spray.scale_amount_max = 1.18
+	spray.finished.connect(spray.queue_free)
+	add_child(spray)
+	spray.global_position = surface+Vector3.UP*0.035
+	spray.emitting = true

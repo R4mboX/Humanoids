@@ -65,7 +65,11 @@ func emit_at(key: String, where: Vector3, level: float, ambient := false, elapse
 	player.stream = Sound.effect(key)
 	player.bus = "ambient" if ambient else "effects"
 	player.unit_size = 5.0 if ambient else 2.3
+	if key=="bobber":
+		player.unit_size = 12.0
 	player.max_distance = 56.0 if ambient else 24.0
+	if key=="bobber":
+		player.max_distance = 48.0
 	var pitch := 1.0 if key in CHOPS or key in GRANITE else rng.randf_range(0.935,1.065)
 	player.pitch_scale = 1.0 if key=="tree_fall" else pitch*(0.72 if game.weather.depth>0.6 else 1.0)
 	player.max_db = linear_to_db(level)

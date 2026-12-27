@@ -118,3 +118,23 @@ for (const [name, base, ratios] of [
     return v
   }, pad ? 0.04 : 0.093)
 }
+
+// A small cavity collapses as the float dips, followed by short, scattered droplets.
+seed = 7188
+const mist = filter(7100), body = filter(1000)
+const spray = Array.from({length: 115}, () => {
+  const size = (noise() + 1) / 2
+  return {at: 0.014 + 0.43 * ((noise() + 1) / 2) ** 2, hz: 670 + 3300 * size ** 2, size}
+})
+await make('bobber', 0.61, t => {
+  const raw = mist(noise())
+  let water = (raw - body(raw)) * (envelope(t, 0.006, 0.048) + 0.42 * envelope(t - 0.03, 0.026, 0.092))
+  water += 0.56 * sine(380 + t * 2900, t) * envelope(t, 0.003, 0.027)
+  for (const drop of spray) {
+    const dt = t - drop.at
+    if (dt < 0 || dt > 0.085) continue
+    water += 0.31 * (1 - 0.6 * drop.size) * (1 - drop.at * 1.65) *
+      sine(drop.hz * (1 + dt * 6), dt) * envelope(dt, 0.001, 0.013 - drop.size * 0.007)
+  }
+  return water
+}, 0.036)

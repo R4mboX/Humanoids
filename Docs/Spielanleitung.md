@@ -153,9 +153,9 @@ An der Werkbank kannst du **5 Flachs in 5 Sekunden zu 1 Schnur** verarbeiten. Be
 
 Mit der Astangel schlägst du bei einem kurzen Linksklick zu. Halte die linke Maustaste mindestens eine halbe Sekunde und lasse sie zum Auswerfen los. Der Balken über der Schnellleiste füllt und leert sich abwechselnd in je 2,5 Sekunden. Lass für einen weiten Wurf bei vollem Balken los. Beim Loslassen holst du mit der aufrecht gehaltenen Angel aus. Die Wurfbewegung dauert etwa eine Sekunde. Ein Rechtsklick holt die Schnur ein.
 
-Beobachte den Schwimmer im Wasser. Taucht er mit einem Platschen ab, drücke innerhalb einer Sekunde die linke Maustaste. Verpasst du den Biss, warte auf den nächsten. Während des Fangspiels bleibst du stehen. Halte die Taste, um den grünen Bereich anzuheben, und lasse sie zum Sinken los. Solange sich Fisch und grüner Bereich überlappen, füllt sich die seitliche Anzeige. Bei voller Anzeige gelingt der Fang, bei leerer entkommt der Fisch. Rechtsklick bricht ab.
+Beobachte den Schwimmer im Wasser. Taucht er mit einem Platschen und Wasserspritzern ab, drücke innerhalb einer Sekunde die linke Maustaste. Verpasst du den Biss, warte auf den nächsten. Während des Fangspiels bleibst du stehen. Halte die Taste, um den grünen Bereich anzuheben, und lasse sie zum Sinken los. Solange sich Fisch und grüner Bereich überlappen, füllt sich die seitliche Anzeige. Bei voller Anzeige gelingt der Fang, bei leerer entkommt der Fisch. Rechtsklick bricht ab.
 
-Bei einem erfolgreichen Fang ziehst du einen **Lachs** oder eine **Forelle** aus dem Wasser. Du kannst dich dabei schon wieder bewegen. Mit reduzierter Bewegung entfällt der Flug des Fisches. Ist dein Rucksack voll, liegt der Fisch zu deinen Füßen. Beide geben roh je 5 Nahrungspunkte.
+Bei einem erfolgreichen Fang ziehst du einen **Lachs** oder eine **Forelle** aus dem Wasser. Dabei platscht und spritzt es erneut. Du kannst dich dabei schon wieder bewegen. Mit reduzierter Bewegung entfällt der Flug des Fisches. Ist dein Rucksack voll, liegt der Fisch zu deinen Füßen. Beide geben roh je 5 Nahrungspunkte.
 
 Während deine Figur den Fisch einholt, sind Linksklick und Wechsel der Schnellleiste gesperrt. Danach kannst du mit einem neuen Klick wieder auswerfen.
 
